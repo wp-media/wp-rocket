@@ -398,7 +398,42 @@ document.addEventListener('DOMContentLoaded', function() {
 		rocketInsightsIds = rocketInsightsIds.filter(x => parseInt(x, 10) !== idToRemove);
 	}
 
+	// Mirrors the reach_max_url state of views/settings/partials/rocket-insights/buttons/rocket-insights-panel.php,
+	// so the button looks the same whether the limit was reached on page load or during this visit.
+	function updateAddPageButton(canAddPages) {
+		const addButton = document.getElementById('wpr-action-add_page_speed_radar');
+		if (!addButton || typeof canAddPages !== 'boolean') {
+			return;
+		}
+
+		const tooltip = addButton.querySelector('.wpr-tooltip');
+
+		if (canAddPages) {
+			addButton.classList.remove('disabled', 'wpr-btn-with-tool-tip');
+			addButton.removeAttribute('disabled');
+			if (tooltip) {
+				tooltip.remove();
+			}
+			return;
+		}
+
+		addButton.classList.add('disabled', 'wpr-btn-with-tool-tip');
+		addButton.setAttribute('disabled', 'disabled');
+		if (!tooltip) {
+			const newTooltip = document.createElement('div');
+			newTooltip.className = 'wpr-tooltip';
+			const tooltipContent = document.createElement('div');
+			tooltipContent.className = 'wpr-tooltip-content';
+			tooltipContent.textContent = window.rocket_ajax_data?.rocket_insights_max_url_tooltip || 'You have reached your maximum page limit';
+			newTooltip.appendChild(tooltipContent);
+			addButton.appendChild(newTooltip);
+		}
+	}
+
 	function updateQuotaBanner(canAddPages) {
+		// The add button follows the same can_add_pages signal as the banner, in both directions.
+		updateAddPageButton(canAddPages);
+
 		const $summaryInfo    = $('.wpr-ri-summary-info');
 		const isFree  = window.rocket_ajax_data?.is_free === '1';
 		const $quotaBanner = isFree ? $('#wpr-ri-quota-banner') : $('#rocket_insights_survey');
@@ -658,16 +693,23 @@ document.addEventListener('DOMContentLoaded', function() {
 				// Clear the input field on error
 				$pageUrlInput.val('');
 
-				// Handle URL limit reached error
-				if (response?.message && response.message.includes('Maximum number of URLs reached')) {
-					// Update UI state to reflect URL limit has been reached
-					disableAddUrlElements();
-					// Show quota banner (can_add_pages = false)
-					updateQuotaBanner(response.can_add_pages !== undefined ? response.can_add_pages : false);
-				}
-
 				console.error(response?.message || response);
 			}
+		}).catch( ( error ) => {
+			// The URL limit checks in Rest::create_item() return a WP_Error (403), which makes wp.apiFetch reject,
+			// so the limit is handled here rather than in the success callback's else branch.
+			if (error?.data?.can_add_pages === false) {
+				$pageUrlInput.val('');
+				updateQuotaBanner(false);
+
+				// The message is a translated server string that may contain <strong>; show it as plain text.
+				const message = new DOMParser().parseFromString(error.message || '', 'text/html').body.textContent;
+				if (message) {
+					alert(message);
+				}
+			}
+
+			console.error(error?.message || error);
 		});
 	}
 
