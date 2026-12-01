@@ -88,6 +88,15 @@ class RegisterAddPageInsightsAbilityTest extends TestCase {
 	public function testShouldReturnExpectedOutput( $config, $expected ) {
 		$this->set_up_user( $config['has_permission'] );
 
+		if ( isset( $config['home'] ) ) {
+			add_filter(
+				'pre_option_home',
+				static function () use ( $config ) {
+					return $config['home'];
+				}
+			);
+		}
+
 		// Add existing items if provided.
 		if ( ! empty( $config['existing_items'] ) ) {
 			foreach ( $config['existing_items'] as $item ) {
@@ -134,6 +143,15 @@ class RegisterAddPageInsightsAbilityTest extends TestCase {
 		// Check hook data if hook was fired.
 		if ( $expected['hook_fired'] ?? false ) {
 			$this->assertSame( 'mcp-ai', $this->hook_data['source'] );
+		}
+
+		if ( isset( $expected['stored_url'] ) ) {
+			$container = apply_filters( 'rocket_container', null );
+
+			$this->assertNotEmpty(
+				$container->get( 'ri_query' )->query( [ 'url' => $expected['stored_url'] ] ),
+				'The page should be stored with the expected URL.'
+			);
 		}
 	}
 
