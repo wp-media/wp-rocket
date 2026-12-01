@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Unit\inc\Engine\Support\Subscriber;
 
-use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\License\API\User;
@@ -22,11 +21,7 @@ class TestFilterAllowedIssuerHosts extends TestCase {
 	 * @dataProvider providerData
 	 */
 	public function testShouldReturnExpectedHosts( $hosts, $product, $constant, $expected ) {
-		Functions\when( 'rocket_get_constant' )->alias(
-			function ( $name, $default = null ) use ( $constant ) {
-				return 'WP_ROCKET_WAP_ISSUER_URL' === $name ? $constant : $default;
-			}
-		);
+		$this->constants['WP_ROCKET_WAP_ISSUER_URL'] = $constant;
 
 		$subscriber = new Subscriber( Mockery::mock( Rest::class ), Mockery::mock( Meta::class ), Mockery::mock( Options_Data::class ), Mockery::mock( User::class ) );
 
