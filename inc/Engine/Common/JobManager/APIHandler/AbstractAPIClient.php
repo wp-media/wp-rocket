@@ -13,15 +13,8 @@ abstract class AbstractAPIClient {
 	const API_URL = 'https://saas.wp-rocket.me/';
 
 	/**
-	 * SaaS "Feature Disabled" contract.
-	 *
-	 * While the SaaS kill switch is on, new submissions are answered with a body whose `error` is
-	 * "Feature Disabled", a `message`, and a `Retry-After` header in integer seconds:
-	 * - POST rucss-job: HTTP 200, body `{"code":403,"error":"Feature Disabled","message":"RUCSS job submission is temporarily disabled. Please retry later."}`
-	 * - POST performance/: HTTP 503, body `{"code":503,"error":"Feature Disabled","message":"Rocket Insights submissions are temporarily disabled. Please retry later."}`
-	 *
-	 * Detection only relies on the `error` marker, so a later move of RUCSS to a real HTTP 503 is still matched.
-	 * Only integer-seconds `Retry-After` is supported (HTTP-date is not); other values use the default delay.
+	 * SaaS "Feature Disabled" contract: submit POSTs are refused with body `error` "Feature Disabled" and an
+	 * integer-seconds `Retry-After` header (RUCSS: HTTP 200, body code 403; Rocket Insights: HTTP 503, body code 503).
 	 * Delays are clamped between MIN and MAX; CLOCK_SLACK tolerates clock drift between web nodes.
 	 */
 	const FEATURE_DISABLED_ERROR         = 'Feature Disabled';
@@ -124,7 +117,8 @@ abstract class AbstractAPIClient {
 	}
 
 	/**
-	 * Transient key storing the end of the "Feature Disabled" pause. Empty disables the feature.
+	 * Transient key storing the end of the "Feature Disabled" pause, one per client (subclasses share their parent's).
+	 * Empty disables the feature.
 	 *
 	 * @return string
 	 */

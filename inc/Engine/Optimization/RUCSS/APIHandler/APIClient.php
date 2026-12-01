@@ -61,6 +61,11 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 				'message' => $this->error_message,
 			];
 
+			if ( self::FEATURE_DISABLED_ERROR === $this->error_message ) {
+				$this->logger::debug( 'Add to queue request skipped: SaaS feature disabled', $output );
+				return $output;
+			}
+
 			$this->logger::error(
 				'Add to queue request failure',
 				$output
