@@ -487,8 +487,7 @@ class Render extends Abstract_Render {
 
 		$title    = trim( (string) ( $action['title'] ?? '' ) );
 		$disabled = ! empty( $action['disabled'] );
-		// A disabled button has no link.
-		$url = $disabled ? '' : trim( (string) ( $action['button_url'] ?? '' ) );
+		$url      = $disabled ? '' : trim( (string) ( $action['button_url'] ?? '' ) );
 
 		if ( '' === $title || ( ! $disabled && '' === esc_url( $url ) ) ) {
 			return [];
