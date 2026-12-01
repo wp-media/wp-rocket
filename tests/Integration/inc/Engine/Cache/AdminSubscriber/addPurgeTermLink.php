@@ -21,6 +21,49 @@ class AddPurgeTermLinkTest extends AdminTestCase {
 		self::removeDBHooks();
 	}
 
+	public function set_up() {
+		parent::set_up();
+
+		// The test only checks that the row action is registered, not the license/upgrade
+		// flow rocket_upgrader() runs on admin_init when the 'version' option is missing.
+		add_filter( 'pre_get_rocket_option_version', [ $this, 'mock_version' ] );
+
+		self::installAtfTable();
+		self::installLrcTable();
+		self::installPreloadFontsTable();
+		self::installPreconnectExternalDomainsTable();
+
+		$existing_tag = get_term_by( 'name', 'Ipseum', 'post_tag' );
+		if ( $existing_tag instanceof \WP_Term ) {
+			wp_delete_term( $existing_tag->term_id, 'post_tag' );
+		}
+	}
+
+	public function tear_down() {
+		if ( $this->tag instanceof \WP_Term ) {
+			wp_delete_term( $this->tag->term_id, 'post_tag' );
+		}
+
+		self::uninstallAtfTable();
+		self::uninstallLrcTable();
+		self::uninstallPreloadFontsTable();
+		self::uninstallPreconnectDomainsTable();
+
+		remove_filter( 'pre_get_rocket_option_version', [ $this, 'mock_version' ] );
+
+		parent::tear_down();
+	}
+
+	/**
+	 * Reports the running version as the installed one, so rocket_upgrader() takes
+	 * neither the first-install nor the upgrade branch.
+	 *
+	 * @return string
+	 */
+	public function mock_version() {
+		return WP_ROCKET_VERSION;
+	}
+
 	/**
 	 * @dataProvider configTestData
 	 */

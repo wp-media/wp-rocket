@@ -29,11 +29,17 @@ class Test_MaybeDisplayPostActivationNotice extends TestCase {
 
 		delete_option( 'rocketcdn_user_token' );
 
+		// Rocket Insights is blocked on local hosts, so simulate a live site.
+		add_filter( 'home_url', [ $this, 'liveHomeUrl' ] );
+
 		if ( ! function_exists( 'rocket_notice_html' ) ) {
 			require_once WP_ROCKET_ADMIN_UI_PATH . 'notices.php';
 		}
 
 		$this->unregisterAllCallbacksExcept( 'admin_notices', 'maybe_display_post_activation_notice', 10 );
+
+		// Don't trigger modules that depend on the current_screen hook.
+		$this->unregisterAllCallbacks( 'current_screen' );
 
 		// rocketcdn_notices_subscriber is only initialized in admin context; register its callback manually.
 		add_action(
@@ -44,7 +50,17 @@ class Test_MaybeDisplayPostActivationNotice extends TestCase {
 		);
 	}
 
+	/**
+	 * Returns a non-local home URL.
+	 *
+	 * @return string
+	 */
+	public function liveHomeUrl(): string {
+		return 'https://example.org';
+	}
+
 	public function tear_down() {
+		remove_filter( 'home_url', [ $this, 'liveHomeUrl' ] );
 		remove_filter( 'rocket_rocket_insights_enabled', '__return_false', 20 );
 
 		delete_option( 'rocketcdn_user_token' );
@@ -52,6 +68,7 @@ class Test_MaybeDisplayPostActivationNotice extends TestCase {
 		delete_user_meta( self::$editor_user_id, 'rocket_boxes' );
 		set_current_screen( 'front' );
 		$this->restoreWpHook( 'admin_notices' );
+		$this->restoreWpHook( 'current_screen' );
 
 		remove_action(
 			'rocket_display_major_release_notice',
@@ -98,6 +115,13 @@ class Test_MaybeDisplayPostActivationNotice extends TestCase {
 				$this->format_the_html( $expected['html'] ),
 				$actual
 			);
+
+			foreach ( $expected['html_absent'] ?? [] as $absent ) {
+				$this->assertStringNotContainsStringIgnoringCase(
+					$this->format_the_html( $absent ),
+					$actual
+				);
+			}
 
 			return;
 		}

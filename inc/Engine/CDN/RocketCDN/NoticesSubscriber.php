@@ -6,7 +6,6 @@ use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\Admin\Beacon\Beacon;
 use WP_Rocket\Engine\Common\Utils;
 use WP_Rocket\Engine\License\API\User;
-use WP_Rocket\Engine\License\API\UserClient;
 use WP_Rocket\Engine\Tracking\Tracking;
 use WP_Rocket\Event_Management\Subscriber_Interface;
 use WP_Rocket\Engine\Tracking\TrackingTrait;
@@ -32,13 +31,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * @var Beacon
 	 */
 	private $beacon;
-
-	/**
-	 * UserClient instance
-	 *
-	 * @var UserClient
-	 */
-	private $user_client;
 
 	/**
 	 * Tracking instance
@@ -73,7 +65,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 *
 	 * @param APIClient              $api_client              RocketCDN API Client instance.
 	 * @param Beacon                 $beacon                  Beacon instance.
-	 * @param UserClient             $user_client             UserClient instance.
 	 * @param Tracking               $tracking                Tracking instance.
 	 * @param string                 $template_path           Path to the templates.
 	 * @param Options_Data           $options                 WP Rocket options instance.
@@ -83,7 +74,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	public function __construct(
 		APIClient $api_client,
 		Beacon $beacon,
-		UserClient $user_client,
 		Tracking $tracking,
 		$template_path,
 		Options_Data $options,
@@ -94,7 +84,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 
 		$this->api_client              = $api_client;
 		$this->beacon                  = $beacon;
-		$this->user_client             = $user_client;
 		$this->tracking                = $tracking;
 		$this->options                 = $options;
 		$this->subscription_controller = $subscription_controller;
@@ -123,7 +112,99 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 			],
 			'wp_ajax_rocket_ignore'                   => [ [ 'track_rocketcdn_notice_dismissed', 5 ] ],
 			'rocket_display_major_release_notice'     => 'maybe_display_major_release_notice',
+			'rocket_dashboard_sidebar_addons'         => [ 'add_rocketcdn_addon_card', 20 ],
 		];
+	}
+
+	/**
+	 * Checks whether the RocketCDN upsell (CDN tab banner and Dashboard sidebar card) can be displayed.
+	 *
+	 * False when the filter says so, for white label accounts, resellers and non-live sites.
+	 * Whether RocketCDN Pro is already running is checked by each caller.
+	 *
+	 * @since 3.24
+	 *
+	 * @return bool
+	 */
+	public function can_display_rocketcdn_upsell(): bool {
+		/**
+		 * Filters the display of the RocketCDN cta banner.
+		 *
+		 * @param bool $display_cta_banner; true to display, false otherwise.
+		 */
+		if ( ! wpm_apply_filters_typed( 'boolean', 'rocket_display_rocketcdn_cta', true ) ) {
+			return false;
+		}
+
+		if ( $this->is_white_label_account() ) {
+			return false;
+		}
+
+		if ( $this->user->is_reseller_account() ) {
+			return false;
+		}
+
+		return (bool) rocket_is_live_site();
+	}
+
+	/**
+	 * Appends the RocketCDN card to the add-on cards of the Dashboard sidebar.
+	 *
+	 * Displayed whenever RocketCDN Pro (paid) is not running: no CDN, RocketCDN Free, another CDN,
+	 * or a paid plan that is not running anymore.
+	 *
+	 * @since 3.24
+	 *
+	 * @param array $cards Add-on cards data.
+	 *
+	 * @return array
+	 */
+	public function add_rocketcdn_addon_card( $cards ): array {
+		$cards = (array) $cards;
+
+		if ( ! $this->can_display_rocketcdn_upsell() ) {
+			return $cards;
+		}
+
+		$this->api_client->get_subscription_data();
+
+		if ( $this->subscription_controller->has_active_subscription() && $this->subscription_controller->is_paid() ) {
+			return $cards;
+		}
+
+		$express_url = $this->subscription_controller->get_express_checkout_url();
+
+		// Without an express checkout URL (PayPal), the shared RocketCDN modal opens instead.
+		$button_attributes = empty( $express_url ) ? [ 'data-micromodal-trigger' => 'wpr-rocketcdn-modal' ] : [];
+
+		$cards[] = [
+			'id'                => 'rocketcdn',
+			'title'             => __( 'Deliver your content faster', 'rocket' ),
+			'image'             => [
+				'src'    => rocket_get_constant( 'WP_ROCKET_ASSETS_IMG_URL' ) . 'wpr-rocketcdn-illustration.svg',
+				// Decorative: the title is right next to it.
+				'alt'    => '',
+				'width'  => 266,
+				'height' => 137,
+			],
+			'lead'              => __( 'Speed up your content from 100+ locations worldwide,', 'rocket' ),
+			'text'              => __( 'with unlimited bandwidth.', 'rocket' ),
+			'list'              => [
+				// Translators: %1$s = <strong>, %2$s = </strong>.
+				sprintf( esc_html__( 'Faster content delivery across %1$syour entire website%2$s', 'rocket' ), '<strong>', '</strong>' ),
+				// Translators: %1$s = <strong>, %2$s = </strong>.
+				sprintf( esc_html__( '%1$sNo traffic limits%2$s, no hidden costs', 'rocket' ), '<strong>', '</strong>' ),
+				// Translators: %1$s = <strong>, %2$s = </strong>.
+				sprintf( esc_html__( '%1$s100+ edge locations%2$s for wider global coverage', 'rocket' ), '<strong>', '</strong>' ),
+			],
+			'button_label'      => __( 'Upgrade Now', 'rocket' ),
+			'button_url'        => $express_url,
+			'button_class'      => 'wpr-rocketcdn-open',
+			'button_attributes' => $button_attributes,
+			'is_external'       => false,
+		];
+
+		return $cards;
 	}
 
 	/**
@@ -136,28 +217,11 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * @return void
 	 */
 	public function display_rocketcdn_cta( array $cta_data ) {
-		/**
-		 * Filters the display of the RocketCDN cta banner.
-		 *
-		 * @param bool $display_cta_banner; true to display, false otherwise.
-		 */
-		if ( ! apply_filters( 'rocket_display_rocketcdn_cta', true ) ) {
+		if ( ! $this->can_display_rocketcdn_upsell() ) {
 			return;
 		}
 
-		if ( $this->is_white_label_account() ) {
-			return;
-		}
-
-		if ( $this->user->is_reseller_account() ) {
-			return;
-		}
-
-		if ( ! rocket_is_live_site() ) {
-			return;
-		}
-
-		$subscription_data = $this->api_client->get_subscription_data();
+		$this->api_client->get_subscription_data();
 
 		if ( $this->subscription_controller->has_active_subscription() && $this->subscription_controller->is_paid() ) {
 			return;
@@ -168,20 +232,14 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 		$regular_price_monthly = '';
 		$regular_price_annual  = '';
 		$nopromo_variant       = '--no-promo';
-		$cta_small_class       = 'wpr-isHidden';
 		$cta_big_class         = '';
 
 		if ( get_user_meta( get_current_user_id(), 'rocket_rocketcdn_cta_hidden', true ) ) {
-			$cta_small_class = '';
-			$cta_big_class   = 'wpr-isHidden';
+			$cta_big_class = 'wpr-isHidden';
 		}
 
-		$small_cta_data = [
-			'container_class' => $cta_small_class,
-		];
-
 		// Get button URL for one-click checkout.
-		$button_url = $this->get_express_checkout_url();
+		$button_url = $this->subscription_controller->get_express_checkout_url();
 
 		if ( is_wp_error( $pricing ) ) {
 			$beacon    = $this->beacon->get_suggest( 'rocketcdn_error' );
@@ -419,7 +477,7 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 			return;
 		}
 
-		$express_checkout_url = $this->get_express_checkout_url();
+		$express_checkout_url = $this->subscription_controller->get_express_checkout_url();
 
 		if ( empty( $express_checkout_url ) ) {
 			return;
@@ -471,34 +529,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	}
 
 	/**
-	 * Gets the express checkout URL for RocketCDN.
-	 *
-	 * @return string Express checkout URL or empty string if not available.
-	 */
-	private function get_express_checkout_url(): string {
-		$user_data = $this->user_client->get_user_data();
-
-		if ( false === $user_data || ! isset( $user_data->rocketcdn->button->url ) || empty( $user_data->rocketcdn->button->url ) ) {
-			return '';
-		}
-
-		return add_query_arg(
-			[
-				'dashboard_url' => rawurlencode(
-					add_query_arg(
-						[
-							'page'               => WP_ROCKET_PLUGIN_SLUG,
-							'rocketcdn_checkout' => 'true',
-						],
-						admin_url( 'options-general.php' )
-					)
-				),
-			],
-			esc_url_raw( $user_data->rocketcdn->button->url )
-		);
-	}
-
-	/**
 	 * Display RocketCDN notice on admin dashboard if flag is set and notice hasn't been dismissed.
 	 * Kept for backward compatibility — no longer hooked via get_subscribed_events().
 	 * Post-activation notice display is now handled by NoticeSubscriber.
@@ -508,14 +538,7 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * @return void
 	 */
 	public function maybe_display_rocketcdn_notice() {
-		/**
-		 * Filters showing rocketcdn admin notices
-		 *
-		 * @since 3.22
-		 *
-		 * @param bool $show_rocketcdn_notices Show rocketcdn notices, by default it's shown.
-		 */
-		if ( wpm_apply_filters_typed( 'boolean', 'rocket_hide_rocketcdn_notices', false ) ) {
+		if ( $this->should_hide_notices() ) {
 			return;
 		}
 
@@ -650,6 +673,10 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * @return void
 	 */
 	public function maybe_display_major_release_notice( string $major_version ): void {
+		if ( $this->should_hide_notices() ) {
+			return;
+		}
+
 		$rocket_cdn_token = get_option( 'rocketcdn_user_token', '' );
 
 		if ( ! empty( $rocket_cdn_token ) ) {
@@ -707,5 +734,21 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 */
 	private function get_major_release_notice_key( string $major_version ): string {
 		return 'rocket_major_release_notice_' . str_replace( '.', '_', $major_version );
+	}
+
+	/**
+	 * Checks whether RocketCDN admin notices should be hidden.
+	 *
+	 * @return bool
+	 */
+	private function should_hide_notices(): bool {
+		/**
+		 * Filters showing rocketcdn admin notices
+		 *
+		 * @since 3.22
+		 *
+		 * @param bool $show_rocketcdn_notices Show rocketcdn notices, by default it's shown.
+		 */
+		return wpm_apply_filters_typed( 'boolean', 'rocket_hide_rocketcdn_notices', false );
 	}
 }
