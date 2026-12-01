@@ -28,25 +28,30 @@ class TestFilterAllowedIssuerHosts extends TestCase {
 		$this->assertSame( $expected, $subscriber->filter_allowed_issuer_hosts( $hosts, $product ) );
 	}
 
+	/**
+	 * Data provider: incoming hosts, product, issuer constant value and the expected hosts.
+	 *
+	 * @return array
+	 */
 	public function providerData(): array {
 		return [
-			'otherProductIsUntouched'   => [ [ 'other.com' ], 'other', 'https://staging.wp-rocket.me/x', [ 'other.com' ] ],
-			'emptyProductIsUntouched'   => [ [ 'other.com' ], '', false, [ 'other.com' ] ],
-			'otherProductNonArray'      => [ 'foo', 'other', false, 'foo' ],
-			'default'                   => [ [], 'wprocket', false, [ 'wp-rocket.me' ] ],
-			'incomingHostsReplaced'     => [ [ 'other.com' ], 'wprocket', false, [ 'wp-rocket.me' ] ],
-			'nonArrayHosts'             => [ 'foo', 'wprocket', false, [ 'wp-rocket.me' ] ],
-			'stagingConstant'           => [ [], 'wprocket', 'https://staging.wp-rocket.me/wp-json/grnd/v1/token', [ 'wp-rocket.me', 'staging.wp-rocket.me' ] ],
-			'constantSameAsDefault'     => [ [], 'wprocket', 'https://wp-rocket.me/wp-json/grnd/v1/token', [ 'wp-rocket.me' ] ],
-			'uppercaseHost'             => [ [], 'wprocket', 'https://STAGING.WP-Rocket.me/token', [ 'wp-rocket.me', 'staging.wp-rocket.me' ] ],
-			'untrimmedConstant'         => [ [], 'wprocket', "  https://staging.wp-rocket.me/token \n", [ 'wp-rocket.me', 'staging.wp-rocket.me' ] ],
-			'userinfoUrl'               => [ [], 'wprocket', 'https://wp-rocket.me@evil.com/', [ 'wp-rocket.me', 'evil.com' ] ],
-			'arrayConstant'             => [ [], 'wprocket', [ 'https://evil.com' ], [ 'wp-rocket.me' ] ],
-			'intConstant'               => [ [], 'wprocket', 123, [ 'wp-rocket.me' ] ],
-			'emptyConstant'             => [ [], 'wprocket', '', [ 'wp-rocket.me' ] ],
-			'whitespaceConstant'        => [ [], 'wprocket', '   ', [ 'wp-rocket.me' ] ],
-			'unparseableConstant'       => [ [], 'wprocket', 'http:///', [ 'wp-rocket.me' ] ],
-			'hostlessConstant'          => [ [], 'wprocket', 'not a url', [ 'wp-rocket.me' ] ],
+			'otherProductIsUntouched' => [ [ 'other.com' ], 'other', 'https://staging.wp-rocket.me/x', [ 'other.com' ] ],
+			'emptyProductIsUntouched' => [ [ 'other.com' ], '', false, [ 'other.com' ] ],
+			'otherProductNonArray'    => [ 'foo', 'other', false, 'foo' ],
+			'default'                 => [ [], 'wprocket', false, [ 'wp-rocket.me' ] ],
+			'incomingHostsReplaced'   => [ [ 'other.com' ], 'wprocket', false, [ 'wp-rocket.me' ] ],
+			'nonArrayHosts'           => [ 'foo', 'wprocket', false, [ 'wp-rocket.me' ] ],
+			'stagingConstant'         => [ [], 'wprocket', 'https://staging.wp-rocket.me/wp-json/grnd/v1/token', [ 'wp-rocket.me', 'staging.wp-rocket.me' ] ],
+			'constantSameAsDefault'   => [ [], 'wprocket', 'https://wp-rocket.me/wp-json/grnd/v1/token', [ 'wp-rocket.me' ] ],
+			'uppercaseHost'           => [ [], 'wprocket', 'https://STAGING.WP-Rocket.me/token', [ 'wp-rocket.me', 'staging.wp-rocket.me' ] ],
+			'untrimmedConstant'       => [ [], 'wprocket', "  https://staging.wp-rocket.me/token \n", [ 'wp-rocket.me', 'staging.wp-rocket.me' ] ],
+			'userinfoUrl'             => [ [], 'wprocket', 'https://wp-rocket.me@evil.com/', [ 'wp-rocket.me', 'evil.com' ] ],
+			'arrayConstant'           => [ [], 'wprocket', [ 'https://evil.com' ], [ 'wp-rocket.me' ] ],
+			'intConstant'             => [ [], 'wprocket', 123, [ 'wp-rocket.me' ] ],
+			'emptyConstant'           => [ [], 'wprocket', '', [ 'wp-rocket.me' ] ],
+			'whitespaceConstant'      => [ [], 'wprocket', '   ', [ 'wp-rocket.me' ] ],
+			'unparseableConstant'     => [ [], 'wprocket', 'http:///', [ 'wp-rocket.me' ] ],
+			'hostlessConstant'        => [ [], 'wprocket', 'not a url', [ 'wp-rocket.me' ] ],
 		];
 	}
 }
