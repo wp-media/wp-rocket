@@ -382,7 +382,7 @@ class Render extends Abstract_Render {
 		 * Each callback appends the data of its action, without any HTML: the action is rendered by WP Rocket.
 		 * An action without a title, or enabled with an invalid button URL, is not rendered.
 		 *
-		 * @since 3.24
+		 * @since 3.24.4
 		 *
 		 * @param array $actions {
 		 *     Quick actions data, one array per action.
@@ -474,7 +474,7 @@ class Render extends Abstract_Render {
 	/**
 	 * Normalizes the data of a quick action of the Dashboard sidebar.
 	 *
-	 * @since 3.24
+	 * @since 3.24.4
 	 *
 	 * @param mixed $action Quick action data.
 	 *

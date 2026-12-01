@@ -2,7 +2,7 @@
 /**
  * Dashboard sidebar quick action template.
  *
- * @since 3.24
+ * @since 3.24.4
  *
  * @param array $data {
  *     Quick action data.

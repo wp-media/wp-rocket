@@ -80,7 +80,7 @@ class AdminBar extends Abstract_Render {
 	 *
 	 * The action is disabled, not hidden, when Remove Unused CSS is off or on a local environment.
 	 *
-	 * @since 3.24
+	 * @since 3.24.4
 	 *
 	 * @param array $actions Quick actions data.
 	 *

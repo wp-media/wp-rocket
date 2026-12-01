@@ -148,7 +148,7 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 	/**
 	 * Appends the "Cache files" action to the quick actions of the Dashboard sidebar.
 	 *
-	 * @since 3.24
+	 * @since 3.24.4
 	 *
 	 * @param array $actions Quick actions data.
 	 *

@@ -2,7 +2,7 @@
 /**
  * Dashboard sidebar section template: one white card of the sidebar column.
  *
- * @since 3.24
+ * @since 3.24.4
  *
  * @param array $data {
  *     Section data.
