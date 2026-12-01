@@ -6402,7 +6402,7 @@ msgstr "Resimler yükleme sürenizin %50’ini oluşturabilir."
 #: views/settings/partials/need-help.php:26
 #, php-format
 msgid "I need help with '%1$s' > '%2$s'"
-msgstr "'%1$s' > '%2$s' konusunda yardıma ihtiyacım var"
+msgstr "'%1$s' > '%2$s' ile ilgili yardıma ihtiyacım var"
 
 #: views/settings/partials/need-help.php:44
 msgid "Need Help?"
