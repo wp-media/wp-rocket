@@ -28,6 +28,22 @@ class Credentials {
 	const CONSENT_META = 'rocket_auto_config_consent';
 
 	/**
+	 * Application Password manager, created on first use.
+	 *
+	 * @var AppPasswordManager|null
+	 */
+	private $manager;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param AppPasswordManager|null $manager Manager, for tests. Created on first use when omitted.
+	 */
+	public function __construct( ?AppPasswordManager $manager = null ) {
+		$this->manager = $manager;
+	}
+
+	/**
 	 * Creates a fresh Application Password for a user. The previous one of the same user and product is revoked by the library.
 	 *
 	 * @param int    $user_id User ID.
@@ -40,7 +56,9 @@ class Credentials {
 			$label = __( 'WP Rocket auto-config test', 'rocket' );
 		}
 
-		return ( new AppPasswordManager() )->provision( $user_id, self::PRODUCT, $label );
+		$this->manager = $this->manager ?? new AppPasswordManager();
+
+		return $this->manager->provision( $user_id, self::PRODUCT, $label );
 	}
 
 	/**

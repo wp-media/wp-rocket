@@ -44,7 +44,8 @@ class Config {
 			return '';
 		}
 
-		return $url;
+		// Keep only scheme, host, port and path: a query string or fragment would break the paths appended to it.
+		return 'https://' . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) . rtrim( $parts['path'] ?? '', '/' );
 	}
 
 	/**

@@ -209,7 +209,8 @@ class Client {
 
 		return $this->call(
 			$method,
-			rtrim( $service_url, '/' ) . '/jobs/' . rawurlencode( $job_id ) . $suffix,
+			// The configured address, not the saved one: only its scheme, host and port were compared.
+			rtrim( $this->config->get_url(), '/' ) . '/jobs/' . rawurlencode( $job_id ) . $suffix,
 			$action,
 			[ $this->license_key() ],
 			$args
@@ -274,9 +275,9 @@ class Client {
 		if ( is_wp_error( $response ) ) {
 			$error = (string) $response->get_error_message();
 
-			// A timeout (cURL 28), an empty reply (52) or a failed read (56) all happen after the request may have been
+			// A timeout (cURL 28), a failed send (55), a failed read (56), an empty reply (52) or a partial answer (18) all happen after the request may have been
 			// received: the service may have acted, so the outcome is unknown and must not be treated as a refusal.
-			if ( 1 === preg_match( '/timed out|cURL error (28|52|56)\b/i', $error ) ) {
+			if ( 1 === preg_match( '/timed out|cURL error (18|28|52|55|56)\b/i', $error ) ) {
 				return new ClientResult(
 					ClientResult::TIMEOUT,
 					[ 'message' => __( 'The service did not answer in time or the connection dropped. The outcome is unknown.', 'rocket' ) ]
@@ -489,16 +490,16 @@ class Client {
 		$result = isset( $decoded['result'] ) && is_array( $decoded['result'] ) ? $decoded['result'] : null;
 
 		return [
-			'state'            => substr( $decoded['state'], 0, 50 ),
-			'step'             => substr( $step, 0, 50 ),
-			'error'            => substr( $error, 0, 100 ),
+			'state'            => JobStore::cut( $decoded['state'], 50 ),
+			'step'             => JobStore::cut( $step, 50 ),
+			'error'            => JobStore::cut( $error, 100 ),
 			'cancel_requested' => ! empty( $decoded['cancelRequested'] ),
 			'summary'          => null === $result ? null : [
-				'outcome'          => isset( $result['outcome'] ) && is_scalar( $result['outcome'] ) ? substr( (string) $result['outcome'], 0, 50 ) : '',
+				'outcome'          => isset( $result['outcome'] ) && is_scalar( $result['outcome'] ) ? JobStore::cut( (string) $result['outcome'], 50 ) : '',
 				'restore_verified' => ! empty( $result['restore']['verified'] ),
 				'enabled'          => isset( $result['enabled'] ) && is_array( $result['enabled'] ) ? count( $result['enabled'] ) : 0,
 				'disabled'         => isset( $result['disabled'] ) && is_array( $result['disabled'] ) ? count( $result['disabled'] ) : 0,
-				'failure_reason'   => isset( $result['failure']['reason'] ) && is_scalar( $result['failure']['reason'] ) ? substr( $this->clean( (string) $result['failure']['reason'], [ $this->license_key() ] ), 0, 100 ) : '',
+				'failure_reason'   => isset( $result['failure']['reason'] ) && is_scalar( $result['failure']['reason'] ) ? JobStore::cut( $this->clean( (string) $result['failure']['reason'], [ $this->license_key() ] ), 100 ) : '',
 			],
 		];
 	}
@@ -519,7 +520,7 @@ class Client {
 
 		foreach ( array_slice( $decoded['options'], 0, 100 ) as $name ) {
 			if ( is_string( $name ) ) {
-				$names[] = substr( $name, 0, 100 );
+				$names[] = JobStore::cut( $name, 100 );
 			}
 		}
 
@@ -572,7 +573,7 @@ class Client {
 			}
 		}
 
-		return substr( $text, 0, 300 );
+		return JobStore::cut( $text, 300 );
 	}
 
 	/**

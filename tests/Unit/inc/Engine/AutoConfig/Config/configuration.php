@@ -33,6 +33,9 @@ class TestConfiguration extends TestCase {
 			'credentials in url'  => [ 'https://user:pass@service.example.com', '', true ],
 			'valid https'         => [ 'https://service.example.com', 'https://service.example.com', false ],
 			'valid with a port'   => [ 'https://service.example.com:8443', 'https://service.example.com:8443', false ],
+			'trailing slash'      => [ 'https://service.example.com/', 'https://service.example.com', false ],
+			'with a path'         => [ 'https://service.example.com/api/', 'https://service.example.com/api', false ],
+			'query and fragment'  => [ 'https://service.example.com:8443/api?x=1#top', 'https://service.example.com:8443/api', false ],
 		];
 	}
 

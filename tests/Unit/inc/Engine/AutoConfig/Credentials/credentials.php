@@ -35,6 +35,13 @@ class TestCredentials extends TestCase {
 		$this->assertSame( 'secret-value', $this->credentials->mint( 7, 'My label' ) );
 	}
 
+	public function testMintShouldUseTheInjectedManager() {
+		$manager = Mockery::mock( \WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager::class );
+		$manager->shouldReceive( 'provision' )->once()->with( 7, 'wpr-ai-auto-config', 'Label' )->andReturn( 'injected-secret' );
+
+		$this->assertSame( 'injected-secret', ( new Credentials( $manager ) )->mint( 7, 'Label' ) );
+	}
+
 	/**
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled

@@ -409,7 +409,37 @@ class TestClient extends TestCase {
 		$this->answer( 200, $this->status_body() );
 
 		$this->assertTrue( $this->client->status( 'https://SERVICE.example.com/prefix/', self::JOB_ID )->is_ok() );
-		$this->assertSame( 'https://SERVICE.example.com/prefix/jobs/' . self::JOB_ID, $this->calls[0]['url'] );
+		// The request goes to the configured address, never to the path saved with the job.
+		$this->assertSame( 'https://service.example.com/jobs/' . self::JOB_ID, $this->calls[0]['url'] );
+	}
+
+	public function testShouldBuildTheUrlFromTheConfiguredAddressWithItsPath() {
+		$this->constants['WP_ROCKET_AUTOCONFIG_URL'] = 'https://service.example.com/api/?x=1#frag';
+		$this->answer( 200, $this->status_body() );
+
+		$this->assertTrue( $this->client->status( 'https://service.example.com/other', self::JOB_ID )->is_ok() );
+		$this->assertSame( 'https://service.example.com/api/jobs/' . self::JOB_ID, $this->calls[0]['url'] );
+	}
+
+	public function testShouldNotSplitAMultibyteCharacterWhenCuttingStoredText() {
+		$body          = $this->status_body();
+		$body['error'] = str_repeat( 'é', 80 );
+		$this->answer( 200, $body );
+
+		$error = $this->client->status( self::SERVICE, self::JOB_ID )->data()['error'];
+
+		$this->assertNotFalse( json_encode( $error ) );
+		$this->assertLessThanOrEqual( 100, strlen( $error ) );
+	}
+
+	public function testALostSendOrAPartialAnswerShouldBeAnUnknownOutcome() {
+		foreach ( [ 'cURL error 55: Send failure', 'cURL error 18: transfer closed with outstanding read data remaining' ] as $message ) {
+			$error = Mockery::mock( 'WP_Error' );
+			$error->shouldReceive( 'get_error_message' )->andReturn( $message );
+			$this->response = $error;
+
+			$this->assertSame( ClientResult::TIMEOUT, $this->client->start( 'admin', self::PASSWORD )->kind() );
+		}
 	}
 
 	public function testShouldRefuseWithAnEmptyLicenseEmailAndAnEmptyJobId() {

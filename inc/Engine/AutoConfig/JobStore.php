@@ -79,6 +79,18 @@ class JobStore {
 	private $lock_value = null;
 
 	/**
+	 * Cuts a text to at most $length bytes without splitting a multibyte character, so it still encodes to JSON.
+	 *
+	 * @param string $text   Text.
+	 * @param int    $length Maximum length in bytes.
+	 *
+	 * @return string
+	 */
+	public static function cut( string $text, int $length ): string {
+		return function_exists( 'mb_strcut' ) ? mb_strcut( $text, 0, $length, 'UTF-8' ) : substr( $text, 0, $length );
+	}
+
+	/**
 	 * Checks if a job id has the service's pattern.
 	 *
 	 * @param mixed $job_id Job id.
@@ -568,11 +580,11 @@ class JobStore {
 
 		if ( isset( $job['summary'] ) && is_array( $job['summary'] ) ) {
 			$summary = [
-				'outcome'          => substr( (string) ( $job['summary']['outcome'] ?? '' ), 0, 50 ),
+				'outcome'          => self::cut( (string) ( $job['summary']['outcome'] ?? '' ), 50 ),
 				'restore_verified' => ! empty( $job['summary']['restore_verified'] ),
 				'enabled'          => (int) ( $job['summary']['enabled'] ?? 0 ),
 				'disabled'         => (int) ( $job['summary']['disabled'] ?? 0 ),
-				'failure_reason'   => substr( (string) ( $job['summary']['failure_reason'] ?? '' ), 0, 100 ),
+				'failure_reason'   => self::cut( (string) ( $job['summary']['failure_reason'] ?? '' ), 100 ),
 			];
 		}
 
@@ -585,11 +597,11 @@ class JobStore {
 		return [
 			'id'          => (string) ( $job['id'] ?? '' ),
 			'user_id'     => (int) ( $job['user_id'] ?? 0 ),
-			'service_url' => substr( (string) ( $job['service_url'] ?? '' ), 0, 300 ),
+			'service_url' => self::cut( (string) ( $job['service_url'] ?? '' ), 300 ),
 			'started'     => (int) ( $job['started'] ?? 0 ),
 			'state'       => $state,
-			'step'        => substr( (string) ( $job['step'] ?? '' ), 0, 50 ),
-			'error'       => substr( (string) ( $job['error'] ?? '' ), 0, 100 ),
+			'step'        => self::cut( (string) ( $job['step'] ?? '' ), 50 ),
+			'error'       => self::cut( (string) ( $job['error'] ?? '' ), 100 ),
 			'summary'     => $summary,
 		];
 	}
