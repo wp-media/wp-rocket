@@ -84,4 +84,18 @@ return [
 		'config'   => [ 'type' => 'rocketcdn_paid' ],
 		'expected' => [ 'contains' => array_merge( $contains, $as_link, [ $cdn_ctx ] ), 'not_contains' => [] ],
 	],
+	'fields_container_converts_more_info_in_description' => [
+		'config'   => [ 'type' => 'fields_container', 'description' => 'Intro. <a href="https://docs.example.org/a" data-wpr-more-info data-beacon-article="abc" target="_blank" rel="noopener noreferrer">More info</a>' ],
+		'expected' => [
+			'contains'     => [ 'Intro. <a href="https://docs.example.org/a" target="_blank" rel="noopener noreferrer" data-wap-prompt="I need help with &#039;Page title&#039; &gt; &#039;Section title&#039;" data-wpr_track_button="Documentation Link" data-wpr_track_context="General">More info</a>' ],
+			'not_contains' => [ 'data-wpr-more-info', 'data-beacon-article' ],
+		],
+	],
+	'fields_container_converts_more_info_in_helper_array' => [
+		'config'   => [ 'type' => 'fields_container', 'helper' => [ 'Plain.', 'Helper. <a href="https://docs.example.org/a" data-wpr-more-info data-beacon-article="abc" target="_blank" rel="noopener noreferrer">More info</a>' ] ],
+		'expected' => [
+			'contains'     => [ 'Helper. <a href="https://docs.example.org/a" target="_blank" rel="noopener noreferrer" data-wap-prompt="I need help with &#039;Page title&#039; &gt; &#039;Section title&#039;" data-wpr_track_button="Documentation Link" data-wpr_track_context="General">More info</a>' ],
+			'not_contains' => [ 'data-wpr-more-info', 'data-beacon-article' ],
+		],
+	],
 ];

@@ -583,12 +583,60 @@ class Render extends Abstract_Render {
 
 			$args = wp_parse_args( $args, $default );
 
+			$args['description'] = $this->convert_more_info_links( $args['description'], $args['page_title'], $args['title'] );
+			$args['helper']      = $this->convert_more_info_links( $args['helper'], $args['page_title'], $args['title'] );
+
 			if ( ! empty( $args['class'] ) ) {
 				$args['class'] = implode( ' ', array_map( 'sanitize_html_class', $args['class'] ) );
 			}
 
 			call_user_func_array( [ $this, $args['type'] ], [ $args ] );
 		}
+	}
+
+	/**
+	 * Makes the "More info" links of a description open the support chat when it is available.
+	 *
+	 * Links are picked by the `data-wpr-more-info` marker, not by their text, which is translated.
+	 * The marker is always removed from the output.
+	 *
+	 * @param mixed  $html       Description or helper. Arrays are converted entry by entry, other non-strings are returned as is.
+	 * @param string $page_title Settings tab title.
+	 * @param string $feature    Option label, or section title when the option has no label.
+	 *
+	 * @return mixed
+	 */
+	private function convert_more_info_links( $html, string $page_title, string $feature ) {
+		if ( is_array( $html ) ) {
+			return array_map(
+				function ( $entry ) use ( $page_title, $feature ) {
+					return $this->convert_more_info_links( $entry, $page_title, $feature );
+				},
+				$html
+			);
+		}
+
+		if ( ! is_string( $html ) || false === strpos( $html, 'data-wpr-more-info' ) ) {
+			return $html;
+		}
+
+		$attributes = $this->get_more_info_attributes( $this->get_assistant_prompt( $page_title, $feature ) );
+
+		return preg_replace_callback(
+			'/<a\b[^>]*\sdata-wpr-more-info(?=[\s=>])[^>]*>/',
+			function ( $matches ) use ( $attributes ) {
+				$tag = preg_replace( '/\sdata-wpr-more-info(?=[\s=>])/', '', $matches[0] );
+
+				if ( false === strpos( $tag, 'data-beacon-article' ) ) {
+					return $tag;
+				}
+
+				$tag = preg_replace( '/\sdata-beacon-article="[^"]*"/', '', $tag );
+
+				return substr( $tag, 0, -1 ) . $attributes . '>';
+			},
+			$html
+		);
 	}
 
 	/**
@@ -945,6 +993,8 @@ class Render extends Abstract_Render {
 				$args['id'] = $id;
 			}
 
+			$args = $this->convert_field_more_info_links( $args );
+
 			if ( ! empty( $args['input_attr'] ) ) {
 				$input_attr = '';
 
@@ -977,5 +1027,46 @@ class Render extends Abstract_Render {
 
 			call_user_func_array( [ $this, $args['type'] ], [ $args ] );
 		}
+	}
+
+	/**
+	 * Converts the "More info" links of a field: its description, its helper and its radio options.
+	 *
+	 * @param array $args Field arguments.
+	 *
+	 * @return array
+	 */
+	private function convert_field_more_info_links( array $args ): array {
+		$page_title = (string) ( $this->settings[ $args['page'] ]['title'] ?? '' );
+		$feature    = (string) $args['label'];
+
+		if ( '' === trim( wp_strip_all_tags( $feature ) ) ) {
+			$feature = (string) ( $this->settings[ $args['page'] ]['sections'][ $args['section'] ]['title'] ?? '' );
+		}
+
+		$args['description'] = $this->convert_more_info_links( $args['description'], $page_title, $feature );
+		$args['helper']      = $this->convert_more_info_links( $args['helper'], $page_title, $feature );
+
+		if ( empty( $args['options'] ) || ! is_array( $args['options'] ) ) {
+			return $args;
+		}
+
+		foreach ( $args['options'] as $value => $option ) {
+			if ( ! is_array( $option ) ) {
+				continue;
+			}
+
+			$option_label = (string) ( $option['label'] ?? $feature );
+
+			if ( isset( $option['description'] ) ) {
+				$args['options'][ $value ]['description'] = $this->convert_more_info_links( $option['description'], $page_title, $option_label );
+			}
+
+			if ( isset( $option['warning']['description'] ) ) {
+				$args['options'][ $value ]['warning']['description'] = $this->convert_more_info_links( $option['warning']['description'], $page_title, $option_label );
+			}
+		}
+
+		return $args;
 	}
 }
