@@ -90,6 +90,15 @@ $(document).ready(function(){
 		}
 	});
 
+	// Track "More info" links that carry a chat prompt. wap.js tracks them itself when it opens the chat.
+	$(document).on('click', 'a[data-wap-prompt]:not(.wpr-infoAction--help)', function() {
+		if (typeof window.wprTrackHelpButton === 'function') {
+			var $el = $(this);
+
+			window.wprTrackHelpButton($el.data('wpr_track_button') || 'Documentation Link', $el.data('wpr_track_context') || 'General');
+		}
+	});
+
 	// Track "How to measure loading time" link
 	$(document).on('click', 'a[href*="how-to-test-wordpress-site-performance"]', function() {
 		if (typeof window.wprTrackHelpButton === 'function') {
