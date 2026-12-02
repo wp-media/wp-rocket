@@ -35,6 +35,7 @@ class Subscriber implements Subscriber_Interface {
 				[ 'clean_fonts_css' ],
 				[ 'clean_fonts' ],
 			],
+			'wp_rocket_upgrade'                => [ 'clean_on_update', 10, 2 ],
 			'update_option_wp_rocket_settings' => [
 				[ 'clean_on_option_change', 10, 2 ],
 				[ 'clean_on_cdn_change', 11, 2 ],
@@ -58,6 +59,18 @@ class Subscriber implements Subscriber_Interface {
 	 */
 	public function clean_fonts() {
 		$this->clean->clean_fonts();
+	}
+
+	/**
+	 * Clean the whole locally stored fonts cache of the current site when updating from a version before 3.24.4
+	 *
+	 * @param string $new_version New plugin version.
+	 * @param string $old_version Previous plugin version.
+	 *
+	 * @return void
+	 */
+	public function clean_on_update( $new_version, $old_version ) {
+		$this->clean->clean_on_update( $new_version, $old_version );
 	}
 
 	/**
