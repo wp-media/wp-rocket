@@ -197,14 +197,22 @@ class Client {
 			return $this->refused( __( 'The WP Rocket license email is empty, so the service cannot tell whose job this is.', 'rocket' ) );
 		}
 
+		$args = [
+			'headers' => [ 'x-license-email' => $email ],
+		];
+
+		if ( 'POST' === $method ) {
+			// WordPress sends a POST without a body as a form: the service only reads JSON and answers 415 to anything else.
+			$args['body']                    = '{}';
+			$args['headers']['Content-Type'] = 'application/json';
+		}
+
 		return $this->call(
 			$method,
 			rtrim( $service_url, '/' ) . '/jobs/' . rawurlencode( $job_id ) . $suffix,
 			$action,
 			[ $this->license_key() ],
-			[
-				'headers' => [ 'x-license-email' => $email ],
-			]
+			$args
 		);
 	}
 

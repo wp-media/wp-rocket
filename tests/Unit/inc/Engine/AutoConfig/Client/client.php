@@ -405,6 +405,9 @@ class TestClient extends TestCase {
 		$this->assertSame( 'POST', $this->calls[0]['method'] );
 		$this->assertSame( 'https://service.example.com/jobs/' . self::JOB_ID . '/cancel', $this->calls[0]['url'] );
 		$this->assertSame( 'owner@example.com', $this->calls[0]['args']['headers']['x-license-email'] );
+		// The service only reads JSON: a bodyless POST would reach it as a form and be refused with a 415.
+		$this->assertSame( 'application/json', $this->calls[0]['args']['headers']['Content-Type'] );
+		$this->assertSame( '{}', $this->calls[0]['args']['body'] );
 
 		$this->answer( 409, [ 'error' => 'job_finished' ] );
 		$this->assertSame( ClientResult::FINISHED, $this->client->cancel( self::SERVICE, self::JOB_ID )->kind() );

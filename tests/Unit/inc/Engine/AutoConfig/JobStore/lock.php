@@ -9,6 +9,26 @@ use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Tests\Unit\TestCase;
 
 /**
+ * Stand-in for wpdb that does not define a global wpdb class for the other tests.
+ */
+class WpdbDouble {
+	/**
+	 * Options table name.
+	 *
+	 * @var string
+	 */
+	public $options = 'wp_options';
+
+	public function prepare( $query, ...$args ) {}
+
+	public function query( $query ) {}
+
+	public function get_var( $query ) {}
+
+	public function delete( $table, $where ) {}
+}
+
+/**
  * Test class covering \WP_Rocket\Engine\AutoConfig\JobStore::lock
  * Test class covering \WP_Rocket\Engine\AutoConfig\JobStore::unlock
  *
@@ -24,7 +44,7 @@ class TestLock extends TestCase {
 			define( 'HOUR_IN_SECONDS', 3600 );
 		}
 
-		$this->wpdb    = Mockery::mock();
+		$this->wpdb    = Mockery::mock( WpdbDouble::class );
 		$this->wpdb->options = 'wp_options';
 		$this->wpdb->shouldReceive( 'prepare' )->andReturnUsing(
 			function ( $query, ...$args ) {
