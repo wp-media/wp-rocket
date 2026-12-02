@@ -45,6 +45,7 @@ class TestFilterAllowedIssuerHosts extends TestCase {
 			'constantSameAsDefault'   => [ [], 'wprocket', 'https://wp-rocket.me/wp-json/grnd/v1/token', [ 'wp-rocket.me' ] ],
 			'uppercaseHost'           => [ [], 'wprocket', 'https://STAGING.WP-Rocket.me/token', [ 'wp-rocket.me', 'staging.wp-rocket.me' ] ],
 			'untrimmedConstant'       => [ [], 'wprocket', "  https://staging.wp-rocket.me/token \n", [ 'wp-rocket.me', 'staging.wp-rocket.me' ] ],
+			// The constant is trusted wp-config input: the real host of this URL is evil.com, so it is allowed on purpose.
 			'userinfoUrl'             => [ [], 'wprocket', 'https://wp-rocket.me@evil.com/', [ 'wp-rocket.me', 'evil.com' ] ],
 			'arrayConstant'           => [ [], 'wprocket', [ 'https://evil.com' ], [ 'wp-rocket.me' ] ],
 			'intConstant'             => [ [], 'wprocket', 123, [ 'wp-rocket.me' ] ],
