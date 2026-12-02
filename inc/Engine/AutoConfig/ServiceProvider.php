@@ -15,6 +15,7 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_config',
 		'auto_config_credentials',
 		'auto_config_credentials_subscriber',
+		'auto_config_client',
 	];
 
 	/**
@@ -36,6 +37,13 @@ class ServiceProvider extends AbstractServiceProvider {
 	public function register(): void {
 		$this->getContainer()->addShared( 'auto_config_config', Config::class );
 		$this->getContainer()->addShared( 'auto_config_credentials', Credentials::class );
+		$this->getContainer()->addShared( 'auto_config_client', Client::class )
+			->addArguments(
+				[
+					'auto_config_config',
+					'options',
+				]
+			);
 		$this->getContainer()->addShared( 'auto_config_credentials_subscriber', CredentialsSubscriber::class )
 			->addArgument( 'auto_config_credentials' );
 	}
