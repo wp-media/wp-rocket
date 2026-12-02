@@ -72,6 +72,13 @@ class JobStore {
 	const SERVICE_ACTIVE_STATES = [ 'queued', 'running' ];
 
 	/**
+	 * Value of the lock this instance took, null when it holds none.
+	 *
+	 * @var string|null
+	 */
+	private $lock_value = null;
+
+	/**
 	 * Checks if a job id has the service's pattern.
 	 *
 	 * @param mixed $job_id Job id.
@@ -90,6 +97,8 @@ class JobStore {
 	 * @return bool
 	 */
 	public function lock( ?int $now = null ): bool {
+		$this->lock_value = null;
+
 		global $wpdb;
 
 		$now = $now ?? time();
@@ -104,6 +113,7 @@ class JobStore {
 		);
 
 		if ( $inserted ) {
+			$this->lock_value = (string) $now;
 			$this->forget_cache( self::LOCK );
 
 			return true;
@@ -130,11 +140,18 @@ class JobStore {
 
 		$this->forget_cache( self::LOCK );
 
-		return 1 === (int) $taken;
+		if ( 1 === (int) $taken ) {
+			$this->lock_value = (string) $now;
+
+			return true;
+		}
+
+		return false;
 	}
 
 	/**
-	 * Releases the lock.
+	 * Releases the lock this instance holds. If the lock was taken over meanwhile (it had expired), the new
+	 * holder's lock stays. Without a lock taken by this instance, the lock is removed whatever its value.
 	 *
 	 * @return void
 	 */
@@ -142,7 +159,17 @@ class JobStore {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->delete( $wpdb->options, [ 'option_name' => self::LOCK ] );
+		$wpdb->delete(
+			$wpdb->options,
+			null === $this->lock_value
+				? [ 'option_name' => self::LOCK ]
+				: [
+					'option_name'  => self::LOCK,
+					'option_value' => $this->lock_value,
+				]
+		);
+
+		$this->lock_value = null;
 
 		$this->forget_cache( self::LOCK );
 	}

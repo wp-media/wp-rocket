@@ -233,6 +233,38 @@ class TestClient extends TestCase {
 		$this->assertSame( ClientResult::TIMEOUT, $this->client->start( 'admin', self::PASSWORD )->kind() );
 	}
 
+	/**
+	 * @dataProvider providerDroppedConnection
+	 */
+	public function testADroppedConnectionAfterSendingShouldBeAnUnknownOutcome( $message ) {
+		$error = Mockery::mock( 'WP_Error' );
+		$error->shouldReceive( 'get_error_message' )->andReturn( $message );
+		$this->response = $error;
+
+		$this->assertSame( ClientResult::TIMEOUT, $this->client->start( 'admin', self::PASSWORD )->kind() );
+	}
+
+	public function providerDroppedConnection() {
+		return [
+			'empty reply' => [ 'cURL error 52: Empty reply from server' ],
+			'recv failure' => [ 'cURL error 56: Recv failure: Connection reset by peer' ],
+		];
+	}
+
+	public function testErrorAndFailureReasonShouldBeCleanedBeforeBeingKept() {
+		$body                      = $this->status_body();
+		$body['error']             = '<b>boom</b> ' . self::KEY;
+		$body['result']['failure'] = [ 'reason' => '<script>x</script>bad ' . self::KEY ];
+		$this->answer( 200, $body );
+
+		$data = $this->client->status( self::SERVICE, self::JOB_ID )->data();
+
+		$this->assertStringNotContainsString( '<', $data['error'] );
+		$this->assertStringNotContainsString( self::KEY, $data['error'] );
+		$this->assertStringNotContainsString( '<', $data['summary']['failure_reason'] );
+		$this->assertStringNotContainsString( self::KEY, $data['summary']['failure_reason'] );
+	}
+
 	public function testOtherNetworkErrorsShouldNotBeATimeout() {
 		$error = Mockery::mock( 'WP_Error' );
 		$error->shouldReceive( 'get_error_message' )->andReturn( 'cURL error 6: Could not resolve host' );

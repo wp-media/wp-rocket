@@ -20,21 +20,21 @@ class Client {
 	const TIMEOUT = 30;
 
 	/**
-	 * Timeout of the job read for the log, in seconds. A first guess, to adjust on the first real run.
+	 * Timeout of the job read for the log, in seconds. Chosen without real data yet: revisit once real jobs have run.
 	 *
 	 * @var int
 	 */
 	const JOB_TIMEOUT = 10;
 
 	/**
-	 * Size limit of the job read for the log, in bytes. A first guess, to adjust on the first real run.
+	 * Size limit of the job read for the log, in bytes. Chosen without real data yet: revisit once real jobs have run.
 	 *
 	 * @var int
 	 */
 	const JOB_LIMIT = 2097152;
 
 	/**
-	 * Size limit of the status call, in bytes. A first guess, to adjust on the first real run.
+	 * Size limit of the status call, in bytes. Chosen without real data yet: revisit once real jobs have run.
 	 *
 	 * @var int
 	 */
@@ -274,10 +274,12 @@ class Client {
 		if ( is_wp_error( $response ) ) {
 			$error = (string) $response->get_error_message();
 
-			if ( false !== stripos( $error, 'timed out' ) || false !== stripos( $error, 'error 28' ) ) {
+			// A timeout (cURL 28), an empty reply (52) or a failed read (56) all happen after the request may have been
+			// received: the service may have acted, so the outcome is unknown and must not be treated as a refusal.
+			if ( 1 === preg_match( '/timed out|cURL error (28|52|56)\b/i', $error ) ) {
 				return new ClientResult(
 					ClientResult::TIMEOUT,
-					[ 'message' => __( 'The service did not answer in time. The outcome is unknown.', 'rocket' ) ]
+					[ 'message' => __( 'The service did not answer in time or the connection dropped. The outcome is unknown.', 'rocket' ) ]
 				);
 			}
 
@@ -483,7 +485,7 @@ class Client {
 	 */
 	private function parse_status( array $decoded ): array {
 		$step   = isset( $decoded['step']['type'] ) && is_string( $decoded['step']['type'] ) ? $decoded['step']['type'] : '';
-		$error  = isset( $decoded['error'] ) && is_scalar( $decoded['error'] ) ? (string) $decoded['error'] : '';
+		$error  = isset( $decoded['error'] ) && is_scalar( $decoded['error'] ) ? $this->clean( (string) $decoded['error'], [ $this->license_key() ] ) : '';
 		$result = isset( $decoded['result'] ) && is_array( $decoded['result'] ) ? $decoded['result'] : null;
 
 		return [
@@ -496,7 +498,7 @@ class Client {
 				'restore_verified' => ! empty( $result['restore']['verified'] ),
 				'enabled'          => isset( $result['enabled'] ) && is_array( $result['enabled'] ) ? count( $result['enabled'] ) : 0,
 				'disabled'         => isset( $result['disabled'] ) && is_array( $result['disabled'] ) ? count( $result['disabled'] ) : 0,
-				'failure_reason'   => isset( $result['failure']['reason'] ) && is_scalar( $result['failure']['reason'] ) ? substr( (string) $result['failure']['reason'], 0, 100 ) : '',
+				'failure_reason'   => isset( $result['failure']['reason'] ) && is_scalar( $result['failure']['reason'] ) ? substr( $this->clean( (string) $result['failure']['reason'], [ $this->license_key() ] ), 0, 100 ) : '',
 			],
 		];
 	}
