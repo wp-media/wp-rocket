@@ -125,16 +125,27 @@ class TestLock extends TestCase {
 		$store->unlock();
 	}
 
-	public function testShouldRemoveTheLockWhenThisInstanceTookNone() {
-		$this->wpdb->shouldReceive( 'delete' )->once()->with( 'wp_options', [ 'option_name' => 'rocket_auto_config_lock' ] );
+	public function testShouldRemoveNothingWhenThisInstanceTookNoLock() {
+		$this->wpdb->shouldReceive( 'delete' )->never();
 
 		( new JobStore() )->unlock();
+	}
+
+	public function testAFailedSecondLockShouldKeepTheValueOfTheFirst() {
+		$this->wpdb->shouldReceive( 'query' )->once()->with( Mockery::pattern( '/INSERT IGNORE.*1000/s' ) )->andReturn( 1 );
+		$this->wpdb->shouldReceive( 'query' )->once()->with( Mockery::pattern( '/INSERT IGNORE.*1010/s' ) )->andReturn( 0 );
+		$this->wpdb->shouldReceive( 'get_var' )->once()->andReturn( '1000' );
+		$this->wpdb->shouldReceive( 'delete' )->once()->with( 'wp_options', [ 'option_name' => 'rocket_auto_config_lock', 'option_value' => '1000' ] );
+
+		$store = new JobStore();
+		$this->assertTrue( $store->lock( 1000 ) );
+		$this->assertFalse( $store->lock( 1010 ) );
+		$store->unlock();
 	}
 
 	public function testShouldForgetTheValueAfterReleasing() {
 		$this->wpdb->shouldReceive( 'query' )->once()->andReturn( 1 );
 		$this->wpdb->shouldReceive( 'delete' )->once()->with( 'wp_options', [ 'option_name' => 'rocket_auto_config_lock', 'option_value' => '1000' ] );
-		$this->wpdb->shouldReceive( 'delete' )->once()->with( 'wp_options', [ 'option_name' => 'rocket_auto_config_lock' ] );
 
 		$store = new JobStore();
 		$store->lock( 1000 );

@@ -165,7 +165,7 @@ class Client {
 	 * @param string $service_url Service address saved with the job.
 	 * @param string $job_id      Job id.
 	 *
-	 * @return ClientResult The decoded answer is in data().
+	 * @return ClientResult The decoded answer is in data(). It is not redacted: callers must not store or log it.
 	 */
 	public function job( string $service_url, string $job_id ): ClientResult {
 		return $this->owned_call( 'GET', $service_url, $job_id, '', 'job' );
@@ -563,13 +563,16 @@ class Client {
 	 * @return string
 	 */
 	private function clean( string $text, array $secrets ): string {
+		// Strip the markup first: a secret split by a tag would otherwise survive the redaction.
+		$text = trim( wp_strip_all_tags( $text ) );
+
 		foreach ( $secrets as $secret ) {
 			if ( '' !== $secret ) {
 				$text = str_replace( (string) $secret, '[redacted]', $text );
 			}
 		}
 
-		return substr( trim( wp_strip_all_tags( $text ) ), 0, 300 );
+		return substr( $text, 0, 300 );
 	}
 
 	/**

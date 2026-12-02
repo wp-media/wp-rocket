@@ -97,8 +97,6 @@ class JobStore {
 	 * @return bool
 	 */
 	public function lock( ?int $now = null ): bool {
-		$this->lock_value = null;
-
 		global $wpdb;
 
 		$now = $now ?? time();
@@ -151,22 +149,24 @@ class JobStore {
 
 	/**
 	 * Releases the lock this instance holds. If the lock was taken over meanwhile (it had expired), the new
-	 * holder's lock stays. Without a lock taken by this instance, the lock is removed whatever its value.
+	 * holder's lock stays. An instance that holds no lock (lock() returned false) removes nothing.
 	 *
 	 * @return void
 	 */
 	public function unlock(): void {
 		global $wpdb;
 
+		if ( null === $this->lock_value ) {
+			return;
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->delete(
 			$wpdb->options,
-			null === $this->lock_value
-				? [ 'option_name' => self::LOCK ]
-				: [
-					'option_name'  => self::LOCK,
-					'option_value' => $this->lock_value,
-				]
+			[
+				'option_name'  => self::LOCK,
+				'option_value' => $this->lock_value,
+			]
 		);
 
 		$this->lock_value = null;
