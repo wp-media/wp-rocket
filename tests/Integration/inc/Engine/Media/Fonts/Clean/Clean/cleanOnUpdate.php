@@ -27,5 +27,9 @@ class Test_CleanOnUpdate extends FilesystemTestCase {
 
 		$this->checkEntriesDeleted( $expected['cleaned'] );
 		$this->checkShouldNotDeleteEntries();
+
+		foreach ( $this->shouldNotClean as $entry ) {
+			$this->assertTrue( $this->filesystem->exists( $entry ), $entry );
+		}
 	}
 }
