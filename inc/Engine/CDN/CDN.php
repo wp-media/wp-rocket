@@ -29,6 +29,13 @@ class CDN {
 	private $home_host;
 
 	/**
+	 * CDN URL prefixes (lowercase, no protocol, trailing slash) for the current preload links pass
+	 *
+	 * @var string[]|null
+	 */
+	private $preload_cdn_prefixes = null;
+
+	/**
 	 * Constructor
 	 *
 	 * @param Options_Data $options WP Rocket Options instance.
@@ -48,14 +55,7 @@ class CDN {
 	public function rewrite( $html ) {
 		$buffer = $html;
 
-		/**
-		 * Filters the exclusion of CDN rewriting inside inline scripts
-		 *
-		 * @since 3.10.5
-		 *
-		 * @param bool $enable True to exclude, false otherwise.
-		 */
-		if ( apply_filters( 'rocket_cdn_exclude_inline_scripts', true ) ) {
+		if ( $this->should_exclude_inline_scripts() ) {
 			$buffer = $this->remove_inline_scripts( $html );
 		}
 
@@ -107,8 +107,12 @@ class CDN {
 	/**
 	 * Rewrites the URLs of the image preload links using the CDN URL
 	 *
-	 * Targets <link data-rocket-preload as="image"> tags: href goes through the allowed-path gate,
-	 * imagesrcset candidates are rewritten independently like rewrite_srcset() does.
+	 * Targets <link data-rocket-preload as="image"> tags. Each attribute follows the rule applied to its
+	 * body counterpart, so the preload requests the exact URL the browser then uses:
+	 * - href mirrors <img src>, rewritten by rewrite(): allowed-path gate and rocket_cdn_relative_paths apply.
+	 * - imagesrcset mirrors <img srcset>, rewritten by rewrite_srcset(): every home host or root-relative
+	 *   candidate is rewritten, without the allowed-path gate or rocket_cdn_relative_paths.
+	 * Markup inside inline scripts is left untouched unless rocket_cdn_exclude_inline_scripts is false.
 	 *
 	 * @since 3.24.3
 	 *
@@ -121,6 +125,12 @@ class CDN {
 		}
 
 		$gate = $this->get_gate_pattern();
+
+		$this->preload_cdn_prefixes = [];
+
+		foreach ( $this->get_cdn_urls( [ 'all', 'images', 'css_and_js', 'css', 'js' ] ) as $cdn_url ) {
+			$this->preload_cdn_prefixes[] = strtolower( rocket_remove_url_protocol( untrailingslashit( $cdn_url ) ) ) . '/';
+		}
 
 		$rewrite = function ( string $chunk ) use ( $gate ): string {
 			if ( false === stripos( $chunk, 'data-rocket-preload' ) ) {
@@ -138,12 +148,29 @@ class CDN {
 			return null === $result ? $chunk : $result;
 		};
 
-		/** This filter is documented in inc/Engine/CDN/CDN.php::rewrite() */
-		if ( ! wpm_apply_filters_typed( 'boolean', 'rocket_cdn_exclude_inline_scripts', true ) ) {
-			return $rewrite( $html );
-		}
+		$result = $this->should_exclude_inline_scripts() ? $this->map_outside_inline_scripts( $html, $rewrite ) : $rewrite( $html );
 
-		return $this->map_outside_inline_scripts( $html, $rewrite );
+		$this->preload_cdn_prefixes = null;
+
+		return $result;
+	}
+
+	/**
+	 * Checks if the CDN rewrite must skip the inline scripts
+	 *
+	 * Shared by rewrite() and rewrite_preload_links() so a filter value is interpreted the same way by both.
+	 *
+	 * @return bool
+	 */
+	private function should_exclude_inline_scripts(): bool {
+		/**
+		 * Filters the exclusion of CDN rewriting inside inline scripts
+		 *
+		 * @since 3.10.5
+		 *
+		 * @param bool $enable True to exclude, false otherwise.
+		 */
+		return (bool) apply_filters( 'rocket_cdn_exclude_inline_scripts', true );
 	}
 
 	/**
@@ -478,8 +505,8 @@ class CDN {
 		// Skip candidates already on a CDN URL, e.g. a path-prefixed CNAME on the home host.
 		$bare_url = strtolower( rocket_remove_url_protocol( $url ) );
 
-		foreach ( $this->get_cdn_urls( [ 'all', 'images', 'css_and_js', 'css', 'js' ] ) as $cdn_url ) {
-			if ( 0 === strpos( $bare_url, strtolower( rocket_remove_url_protocol( untrailingslashit( $cdn_url ) ) ) . '/' ) ) {
+		foreach ( (array) $this->preload_cdn_prefixes as $cdn_prefix ) {
+			if ( 0 === strpos( $bare_url, $cdn_prefix ) ) {
 				return $url;
 			}
 		}

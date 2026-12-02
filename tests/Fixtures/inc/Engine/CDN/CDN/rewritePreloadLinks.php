@@ -166,4 +166,19 @@ return [
 		'html'     => $origin_tag . '<script>var a = 1;' . $origin_tag,
 		'expected' => $cdn_tag . '<script>var a = 1;' . $cdn_tag,
 	],
+	'shouldRewriteRelativeSrcsetButNotHrefWhenRelativePathsDisabledLikeBodyMarkup' => [
+		'config'   => array_merge( $single_cname, [ 'relative_paths' => false ] ),
+		'html'     => $tag . 'href="/wp-content/uploads/a.jpg" imagesrcset="/wp-content/uploads/a.jpg 300w, /wp-content/uploads/b.jpg 600w"' . $end,
+		'expected' => $tag . 'href="/wp-content/uploads/a.jpg" imagesrcset="https://cdn.example.org/wp-content/uploads/a.jpg 300w, https://cdn.example.org/wp-content/uploads/b.jpg 600w"' . $end,
+	],
+	'shouldTreatFalsyNonBooleanExclusionFilterValueLikeRewrite' => [
+		'config'   => array_merge( $single_cname, [ 'exclude_scripts' => 0 ] ),
+		'html'     => $origin_tag . $inline_scripts,
+		'expected' => $cdn_tag . $inline_scripts_on_cdn,
+	],
+	'shouldTreatTruthyNonBooleanExclusionFilterValueLikeRewrite' => [
+		'config'   => array_merge( $single_cname, [ 'exclude_scripts' => 'yes' ] ),
+		'html'     => $origin_tag . $inline_scripts,
+		'expected' => $cdn_tag . $inline_scripts,
+	],
 ];
