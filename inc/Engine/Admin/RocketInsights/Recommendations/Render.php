@@ -82,7 +82,7 @@ class Render extends Abstract_Render {
 	 * @return string The rendered HTML of the recommendations widget.
 	 */
 	public function get_recommendations_widget( $cached_data ): string {
-		return $this->generate( 'partials/rocket-insights/recommendations/widget', $this->get_widget_data( $cached_data ) );
+		return $this->generate( 'partials/rocket-insights/recommendations/widget', $this->get_widget_data( $cached_data, __( 'Rocket Insights', 'rocket' ) ) );
 	}
 
 	/**
@@ -102,14 +102,15 @@ class Render extends Abstract_Render {
 	 * @return string
 	 */
 	public function get_dashboard_recommendations( $recommendations ): string {
-		$data = $this->get_widget_data( $recommendations );
+		$page_title = __( 'Dashboard', 'rocket' );
+		$data       = $this->get_widget_data( $recommendations, $page_title );
 
 		// The dashboard shows the first 5 recommendations; the legacy widget shows 3.
 		$data['show_load_more'] = count( $data['recommendations'] ) > 5;
 
 		$data['rows']          = array_map( [ $this, 'build_dashboard_row' ], $data['recommendations'] );
 		$data['help']          = $this->beacon->get_suggest( 'rocket_insights' );
-		$data['page_title']    = __( 'Dashboard', 'rocket' );
+		$data['page_title']    = $page_title;
 		$data['section_title'] = __( 'Recommendations', 'rocket' );
 
 		return $this->generate( 'partials/rocket-insights/dashboard-recommendations', $data );
@@ -119,9 +120,10 @@ class Render extends Abstract_Render {
 	 * Build the data passed to the recommendations templates.
 	 *
 	 * @param array|false $cached_data Recommendations data or false if not cached.
+	 * @param string      $page_title  Title of the page showing the recommendations, used in the chat prompt of "More info".
 	 * @return array
 	 */
-	private function get_widget_data( $cached_data ): array {
+	private function get_widget_data( $cached_data, string $page_title ): array {
 		$widget_data = [
 			'state'           => 'loading',
 			'recommendations' => [],
@@ -130,7 +132,7 @@ class Render extends Abstract_Render {
 
 		if ( false !== $cached_data ) {
 			$widget_data['state']           = $this->map_status_to_state( $cached_data['status'] );
-			$widget_data['recommendations'] = $this->format_recommendations( $cached_data['recommendations'] );
+			$widget_data['recommendations'] = $this->format_recommendations( $cached_data['recommendations'], $page_title );
 			$widget_data['show_load_more']  = count( $widget_data['recommendations'] ) > 3;
 		}
 
@@ -185,10 +187,11 @@ class Render extends Abstract_Render {
 	/**
 	 * Format recommendations data for template consumption.
 	 *
-	 * @param array $recommendations Raw recommendations from API.
+	 * @param array  $recommendations Raw recommendations from API.
+	 * @param string $page_title      Title of the page showing the recommendations.
 	 * @return array Formatted recommendations.
 	 */
-	private function format_recommendations( $recommendations ): array {
+	private function format_recommendations( $recommendations, string $page_title ): array {
 		$formatted = [];
 
 		foreach ( $recommendations as $recommendation ) {
@@ -201,6 +204,7 @@ class Render extends Abstract_Render {
 				'priority'       => $recommendation['priority'] ?? '',
 				'impact_tags'    => $this->extract_impact_tags( $recommendation ),
 				'section'        => '#' . $this->data_manager->get_section_from_option_slug( $recommendation['option_slug'] ),
+				'page_title'     => $page_title,
 			];
 		}
 

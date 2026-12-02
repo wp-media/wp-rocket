@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+$rocket_more_info_prompt = $this->get_assistant_prompt( __( 'Tools', 'rocket' ), __( 'Load CSS asynchronously for mobile', 'rocket' ) );
+
 ?>
 <div id="wpr-mobile_cpcss_view" class="wpr-tools">
 	<div class="wpr-tools-col">
@@ -18,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 			printf(
 				// translators: %1$s = opening link tag, %2$s = closing link tag.
 				esc_html__( 'This is a one-time action and this button will be removed afterwards. %1$sMore info%2$s', 'rocket' ),
-				'<a href="' . esc_url( $data['beacon']['url'] ) . '" data-beacon-article="' . esc_attr( $data['beacon']['id'] ) . '" target="_blank" rel="noopener noreferrer">',
+				'<a href="' . esc_url( $data['beacon']['url'] ) . '"' . $this->get_more_info_attributes( $rocket_more_info_prompt ) . ' target="_blank" rel="noopener noreferrer">', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper.
 				'</a>'
 				);
 			?>
@@ -28,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
 			printf(
 				// translators: %1$s = opening link tag, %2$s = closing link tag.
 				esc_html__( 'Your site is now using mobile-specific critical path CSS. %1$sMore info%2$s', 'rocket' ),
-				'<a href="' . esc_url( $data['beacon']['url'] ) . '" data-beacon-article="' . esc_attr( $data['beacon']['id'] ) . '" target="_blank" rel="noopener noreferrer">',
+				'<a href="' . esc_url( $data['beacon']['url'] ) . '"' . $this->get_more_info_attributes( $rocket_more_info_prompt ) . ' target="_blank" rel="noopener noreferrer">', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper.
 				'</a>'
 				);
 			?>
