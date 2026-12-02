@@ -29,6 +29,31 @@ class TestFetch extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnAsExpected( $config, $expected ) {
+		$this->wp_content_dir = $config['wp_content_dir'] ?? '/var/www/html/wp-content';
+		$this->abspath        = $config['abspath'] ?? '/var/www/html/';
+
+		Functions\when( 'wp_normalize_path' )->alias(
+			function ( $path ) {
+				$path = str_replace( '\\', '/', $path );
+
+				return preg_replace( '|(?<=.)/+|', '/', $path );
+			}
+		);
+		Functions\when( 'trailingslashit' )->alias(
+			function ( $value ) {
+				return rtrim( $value, '/\\' ) . '/';
+			}
+		);
+
+		if ( isset( $config['realpath'] ) ) {
+			// rocket_realpath() adds a leading slash outside Windows, which never matches a drive-letter path.
+			Functions\when( 'rocket_realpath' )->alias(
+				function ( $path ) use ( $config ) {
+					return $path === $config['realpath']['in'] ? $config['realpath']['out'] : $path;
+				}
+			);
+		}
+
 		Functions\expect( 'wp_http_validate_url' )
 			->with( $config['path'] )
 			->andReturn( $config['is_url'] );
@@ -47,7 +72,13 @@ class TestFetch extends TestCase {
 			return;
 		}
 
-		$this->filesystem->shouldReceive( 'get_contents' )->with( $config['path'] )->andReturn( $config['content'] );
+		if ( ! isset( $config['local_path'] ) ) {
+			$this->filesystem->shouldReceive( 'get_contents' )->never();
+
+			return;
+		}
+
+		$this->filesystem->shouldReceive( 'get_contents' )->once()->with( $config['local_path'] )->andReturn( $config['content'] );
 	}
 
 	protected function configure_url( $config ) {

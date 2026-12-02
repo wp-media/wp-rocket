@@ -62,9 +62,40 @@ class ContentFetcher {
 			$file_extension = pathinfo( $path, PATHINFO_EXTENSION );
 
 			if ( strtolower( $file_extension ) !== 'php' ) {
-				return $this->filesystem->get_contents( $path );
+				$local_path = $this->get_local_path( $path );
+
+				return '' === $local_path ? false : $this->filesystem->get_contents( $local_path );
 			}
 		}
 		return $this->get_remote_asset_content( $path );
+	}
+
+	/**
+	 * Get the normalized path of a stylesheet located in the site's content or root directory.
+	 *
+	 * @param string $path Path to check.
+	 *
+	 * @return string Normalized path, or an empty string if it is not an in-site .css file.
+	 */
+	protected function get_local_path( string $path ): string {
+		$normalized = wp_normalize_path( rocket_realpath( wp_normalize_path( $path ) ) );
+
+		if ( 'css' !== strtolower( pathinfo( $normalized, PATHINFO_EXTENSION ) ) ) {
+			return '';
+		}
+
+		foreach ( [ 'WP_CONTENT_DIR', 'ABSPATH' ] as $constant ) {
+			$base = (string) rocket_get_constant( $constant, '' );
+
+			if ( '' === $base ) {
+				continue;
+			}
+
+			if ( 0 === stripos( $normalized, trailingslashit( wp_normalize_path( $base ) ) ) ) {
+				return $normalized;
+			}
+		}
+
+		return '';
 	}
 }
