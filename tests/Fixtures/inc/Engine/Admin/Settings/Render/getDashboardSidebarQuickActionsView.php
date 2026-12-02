@@ -44,6 +44,7 @@ return [
 					'button_label' => 'Clear used CSS',
 					'button_url'   => '',
 					'disabled'     => true,
+					'tooltip'      => 'Enable Remove Unused CSS to clear Used CSS',
 				],
 			],
 		],
@@ -52,6 +53,7 @@ return [
 				'<div class="wpr-quickAction wpr-quickAction--disabled">',
 				'class="wpr-quickAction-title">Used CSS</h4>',
 				'<button type="button" class="wpr-quickAction-button" disabled>Clear used CSS</button>',
+				'<div class="wpr-tooltip-content">Enable Remove Unused CSS to clear Used CSS</div>',
 			],
 			'not_contains' => [ 'href=' ],
 		],
@@ -67,7 +69,7 @@ return [
 		],
 		'expected' => [
 			'contains'     => [ 'class="wpr-quickAction-title">Valid</h4>' ],
-			'not_contains' => [ 'No url', 'Bad url', 'javascript:', 'wpr-quickAction--disabled' ],
+			'not_contains' => [ 'No url', 'Bad url', 'javascript:', 'wpr-quickAction--disabled', 'wpr-tooltip' ],
 		],
 	],
 ];

@@ -9,8 +9,10 @@ $disabled = [
 		'button_label' => 'Clear used CSS',
 		'button_url'   => '',
 		'disabled'     => true,
+		'tooltip'      => 'Enable Remove Unused CSS to clear Used CSS',
 	],
 ];
+$local_disabled = [ array_merge( $disabled[0], [ 'tooltip' => '' ] ) ];
 $base    = [ 'rucss' => 1, 'environment' => 'production', 'valid_key' => true, 'caps' => [ 'rocket_remove_unused_css' => true, 'rocket_manage_options' => true ] ];
 
 return [
@@ -28,7 +30,7 @@ return [
 	],
 	'testShouldAppendADisabledActionOnLocalEnvironment' => [
 		'config'   => array_merge( $base, [ 'environment' => 'local' ] ),
-		'expected' => $disabled,
+		'expected' => $local_disabled,
 	],
 	'testShouldReturnUnchangedWithInvalidKey' => [
 		'config'   => array_merge( $base, [ 'valid_key' => false ] ),

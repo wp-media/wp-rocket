@@ -394,6 +394,7 @@ class Render extends Abstract_Render {
 		 *         @type string $button_label Button label, defaults to the title.
 		 *         @type string $button_url   Button URL, not needed when the action is disabled.
 		 *         @type bool   $disabled     Whether the button is shown disabled. Default false.
+		 *         @type string $tooltip      Text shown when hovering the disabled button. Optional.
 		 *     }
 		 * }
 		 */
@@ -502,6 +503,7 @@ class Render extends Abstract_Render {
 			'button_label' => '' === $label ? $title : $label,
 			'button_url'   => $url,
 			'disabled'     => $disabled,
+			'tooltip'      => $disabled ? trim( (string) ( $action['tooltip'] ?? '' ) ) : '',
 		];
 	}
 

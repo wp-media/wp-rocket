@@ -104,16 +104,15 @@ class AdminBar extends Abstract_Render {
 			'button_label' => __( 'Clear used CSS', 'rocket' ),
 		];
 
-		if (
-			! (bool) $this->options->get( 'remove_unused_css', 0 )
-			||
-			'local' === wp_get_environment_type()
-		) {
+		$rucss_enabled = (bool) $this->options->get( 'remove_unused_css', 0 );
+
+		if ( ! $rucss_enabled || 'local' === wp_get_environment_type() ) {
 			$actions[] = array_merge(
 				$action,
 				[
 					'button_url' => '',
 					'disabled'   => true,
+					'tooltip'    => $rucss_enabled ? '' : __( 'Enable Remove Unused CSS to clear Used CSS', 'rocket' ),
 				]
 			);
 

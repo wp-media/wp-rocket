@@ -413,9 +413,32 @@
         }
 
         &-actions{
+            position: relative;
             display: flex;
             align-items: flex-start;
             padding-top: $space;
+
+            // Tooltip of a disabled button, above it: the card clips what overflows it.
+            .wpr-tooltip{
+                bottom: 100%;
+                left: 0;
+                box-sizing: border-box;
+                width: max-content;
+                max-width: 100%;
+                margin: 0;
+
+                &:before{
+                    top: auto;
+                    bottom: -6px;
+                    border-top: 8px solid #0e1428;
+                    border-bottom: 0;
+                }
+            }
+
+            .wpr-quickAction-button:hover + .wpr-tooltip{
+                visibility: visible;
+                opacity: 1;
+            }
         }
 
         // Neutral button: white, thin grey border, label in the text colour.

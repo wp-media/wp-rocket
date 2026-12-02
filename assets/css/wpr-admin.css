@@ -7245,9 +7245,28 @@ div.wpr-tutorial-item {
   font-weight: 400;
 }
 .wpr-Dashboard-sidebar .wpr-quickAction-actions {
+  position: relative;
   display: flex;
   align-items: flex-start;
   padding-top: 8px;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-actions .wpr-tooltip {
+  bottom: 100%;
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-actions .wpr-tooltip:before {
+  top: auto;
+  bottom: -6px;
+  border-top: 8px solid #0e1428;
+  border-bottom: 0;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-actions .wpr-quickAction-button:hover + .wpr-tooltip {
+  visibility: visible;
+  opacity: 1;
 }
 .wpr-Dashboard-sidebar .wpr-quickAction-button {
   display: inline-flex;

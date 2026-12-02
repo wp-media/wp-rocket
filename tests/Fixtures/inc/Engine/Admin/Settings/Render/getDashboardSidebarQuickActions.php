@@ -7,7 +7,7 @@ $action = [
 	'button_label' => 'Clear and preload',
 	'button_url'   => 'http://example.org/wp-admin/admin-post.php?action=purge_cache',
 ];
-$item   = array_merge( $action, [ 'disabled' => false ] );
+$item   = array_merge( $action, [ 'disabled' => false, 'tooltip' => '' ] );
 
 return [
 	'testShouldRenderNothingWithoutAction' => [
@@ -44,6 +44,7 @@ return [
 					'button_label' => 'Only',
 					'button_url'   => 'http://example.org/',
 					'disabled'     => false,
+					'tooltip'      => '',
 				],
 			],
 			'html'  => '<div>Quick Actions</div>',
@@ -58,6 +59,7 @@ return [
 					'button_label' => 'Clear used CSS',
 					'button_url'   => 'javascript:alert(1)',
 					'disabled'     => true,
+					'tooltip'      => ' Enable Remove Unused CSS to clear Used CSS ',
 				],
 			],
 		],
@@ -70,6 +72,7 @@ return [
 					'button_label' => 'Clear used CSS',
 					'button_url'   => '',
 					'disabled'     => true,
+					'tooltip'      => 'Enable Remove Unused CSS to clear Used CSS',
 				],
 			],
 			'html'  => '<div>Quick Actions</div>',
