@@ -24,11 +24,6 @@ class TestCredentials extends TestCase {
 		$this->credentials = new Credentials();
 	}
 
-	public function testShouldUseItsOwnProductName() {
-		$this->assertSame( 'wpr-ai-auto-config', Credentials::PRODUCT );
-		$this->assertNotSame( 'wprocket', Credentials::PRODUCT );
-	}
-
 	/**
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled

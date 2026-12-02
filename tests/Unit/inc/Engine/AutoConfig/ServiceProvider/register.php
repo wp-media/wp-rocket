@@ -10,6 +10,7 @@ use WP_Rocket\Engine\AutoConfig\Client;
 use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\CredentialsSubscriber;
+use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
 use WP_Rocket\Tests\Unit\TestCase;
 
@@ -28,6 +29,7 @@ class Test_Register extends TestCase {
 
 		$this->assertInstanceOf( Config::class, $container->get( 'auto_config_config' ) );
 		$this->assertInstanceOf( Client::class, $container->get( 'auto_config_client' ) );
+		$this->assertInstanceOf( JobStore::class, $container->get( 'auto_config_job_store' ) );
 		$this->assertInstanceOf( Credentials::class, $container->get( 'auto_config_credentials' ) );
 		$this->assertInstanceOf( CredentialsSubscriber::class, $container->get( 'auto_config_credentials_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_config' ) );

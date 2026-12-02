@@ -28,6 +28,8 @@ class Test_Uninstall extends FilesystemTestCase {
 		'rocket_mixpanel_optin'             => null,
 		'wp_rocket_rucss_used_css_deduped'  => null,
 		'wpr_rucss_used_css_upgrade_lock'   => null,
+		'rocket_auto_config_jobs'           => null,
+		'rocket_auto_config_lock'           => null,
 	];
 
 	protected static $transients = [

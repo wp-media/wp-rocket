@@ -16,6 +16,7 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_credentials',
 		'auto_config_credentials_subscriber',
 		'auto_config_client',
+		'auto_config_job_store',
 	];
 
 	/**
@@ -44,6 +45,7 @@ class ServiceProvider extends AbstractServiceProvider {
 					'options',
 				]
 			);
+		$this->getContainer()->addShared( 'auto_config_job_store', JobStore::class );
 		$this->getContainer()->addShared( 'auto_config_credentials_subscriber', CredentialsSubscriber::class )
 			->addArgument( 'auto_config_credentials' );
 	}

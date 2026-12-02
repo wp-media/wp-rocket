@@ -51,6 +51,8 @@ class WPRocketUninstall {
 		'rocket_cdn_retry_pro_detection_attempts',
 		'wp_rocket_rucss_used_css_deduped',
 		'wpr_rucss_used_css_upgrade_lock',
+		'rocket_auto_config_jobs',
+		'rocket_auto_config_lock',
 	];
 
 	/**
