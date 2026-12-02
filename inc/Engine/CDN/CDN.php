@@ -122,15 +122,65 @@ class CDN {
 
 		$gate = $this->get_gate_pattern();
 
-		$result = preg_replace_callback(
-			'#<link\b(?=[^>]*\sdata-rocket-preload(?=[\s=/>]))(?=[^>]*\sas\s*=\s*(["\'])image\1)[^>]*>#i',
-			function ( $tag ) use ( $gate ) {
-				return $this->rewrite_preload_tag( $tag[0], $gate );
-			},
-			$html
-		);
+		$rewrite = function ( string $chunk ) use ( $gate ): string {
+			if ( false === stripos( $chunk, 'data-rocket-preload' ) ) {
+				return $chunk;
+			}
 
-		return null === $result ? $html : $result;
+			$result = preg_replace_callback(
+				'#<link\b(?=[^>]*\sdata-rocket-preload(?=[\s=/>]))(?=[^>]*\sas\s*=\s*(["\'])image\1)[^>]*>#i',
+				function ( $tag ) use ( $gate ) {
+					return $this->rewrite_preload_tag( $tag[0], $gate );
+				},
+				$chunk
+			);
+
+			return null === $result ? $chunk : $result;
+		};
+
+		/** This filter is documented in inc/Engine/CDN/CDN.php::rewrite() */
+		if ( ! wpm_apply_filters_typed( 'boolean', 'rocket_cdn_exclude_inline_scripts', true ) ) {
+			return $rewrite( $html );
+		}
+
+		return $this->map_outside_inline_scripts( $html, $rewrite );
+	}
+
+	/**
+	 * Applies a callback to the HTML outside of the <script> elements, leaving the scripts untouched
+	 *
+	 * Uses a linear string scan instead of a regex so large inline scripts can't exhaust the PCRE backtrack limit.
+	 * An unclosed <script> is treated as markup, like remove_inline_scripts() does for rewrite().
+	 *
+	 * @param string   $html     HTML content.
+	 * @param callable $callback Callback receiving and returning an HTML chunk.
+	 * @return string
+	 */
+	private function map_outside_inline_scripts( string $html, callable $callback ): string {
+		$output = '';
+		$offset = 0;
+		$length = strlen( $html );
+
+		while ( $offset < $length ) {
+			$start = stripos( $html, '<script', $offset );
+
+			while ( false !== $start && ! in_array( substr( $html, $start + 7, 1 ), [ '>', '/', ' ', "\t", "\n", "\r", "\f" ], true ) ) {
+				$start = stripos( $html, '<script', $start + 7 );
+			}
+
+			$open_end  = false === $start ? false : strpos( $html, '>', $start );
+			$close     = false === $open_end ? false : stripos( $html, '</script', $open_end );
+			$close_end = false === $close ? false : strpos( $html, '>', $close );
+
+			if ( false === $close_end ) {
+				break;
+			}
+
+			$output .= $callback( substr( $html, $offset, $start - $offset ) ) . substr( $html, $start, $close_end + 1 - $start );
+			$offset  = $close_end + 1;
+		}
+
+		return $output . $callback( (string) substr( $html, $offset ) );
 	}
 
 	/**

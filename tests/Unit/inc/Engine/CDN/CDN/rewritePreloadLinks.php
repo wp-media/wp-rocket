@@ -52,6 +52,10 @@ class Test_RewritePreloadLinks extends TestCase {
 			->once()
 			->andReturn( $config['relative_paths'] );
 
+		Filters\expectApplied( 'rocket_cdn_exclude_inline_scripts' )
+			->zeroOrMoreTimes()
+			->andReturn( $config['exclude_scripts'] );
+
 		$options = [
 			'cdn'              => [ 0, $config['cdn'] ],
 			'cdn_cnames'       => [ [], $config['cnames'] ],

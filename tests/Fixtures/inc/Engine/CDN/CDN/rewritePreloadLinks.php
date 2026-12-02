@@ -7,10 +7,21 @@ $single_cname = [
 	'relative_paths'  => true,
 	'reject_files'    => [],
 	'backtrack_limit' => null,
+	'exclude_scripts' => true,
 ];
 
 $tag = '<link rel="preload" data-rocket-preload as="image" ';
 $end = ' fetchpriority="high">';
+
+$origin_tag = $tag . 'href="http://example.org/wp-content/uploads/a.jpg"' . $end;
+$cdn_tag    = $tag . 'href="https://cdn.example.org/wp-content/uploads/a.jpg"' . $end;
+
+// Preload-like markup held in inline script strings, as in the QA report on #9228.
+$inline_scripts = '<script>window.__variantC = \'<link rel="preload" data-rocket-preload as="image" href="http://example.org/wp-content/uploads/lib4.jpg">\';</script>'
+	. '<SCRIPT type="text/javascript" id="b">document.head.insertAdjacentHTML( "beforeend", \'<link id="injected-b" rel="preload" data-rocket-preload as="image" href="http://example.org/wp-content/uploads/lib5.jpg">\' );</SCRIPT>';
+$inline_scripts_on_cdn = str_replace( 'http://example.org/', 'https://cdn.example.org/', $inline_scripts );
+
+$large_script = '<script>var big = "' . str_repeat( 'a<b ', 50000 ) . '";</script>';
 
 return [
 	'shouldRewriteHrefAndSrcsetForImgSrcset'          => [
@@ -129,5 +140,30 @@ return [
 		'config'   => array_merge( $single_cname, [ 'backtrack_limit' => 1 ] ),
 		'html'     => str_repeat( '<div class="x">', 200 ) . $tag . 'href="http://example.org/wp-content/uploads/a.jpg"' . $end,
 		'expected' => str_repeat( '<div class="x">', 200 ) . $tag . 'href="http://example.org/wp-content/uploads/a.jpg"' . $end,
+	],
+	'shouldNotRewritePreloadMarkupInsideInlineScripts' => [
+		'config'   => $single_cname,
+		'html'     => $origin_tag . $inline_scripts . '<script src="http://example.org/wp-content/a.js"></script>' . $origin_tag,
+		'expected' => $cdn_tag . $inline_scripts . '<script src="http://example.org/wp-content/a.js"></script>' . $cdn_tag,
+	],
+	'shouldRewritePreloadMarkupInsideInlineScriptsWhenExclusionIsDisabled' => [
+		'config'   => array_merge( $single_cname, [ 'exclude_scripts' => false ] ),
+		'html'     => $origin_tag . $inline_scripts,
+		'expected' => $cdn_tag . $inline_scripts_on_cdn,
+	],
+	'shouldRewritePreloadAfterLargeInlineScriptWithLowBacktrackLimit' => [
+		'config'   => array_merge( $single_cname, [ 'backtrack_limit' => 1000 ] ),
+		'html'     => $large_script . $origin_tag,
+		'expected' => $large_script . $cdn_tag,
+	],
+	'shouldNotTreatScriptPrefixedTagsAsScripts'       => [
+		'config'   => $single_cname,
+		'html'     => '<noscript>' . $origin_tag . '</noscript><scripts>' . $origin_tag . '</scripts>',
+		'expected' => '<noscript>' . $cdn_tag . '</noscript><scripts>' . $cdn_tag . '</scripts>',
+	],
+	'shouldRewritePreloadAfterUnclosedScriptLikeRewrite' => [
+		'config'   => $single_cname,
+		'html'     => $origin_tag . '<script>var a = 1;' . $origin_tag,
+		'expected' => $cdn_tag . '<script>var a = 1;' . $cdn_tag,
 	],
 ];
