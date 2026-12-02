@@ -309,12 +309,13 @@ class Page extends Abstract_Render {
 		}
 
 		$referer = rawurlencode( admin_url( 'options-general.php?page=' . $this->slug ) . '#dashboard' );
+		$preload = (bool) $this->options->get( 'manual_preload', 0 );
 
 		$actions[] = [
 			'id'           => 'purge_cache',
 			'title'        => __( 'Cache files', 'rocket' ),
-			'description'  => __( 'Clear and preload all the cache files.', 'rocket' ),
-			'button_label' => __( 'Clear and preload', 'rocket' ),
+			'description'  => $preload ? __( 'Clear and preload all the cache files.', 'rocket' ) : __( 'Clear all the cache files.', 'rocket' ),
+			'button_label' => $preload ? __( 'Clear and preload', 'rocket' ) : __( 'Clear', 'rocket' ),
 			'button_url'   => wp_nonce_url( admin_url( 'admin-post.php?action=purge_cache&type=all&_wp_http_referer=' . $referer ), 'purge_cache_all' ),
 		];
 

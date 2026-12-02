@@ -25,6 +25,9 @@ class Test_AddCacheQuickAction extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
+		$options = Mockery::mock( Options_Data::class );
+		$options->shouldReceive( 'get' )->with( 'manual_preload', 0 )->andReturn( $config['preload'] );
+
 		$page = new Page(
 			[
 				'slug'       => 'wprocket',
@@ -38,7 +41,7 @@ class Test_AddCacheQuickAction extends TestCase {
 			Mockery::mock( UserClient::class ),
 			Mockery::mock( SiteList::class ),
 			'vfs://public/wp-content/plugins/wp-rocket/views',
-			Mockery::mock( Options_Data::class ),
+			$options,
 			Mockery::mock( Context::class ),
 			Mockery::mock( User::class )
 		);
