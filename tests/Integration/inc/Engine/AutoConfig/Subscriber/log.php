@@ -69,6 +69,20 @@ class LogTest extends AjaxTestCase {
 		$this->service_config->shouldReceive( 'allow_host' )->andReturnArg( 0 );
 		$this->service_config->shouldReceive( 'allow_port' )->andReturnArg( 0 );
 
+		// A license set in the environment (WP_ROCKET_EMAIL / WP_ROCKET_KEY) wins over the options object: the pre-filters win over both.
+		add_filter(
+			'pre_get_rocket_option_consumer_email',
+			function () use ( $email ) {
+				return $email;
+			}
+		);
+		add_filter(
+			'pre_get_rocket_option_consumer_key',
+			function () {
+				return self::KEY;
+			}
+		);
+
 		$options    = new Options_Data(
 			[
 				'consumer_email' => $email,
