@@ -12,6 +12,16 @@ use WP_Rocket\Event_Management\Subscriber_Interface;
  */
 class Subscriber implements Subscriber_Interface {
 	/**
+	 * Headers of the plain text log answer.
+	 *
+	 * @var string[]
+	 */
+	const TEXT_HEADERS = [
+		'Content-Type: text/plain; charset=utf-8',
+		'X-Content-Type-Options: nosniff',
+	];
+
+	/**
 	 * Actions.
 	 *
 	 * @var Actions
@@ -183,17 +193,34 @@ class Subscriber implements Subscriber_Interface {
 	/**
 	 * Sends a plain text answer and ends the request. wp_die() adds no trailing 0, and the status is its response code.
 	 *
+	 * When the plain text headers cannot be sent (output already started), the page stays HTML: the text is escaped so
+	 * the service text is never an HTML context.
+	 *
 	 * @param array{status: int, body: string} $answer Status and text.
 	 *
 	 * @return void
 	 */
 	private function send_text( array $answer ): void {
-		if ( ! headers_sent() ) {
-			header( 'Content-Type: text/plain; charset=utf-8' );
-			header( 'X-Content-Type-Options: nosniff' );
+		$body = $this->send_text_headers() ? $answer['body'] : esc_html( $answer['body'] );
+
+		wp_die( $body, '', [ 'response' => $answer['status'] ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain text with its headers, or escaped.
+	}
+
+	/**
+	 * Sends the plain text headers.
+	 *
+	 * @return bool False when the headers were already sent and nothing could be set.
+	 */
+	protected function send_text_headers(): bool {
+		if ( headers_sent() ) {
+			return false;
 		}
 
-		wp_die( $answer['body'], '', [ 'response' => $answer['status'] ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain text, never HTML.
+		foreach ( self::TEXT_HEADERS as $header ) {
+			header( $header );
+		}
+
+		return true;
 	}
 
 	/**

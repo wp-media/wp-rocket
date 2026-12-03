@@ -268,4 +268,40 @@ class TestAjax extends TestCase {
 
 		unset( $_GET['job'] );
 	}
+
+	public function testTheTextHeadersShouldBePlainTextWithNosniff() {
+		$this->assertSame(
+			[ 'Content-Type: text/plain; charset=utf-8', 'X-Content-Type-Options: nosniff' ],
+			constant( Subscriber::class . "::TEXT_HEADERS" )
+		);
+	}
+
+	private function log_with_headers( bool $sent_ok ) {
+		$subscriber = Mockery::mock( Subscriber::class, [ $this->actions, $this->log ] )->makePartial();
+		$subscriber->shouldAllowMockingProtectedMethods();
+		$subscriber->shouldReceive( 'send_text_headers' )->once()->andReturn( $sent_ok );
+
+		$_GET['job'] = 'CONFIG--01HZX0000000000000000000AA';
+		Functions\expect( 'current_user_can' )->once()->andReturn( true );
+		Functions\expect( 'check_ajax_referer' )->once()->andReturn( 1 );
+		$this->log->shouldReceive( 'build' )->once()->andReturn( [ 'status' => 200, 'body' => '<script>alert(1)</script>' ] );
+
+		$subscriber->ajax_log();
+
+		unset( $_GET['job'] );
+	}
+
+	public function testTheBodyShouldBeSentAsIsWhenThePlainTextHeadersWereSent() {
+		Functions\expect( 'esc_html' )->never();
+		Functions\expect( 'wp_die' )->once()->with( '<script>alert(1)</script>', '', [ 'response' => 200 ] );
+
+		$this->log_with_headers( true );
+	}
+
+	public function testTheBodyShouldBeEscapedWhenTheHeadersWereAlreadySent() {
+		Functions\when( 'esc_html' )->alias( 'htmlspecialchars' );
+		Functions\expect( 'wp_die' )->once()->with( '&lt;script&gt;alert(1)&lt;/script&gt;', '', [ 'response' => 200 ] );
+
+		$this->log_with_headers( false );
+	}
 }
