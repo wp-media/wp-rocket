@@ -282,7 +282,8 @@ class TestAjax extends TestCase {
 	}
 
 	public function testTheTextHeadersShouldBePlainTextWithNosniff() {
-		$this->assertSame(
+		// The constant is known to the analyser: the point of this test is to pin its value.
+		$this->assertSame( // @phpstan-ignore method.alreadyNarrowedType
 			[ 'Content-Type: text/plain; charset=utf-8', 'X-Content-Type-Options: nosniff' ],
 			Subscriber::TEXT_HEADERS
 		);
