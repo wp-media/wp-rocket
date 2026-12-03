@@ -188,8 +188,21 @@ class Minify extends AbstractJSOptimization implements ProcessorInterface {
 			$url = rocket_add_url_protocol( $url );
 		}
 
-		$filename      = ltrim( rocket_realpath( $parsed_url['path'] ), '/' );
-		$minified_file = rawurldecode( $this->minify_base_path . $filename );
+		$minified_file = $this->get_minified_file_path( $parsed_url['path'] );
+
+		if ( '' === $minified_file ) {
+			Logger::error(
+				'Invalid script path.',
+				[
+					'js minification process',
+					'url' => $url,
+				]
+			);
+
+			return false;
+		}
+
+		$filename = ltrim( rocket_realpath( $parsed_url['path'] ), '/' );
 
 		if ( rocket_direct_filesystem()->exists( $minified_file ) ) {
 			Logger::debug(
