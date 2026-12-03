@@ -228,18 +228,17 @@ abstract class Abstract_Render implements Render_Interface {
 	/**
 	 * Builds the attributes that make a "More info" link open the support chat when it is available.
 	 *
-	 * Without the chat the link keeps its own href and target.
+	 * Without the chat the link keeps its own href and target. Values are not escaped.
 	 *
 	 * @param string $prompt Prompt to send to the chat.
 	 *
-	 * @return string Escaped HTML attributes, with a leading space.
+	 * @return array<string, string> Attribute values by attribute name.
 	 */
-	public function get_more_info_attributes( string $prompt ): string {
-		return sprintf(
-			' data-wap-prompt="%s" data-wpr_track_button="%s" data-wpr_track_context="%s"',
-			esc_attr( $prompt ),
-			esc_attr( 'Documentation Link' ),
-			esc_attr( 'General' )
-		);
+	public function get_more_info_attributes( string $prompt ): array {
+		return [
+			'data-wap-prompt'        => $prompt,
+			'data-wpr_track_button'  => 'Documentation Link',
+			'data-wpr_track_context' => 'General',
+		];
 	}
 }

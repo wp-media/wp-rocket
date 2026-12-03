@@ -55,7 +55,7 @@ class Test_RenderFields extends TestCase {
 		);
 
 		$render->set_settings( $config['settings'] );
-		$render->render_fields( [ 'field_id' => $config['field'] ] );
+		$render->render_fields( [ 'field_id' => $config['field'] ], $config['page'] ?? '', $config['section'] ?? '' );
 
 		foreach ( $expected as $key => $value ) {
 			$this->assertSame( $value, $received[ $key ], $key );

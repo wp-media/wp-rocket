@@ -87,7 +87,9 @@ $rocket_impact_tags    = $data['impact_tags'];
 					<a href="<?php echo esc_url( $rocket_learn_more_url ); ?>"
 						target="_blank"
 						rel="noopener noreferrer"
-						<?php echo $this->get_more_info_attributes( $this->get_assistant_prompt( $data['page_title'], $rocket_title ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>
+						<?php foreach ( $this->get_more_info_attributes( $this->get_assistant_prompt( $data['page_title'] ?? '', $rocket_title ) ) as $rocket_attr_name => $rocket_attr_value ) : ?>
+							<?php echo esc_attr( $rocket_attr_name ); ?>="<?php echo esc_attr( $rocket_attr_value ); ?>"
+						<?php endforeach; ?>
 						class="wpr-recommendation-item__more-info">
 						<?php esc_html_e( 'More info', 'rocket' ); ?>
 					</a>

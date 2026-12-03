@@ -41,6 +41,13 @@ class Test_GetAssistantPrompt extends TestCase {
 		$prompt = $render->get_assistant_prompt( $config['page'], $config['feature'] );
 
 		$this->assertSame( $expected['prompt'], $prompt );
-		$this->assertSame( $expected['attributes'], $render->get_more_info_attributes( $prompt ) );
+		$this->assertSame(
+			[
+				'data-wap-prompt'        => $prompt,
+				'data-wpr_track_button'  => 'Documentation Link',
+				'data-wpr_track_context' => 'General',
+			],
+			$render->get_more_info_attributes( $prompt )
+		);
 	}
 }

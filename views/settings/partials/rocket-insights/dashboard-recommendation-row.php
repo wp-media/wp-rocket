@@ -21,6 +21,10 @@ defined( 'ABSPATH' ) || exit;
 <p class="wpr-dash-recs__description">
 	<?php echo esc_html( $data['description'] ); ?>
 	<?php if ( ! empty( $data['learn_more_url'] ) ) : ?>
-		<a href="<?php echo esc_url( $data['learn_more_url'] ); ?>" target="_blank" rel="noopener noreferrer"<?php echo $this->get_more_info_attributes( $this->get_assistant_prompt( $data['page_title'], $data['title'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>><?php esc_html_e( 'More info', 'rocket' ); ?></a>
+		<a href="<?php echo esc_url( $data['learn_more_url'] ); ?>" target="_blank" rel="noopener noreferrer"
+		<?php foreach ( $this->get_more_info_attributes( $this->get_assistant_prompt( $data['page_title'] ?? '', $data['title'] ) ) as $rocket_attr_name => $rocket_attr_value ) : ?>
+			<?php echo esc_attr( $rocket_attr_name ); ?>="<?php echo esc_attr( $rocket_attr_value ); ?>"
+		<?php endforeach; ?>
+		><?php esc_html_e( 'More info', 'rocket' ); ?></a>
 	<?php endif; ?>
 </p>

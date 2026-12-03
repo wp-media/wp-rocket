@@ -620,7 +620,11 @@ class Render extends Abstract_Render {
 			return $html;
 		}
 
-		$attributes = $this->get_more_info_attributes( $this->get_assistant_prompt( $page_title, $feature ) );
+		$attributes = '';
+
+		foreach ( $this->get_more_info_attributes( $this->get_assistant_prompt( $page_title, $feature ) ) as $name => $value ) {
+			$attributes .= ' ' . esc_attr( $name ) . '="' . esc_attr( $value ) . '"';
+		}
 
 		return preg_replace_callback(
 			'/<a\b[^>]*\sdata-wpr-more-info(?=[\s=>])[^>]*>/',
@@ -652,7 +656,7 @@ class Render extends Abstract_Render {
 		if ( ! isset( $this->settings[ $page ]['sections'][ $section ]['fields'] ) ) {
 			return;
 		}
-		$this->render_fields( $this->settings[ $page ]['sections'][ $section ]['fields'] );
+		$this->render_fields( $this->settings[ $page ]['sections'][ $section ]['fields'], $page, $section );
 	}
 
 	/**
@@ -963,11 +967,13 @@ class Render extends Abstract_Render {
 	 *
 	 * @since 3.10
 	 *
-	 * @param array $fields   fields to render.
+	 * @param array  $fields  fields to render.
+	 * @param string $page    Optional. Settings page of the fields, for fields stored without it.
+	 * @param string $section Optional. Settings section of the fields, for fields stored without it.
 	 *
 	 * @return void
 	 */
-	public function render_fields( $fields ) {
+	public function render_fields( $fields, string $page = '', string $section = '' ) {
 
 		foreach ( $fields as $id => $args ) {
 			$default = [
@@ -993,7 +999,7 @@ class Render extends Abstract_Render {
 				$args['id'] = $id;
 			}
 
-			$args = $this->convert_field_more_info_links( $args );
+			$args = $this->convert_field_more_info_links( $args, $page, $section );
 
 			if ( ! empty( $args['input_attr'] ) ) {
 				$input_attr = '';
@@ -1032,16 +1038,20 @@ class Render extends Abstract_Render {
 	/**
 	 * Converts the "More info" links of a field: its description, its helper and its radio options.
 	 *
-	 * @param array $args Field arguments.
+	 * @param array  $args    Field arguments.
+	 * @param string $page    Settings page the field belongs to, when its arguments no longer carry it.
+	 * @param string $section Settings section the field belongs to, when its arguments no longer carry it.
 	 *
 	 * @return array
 	 */
-	private function convert_field_more_info_links( array $args ): array {
-		$page_title = (string) ( $this->settings[ $args['page'] ]['title'] ?? '' );
+	private function convert_field_more_info_links( array $args, string $page, string $section ): array {
+		$page       = '' !== $args['page'] ? $args['page'] : $page;
+		$section    = '' !== $args['section'] ? $args['section'] : $section;
+		$page_title = (string) ( $this->settings[ $page ]['title'] ?? '' );
 		$feature    = (string) $args['label'];
 
 		if ( '' === trim( wp_strip_all_tags( $feature ) ) ) {
-			$feature = (string) ( $this->settings[ $args['page'] ]['sections'][ $args['section'] ]['title'] ?? '' );
+			$feature = (string) ( $this->settings[ $page ]['sections'][ $section ]['title'] ?? '' );
 		}
 
 		$args['description'] = $this->convert_more_info_links( $args['description'], $page_title, $feature );

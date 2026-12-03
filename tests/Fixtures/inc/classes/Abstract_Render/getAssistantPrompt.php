@@ -1,7 +1,5 @@
 <?php
 
-$tracking = ' data-wpr_track_button="Documentation Link" data-wpr_track_context="General"';
-
 return [
 	'pageAndFeature' => [
 		'config'   => [
@@ -9,8 +7,7 @@ return [
 			'feature' => 'Combine JavaScript files',
 		],
 		'expected' => [
-			'prompt'     => 'I need help with \'JavaScript & CSS\' > \'Combine JavaScript files\'',
-			'attributes' => ' data-wap-prompt="I need help with &#039;JavaScript &amp; CSS&#039; &gt; &#039;Combine JavaScript files&#039;"' . $tracking,
+			'prompt' => 'I need help with \'JavaScript & CSS\' > \'Combine JavaScript files\'',
 		],
 	],
 	'markupIsStripped' => [
@@ -19,8 +16,7 @@ return [
 			'feature' => '<span class="rocketcdn-driver-js">RocketCDN</span> <em>settings</em>',
 		],
 		'expected' => [
-			'prompt'     => 'I need help with \'Content Delivery\' > \'RocketCDN settings\'',
-			'attributes' => ' data-wap-prompt="I need help with &#039;Content Delivery&#039; &gt; &#039;RocketCDN settings&#039;"' . $tracking,
+			'prompt' => 'I need help with \'Content Delivery\' > \'RocketCDN settings\'',
 		],
 	],
 	'emptyFeatureNamesOnlyThePage' => [
@@ -29,8 +25,7 @@ return [
 			'feature' => '',
 		],
 		'expected' => [
-			'prompt'     => 'I need help with \'Tools\'',
-			'attributes' => ' data-wap-prompt="I need help with &#039;Tools&#039;"' . $tracking,
+			'prompt' => 'I need help with \'Tools\'',
 		],
 	],
 	'markupOnlyFeatureNamesOnlyThePage' => [
@@ -39,8 +34,7 @@ return [
 			'feature' => '<span></span>',
 		],
 		'expected' => [
-			'prompt'     => 'I need help with \'Tools\'',
-			'attributes' => ' data-wap-prompt="I need help with &#039;Tools&#039;"' . $tracking,
+			'prompt' => 'I need help with \'Tools\'',
 		],
 	],
 	'attributeBreakingCharactersAreEscaped' => [
@@ -49,8 +43,7 @@ return [
 			'feature' => 'Say "hi" & <b>go</b>',
 		],
 		'expected' => [
-			'prompt'     => 'I need help with \'Page\' > \'Say "hi" & go\'',
-			'attributes' => ' data-wap-prompt="I need help with &#039;Page&#039; &gt; &#039;Say &quot;hi&quot; &amp; go&#039;"' . $tracking,
+			'prompt' => 'I need help with \'Page\' > \'Say "hi" & go\'',
 		],
 	],
 ];

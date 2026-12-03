@@ -201,4 +201,33 @@ return [
 			'description' => '<a href="https://docs.example.org/c" target="_blank">More info</a>',
 		],
 	],
+	'fieldStoredWithoutPageAndSectionUsesTheRenderedOnes' => [
+		'config'   => [
+			'settings' => $settings,
+			'page'     => 'page_slug',
+			'section'  => 'section_id',
+			'field'    => [
+				'type'        => 'text',
+				'label'       => 'Combine JavaScript files',
+				'description' => $more_info,
+			],
+		],
+		'expected' => [
+			'description' => $converted( 'I need help with &#039;Page title&#039; &gt; &#039;Combine JavaScript files&#039;' ),
+		],
+	],
+	'emptyLabelOfAFieldStoredWithoutSectionUsesTheRenderedSection' => [
+		'config'   => [
+			'settings' => $settings,
+			'page'     => 'page_slug',
+			'section'  => 'section_id',
+			'field'    => [
+				'type'        => 'text',
+				'description' => $more_info,
+			],
+		],
+		'expected' => [
+			'description' => $converted( 'I need help with &#039;Page title&#039; &gt; &#039;Section title&#039;' ),
+		],
+	],
 ];
