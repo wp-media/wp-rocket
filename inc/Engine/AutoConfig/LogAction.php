@@ -53,7 +53,8 @@ class LogAction {
 	 * @return array{status: int, body: string} HTTP status and plain text.
 	 */
 	public function build( string $job_id ): array {
-		if ( ! JobStore::is_valid_id( $job_id ) ) {
+		// The id pattern ends with $, which also accepts a trailing newline: an id must be strictly the pattern.
+		if ( ! JobStore::is_valid_id( $job_id ) || trim( $job_id ) !== $job_id ) {
 			return $this->text( 400, __( 'This is not a valid job id.', 'rocket' ) );
 		}
 
