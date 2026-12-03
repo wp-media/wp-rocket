@@ -16,6 +16,8 @@ use WP_Rocket\Tests\Integration\TestCase;
 class RegisterGetPageInsightsScoreAbilityTest extends TestCase {
 	use DBTrait;
 
+	private $home = '';
+
 	public static function set_up_before_class() {
 		parent::set_up_before_class();
 
@@ -45,7 +47,18 @@ class RegisterGetPageInsightsScoreAbilityTest extends TestCase {
 		// Clean up data after each test.
 		self::truncatePerformanceMonitoringTable();
 
+		remove_filter( 'pre_option_home', [ $this, 'filter_home' ] );
+
 		parent::tear_down();
+	}
+
+	/**
+	 * Returns the home URL set by the test.
+	 *
+	 * @return string
+	 */
+	public function filter_home() {
+		return $this->home;
 	}
 
 	/**
@@ -55,12 +68,8 @@ class RegisterGetPageInsightsScoreAbilityTest extends TestCase {
 		$this->set_up_user( $config['has_permission'] );
 
 		if ( isset( $config['home'] ) ) {
-			add_filter(
-				'pre_option_home',
-				static function () use ( $config ) {
-					return $config['home'];
-				}
-			);
+			$this->home = $config['home'];
+			add_filter( 'pre_option_home', [ $this, 'filter_home' ] );
 		}
 
 		// Add each item individually if provided.

@@ -16,6 +16,8 @@ use WP_Rocket\Tests\Integration\TestCase;
 class RegisterRemovePageInsightsAbilityTest extends TestCase {
 	use DBTrait;
 
+	private $home = '';
+
 	private $hook_fired = false;
 	private $hook_count = 0;
 
@@ -61,6 +63,8 @@ class RegisterRemovePageInsightsAbilityTest extends TestCase {
 		remove_filter( 'rocket_rocket_insights_enabled', '__return_true' );
 		remove_action( 'rocket_rocket_insights_job_deleted', [ $this, 'capture_hook_fired' ] );
 
+		remove_filter( 'pre_option_home', [ $this, 'filter_home' ] );
+
 		parent::tear_down();
 	}
 
@@ -75,18 +79,23 @@ class RegisterRemovePageInsightsAbilityTest extends TestCase {
 	}
 
 	/**
+	 * Returns the home URL set by the test.
+	 *
+	 * @return string
+	 */
+	public function filter_home() {
+		return $this->home;
+	}
+
+	/**
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpectedOutput( $config, $expected ) {
 		$this->set_up_user( $config['has_permission'] );
 
 		if ( isset( $config['home'] ) ) {
-			add_filter(
-				'pre_option_home',
-				static function () use ( $config ) {
-					return $config['home'];
-				}
-			);
+			$this->home = $config['home'];
+			add_filter( 'pre_option_home', [ $this, 'filter_home' ] );
 		}
 
 		// Add existing items if provided.
