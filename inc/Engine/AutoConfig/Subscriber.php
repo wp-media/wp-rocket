@@ -129,8 +129,9 @@ class Subscriber implements Subscriber_Interface {
 	}
 
 	/**
-	 * Reads a posted text. Markup is removed; nothing else is changed, so an option name stays as typed and an
-	 * encoded address stays valid (the parser checks the structure).
+	 * Reads a posted text. Invalid UTF-8 is dropped and nothing else is changed, so an option name stays as typed, an
+	 * encoded address stays valid and the line numbers of the messages stay right (wp_strip_all_tags() would also
+	 * trim the start). The text is never printed as HTML here, and the parser checks the structure.
 	 *
 	 * @param string $name Field name.
 	 *
@@ -141,7 +142,7 @@ class Subscriber implements Subscriber_Interface {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$value = isset( $_POST[ $name ] ) ? wp_unslash( $_POST[ $name ] ) : '';
 
-		return is_string( $value ) ? trim( wp_strip_all_tags( $value ) ) : '';
+		return is_string( $value ) ? rtrim( wp_check_invalid_utf8( $value ) ) : '';
 	}
 
 	/**

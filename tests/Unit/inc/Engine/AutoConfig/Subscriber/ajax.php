@@ -28,7 +28,7 @@ class TestAjax extends TestCase {
 				return is_string( $value ) ? stripslashes( $value ) : $value;
 			}
 		);
-		Functions\when( 'wp_strip_all_tags' )->alias( 'strip_tags' );
+		Functions\when( 'wp_check_invalid_utf8' )->returnArg();
 
 		$this->actions    = Mockery::mock( Actions::class );
 		$this->subscriber = new Subscriber( $this->actions );
@@ -135,9 +135,10 @@ class TestAjax extends TestCase {
 
 	public function testStartShouldPassTheFieldsWithoutChangingThem() {
 		$this->allowed();
-		$_POST['options'] = "Minify_CSS,\n<b>delay_js</b>";
-		$_POST['pages']   = "/caf%C3%A9/\n/a/";
-		$this->actions->shouldReceive( 'start' )->once()->with( 7, 'admin', "Minify_CSS,\ndelay_js", "/caf%C3%A9/\n/a/" )->andReturn( [ 'success' => false, 'code' => 'busy' ] );
+		$_POST['options'] = "Minify_CSS,\ndelay_js";
+		$_POST['pages']   = "\n/caf%C3%A9/\n/a/\n\n";
+		// Only the end is trimmed, so a blank first line keeps the line numbers of the messages right.
+		$this->actions->shouldReceive( 'start' )->once()->with( 7, 'admin', "Minify_CSS,\ndelay_js", "\n/caf%C3%A9/\n/a/" )->andReturn( [ 'success' => false, 'code' => 'busy' ] );
 		Functions\expect( 'wp_send_json_error' )->once()->with( [ 'success' => false, 'code' => 'busy' ] );
 		Functions\expect( 'wp_send_json_success' )->never();
 

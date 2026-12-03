@@ -193,7 +193,10 @@ class Actions {
 
 		try {
 			if ( $result->is_ok() ) {
-				$this->store->mark_cancel_requested( $job['id'] );
+				// False when the job reached final or abandoned while the service was asked: then the cancel is moot.
+				if ( ! $this->store->mark_cancel_requested( $job['id'] ) ) {
+					return $this->failure( 'cancel_late', __( 'The test changed state while the cancel was sent. Refresh to see its state.', 'rocket' ), $this->store->get( $job['id'] ) );
+				}
 
 				return $this->success( 'cancel_requested', __( 'Cancel requested. The password stays until the test shows its final, restored state.', 'rocket' ), $this->store->get( $job['id'] ) );
 			}
@@ -290,7 +293,12 @@ class Actions {
 		$this->credentials->revoke();
 
 		if ( ClientResult::CONFLICT === $result->kind() ) {
-			$this->store->track_existing( $result->job_id() );
+			// An id the plugin cannot read cannot be tracked: the new job must not stay behind, or Start would be refused for an hour.
+			if ( ! $this->store->track_existing( $result->job_id() ) ) {
+				$this->store->drop_starting();
+
+				return $this->failure_from( $result );
+			}
 
 			return $this->failure_from( $result, $this->store->get( $result->job_id() ) );
 		}
@@ -328,7 +336,7 @@ class Actions {
 			$moved = false;
 
 			if ( null !== $result && $result->is_ok() ) {
-				$moved = $this->store->apply_status( $job['id'], $result->data() );
+				$moved = $this->apply_if_current( $job['id'], $result->data() );
 			}
 
 			if ( $moved ) {
@@ -352,6 +360,32 @@ class Actions {
 		} finally {
 			$this->store->unlock();
 		}
+	}
+
+	/**
+	 * Applies a status that was fetched before the lock was taken. An older answer must not overwrite a job another
+	 * request just finished: once the job is no longer active, only a final answer is applied (it refreshes the summary).
+	 *
+	 * @param string $job_id Job id.
+	 * @param array  $parsed Parsed status.
+	 *
+	 * @return bool True when the job just moved from active to final.
+	 */
+	private function apply_if_current( string $job_id, array $parsed ): bool {
+		$current = $this->store->get( $job_id );
+
+		if ( null === $current ) {
+			return false;
+		}
+
+		$still_active = in_array( $current['state'], JobStore::ACTIVE_STATES, true );
+		$is_final     = isset( $parsed['state'] ) && in_array( $parsed['state'], JobStore::SERVICE_FINAL_STATES, true );
+
+		if ( ! $still_active && ! $is_final ) {
+			return false;
+		}
+
+		return $this->store->apply_status( $job_id, $parsed );
 	}
 
 	/**

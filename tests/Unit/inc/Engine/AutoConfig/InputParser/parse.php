@@ -71,7 +71,8 @@ class TestParse extends TestCase {
 			'fragment dropped'        => [ 'https://example.com/faq/#q1', 'https://example.com', [ 'https://example.com/faq/' ] ],
 			'encoded path kept'       => [ '/caf%C3%A9/', 'https://example.com', [ 'https://example.com/caf%C3%A9/' ] ],
 			'port kept'               => [ '/a/', 'https://example.com:8443', [ 'https://example.com:8443/a/' ] ],
-			'duplicates'              => [ "/a\n/a/\nhttps://example.com/a/", 'https://example.com', [ 'https://example.com/a' ] ],
+			'duplicates'              => [ "/a\n/a/\nhttps://example.com/a/", 'https://example.com', [ 'https://example.com/a' ] ], // The first spelling is kept.
+			'subdirectory twice'      => [ '/blog/about/', 'https://example.com/blog', [ 'https://example.com/blog/blog/about/' ] ], // A path is always resolved against the site address.
 			'homepage dropped'        => [ "/\nhttps://example.com\nhttps://example.com/", 'https://example.com', [] ],
 			'homepage of subdir'      => [ "/blog/\n/blog", 'https://example.com', [ 'https://example.com/blog/' ] ],
 			'blank lines'             => [ "\n/a/\n\n/b/\n", 'https://example.com', [ 'https://example.com/a/', 'https://example.com/b/' ] ],
@@ -85,12 +86,7 @@ class TestParse extends TestCase {
 		$result = $this->parser->parse_pages( $text, $home );
 
 		$this->assertSame( '', $result['error'] );
-		// A duplicate keeps its first spelling, so a trailing slash is not compared.
-		$trim = function ( $url ) {
-			return rtrim( $url, '/' );
-		};
-
-		$this->assertSame( array_map( $trim, $expected ), array_map( $trim, $result['values'] ) );
+		$this->assertSame( $expected, $result['values'] );
 	}
 
 	public function refusedProvider() {

@@ -281,7 +281,7 @@ class TestActions extends TestCase {
 		$this->start_until_the_call();
 		$this->client->shouldReceive( 'start' )->once()->andReturn( $this->result( ClientResult::CONFLICT, [ 'http_status' => 409, 'job_id' => self::OTHER, 'message' => 'Already running.' ] ) );
 		$this->credentials->shouldReceive( 'revoke' )->once();
-		$this->store->shouldReceive( 'track_existing' )->once()->with( self::OTHER );
+		$this->store->shouldReceive( 'track_existing' )->once()->with( self::OTHER )->andReturn( true );
 		$this->store->shouldReceive( 'drop_starting' )->never();
 		$this->store->shouldReceive( 'get' )->with( self::OTHER )->andReturn( $this->job( [ 'id' => self::OTHER, 'user_id' => 0 ] ) );
 
@@ -289,6 +289,29 @@ class TestActions extends TestCase {
 
 		$this->assertSame( ClientResult::CONFLICT, $response['code'] );
 		$this->assertSame( self::OTHER, $response['job']['id'] );
+	}
+
+	public function conflictWithoutAUsableIdProvider() {
+		return [
+			'no id'      => [ '' ],
+			'bad pattern' => [ 'not-a-job-id' ],
+		];
+	}
+
+	/**
+	 * @dataProvider conflictWithoutAUsableIdProvider
+	 */
+	public function testAConflictWithAnUnusableJobIdShouldNotLeaveAStartingJobBehind( $job_id ) {
+		$this->start_until_the_call();
+		$this->client->shouldReceive( 'start' )->once()->andReturn( $this->result( ClientResult::CONFLICT, [ 'http_status' => 409, 'job_id' => $job_id, 'message' => 'Already running.' ] ) );
+		$this->credentials->shouldReceive( 'revoke' )->once();
+		$this->store->shouldReceive( 'track_existing' )->once()->with( $job_id )->andReturn( false );
+		$this->store->shouldReceive( 'drop_starting' )->once();
+
+		$response = $this->actions->start( 7, 'admin', '', '' );
+
+		$this->assertSame( ClientResult::CONFLICT, $response['code'] );
+		$this->assertNull( $response['job'] );
 	}
 
 	public function testATimeoutShouldKeepThePasswordAndTheJobAndSayWhenStartIsBack() {
@@ -353,6 +376,29 @@ class TestActions extends TestCase {
 		$this->credentials->shouldReceive( 'revoke' )->never();
 
 		$this->assertTrue( $this->actions->status( self::JOB_ID )['success'] );
+	}
+
+	public function testAnOlderAnswerShouldNotOverwriteAJobAnotherRequestJustFinished() {
+		$this->store->shouldReceive( 'get' )->with( self::JOB_ID )->andReturn( $this->job( [ 'state' => JobStore::FINAL ] ) );
+		$this->client->shouldReceive( 'status' )->once()->andReturn( $this->result( ClientResult::OK, [ 'data' => [ 'state' => 'running', 'step' => 'old' ] ] ) );
+		$this->expect_lock();
+		$this->store->shouldReceive( 'apply_status' )->never();
+		$this->store->shouldReceive( 'abandon_stale' )->andReturn( [] );
+		$this->credentials->shouldReceive( 'revoke' )->never();
+
+		$this->assertTrue( $this->actions->status( self::JOB_ID )['success'] );
+	}
+
+	public function testAJobThatVanishedWhileAskingShouldNotBeApplied() {
+		$this->store->shouldReceive( 'get' )->with( self::JOB_ID )->andReturn( $this->job(), null );
+		$this->client->shouldReceive( 'status' )->once()->andReturn( $this->result( ClientResult::OK, [ 'data' => [ 'state' => 'succeeded' ] ] ) );
+		$this->expect_lock();
+		$this->store->shouldReceive( 'apply_status' )->never();
+		$this->store->shouldReceive( 'abandon_stale' )->andReturn( [] );
+		$this->store->shouldReceive( 'active' )->andReturn( null );
+		$this->credentials->shouldReceive( 'revoke' )->never();
+
+		$this->actions->status( self::JOB_ID );
 	}
 
 	public function unreadableProvider() {
@@ -431,7 +477,7 @@ class TestActions extends TestCase {
 		$this->store->shouldReceive( 'get' )->with( self::JOB_ID )->andReturn( $this->job() );
 		$this->client->shouldReceive( 'cancel' )->once()->with( self::SERVICE, self::JOB_ID )->andReturn( $this->result( ClientResult::OK, [ 'http_status' => 202 ] ) );
 		$this->expect_lock();
-		$this->store->shouldReceive( 'mark_cancel_requested' )->once()->with( self::JOB_ID );
+		$this->store->shouldReceive( 'mark_cancel_requested' )->once()->with( self::JOB_ID )->andReturn( true );
 		$this->store->shouldReceive( 'mark_cancel_failed' )->never();
 		$this->credentials->shouldReceive( 'revoke' )->never();
 
@@ -466,6 +512,20 @@ class TestActions extends TestCase {
 		$this->credentials->shouldReceive( 'revoke' )->once();
 
 		$this->assertSame( 'status', $this->actions->cancel( self::JOB_ID )['code'] );
+	}
+
+	public function testACancelThatArrivesAfterTheJobEndedShouldNotPromiseThePasswordStays() {
+		$this->store->shouldReceive( 'get' )->with( self::JOB_ID )->andReturn( $this->job(), $this->job( [ 'state' => JobStore::ABANDONED ] ) );
+		$this->client->shouldReceive( 'cancel' )->andReturn( $this->result( ClientResult::OK, [ 'http_status' => 202 ] ) );
+		$this->expect_lock();
+		$this->store->shouldReceive( 'mark_cancel_requested' )->once()->andReturn( false );
+		$this->credentials->shouldReceive( 'revoke' )->never();
+
+		$response = $this->actions->cancel( self::JOB_ID );
+
+		$this->assertFalse( $response['success'] );
+		$this->assertSame( 'cancel_late', $response['code'] );
+		$this->assertSame( JobStore::ABANDONED, $response['job']['state'] );
 	}
 
 	public function testABusyLockShouldNotSaveTheCancelAndShouldSayToRefresh() {
