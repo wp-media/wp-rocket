@@ -48,6 +48,7 @@ class TestBuild extends TestCase {
 		$this->client  = Mockery::mock( Client::class );
 		$this->options = Mockery::mock( Options_Data::class );
 		$this->options->shouldReceive( 'get' )->with( 'consumer_key', '' )->andReturn( ' ' . self::KEY . ' ' )->byDefault();
+		$this->options->shouldReceive( 'get' )->with( 'consumer_email', '' )->andReturn( 'owner@example.com' )->byDefault();
 		$this->action = new LogAction( $this->store, $this->client, $this->options );
 	}
 
@@ -70,6 +71,20 @@ class TestBuild extends TestCase {
 			$this->assertSame( 400, $answer['status'], $id );
 			$this->assertSame( 'This is not a valid job id.', $answer['body'], $id );
 		}
+	}
+
+	public function testShouldAnswer400AndCallNothingWhenTheLicenseEmailIsEmpty() {
+		$this->options->shouldReceive( 'get' )->with( 'consumer_email', '' )->andReturn( '  ' );
+		$this->store->shouldReceive( 'get' )->once()->with( self::JOB_ID )->andReturn( $this->kept_job() );
+		$this->client->shouldReceive( 'job' )->never();
+
+		$this->assertSame(
+			[
+				'status' => 400,
+				'body'   => 'The WP Rocket license email is empty, so the service cannot tell whose job this is.',
+			],
+			$this->action->build( self::JOB_ID )
+		);
 	}
 
 	public function testShouldRefuseAJobThatIsNotKept() {

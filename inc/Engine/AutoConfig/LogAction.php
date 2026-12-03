@@ -64,6 +64,11 @@ class LogAction {
 			return $this->text( 404, __( 'This job is not in the list of this site.', 'rocket' ) );
 		}
 
+		// The service cannot tell whose job this is without the license email: that is a request problem on this site, not a service failure.
+		if ( '' === trim( (string) $this->options->get( 'consumer_email', '' ) ) ) {
+			return $this->text( 400, __( 'The WP Rocket license email is empty, so the service cannot tell whose job this is.', 'rocket' ) );
+		}
+
 		$result = $this->client->job( (string) ( $job['service_url'] ?? '' ), $job_id );
 
 		switch ( $result->kind() ) {
