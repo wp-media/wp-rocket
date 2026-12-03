@@ -239,6 +239,7 @@ class Plugin {
 			'preload_fonts_admin_subscriber',
 			'ri_subscriber',
 			'ri_settings_subscriber',
+			'auto_config_subscriber',
 		];
 
 		return $subscribers;
