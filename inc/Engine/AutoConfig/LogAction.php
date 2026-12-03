@@ -75,6 +75,13 @@ class LogAction {
 				return $this->text( 404, __( 'The service no longer has this job, or the license email changed (404).', 'rocket' ) );
 			case ClientResult::TIMEOUT:
 				return $this->text( 504, $this->clean( $result->message() ) );
+			case ClientResult::ERROR:
+				// No HTTP status means the call failed before any answer: its message carries the host and port, which stay off the page.
+				if ( 0 === $result->http_status() ) {
+					return $this->text( 502, __( 'The service could not be reached.', 'rocket' ) );
+				}
+
+				return $this->text( 502, $this->clean( $result->message() ) );
 			default:
 				// Refused (no call was sent), invalid or any other failure: the client already made the message plain and free of secrets.
 				return $this->text( 502, $this->clean( $result->message() ) );

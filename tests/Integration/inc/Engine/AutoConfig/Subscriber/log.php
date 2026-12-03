@@ -302,7 +302,10 @@ class LogTest extends AjaxTestCase {
 		$this->as_administrator();
 		$this->config['http'] = [ self::URL => new \WP_Error( 'http_request_failed', 'Could not resolve host: service.example.com' ) ];
 
-		$this->assertSame( 'The service could not be reached: Could not resolve host: service.example.com', $this->open_log() );
+		$body = $this->open_log();
+
+		$this->assertSame( 'The service could not be reached.', $body );
+		$this->assertStringNotContainsString( 'service.example.com', $body );
 	}
 
 	public function testShouldSayTheServiceDidNotAnswerInTimeOnATimeout() {

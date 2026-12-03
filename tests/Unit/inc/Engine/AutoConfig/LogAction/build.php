@@ -118,9 +118,32 @@ class TestBuild extends TestCase {
 			'timeout'   => [ ClientResult::TIMEOUT, 504, 'from client' ],
 			'refused'   => [ ClientResult::REFUSED, 502, 'from client' ],
 			'invalid'   => [ ClientResult::INVALID, 502, 'from client' ],
-			'error'     => [ ClientResult::ERROR, 502, 'from client' ],
 			'busy'      => [ ClientResult::BUSY, 502, 'from client' ],
 		];
+	}
+
+	public function testTheUnreachableServiceShouldGetAFixedTextWithoutHostOrPort() {
+		$this->store->shouldReceive( 'get' )->once()->andReturn( $this->kept_job() );
+		$this->client->shouldReceive( 'job' )->once()->andReturn(
+			new ClientResult( ClientResult::ERROR, [ 'message' => 'The service could not be reached: Failed to connect to localhost port 8444' ] )
+		);
+
+		$this->assertSame(
+			[
+				'status' => 502,
+				'body'   => 'The service could not be reached.',
+			],
+			$this->action->build( self::JOB_ID )
+		);
+	}
+
+	public function testAnUnexpectedServiceStatusShouldKeepTheClientMessage() {
+		$this->store->shouldReceive( 'get' )->once()->andReturn( $this->kept_job() );
+		$this->client->shouldReceive( 'job' )->once()->andReturn(
+			new ClientResult( ClientResult::ERROR, [ 'http_status' => 500, 'message' => 'from client' ] )
+		);
+
+		$this->assertSame( 'from client', $this->action->build( self::JOB_ID )['body'] );
 	}
 
 	/**
