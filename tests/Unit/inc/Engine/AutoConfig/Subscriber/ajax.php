@@ -226,6 +226,9 @@ class TestAjax extends TestCase {
 	}
 
 	public function testLogShouldBeRefusedWithoutTheCapabilityAndAskNothing() {
+		// The CLI runner has always sent its headers, so the real subscriber escapes the text: keep it as is.
+		Functions\when( 'esc_html' )->returnArg();
+
 		Functions\expect( 'current_user_can' )->once()->with( 'rocket_manage_options' )->andReturn( false );
 		Functions\expect( 'check_ajax_referer' )->never();
 		$this->log->shouldReceive( 'forbidden' )->once()->andReturn( [ 'status' => 403, 'body' => 'no' ] );
@@ -236,6 +239,9 @@ class TestAjax extends TestCase {
 	}
 
 	public function testLogShouldCheckItsOwnNonceWithoutDyingAndSayTheLinkExpired() {
+		// The CLI runner has always sent its headers, so the real subscriber escapes the text: keep it as is.
+		Functions\when( 'esc_html' )->returnArg();
+
 		Functions\expect( 'current_user_can' )->once()->with( 'rocket_manage_options' )->andReturn( true );
 		Functions\expect( 'check_ajax_referer' )->once()->with( 'rocket_auto_config_log', '_ajax_nonce', false )->andReturn( false );
 		$this->log->shouldReceive( 'expired' )->once()->andReturn( [ 'status' => 403, 'body' => 'expired' ] );
@@ -246,6 +252,9 @@ class TestAjax extends TestCase {
 	}
 
 	public function testLogShouldPassTheJobIdAndEndWithWpDie() {
+		// The CLI runner has always sent its headers, so the real subscriber escapes the text: keep it as is.
+		Functions\when( 'esc_html' )->returnArg();
+
 		$_GET['job'] = 'CONFIG--01HZX0000000000000000000AA';
 		Functions\expect( 'current_user_can' )->once()->andReturn( true );
 		Functions\expect( 'check_ajax_referer' )->once()->with( 'rocket_auto_config_log', '_ajax_nonce', false )->andReturn( 1 );
@@ -258,6 +267,9 @@ class TestAjax extends TestCase {
 	}
 
 	public function testLogShouldPassAnEmptyIdWhenTheJobIsMissingOrNotAText() {
+		// The CLI runner has always sent its headers, so the real subscriber escapes the text: keep it as is.
+		Functions\when( 'esc_html' )->returnArg();
+
 		$_GET['job'] = [ 'a' ];
 		Functions\expect( 'current_user_can' )->once()->andReturn( true );
 		Functions\expect( 'check_ajax_referer' )->once()->andReturn( 1 );
