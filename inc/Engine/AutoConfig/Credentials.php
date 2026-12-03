@@ -82,6 +82,17 @@ class Credentials {
 	}
 
 	/**
+	 * Withdraws the consent of a user. Passwords already created are not touched.
+	 *
+	 * @param int $user_id User id.
+	 *
+	 * @return void
+	 */
+	public function withdraw_consent( int $user_id ): void {
+		delete_user_meta( $user_id, self::CONSENT_META );
+	}
+
+	/**
 	 * Checks if a user gave the consent.
 	 *
 	 * @param int $user_id User ID.

@@ -35,6 +35,12 @@ class TestCredentials extends TestCase {
 		$this->assertSame( 'secret-value', $this->credentials->mint( 7, 'My label' ) );
 	}
 
+	public function testConsentShouldBeWithdrawn() {
+		Functions\expect( 'delete_user_meta' )->once()->with( 7, 'rocket_auto_config_consent' );
+
+		$this->credentials->withdraw_consent( 7 );
+	}
+
 	public function testMintShouldUseTheInjectedManager() {
 		$manager = Mockery::mock( \WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager::class );
 		$manager->shouldReceive( 'provision' )->once()->with( 7, 'wpr-ai-auto-config', 'Label' )->andReturn( 'injected-secret' );
