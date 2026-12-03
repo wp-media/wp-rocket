@@ -49,6 +49,12 @@ class InputParser {
 		$names = preg_split( '/[\s,]+/', trim( $text ), -1, PREG_SPLIT_NO_EMPTY );
 		$names = false === $names ? [] : array_values( array_unique( $names ) );
 
+		foreach ( $names as $name ) {
+			if ( $this->has_control_character( $name ) ) {
+				return $this->refused( __( 'An option name has a character that is not allowed.', 'rocket' ) );
+			}
+		}
+
 		if ( count( $names ) > self::MAX_OPTIONS ) {
 			return $this->refused(
 				sprintf(
@@ -109,6 +115,10 @@ class InputParser {
 
 			$number = $index + 1;
 
+			if ( $this->has_control_character( $line ) ) {
+				return $this->line_error( $number, __( 'the line has a character that is not allowed.', 'rocket' ) );
+			}
+
 			if ( strlen( $line ) > self::MAX_LINE_LENGTH ) {
 				return $this->line_error( $number, __( 'the line is too long.', 'rocket' ) );
 			}
@@ -129,8 +139,14 @@ class InputParser {
 				return $this->line_error( $number, __( 'an address with a user name or password is not allowed.', 'rocket' ) );
 			}
 
-			if ( $parts['host'] !== $home['host'] || $parts['port'] !== $home['port'] ) {
-				return $this->line_error( $number, __( 'the page is on another host or port than this site.', 'rocket' ) );
+			if ( $parts['scheme'] !== $home['scheme'] || $parts['host'] !== $home['host'] || $parts['port'] !== $home['port'] ) {
+				return $this->line_error( $number, __( 'the page is on another protocol, host or port than this site.', 'rocket' ) );
+			}
+
+			$base = rtrim( $home['path'], '/' );
+
+			if ( '' !== $base && $parts['path'] !== $base && 0 !== strpos( $parts['path'], $base . '/' ) ) {
+				return $this->line_error( $number, __( 'the page is outside this site.', 'rocket' ) );
 			}
 
 			$key = rtrim( $parts['url'], '/' );
@@ -187,7 +203,7 @@ class InputParser {
 	 *
 	 * @param string $url Address.
 	 *
-	 * @return array{url: string, scheme: string, host: string, port: int|null, userinfo: bool}|null
+	 * @return array{url: string, scheme: string, host: string, port: int|null, path: string, userinfo: bool}|null
 	 */
 	private function normalize( string $url ): ?array {
 		$parts = wp_parse_url( $url );
@@ -204,6 +220,12 @@ class InputParser {
 
 		$host = strtolower( $parts['host'] );
 		$port = isset( $parts['port'] ) ? (int) $parts['port'] : null;
+
+		// The default port of the scheme is the same address as no port.
+		if ( ( 'http' === $scheme && 80 === $port ) || ( 'https' === $scheme && 443 === $port ) ) {
+			$port = null;
+		}
+
 		$path = isset( $parts['path'] ) && '' !== $parts['path'] ? $parts['path'] : '/';
 
 		return [
@@ -211,8 +233,21 @@ class InputParser {
 			'scheme'   => $scheme,
 			'host'     => $host,
 			'port'     => $port,
+			'path'     => $path,
 			'userinfo' => isset( $parts['user'] ) || isset( $parts['pass'] ),
 		];
+	}
+
+	/**
+	 * Tells whether the text has a control character (null byte, escape, and so on). Spaces and new lines are not
+	 * control characters here: they are split or trimmed before this runs.
+	 *
+	 * @param string $text Text to check.
+	 *
+	 * @return bool
+	 */
+	private function has_control_character( string $text ): bool {
+		return 1 === preg_match( '/[\x00-\x1F\x7F]/', $text );
 	}
 
 	/**

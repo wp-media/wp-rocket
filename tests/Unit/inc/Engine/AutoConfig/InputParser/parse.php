@@ -70,6 +70,9 @@ class TestParse extends TestCase {
 			'protocol relative'       => [ '//example.com/team/', 'https://example.com', [ 'https://example.com/team/' ] ],
 			'fragment dropped'        => [ 'https://example.com/faq/#q1', 'https://example.com', [ 'https://example.com/faq/' ] ],
 			'encoded path kept'       => [ '/caf%C3%A9/', 'https://example.com', [ 'https://example.com/caf%C3%A9/' ] ],
+			'default port is no port' => [ 'https://example.com:443/a/', 'https://example.com', [ 'https://example.com/a/' ] ],
+			'default port on home'    => [ '/a/', 'https://example.com:443', [ 'https://example.com/a/' ] ],
+			'full url in subdir'      => [ 'https://example.com/blog/about/', 'https://example.com/blog', [ 'https://example.com/blog/about/' ] ],
 			'port kept'               => [ '/a/', 'https://example.com:8443', [ 'https://example.com:8443/a/' ] ],
 			'duplicates'              => [ "/a\n/a/\nhttps://example.com/a/", 'https://example.com', [ 'https://example.com/a' ] ], // The first spelling is kept.
 			'subdirectory twice'      => [ '/blog/about/', 'https://example.com/blog', [ 'https://example.com/blog/blog/about/' ] ], // A path is always resolved against the site address.
@@ -95,6 +98,10 @@ class TestParse extends TestCase {
 			'www is another'    => [ 'https://www.example.com/a/' ],
 			'another port'      => [ 'https://example.com:8080/a/' ],
 			'user and password' => [ 'https://user:pass@example.com/a/' ],
+			'http on an https site' => [ 'http://example.com/a/' ],
+			'control character' => [ "/a/\x1b[31m" ],
+			'null byte'         => [ "/a\0b/" ],
+			'tab inside'        => [ "/a/\tb/" ],
 			'ftp'               => [ 'ftp://example.com/a/' ],
 			'javascript'        => [ 'javascript:alert(1)' ],
 			'relative'          => [ 'about/' ],
@@ -111,6 +118,31 @@ class TestParse extends TestCase {
 
 		$this->assertSame( [], $result['values'] );
 		$this->assertStringContainsString( 'Pages, line 2', $result['error'] );
+	}
+
+	public function outsideSubdirectoryProvider() {
+		return [
+			'another path'      => [ 'https://example.com/other/' ],
+			'same start'        => [ 'https://example.com/blogger/' ],
+			'root'              => [ 'https://example.com/about/' ],
+		];
+	}
+
+	/**
+	 * @dataProvider outsideSubdirectoryProvider
+	 */
+	public function testAFullAddressOutsideTheSubdirectoryShouldBeRefused( $line ) {
+		$result = $this->parser->parse_pages( $line, 'https://example.com/blog' );
+
+		$this->assertSame( [], $result['values'] );
+		$this->assertStringContainsString( 'Pages, line 1', $result['error'] );
+	}
+
+	public function testAnOptionNameWithAControlCharacterShouldBeRefused() {
+		$result = $this->parser->parse_options( "emoji, lazy\x1bload" );
+
+		$this->assertSame( [], $result['values'] );
+		$this->assertNotSame( '', $result['error'] );
 	}
 
 	public function testMoreThanThreePagesShouldBeRefused() {
