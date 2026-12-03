@@ -34,9 +34,9 @@ The **Last tests** table lists the recent jobs with their state, step and summar
 **Open log** opens a new tab with the job id, the start time, the state and the full answer of the service for that job.
 
 - It is read live from the service: the plugin keeps no log. The service must be up and still know the job. If not, the tab says so in a few words.
-- The license key is replaced by `[redacted]` and the password is never shown.
+- The license key is replaced by `[redacted]`. The plugin never stores the application password and the service is not expected to return it; the scrubber removes the license key, not the password.
 - The link works for a short time. If it has expired, go back to the dashboard and click **Open log** again.
-- A very large log is not shown: read it with the service API.
+- A very large log (2 MiB or more) is not shown: read it with the service API. The 10 second timeout and the 2 MiB size limit are first guesses that may be adjusted.
 - Anyone who can manage WP Rocket on the site can read the log of any job of the site.
 
 ## Limits and good to know

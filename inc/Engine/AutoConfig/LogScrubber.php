@@ -8,6 +8,9 @@ namespace WP_Rocket\Engine\AutoConfig;
  *
  * The decoded structure is scrubbed, not the encoded text: once encoded, a key holding a slash, a quote or a
  * non-ASCII character no longer matches. Values and string keys are both scrubbed.
+ *
+ * The match is case-sensitive and exact, on the raw key only: a case variant, a base64 or URL-encoded key, or a key split
+ * across two values is not caught. This is accepted because the service does not echo the key.
  */
 class LogScrubber {
 	/**
