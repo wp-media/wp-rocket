@@ -128,7 +128,7 @@ class AjaxTest extends AjaxTestCase {
 		$_POST['consent'] = '0';
 
 		$this->assertTrue( $this->run_action( 'rocket_auto_config_consent' )->success );
-		$this->assertEmpty( get_user_meta( get_current_user_id(), 'rocket_auto_config_consent', true ) );
+		$this->assertFalse( metadata_exists( 'user', get_current_user_id(), 'rocket_auto_config_consent' ) );
 	}
 
 	public function testTwoRequestsShouldNotHoldTheLockAtTheSameTime() {
