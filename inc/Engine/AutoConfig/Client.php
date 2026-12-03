@@ -558,6 +558,10 @@ class Client {
 	/**
 	 * Makes a plain, bounded text without markup or secrets.
 	 *
+	 * Every non-empty secret is replaced here, whatever its length. The job log scrubber (LogScrubber) skips keys
+	 * shorter than its minimum length instead, because it rewrites a whole service answer and a one-character key
+	 * would garble it; a real license key has 8 characters, so both remove it.
+	 *
 	 * @param string $text    Text.
 	 * @param array  $secrets Values to remove.
 	 *

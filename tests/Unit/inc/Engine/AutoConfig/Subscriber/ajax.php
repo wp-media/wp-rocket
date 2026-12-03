@@ -284,7 +284,7 @@ class TestAjax extends TestCase {
 	public function testTheTextHeadersShouldBePlainTextWithNosniff() {
 		$this->assertSame(
 			[ 'Content-Type: text/plain; charset=utf-8', 'X-Content-Type-Options: nosniff' ],
-			( new \ReflectionClassConstant( Subscriber::class, "TEXT_HEADERS" ) )->getValue()
+			Subscriber::TEXT_HEADERS
 		);
 	}
 
