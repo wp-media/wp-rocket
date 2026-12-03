@@ -31,13 +31,23 @@ The **Last tests** table lists the recent jobs with their state, step and summar
 
 ## Open the log
 
-**Open log** opens a new tab with the job id, the start time, the state and the full answer of the service for that job.
+**Open log** opens a new tab in plain text. It shows `Job` (the job id), `Started`, `State`, then the answer of the service for that job as pretty-printed text.
 
-- It is read live from the service: the plugin keeps no log. The service must be up and still know the job. If not, the tab says so in a few words.
+- It is read live from the service: the plugin keeps no log. The service must be up and still know the job.
+- `State` is the state saved by the plugin. It can say Running while the service answer says succeeded, until you click **Refresh** on the dashboard.
 - The license key is replaced by `[redacted]`. The plugin never stores the application password and the service is not expected to return it; the scrubber removes the license key, not the password.
-- The link works for a short time. If it has expired, go back to the dashboard and click **Open log** again.
+- The link lives as long as a WordPress nonce (about 12 to 24 hours). After that, reload the settings page and click **Open log** again.
 - A very large log (2 MiB or more) is not shown: read it with the service API. The 10 second timeout and the 2 MiB size limit are first guesses that may be adjusted.
 - Anyone who can manage WP Rocket on the site can read the log of any job of the site.
+
+Plain texts you can meet instead of the log:
+
+- "The service could not be reached." The service is down or the address is wrong.
+- "The service did not answer in time or the connection dropped. The outcome is unknown."
+- "The log is too large to show here; read it with the API."
+- "The service no longer has this job, or the license email changed (404)." Both cases give the same text.
+- "This link has expired. Open the log again from the WP Rocket dashboard."
+- "You are not allowed to do this."
 
 ## Limits and good to know
 
