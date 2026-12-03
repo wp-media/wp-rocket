@@ -4,6 +4,7 @@ namespace WP_Rocket\Engine\Common\JobManager;
 
 use WP_Rocket\Engine\Common\Clock\WPRClock;
 use WP_Rocket\Engine\Common\JobManager\AbstractFactory\SaasFactory;
+use WP_Rocket\Engine\Common\JobManager\APIHandler\AbstractAPIClient;
 use WP_Rocket\Engine\Common\JobManager\Queue\Queue;
 use WP_Rocket\Engine\Common\JobManager\Strategy\Factory\StrategyFactory;
 use WP_Rocket\Engine\Common\Utils;
@@ -323,6 +324,16 @@ class JobProcessor implements LoggerAwareInterface {
 	}
 
 	/**
+	 * Whether submissions of an optimization type are paused by a SaaS "Feature Disabled" response.
+	 *
+	 * @param string $optimization_type Optimization type.
+	 * @return bool
+	 */
+	public function is_paused( string $optimization_type ): bool {
+		return $this->is_feature_disabled( $this->factories[ $optimization_type ] ?? $this->factories['rucss'] );
+	}
+
+	/**
 	 * Whether the SaaS feature of a factory is currently paused.
 	 *
 	 * @param SaasFactory $factory Job factory.
@@ -356,6 +367,12 @@ class JobProcessor implements LoggerAwareInterface {
 		$add_to_queue_response = $job_factory->api()->add_to_queue( $url, $config, $api_args );
 
 		if ( ! in_array( (int) $add_to_queue_response['code'], [ 200, 201 ], true ) ) {
+			if ( AbstractAPIClient::FEATURE_DISABLED_ERROR === ( $add_to_queue_response['message'] ?? '' ) ) {
+				$this->logger::debug( 'SaaS submission paused: feature disabled.', [ 'url' => $url ] );
+
+				return false;
+			}
+
 			$this->logger::error(
 				'Error when contacting the SaaS API.',
 				[
