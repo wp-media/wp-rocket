@@ -201,13 +201,13 @@ abstract class Abstract_Render implements Render_Interface {
 	 * Builds the prompt sent to the support chat from a "More info" link.
 	 *
 	 * @param string $page    Settings tab title, as shown on screen.
-	 * @param string $feature Option label, as shown on screen. Without one, the prompt only names the tab.
+	 * @param string $feature Option label, as shown on screen without its italic hint. Without one, the prompt only names the tab.
 	 *
 	 * @return string Plain text prompt.
 	 */
 	public function get_assistant_prompt( string $page, string $feature = '' ): string {
-		$page    = trim( wp_strip_all_tags( $page ) );
-		$feature = trim( wp_strip_all_tags( $feature ) );
+		$page    = $this->get_plain_label( $page );
+		$feature = $this->get_plain_label( $feature );
 
 		if ( '' === $feature ) {
 			return sprintf(
@@ -223,6 +223,19 @@ abstract class Abstract_Render implements Render_Interface {
 			$page,
 			$feature
 		);
+	}
+
+	/**
+	 * Returns a label as plain text, without its italic hint (e.g. "(Enable Minify JavaScript files to select)").
+	 *
+	 * @param string $label Label, possibly holding markup.
+	 *
+	 * @return string
+	 */
+	private function get_plain_label( string $label ): string {
+		$label = (string) preg_replace( '/\s*\(?\s*<em\b[^>]*>.*?<\/em>\s*\)?/is', '', $label );
+
+		return trim( wp_strip_all_tags( $label ) );
 	}
 
 	/**

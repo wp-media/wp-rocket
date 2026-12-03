@@ -27,7 +27,7 @@ return [
 			'settings' => $settings,
 			'field'    => [
 				'type'        => 'text',
-				'label'       => 'Combine <em>JS</em> files',
+				'label'       => 'Combine <b>JS</b> files',
 				'page'        => 'page_slug',
 				'section'     => 'section_id',
 				'description' => 'Text. ' . $more_info,
@@ -228,6 +228,21 @@ return [
 		],
 		'expected' => [
 			'description' => $converted( 'I need help with &#039;Page title&#039; &gt; &#039;Section title&#039;' ),
+		],
+	],
+	'italicHintOfTheLabelIsLeftOutOfThePrompt' => [
+		'config'   => [
+			'settings' => $settings,
+			'field'    => [
+				'type'        => 'text',
+				'label'       => 'Combine JavaScript files <em>(Enable Minify JavaScript files to select)</em>',
+				'page'        => 'page_slug',
+				'section'     => 'section_id',
+				'description' => $more_info,
+			],
+		],
+		'expected' => [
+			'description' => $converted( 'I need help with &#039;Page title&#039; &gt; &#039;Combine JavaScript files&#039;' ),
 		],
 	],
 ];
