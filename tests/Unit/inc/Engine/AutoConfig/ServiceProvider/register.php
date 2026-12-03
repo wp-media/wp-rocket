@@ -17,6 +17,7 @@ use WP_Rocket\Engine\AutoConfig\DashboardBlock;
 use WP_Rocket\Engine\AutoConfig\DashboardSubscriber;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\LogAction;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
 use WP_Rocket\Engine\AutoConfig\Subscriber;
 use WP_Rocket\Tests\Unit\TestCase;
@@ -44,11 +45,13 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( CredentialsSubscriber::class, $container->get( 'auto_config_credentials_subscriber' ) );
 		$this->assertInstanceOf( InputParser::class, $container->get( 'auto_config_input_parser' ) );
 		$this->assertInstanceOf( Actions::class, $container->get( 'auto_config_actions' ) );
+		$this->assertInstanceOf( LogAction::class, $container->get( 'auto_config_log_action' ) );
 		$this->assertInstanceOf( Subscriber::class, $container->get( 'auto_config_subscriber' ) );
 		$this->assertInstanceOf( DashboardBlock::class, $container->get( 'auto_config_dashboard_block' ) );
 		$this->assertInstanceOf( DashboardSubscriber::class, $container->get( 'auto_config_dashboard_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_dashboard_subscriber' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_log_action' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_config' ) );
 		$this->assertFalse( $provider->provides( 'other' ) );
 	}

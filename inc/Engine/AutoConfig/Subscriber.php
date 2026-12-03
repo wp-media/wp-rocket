@@ -6,7 +6,7 @@ namespace WP_Rocket\Engine\AutoConfig;
 use WP_Rocket\Event_Management\Subscriber_Interface;
 
 /**
- * Admin-only entry points of the test: four admin-ajax actions and the clean-up when the settings page opens.
+ * Admin-only entry points of the test: five admin-ajax actions and the clean-up when the settings page opens.
  *
  * Each action checks the nonce, then the capability, and leaves the work to Actions.
  */
@@ -19,12 +19,21 @@ class Subscriber implements Subscriber_Interface {
 	private $actions;
 
 	/**
+	 * Log action.
+	 *
+	 * @var LogAction
+	 */
+	private $log;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Actions $actions Actions.
+	 * @param Actions   $actions Actions.
+	 * @param LogAction $log     Log action.
 	 */
-	public function __construct( Actions $actions ) {
+	public function __construct( Actions $actions, LogAction $log ) {
 		$this->actions = $actions;
+		$this->log     = $log;
 	}
 
 	/**
@@ -38,6 +47,7 @@ class Subscriber implements Subscriber_Interface {
 			'wp_ajax_rocket_auto_config_start'   => 'ajax_start',
 			'wp_ajax_rocket_auto_config_status'  => 'ajax_status',
 			'wp_ajax_rocket_auto_config_cancel'  => 'ajax_cancel',
+			'wp_ajax_rocket_auto_config_log'     => 'ajax_log',
 			'load-settings_page_wprocket'        => 'maybe_abandon_stale',
 		];
 	}
@@ -94,6 +104,31 @@ class Subscriber implements Subscriber_Interface {
 	}
 
 	/**
+	 * Shows the log of a job as plain text in the tab opened from the dashboard (GET).
+	 *
+	 * It has its own nonce action, checked without dying, so a link that expired gets a readable text and not a bare -1.
+	 *
+	 * @return void
+	 */
+	public function ajax_log(): void {
+		if ( ! current_user_can( 'rocket_manage_options' ) ) {
+			$this->send_text( $this->log->forbidden() );
+			return;
+		}
+
+		if ( ! check_ajax_referer( JobPresenter::LOG_ACTION, '_ajax_nonce', false ) ) {
+			$this->send_text( $this->log->expired() );
+			return;
+		}
+
+		// The nonce was checked just above. The id is checked against a strict pattern and a kept job before use.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$job_id = isset( $_GET['job'] ) && is_string( $_GET['job'] ) ? wp_unslash( $_GET['job'] ) : '';
+
+		$this->send_text( $this->log->build( $job_id ) );
+	}
+
+	/**
 	 * Abandons the jobs that are too old when the settings page opens.
 	 *
 	 * @return void
@@ -143,6 +178,22 @@ class Subscriber implements Subscriber_Interface {
 		$value = isset( $_POST[ $name ] ) ? wp_unslash( $_POST[ $name ] ) : '';
 
 		return is_string( $value ) ? rtrim( wp_check_invalid_utf8( $value ) ) : '';
+	}
+
+	/**
+	 * Sends a plain text answer and ends the request. wp_die() adds no trailing 0, and the status is its response code.
+	 *
+	 * @param array{status: int, body: string} $answer Status and text.
+	 *
+	 * @return void
+	 */
+	private function send_text( array $answer ): void {
+		if ( ! headers_sent() ) {
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			header( 'X-Content-Type-Options: nosniff' );
+		}
+
+		wp_die( $answer['body'], '', [ 'response' => $answer['status'] ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain text, never HTML.
 	}
 
 	/**

@@ -6,6 +6,7 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Subscriber;
 use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Engine\AutoConfig\Actions;
+use WP_Rocket\Engine\AutoConfig\LogAction;
 use WP_Rocket\Engine\AutoConfig\Subscriber;
 use WP_Rocket\Tests\Unit\TestCase;
 
@@ -16,6 +17,7 @@ use WP_Rocket\Tests\Unit\TestCase;
  */
 class TestAjax extends TestCase {
 	private $actions;
+	private $log;
 	private $subscriber;
 
 	public function set_up() {
@@ -31,7 +33,8 @@ class TestAjax extends TestCase {
 		Functions\when( 'wp_check_invalid_utf8' )->returnArg();
 
 		$this->actions    = Mockery::mock( Actions::class );
-		$this->subscriber = new Subscriber( $this->actions );
+		$this->log        = Mockery::mock( LogAction::class );
+		$this->subscriber = new Subscriber( $this->actions, $this->log );
 	}
 
 	public function tear_down() {
@@ -56,6 +59,7 @@ class TestAjax extends TestCase {
 				'wp_ajax_rocket_auto_config_start'   => 'ajax_start',
 				'wp_ajax_rocket_auto_config_status'  => 'ajax_status',
 				'wp_ajax_rocket_auto_config_cancel'  => 'ajax_cancel',
+				'wp_ajax_rocket_auto_config_log'     => 'ajax_log',
 				'load-settings_page_wprocket'        => 'maybe_abandon_stale',
 			],
 			Subscriber::get_subscribed_events()
@@ -219,5 +223,49 @@ class TestAjax extends TestCase {
 		$this->actions->shouldReceive( 'maybe_abandon_stale' )->once();
 
 		$this->subscriber->maybe_abandon_stale();
+	}
+
+	public function testLogShouldBeRefusedWithoutTheCapabilityAndAskNothing() {
+		Functions\expect( 'current_user_can' )->once()->with( 'rocket_manage_options' )->andReturn( false );
+		Functions\expect( 'check_ajax_referer' )->never();
+		$this->log->shouldReceive( 'forbidden' )->once()->andReturn( [ 'status' => 403, 'body' => 'no' ] );
+		$this->log->shouldReceive( 'build' )->never();
+		Functions\expect( 'wp_die' )->once()->with( 'no', '', [ 'response' => 403 ] );
+
+		$this->subscriber->ajax_log();
+	}
+
+	public function testLogShouldCheckItsOwnNonceWithoutDyingAndSayTheLinkExpired() {
+		Functions\expect( 'current_user_can' )->once()->with( 'rocket_manage_options' )->andReturn( true );
+		Functions\expect( 'check_ajax_referer' )->once()->with( 'rocket_auto_config_log', '_ajax_nonce', false )->andReturn( false );
+		$this->log->shouldReceive( 'expired' )->once()->andReturn( [ 'status' => 403, 'body' => 'expired' ] );
+		$this->log->shouldReceive( 'build' )->never();
+		Functions\expect( 'wp_die' )->once()->with( 'expired', '', [ 'response' => 403 ] );
+
+		$this->subscriber->ajax_log();
+	}
+
+	public function testLogShouldPassTheJobIdAndEndWithWpDie() {
+		$_GET['job'] = 'CONFIG--01HZX0000000000000000000AA';
+		Functions\expect( 'current_user_can' )->once()->andReturn( true );
+		Functions\expect( 'check_ajax_referer' )->once()->with( 'rocket_auto_config_log', '_ajax_nonce', false )->andReturn( 1 );
+		$this->log->shouldReceive( 'build' )->once()->with( 'CONFIG--01HZX0000000000000000000AA' )->andReturn( [ 'status' => 200, 'body' => 'text' ] );
+		Functions\expect( 'wp_die' )->once()->with( 'text', '', [ 'response' => 200 ] );
+
+		$this->subscriber->ajax_log();
+
+		unset( $_GET['job'] );
+	}
+
+	public function testLogShouldPassAnEmptyIdWhenTheJobIsMissingOrNotAText() {
+		$_GET['job'] = [ 'a' ];
+		Functions\expect( 'current_user_can' )->once()->andReturn( true );
+		Functions\expect( 'check_ajax_referer' )->once()->andReturn( 1 );
+		$this->log->shouldReceive( 'build' )->once()->with( '' )->andReturn( [ 'status' => 400, 'body' => 'bad' ] );
+		Functions\expect( 'wp_die' )->once()->with( 'bad', '', [ 'response' => 400 ] );
+
+		$this->subscriber->ajax_log();
+
+		unset( $_GET['job'] );
 	}
 }

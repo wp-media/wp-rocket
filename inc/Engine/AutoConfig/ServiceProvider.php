@@ -20,6 +20,7 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_job_store',
 		'auto_config_input_parser',
 		'auto_config_actions',
+		'auto_config_log_action',
 		'auto_config_subscriber',
 		'auto_config_dashboard_block',
 		'auto_config_dashboard_subscriber',
@@ -65,8 +66,21 @@ class ServiceProvider extends AbstractServiceProvider {
 					'auto_config_input_parser',
 				]
 			);
+		$this->getContainer()->addShared( 'auto_config_log_action', LogAction::class )
+			->addArguments(
+				[
+					'auto_config_job_store',
+					'auto_config_client',
+					'options',
+				]
+			);
 		$this->getContainer()->addShared( 'auto_config_subscriber', Subscriber::class )
-			->addArgument( 'auto_config_actions' );
+			->addArguments(
+				[
+					'auto_config_actions',
+					'auto_config_log_action',
+				]
+			);
 		$this->getContainer()->addShared( 'auto_config_dashboard_block', DashboardBlock::class )
 			->addArguments(
 				[
