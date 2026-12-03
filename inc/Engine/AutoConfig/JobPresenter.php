@@ -1,0 +1,116 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Engine\AutoConfig;
+
+/**
+ * Turns a kept job into the row shown by the dashboard block and sent to its script.
+ *
+ * Every text is plain: the view escapes it and the script prints it as text.
+ */
+class JobPresenter {
+	/**
+	 * Name of the admin-ajax action that serves the log of a job. The endpoint itself is not part of this class.
+	 */
+	const LOG_ACTION = 'rocket_auto_config_log';
+
+	/**
+	 * Builds the address of the log of a job.
+	 *
+	 * @param string $job_id Id of the service job.
+	 *
+	 * @return string The raw address (the view escapes it), or an empty string when the job has no service job id.
+	 */
+	public static function log_url( string $job_id ): string {
+		if ( ! JobStore::is_valid_id( $job_id ) ) {
+			return '';
+		}
+
+		return esc_url_raw(
+			add_query_arg(
+				[
+					'action'      => self::LOG_ACTION,
+					'job'         => $job_id,
+					'_ajax_nonce' => wp_create_nonce( self::LOG_ACTION ),
+				],
+				admin_url( 'admin-ajax.php' )
+			)
+		);
+	}
+
+	/**
+	 * Adds the display fields to a kept job.
+	 *
+	 * @param array $job Kept job.
+	 *
+	 * @return array The job with log_url, started_label, state_label and summary_text.
+	 */
+	public static function present( array $job ): array {
+		$job['log_url']       = self::log_url( (string) ( $job['id'] ?? '' ) );
+		$job['started_label'] = empty( $job['started'] ) ? '' : wp_date( 'Y-m-d H:i', (int) $job['started'] );
+		$job['state_label']   = self::state_label( (string) ( $job['state'] ?? '' ) );
+		$job['summary_text']  = self::summary_text( $job['summary'] ?? null );
+
+		return $job;
+	}
+
+	/**
+	 * Adds the display fields to a list of kept jobs.
+	 *
+	 * @param array $jobs Kept jobs.
+	 *
+	 * @return array
+	 */
+	public static function present_all( array $jobs ): array {
+		return array_map( [ self::class, 'present' ], array_values( $jobs ) );
+	}
+
+	/**
+	 * Gives the label of a kept state.
+	 *
+	 * @param string $state Kept state.
+	 *
+	 * @return string
+	 */
+	public static function state_label( string $state ): string {
+		$labels = [
+			JobStore::STARTING         => __( 'Starting', 'rocket' ),
+			JobStore::RUNNING          => __( 'Running', 'rocket' ),
+			JobStore::CANCEL_REQUESTED => __( 'Cancel requested', 'rocket' ),
+			JobStore::CANCEL_FAILED    => __( 'Cancel failed', 'rocket' ),
+			JobStore::FINAL            => __( 'Finished', 'rocket' ),
+			JobStore::ABANDONED        => __( 'Abandoned', 'rocket' ),
+		];
+
+		return $labels[ $state ] ?? $state;
+	}
+
+	/**
+	 * Describes the final result of a job in one line.
+	 *
+	 * @param mixed $summary Kept summary, or null while the job has no result.
+	 *
+	 * @return string
+	 */
+	public static function summary_text( $summary ): string {
+		if ( ! is_array( $summary ) ) {
+			return '';
+		}
+
+		$text = sprintf(
+			// translators: 1 = outcome, 2 = site restored (Yes/No), 3 = number of options enabled, 4 = number of options disabled.
+			__( 'Outcome: %1$s. Site restored: %2$s. Enabled: %3$d, disabled: %4$d.', 'rocket' ),
+			(string) ( $summary['outcome'] ?? '' ),
+			empty( $summary['restore_verified'] ) ? __( 'No', 'rocket' ) : __( 'Yes', 'rocket' ),
+			(int) ( $summary['enabled'] ?? 0 ),
+			(int) ( $summary['disabled'] ?? 0 )
+		);
+
+		if ( ! empty( $summary['failure_reason'] ) ) {
+			// translators: %s = reason given by the service.
+			$text .= ' ' . sprintf( __( 'Reason: %s', 'rocket' ), (string) $summary['failure_reason'] );
+		}
+
+		return $text;
+	}
+}

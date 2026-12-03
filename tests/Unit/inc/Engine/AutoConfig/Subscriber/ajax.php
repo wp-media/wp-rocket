@@ -180,6 +180,33 @@ class TestAjax extends TestCase {
 		$this->subscriber->ajax_cancel();
 	}
 
+	public function testTheJobRowsOfAnAnswerShouldCarryTheLogAddress() {
+		$this->allowed();
+		Functions\when( 'admin_url' )->returnArg();
+		Functions\when( 'wp_create_nonce' )->justReturn( 'abc123' );
+		Functions\when( 'esc_url_raw' )->returnArg();
+		Functions\when( 'wp_date' )->justReturn( '2026-01-01 10:00' );
+		Functions\when( 'add_query_arg' )->alias(
+			function ( $args, $url ) {
+				return $url . '?' . http_build_query( $args );
+			}
+		);
+		$job = [ 'id' => 'CONFIG--01HZX0000000000000000000AA', 'started' => 10, 'state' => 'running', 'summary' => null ];
+		$no_id = [ 'id' => '', 'started' => 10, 'state' => 'starting', 'summary' => null ];
+		$this->actions->shouldReceive( 'status' )->once()->andReturn( [ 'success' => true, 'job' => $job, 'jobs' => [ $job, $no_id ] ] );
+		Functions\expect( 'wp_send_json_success' )->once()->with(
+			Mockery::on(
+				function ( $data ) {
+					return false !== strpos( $data['job']['log_url'], 'action=rocket_auto_config_log&job=CONFIG--01HZX0000000000000000000AA' )
+						&& $data['jobs'][0]['log_url'] === $data['job']['log_url']
+						&& '' === $data['jobs'][1]['log_url'];
+				}
+			)
+		);
+
+		$this->subscriber->ajax_status();
+	}
+
 	public function testTheSettingsPageCleanUpShouldNeedTheCapability() {
 		Functions\expect( 'current_user_can' )->once()->with( 'rocket_manage_options' )->andReturn( false );
 		$this->actions->shouldReceive( 'maybe_abandon_stale' )->never();

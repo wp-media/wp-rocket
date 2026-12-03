@@ -240,6 +240,7 @@ class Plugin {
 			'ri_subscriber',
 			'ri_settings_subscriber',
 			'auto_config_subscriber',
+			'auto_config_dashboard_subscriber',
 		];
 
 		return $subscribers;

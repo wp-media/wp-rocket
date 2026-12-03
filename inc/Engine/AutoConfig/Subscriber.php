@@ -153,10 +153,31 @@ class Subscriber implements Subscriber_Interface {
 	 * @return void
 	 */
 	private function send( array $response ): void {
+		$response = $this->with_display_fields( $response );
+
 		if ( $response['success'] ) {
 			wp_send_json_success( $response );
 		} else {
 			wp_send_json_error( $response );
 		}
+	}
+
+	/**
+	 * Adds the display fields (log address, start time, labels) to the job rows of an answer.
+	 *
+	 * @param array $response Answer of Actions.
+	 *
+	 * @return array
+	 */
+	private function with_display_fields( array $response ): array {
+		if ( isset( $response['job'] ) && is_array( $response['job'] ) ) {
+			$response['job'] = JobPresenter::present( $response['job'] );
+		}
+
+		if ( isset( $response['jobs'] ) && is_array( $response['jobs'] ) ) {
+			$response['jobs'] = JobPresenter::present_all( $response['jobs'] );
+		}
+
+		return $response;
 	}
 }
