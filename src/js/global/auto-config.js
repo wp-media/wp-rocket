@@ -67,6 +67,10 @@
 		buttons.forEach((button) => {
 			button.disabled = disabled;
 		});
+
+		if (consentField) {
+			consentField.disabled = disabled;
+		}
 	}
 
 	/**
@@ -173,7 +177,7 @@
 
 		const title = document.createElement('li');
 
-		title.textContent = 'The service accepts these options:';
+		title.textContent = 'The service did not accept:';
 		serviceOptionsList.appendChild(title);
 
 		options.forEach((name) => {
@@ -396,9 +400,22 @@
 		}
 	});
 
+	// Enter in a field would submit the settings form through its first button.
+	root.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+			event.preventDefault();
+		}
+	});
+
 	if (consentField) {
 		consentField.addEventListener('change', () => {
-			run('consent', { consent: consentField.checked ? '1' : '0' });
+			const wanted = consentField.checked;
+
+			run('consent', { consent: wanted ? '1' : '0' }, (answer) => {
+				if (!answer.success) {
+					consentField.checked = !wanted;
+				}
+			});
 		});
 	}
 

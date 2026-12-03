@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<section class="wpr-auto-config" id="wpr-auto-config" data-wpr-ac="root" data-max-pages="<?php echo esc_attr( (string) $data['max_pages'] ); ?>">
+<section class="wpr-auto-config" id="wpr-auto-config" data-wpr-ac="root">
 	<h3><?php esc_html_e( 'Auto-config test', 'rocket' ); ?></h3>
 
 	<?php if ( ! $data['available'] ) : ?>
