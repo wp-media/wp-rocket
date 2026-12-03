@@ -75,10 +75,15 @@ class LogTest extends AjaxTestCase {
 				'consumer_key'   => self::KEY,
 			]
 		);
-		$subscriber = new Subscriber(
-			Mockery::mock( Actions::class ),
-			new LogAction( new JobStore(), new Client( $this->service_config, $options ), $options )
-		);
+		// Under the CLI runner the headers are always "sent", so the real subscriber would escape the text: pretend the plain text headers went out.
+		$subscriber = Mockery::mock(
+			Subscriber::class,
+			[
+				Mockery::mock( Actions::class ),
+				new LogAction( new JobStore(), new Client( $this->service_config, $options ), $options ),
+			]
+		)->makePartial()->shouldAllowMockingProtectedMethods();
+		$subscriber->shouldReceive( 'send_text_headers' )->andReturn( true );
 
 		$this->unregisterAllCallbacks( 'wp_ajax_rocket_auto_config_log' );
 		add_action( 'wp_ajax_rocket_auto_config_log', [ $subscriber, 'ajax_log' ] );
