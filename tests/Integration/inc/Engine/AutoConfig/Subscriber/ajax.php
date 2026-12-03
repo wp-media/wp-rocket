@@ -4,6 +4,7 @@ namespace WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\Subscriber;
 
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Tests\Integration\AjaxTestCase;
+use WP_Rocket\Tests\Integration\IsolateHookTrait;
 
 /**
  * @covers \WP_Rocket\Engine\AutoConfig\Subscriber
@@ -15,6 +16,8 @@ use WP_Rocket\Tests\Integration\AjaxTestCase;
  * @group  AutoConfig
  */
 class AjaxTest extends AjaxTestCase {
+	use IsolateHookTrait;
+
 	const JOB_ID = 'CONFIG--01HZX0000000000000000000AA';
 
 	public function set_up() {
@@ -22,9 +25,14 @@ class AjaxTest extends AjaxTestCase {
 
 		delete_option( JobStore::OPTION );
 		delete_option( JobStore::LOCK );
+
+		// Other plugin code on admin_init (the upgrader, license checks) makes requests and needs tables this test does not set up.
+		$this->unregisterAllCallbacks( 'admin_init' );
 	}
 
 	public function tear_down() {
+		$this->restoreWpHook( 'admin_init' );
+
 		delete_option( JobStore::OPTION );
 		delete_option( JobStore::LOCK );
 		delete_user_meta( get_current_user_id(), 'rocket_auto_config_consent' );
@@ -94,7 +102,8 @@ class AjaxTest extends AjaxTestCase {
 		try {
 			$this->_handleAjax( $action );
 			$this->fail( 'The request should have ended.' );
-		} catch ( \WPAjaxDieStopException $exception ) {
+		} catch ( \WPAjaxDieContinueException $exception ) {
+			// In the test case wp_die() ends the request with this exception; the message is what a browser receives.
 			$this->assertSame( '-1', $exception->getMessage() );
 		}
 
