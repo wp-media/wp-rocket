@@ -2,6 +2,9 @@
 
 namespace WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\DashboardBlock;
 
+use Mockery;
+use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\DataManager;
+use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
 use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\DashboardBlock;
 use WP_Rocket\Engine\AutoConfig\JobStore;
@@ -36,31 +39,36 @@ class RenderTest extends TestCase {
 		parent::tear_down();
 	}
 
-	private function block( bool $available ): DashboardBlock {
+	/**
+	 * Builds the block with mocked collaborators that sit outside this feature (the service address constant, which
+	 * cannot be defined per test, and the Rocket Insights recommendations), so the test depends on neither.
+	 *
+	 * @param bool  $available       Whether the feature is available on the site.
+	 * @param array $recommendations Recommendations the data manager returns.
+	 */
+	private function block( bool $available, array $recommendations = [] ): DashboardBlock {
 		$container = apply_filters( 'rocket_container', null );
-		$config    = new class( $available ) extends Config {
-			private $available;
 
-			public function __construct( bool $available ) {
-				$this->available = $available;
-			}
+		$config = Mockery::mock( Config::class );
+		$config->shouldReceive( 'is_available' )->andReturn( $available );
+		$config->shouldReceive( 'missing' )->andReturn( $available ? [] : [ 'The constant WP_ROCKET_AUTOCONFIG_URL is not defined in wp-config.php.' ] );
+		$config->shouldReceive( 'unavailable_reason' )->andReturn( '' );
 
-			public function is_available(): bool {
-				return $this->available;
-			}
+		$data_manager = Mockery::mock( DataManager::class );
+		$data_manager->shouldReceive( 'get_recommendations' )->andReturn( [ 'recommendations' => $recommendations ] );
+		$data_manager->shouldReceive( 'has_tracked_pages' )->andReturn( true );
+		$data_manager->shouldReceive( 'get_status' )->andReturn( 'completed' );
 
-			public function missing(): array {
-				return $this->available ? [] : [ 'The constant WP_ROCKET_AUTOCONFIG_URL is not defined in wp-config.php.' ];
-			}
-		};
+		$overrides = Mockery::mock( Overrides::class );
+		$overrides->shouldReceive( 'remove_hidden' )->andReturnArg( 0 );
 
 		return new DashboardBlock(
 			$container->get( 'template_path' ) . '/settings/',
 			$config,
 			$container->get( 'auto_config_job_store' ),
 			$container->get( 'auto_config_credentials' ),
-			$container->get( 'ri_recommendations_data_manager' ),
-			$container->get( 'ri_recommendation_overrides' )
+			$data_manager,
+			$overrides
 		);
 	}
 
@@ -92,6 +100,27 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'more than 1 hour', $html );
 		$this->assertStringContainsString( 'deactivate WP Rocket', $html );
 		$this->assertStringContainsString( 'Pages to test: 1', $html );
+	}
+
+	public function testOptionsFieldShouldBePrefilledWithoutTheOptionsTheServiceRefuses() {
+		$html = $this->html(
+			$this->block(
+				true,
+				[
+					[ 'option_slug' => 'delay_js' ],
+					[ 'option_slug' => 'optimize_css_delivery' ],
+					[ 'option_slug' => 'lazyload' ],
+					[ 'option_slug' => 'delay_js_execution_safe_mode' ],
+					[ 'option_slug' => 'minify_concatenate_js' ],
+				]
+			)
+		);
+
+		$this->assertMatchesRegularExpression( '#<textarea[^>]*>[^<]*delay_js[^<]*lazyload[^<]*</textarea>#s', $html );
+
+		foreach ( DashboardBlock::REFUSED_OPTIONS as $option ) {
+			$this->assertStringNotContainsString( $option, $html );
+		}
 	}
 
 	public function testFieldsShouldHaveNoNameAndButtonsShouldNotSubmitTheForm() {
