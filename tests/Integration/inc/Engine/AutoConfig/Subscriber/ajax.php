@@ -63,9 +63,12 @@ class AjaxTest extends AjaxTestCase {
 	private function run_action( string $action ) {
 		$this->action = $action;
 
+		// The test case appends every answer to the last one: start each call clean.
+		$this->_last_response = '';
+
 		try {
 			$this->_handleAjax( $action );
-		} catch ( \WPAjaxDieContinueException $exception ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- The answer was sent.
+		} catch ( \WPAjaxDieContinueException | \WPAjaxDieStopException $exception ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- The answer was sent.
 		}
 
 		return json_decode( $this->_last_response );
@@ -102,8 +105,8 @@ class AjaxTest extends AjaxTestCase {
 		try {
 			$this->_handleAjax( $action );
 			$this->fail( 'The request should have ended.' );
-		} catch ( \WPAjaxDieContinueException $exception ) {
-			// In the test case wp_die() ends the request with this exception; the message is what a browser receives.
+		} catch ( \WPAjaxDieStopException | \WPAjaxDieContinueException $exception ) {
+			// The test case ends the request with one or the other (Stop when nothing was output yet, Continue after): the message is what a browser receives.
 			$this->assertSame( '-1', $exception->getMessage() );
 		}
 
