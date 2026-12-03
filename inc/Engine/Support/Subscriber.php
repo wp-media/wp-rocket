@@ -232,8 +232,9 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * The filter is global to every product using the chat library, so other products get the hosts untouched.
 	 * For WP Rocket the incoming hosts are replaced on purpose: the list is the host of the default issuer URL,
-	 * plus the host of WP_ROCKET_WAP_ISSUER_URL when defined. That constant is trusted wp-config input and a
-	 * deliberate staging escape hatch, so this is a defence in depth rather than a hard pin.
+	 * plus the host of WP_ROCKET_WAP_ISSUER_URL when defined and when it belongs to the same domain as the default
+	 * issuer (for example a staging.wp-rocket.me environment). Any other host is ignored, so the licence key can't be
+	 * redirected outside of that domain, even by a constant defined in wp-config.php.
 	 *
 	 * @param array|mixed $hosts   Allowed issuer hosts.
 	 * @param string      $product Chat library product.
@@ -245,27 +246,50 @@ class Subscriber implements Subscriber_Interface {
 			return $hosts;
 		}
 
-		$allowed  = [ $this->get_url_host( self::WAP_ISSUER_URL ) ];
-		$override = rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false );
+		$default_host = $this->get_url_host( self::WAP_ISSUER_URL );
+		$allowed      = [ $default_host ];
+		$override     = rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false );
 
 		if ( is_string( $override ) && '' !== trim( $override ) ) {
-			$allowed[] = $this->get_url_host( trim( $override ) );
+			$override_host = $this->get_url_host( trim( $override ) );
+
+			if ( $this->is_host_in_domain( $override_host, $default_host ) ) {
+				$allowed[] = $override_host;
+			}
 		}
 
 		return array_values( array_unique( array_filter( $allowed ) ) );
 	}
 
 	/**
-	 * Gets the lowercase host of a URL, parsed like the chat library does.
+	 * Gets the lowercase host of a URL.
 	 *
 	 * @param string $url URL.
 	 *
 	 * @return string The host, or an empty string when the URL has none.
 	 */
 	private function get_url_host( string $url ): string {
-		$host = parse_url( $url, PHP_URL_HOST ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		$host = wp_parse_url( $url, PHP_URL_HOST );
 
 		return is_string( $host ) ? strtolower( $host ) : '';
+	}
+
+	/**
+	 * Checks if a host is the given domain or one of its subdomains.
+	 *
+	 * @param string $host   Lowercase host to check.
+	 * @param string $domain Lowercase domain.
+	 *
+	 * @return bool
+	 */
+	private function is_host_in_domain( string $host, string $domain ): bool {
+		if ( '' === $host || '' === $domain ) {
+			return false;
+		}
+
+		$suffix = '.' . $domain;
+
+		return $host === $domain || substr( $host, -strlen( $suffix ) ) === $suffix;
 	}
 
 	/**
