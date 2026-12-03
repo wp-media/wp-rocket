@@ -10,6 +10,21 @@ return [
 		],
 		'expected' => 'content',
 	],
+	'InternalImportShouldBeInlined' => [
+		'config' => [
+			'path' => '/var/www/html/wp-content/themes/a/style.css',
+			'is_url' => false,
+			'content' => '@import url("http://example.org/wp-content/themes/a/b.css");a{color:red}',
+			'destination' => '/var/www/html/wp-content/cache/background-css/style.css',
+			'local_path' => '/var/www/html/wp-content/themes/a/style.css',
+			'import' => [
+				'url' => 'http://example.org/wp-content/themes/a/b.css',
+				'path' => '/var/www/html/wp-content/themes/a/b.css',
+				'content' => 'b{color:blue}',
+			],
+		],
+		'expected' => 'b{color:blue}a{color:red}',
+	],
 	'PathUnderAbspathShouldUseFilesystem' => [
 		'config' => [
 			'path' => '/var/www/html/wp-includes/css/dashicons.css',

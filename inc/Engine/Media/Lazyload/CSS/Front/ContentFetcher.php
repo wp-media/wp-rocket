@@ -62,7 +62,7 @@ class ContentFetcher {
 			$file_extension = pathinfo( $path, PATHINFO_EXTENSION );
 
 			if ( strtolower( $file_extension ) !== 'php' ) {
-				$local_path = $this->get_local_path( $path );
+				$local_path = $this->get_allowed_local_path( $path );
 
 				return '' === $local_path ? false : $this->filesystem->get_contents( $local_path );
 			}
@@ -77,7 +77,7 @@ class ContentFetcher {
 	 *
 	 * @return string Normalized path, or an empty string if it is not an in-site .css file.
 	 */
-	protected function get_local_path( string $path ): string {
+	protected function get_allowed_local_path( string $path ): string {
 		$normalized = wp_normalize_path( rocket_realpath( wp_normalize_path( $path ) ) );
 
 		if ( 'css' !== strtolower( pathinfo( $normalized, PATHINFO_EXTENSION ) ) ) {

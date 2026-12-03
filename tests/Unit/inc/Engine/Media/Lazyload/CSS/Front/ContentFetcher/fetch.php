@@ -60,6 +60,7 @@ class TestFetch extends TestCase {
 
 		$this->configure_filesystem( $config );
 		$this->configure_url( $config );
+		$this->configure_import( $config );
 
 		$this->assertSame(
 			$expected,
@@ -79,6 +80,24 @@ class TestFetch extends TestCase {
 		}
 
 		$this->filesystem->shouldReceive( 'get_contents' )->once()->with( $config['local_path'] )->andReturn( $config['content'] );
+	}
+
+	protected function configure_import( $config ) {
+		if ( ! isset( $config['import'] ) ) {
+			return;
+		}
+
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+		Functions\when( 'site_url' )->justReturn( 'http://example.org' );
+		Functions\when( 'get_rocket_i18n_uri' )->justReturn( [] );
+		Functions\when( 'wp_check_filetype' )->justReturn( [ 'ext' => 'css', 'type' => 'text/css' ] );
+		Functions\when( 'rocket_direct_filesystem' )->justReturn( $this->filesystem );
+		Functions\expect( 'rocket_url_to_path' )
+			->with( $config['import']['url'] )
+			->andReturn( $config['import']['path'] );
+
+		$this->filesystem->shouldReceive( 'is_readable' )->with( $config['import']['path'] )->andReturn( true );
+		$this->filesystem->shouldReceive( 'get_contents' )->with( $config['import']['path'] )->andReturn( $config['import']['content'] );
 	}
 
 	protected function configure_url( $config ) {
