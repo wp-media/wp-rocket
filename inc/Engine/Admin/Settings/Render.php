@@ -1108,21 +1108,7 @@ class Render extends Abstract_Render {
 			$args = $this->convert_field_more_info_links( $args, $page, $section );
 
 			if ( ! empty( $args['input_attr'] ) ) {
-				$input_attr = '';
-
-				foreach ( $args['input_attr'] as $key => $value ) {
-					if ( 'disabled' === $key ) {
-						if ( 1 === $value ) {
-							$input_attr .= ' disabled';
-						}
-
-						continue;
-					}
-
-					$input_attr .= ' ' . sanitize_key( $key ) . '="' . esc_attr( $value ) . '"';
-				}
-
-				$args['input_attr'] = $input_attr;
+				$args['input_attr'] = $this->get_input_attributes( $args['input_attr'] );
 			}
 
 			if ( ! empty( $args['parent'] ) ) {
@@ -1139,6 +1125,31 @@ class Render extends Abstract_Render {
 
 			call_user_func_array( [ $this, $args['type'] ], [ $args ] );
 		}
+	}
+
+	/**
+	 * Builds the HTML attributes of a field input.
+	 *
+	 * @param array $input_attr Attribute values by attribute name; `disabled` only counts when it is 1.
+	 *
+	 * @return string
+	 */
+	private function get_input_attributes( array $input_attr ): string {
+		$attributes = '';
+
+		foreach ( $input_attr as $key => $value ) {
+			if ( 'disabled' === $key ) {
+				if ( 1 === $value ) {
+					$attributes .= ' disabled';
+				}
+
+				continue;
+			}
+
+			$attributes .= ' ' . sanitize_key( $key ) . '="' . esc_attr( $value ) . '"';
+		}
+
+		return $attributes;
 	}
 
 	/**
@@ -1163,26 +1174,35 @@ class Render extends Abstract_Render {
 		$args['description'] = $this->convert_more_info_links( $args['description'], $page_title, $feature );
 		$args['helper']      = $this->convert_more_info_links( $args['helper'], $page_title, $feature );
 
-		if ( empty( $args['options'] ) || ! is_array( $args['options'] ) ) {
-			return $args;
-		}
-
-		foreach ( $args['options'] as $value => $option ) {
-			if ( ! is_array( $option ) ) {
-				continue;
-			}
-
-			$option_label = (string) ( $option['label'] ?? $feature );
-
-			if ( isset( $option['description'] ) ) {
-				$args['options'][ $value ]['description'] = $this->convert_more_info_links( $option['description'], $page_title, $option_label );
-			}
-
-			if ( isset( $option['warning']['description'] ) ) {
-				$args['options'][ $value ]['warning']['description'] = $this->convert_more_info_links( $option['warning']['description'], $page_title, $option_label );
-			}
+		if ( is_array( $args['options'] ?? null ) ) {
+			$args['options'] = $this->convert_options_more_info_links( $args['options'], $page_title, $feature );
 		}
 
 		return $args;
+	}
+
+	/**
+	 * Converts the "More info" links of the radio options: their description and their warning.
+	 *
+	 * @param array  $options    Radio options.
+	 * @param string $page_title Settings tab title.
+	 * @param string $feature    Label of the field, used for an option without label.
+	 *
+	 * @return array
+	 */
+	private function convert_options_more_info_links( array $options, string $page_title, string $feature ): array {
+		foreach ( array_filter( $options, 'is_array' ) as $value => $option ) {
+			$option_label = (string) ( $option['label'] ?? $feature );
+
+			if ( isset( $option['description'] ) ) {
+				$options[ $value ]['description'] = $this->convert_more_info_links( $option['description'], $page_title, $option_label );
+			}
+
+			if ( isset( $option['warning']['description'] ) ) {
+				$options[ $value ]['warning']['description'] = $this->convert_more_info_links( $option['warning']['description'], $page_title, $option_label );
+			}
+		}
+
+		return $options;
 	}
 }
