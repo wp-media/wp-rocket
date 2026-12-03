@@ -33,7 +33,7 @@ class Test_PageMoreInfoLinks extends TestCase {
 	/**
 	 * Render under test.
 	 *
-	 * @var Render
+	 * @var Render|null
 	 */
 	private $render;
 
