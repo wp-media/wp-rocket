@@ -23,8 +23,7 @@ class AjaxTest extends AjaxTestCase {
 	public function set_up() {
 		parent::set_up();
 
-		delete_option( JobStore::OPTION );
-		delete_option( JobStore::LOCK );
+		$this->clear_jobs();
 
 		// Other plugin code on admin_init (the upgrader, license checks) makes requests and needs tables this test does not set up.
 		$this->unregisterAllCallbacks( 'admin_init' );
@@ -33,8 +32,7 @@ class AjaxTest extends AjaxTestCase {
 	public function tear_down() {
 		$this->restoreWpHook( 'admin_init' );
 
-		delete_option( JobStore::OPTION );
-		delete_option( JobStore::LOCK );
+		$this->clear_jobs();
 		delete_user_meta( get_current_user_id(), 'rocket_auto_config_consent' );
 
 		parent::tear_down();
@@ -87,7 +85,7 @@ class AjaxTest extends AjaxTestCase {
 
 		$this->assertFalse( $response->success );
 		$this->assertSame( 'forbidden', $response->data->code );
-		$this->assertFalse( get_option( JobStore::OPTION ) );
+		$this->assertFalse( $this->stored_jobs() );
 		$this->assertEmpty( get_user_meta( get_current_user_id(), 'rocket_auto_config_consent', true ) );
 	}
 
@@ -110,7 +108,7 @@ class AjaxTest extends AjaxTestCase {
 			$this->assertSame( '-1', $exception->getMessage() );
 		}
 
-		$this->assertFalse( get_option( JobStore::OPTION ) );
+		$this->assertFalse( $this->stored_jobs() );
 		$this->assertEmpty( get_user_meta( get_current_user_id(), 'rocket_auto_config_consent', true ) );
 	}
 
@@ -124,7 +122,7 @@ class AjaxTest extends AjaxTestCase {
 		$this->assertFalse( $response->success );
 		$this->assertSame( 'unavailable', $response->data->code );
 		$this->assertNotSame( '', $response->data->message );
-		$this->assertFalse( get_option( JobStore::OPTION ) );
+		$this->assertFalse( $this->stored_jobs() );
 		$this->assertNull( $this->lock_row() );
 	}
 
@@ -165,15 +163,14 @@ class AjaxTest extends AjaxTestCase {
 
 		do_action( 'load-settings_page_wprocket' );
 
-		$this->assertFalse( get_option( JobStore::OPTION ) );
+		$this->assertFalse( $this->stored_jobs() );
 		$this->assertNull( $this->lock_row() );
 	}
 
 	public function testOpeningTheSettingsPageShouldAbandonAJobOlderThanAnHour() {
 		self::setAdminCap();
 		$this->_setRole( 'administrator' );
-		update_option(
-			JobStore::OPTION,
+		$this->store_jobs(
 			[
 				[
 					'id'          => self::JOB_ID,
@@ -185,13 +182,12 @@ class AjaxTest extends AjaxTestCase {
 					'error'       => '',
 					'summary'     => null,
 				],
-			],
-			false
+			]
 		);
 
 		do_action( 'load-settings_page_wprocket' );
 
-		$jobs = get_option( JobStore::OPTION );
+		$jobs = $this->stored_jobs();
 
 		$this->assertSame( JobStore::ABANDONED, $jobs[0]['state'] );
 		$this->assertNull( $this->lock_row(), 'The lock is released.' );
@@ -210,12 +206,27 @@ class AjaxTest extends AjaxTestCase {
 			'error'       => '',
 			'summary'     => null,
 		];
-		update_option( JobStore::OPTION, [ $job ], false );
+		$this->store_jobs( [ $job ] );
 
 		do_action( 'load-settings_page_wprocket' );
 
-		$this->assertSame( [ $job ], get_option( JobStore::OPTION ) );
+		$this->assertSame( [ $job ], $this->stored_jobs() );
 		$this->assertNull( $this->lock_row() );
+	}
+
+	// The plugin option functions are discouraged in plugin code; here they read and write what the code under test saved. One targeted ignore each.
+
+	private function stored_jobs() {
+		return get_option( JobStore::OPTION ); // @phpstan-ignore custom.rules.discourageOptionUsage
+	}
+
+	private function store_jobs( array $jobs ) {
+		update_option( JobStore::OPTION, $jobs, false ); // @phpstan-ignore custom.rules.discourageOptionUsage
+	}
+
+	private function clear_jobs() {
+		delete_option( JobStore::OPTION ); // @phpstan-ignore custom.rules.discourageOptionUsage
+		delete_option( JobStore::LOCK ); // @phpstan-ignore custom.rules.discourageOptionUsage
 	}
 
 	private function lock_row() {
