@@ -8,6 +8,7 @@ use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\License\API\User;
+use WP_Rocket\Engine\Support\AppPasswordSweeper;
 use WP_Rocket\Engine\Support\Meta;
 use WP_Rocket\Engine\Support\Rest;
 use WP_Rocket\Engine\Support\Subscriber;
@@ -28,7 +29,7 @@ class TestRegisterColumn extends TestCase {
 
 		$this->options     = Mockery::mock( Options_Data::class );
 		$this->user    = Mockery::mock( User::class );
-		$this->subscriber  = new Subscriber( Mockery::mock( Rest::class ), Mockery::mock( Meta::class ), $this->options, $this->user );
+		$this->subscriber  = new Subscriber( Mockery::mock( Rest::class ), Mockery::mock( Meta::class ), $this->options, $this->user, Mockery::mock( AppPasswordSweeper::class ) );
 
 		Functions\when( '__' )->returnArg();
 		Functions\when( '_x' )->returnArg();

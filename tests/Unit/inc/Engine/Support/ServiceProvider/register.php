@@ -7,6 +7,7 @@ use Mockery;
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Dependencies\League\Container\Container;
 use WP_Rocket\Engine\License\API\User;
+use WP_Rocket\Engine\Support\AppPasswordSweeper;
 use WP_Rocket\Engine\Support\ServiceProvider;
 use WP_Rocket\Engine\Support\Subscriber;
 use WP_Rocket\Tests\Unit\TestCase;
@@ -27,5 +28,15 @@ class Test_Register extends TestCase {
 		$provider->register();
 
 		$this->assertInstanceOf( Subscriber::class, $container->get( 'support_subscriber' ) );
+	}
+
+	public function testShouldBuildTheAppPasswordSweeper() {
+		$container = new Container();
+
+		$provider = new ServiceProvider();
+		$provider->setContainer( $container );
+		$provider->register();
+
+		$this->assertInstanceOf( AppPasswordSweeper::class, $container->get( 'support_app_password_sweeper' ) );
 	}
 }
