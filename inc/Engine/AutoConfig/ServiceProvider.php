@@ -1,0 +1,52 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Engine\AutoConfig;
+
+use WP_Rocket\Dependencies\League\Container\ServiceProvider\AbstractServiceProvider;
+
+class ServiceProvider extends AbstractServiceProvider {
+	/**
+	 * Array of services provided by this service provider
+	 *
+	 * @var array
+	 */
+	protected $provides = [
+		'auto_config_config',
+		'auto_config_credentials',
+		'auto_config_credentials_subscriber',
+		'auto_config_client',
+		'auto_config_job_store',
+	];
+
+	/**
+	 * Check if the service provider provides a specific service.
+	 *
+	 * @param string $id The id of the service.
+	 *
+	 * @return bool
+	 */
+	public function provides( string $id ): bool {
+		return in_array( $id, $this->provides, true );
+	}
+
+	/**
+	 * Registers the services in the container
+	 *
+	 * @return void
+	 */
+	public function register(): void {
+		$this->getContainer()->addShared( 'auto_config_config', Config::class );
+		$this->getContainer()->addShared( 'auto_config_credentials', Credentials::class );
+		$this->getContainer()->addShared( 'auto_config_client', Client::class )
+			->addArguments(
+				[
+					'auto_config_config',
+					'options',
+				]
+			);
+		$this->getContainer()->addShared( 'auto_config_job_store', JobStore::class );
+		$this->getContainer()->addShared( 'auto_config_credentials_subscriber', CredentialsSubscriber::class )
+			->addArgument( 'auto_config_credentials' );
+	}
+}
