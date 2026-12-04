@@ -17,6 +17,8 @@ use WP_Rocket\Engine\AutoConfig\DashboardBlock;
 use WP_Rocket\Engine\AutoConfig\DashboardSubscriber;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\Rest;
+use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
 use WP_Rocket\Engine\AutoConfig\Subscriber;
 use WP_Rocket\Tests\Unit\TestCase;
@@ -49,6 +51,9 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( DashboardSubscriber::class, $container->get( 'auto_config_dashboard_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_dashboard_subscriber' ) );
+		$this->assertInstanceOf( Rest::class, $container->get( 'auto_config_rest' ) );
+		$this->assertInstanceOf( RESTSubscriber::class, $container->get( 'auto_config_rest_subscriber' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_rest_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_config' ) );
 		$this->assertFalse( $provider->provides( 'other' ) );
 	}
