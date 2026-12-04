@@ -163,7 +163,9 @@ class RenderTest extends TestCase {
 		$this->assertStringNotContainsString( '<b>x</b>', $html );
 		$this->assertSame( 1, substr_count( $html, 'Open log' ) );
 		$this->assertStringContainsString( 'rel="noopener noreferrer"', $html );
-		$this->assertStringContainsString( 'action=rocket_auto_config_log', $html );
+		// The address of the route is a path or, with plain permalinks, the rest_route argument.
+		$this->assertMatchesRegularExpression( '#auto-config(?:/|%2F)jobs(?:/|%2F)' . self::JOB_ID . '(?:/|%2F)log#', $html );
+		$this->assertStringContainsString( '_wpnonce=', $html );
 	}
 
 	public function testShouldNotPrintAnyPasswordOrLicenseKey() {
