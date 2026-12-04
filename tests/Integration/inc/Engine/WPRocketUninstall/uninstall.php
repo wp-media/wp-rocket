@@ -2,6 +2,9 @@
 
 namespace WP_Rocket\Tests\Integration\inc\Engine\WPRocketUninstall;
 
+use WP_Application_Passwords;
+use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordGuard;
+use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager;
 use WPRocketUninstall;
 use WP_Rocket\Tests\Integration\FilesystemTestCase;
 
@@ -83,6 +86,7 @@ class Test_Uninstall extends FilesystemTestCase {
 		'rocket_cron_deactivate_cloudflare_devmode',
 		'rocket_cron_refresh_trial_customer_data',
 		'rocket_rucss_delete_duplicate_rows',
+		'rocket_support_revoke_expired_app_passwords',
 	];
 
 	public static function set_up_before_class() {
@@ -144,6 +148,10 @@ class Test_Uninstall extends FilesystemTestCase {
 
 		delete_metadata( 'user', 0, 'wap_client_user_ref_wprocket', '', true );
 		delete_metadata( 'user', 0, 'wap_client_user_ref_otherproduct', '', true );
+		delete_site_transient( 'rocket_wap_sweep_last_run' );
+
+		remove_filter( 'wp_is_application_passwords_available', '__return_true' );
+		remove_filter( 'wap_client_consent_granted', '__return_true' );
 
 		parent::tear_down();
 	}
@@ -258,5 +266,52 @@ class Test_Uninstall extends FilesystemTestCase {
 			$this->assertSame( '', get_user_meta( $user_id, 'wap_client_user_ref_wprocket', true ) );
 			$this->assertSame( str_repeat( 'b', 32 ), get_user_meta( $user_id, 'wap_client_user_ref_otherproduct', true ) );
 		}
+	}
+
+	/**
+	 * Uninstall revokes the AI Assistant's chat passwords, keeps other products' and the user's own,
+	 * and deletes the sweep throttle.
+	 */
+	public function testShouldRevokeTheSupportChatPasswords() {
+		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		add_filter( 'wap_client_consent_granted', '__return_true' );
+
+		$user_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		wp_set_current_user( $user_id );
+		$manager = new AppPasswordManager();
+
+		$this->assertIsString( $manager->provision( $user_id, 'wprocket', 'WP Rocket AI Assistant' ) );
+		$this->assertIsString( $manager->provision( $user_id, 'imagify', 'Other product' ) );
+		$own = WP_Application_Passwords::create_new_application_password( $user_id, [ 'name' => 'Created by the user' ] );
+		$this->assertIsArray( $own );
+
+		$rocket_uuid = get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'wprocket' ), true );
+		$other_uuid  = get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'imagify' ), true );
+
+		set_site_transient( 'rocket_wap_sweep_last_run', time(), HOUR_IN_SECONDS );
+
+		$container = apply_filters( 'rocket_container', null );
+		$uninstall = new WPRocketUninstall(
+			'vfs://public/wp-content/cache/',
+			'vfs://public/wp-content/wp-rocket-config/',
+			[
+				$container->get( 'rucss_usedcss_table' ),
+				$container->get( 'preload_caches_table' ),
+				$container->get( 'atf_table' ),
+				$container->get( 'lrc_table' ),
+				$container->get( 'preload_fonts_table' ),
+				$container->get( 'preconnect_external_domains_table' ),
+				$container->get( 'ri_table' ),
+				$container->get( 'rocketcdn_table' ),
+			]
+		);
+
+		$uninstall->uninstall();
+
+		$this->assertNull( WP_Application_Passwords::get_user_application_password( $user_id, $rocket_uuid ) );
+		$this->assertSame( '', get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'wprocket' ), true ) );
+		$this->assertNotNull( WP_Application_Passwords::get_user_application_password( $user_id, $other_uuid ) );
+		$this->assertNotNull( WP_Application_Passwords::get_user_application_password( $user_id, $own[1]['uuid'] ) );
+		$this->assertFalse( get_site_transient( 'rocket_wap_sweep_last_run' ) );
 	}
 }

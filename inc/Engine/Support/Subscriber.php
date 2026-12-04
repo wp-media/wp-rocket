@@ -25,6 +25,9 @@ class Subscriber implements Subscriber_Interface {
 	// The chat library product the column is registered under, and whose Application Passwords are revoked.
 	private const PRODUCT = 'wprocket';
 
+	// Hourly event revoking the chat's expired Application Passwords. WPRocketUninstall clears it too.
+	public const SWEEP_EVENT = 'rocket_support_revoke_expired_app_passwords';
+
 	/**
 	 * Application Password name shown on the user's profile, kept untranslated so it is the same on every site.
 	 * The "1h" and "MCP" match the library: it expires the password an hour after creation and only accepts
@@ -66,6 +69,13 @@ class Subscriber implements Subscriber_Interface {
 	private $user;
 
 	/**
+	 * Expired Application Passwords sweeper.
+	 *
+	 * @var AppPasswordSweeper
+	 */
+	private $sweeper;
+
+	/**
 	 * Whether the chat column was registered in this request.
 	 *
 	 * @var bool
@@ -75,16 +85,18 @@ class Subscriber implements Subscriber_Interface {
 	/**
 	 * Instantiate the class
 	 *
-	 * @param Rest         $rest Rest instance.
-	 * @param Meta         $meta Meta instance.
-	 * @param Options_Data $options Plugin options.
-	 * @param User         $user User instance.
+	 * @param Rest               $rest Rest instance.
+	 * @param Meta               $meta Meta instance.
+	 * @param Options_Data       $options Plugin options.
+	 * @param User               $user User instance.
+	 * @param AppPasswordSweeper $sweeper Expired Application Passwords sweeper.
 	 */
-	public function __construct( Rest $rest, Meta $meta, Options_Data $options, User $user ) {
+	public function __construct( Rest $rest, Meta $meta, Options_Data $options, User $user, AppPasswordSweeper $sweeper ) {
 		$this->rest    = $rest;
 		$this->meta    = $meta;
 		$this->options = $options;
 		$this->user    = $user;
+		$this->sweeper = $sweeper;
 	}
 
 	/**
@@ -95,14 +107,21 @@ class Subscriber implements Subscriber_Interface {
 	public static function get_subscribed_events() {
 		return [
 			'plugins_loaded'                => [ 'boot_wap_client', 20 ],
-			'init'                          => 'load_wap_client_textdomain',
+			'init'                          => [
+				[ 'load_wap_client_textdomain' ],
+				[ 'schedule_app_password_sweep' ],
+			],
 			'rest_api_init'                 => 'register_support_route',
 			'rocket_buffer'                 => [ 'add_meta_generator', PHP_INT_MAX ],
 			'admin_init'                    => 'register_column',
 			'admin_notices'                 => 'maybe_display_unavailable_notice',
 			'rocket_ai_assistant_available' => 'filter_assistant_available',
 			'rocket_localize_admin_script'  => 'add_localize_script_data',
-			'rocket_deactivation'           => 'revoke_app_passwords',
+			'rocket_deactivation'           => [
+				[ 'revoke_app_passwords' ],
+				[ 'unschedule_app_password_sweep' ],
+			],
+			self::SWEEP_EVENT               => 'revoke_expired_app_passwords',
 		];
 	}
 
@@ -224,6 +243,40 @@ class Subscriber implements Subscriber_Interface {
 	 */
 	public function revoke_app_passwords(): void {
 		WapClient::revoke_app_passwords( self::PRODUCT );
+	}
+
+	/**
+	 * Schedules the hourly sweep of the support chat's expired Application Passwords.
+	 *
+	 * Checked on every request rather than on activation: an event left behind when WP Rocket stopped loading
+	 * without being deactivated runs again as soon as it is back.
+	 *
+	 * @return void
+	 */
+	public function schedule_app_password_sweep(): void {
+		if ( wp_next_scheduled( self::SWEEP_EVENT ) ) {
+			return;
+		}
+
+		wp_schedule_event( time(), 'hourly', self::SWEEP_EVENT );
+	}
+
+	/**
+	 * Unschedules the sweep of the support chat's expired Application Passwords.
+	 *
+	 * @return void
+	 */
+	public function unschedule_app_password_sweep(): void {
+		wp_clear_scheduled_hook( self::SWEEP_EVENT );
+	}
+
+	/**
+	 * Revokes the support chat's expired Application Passwords, for every user.
+	 *
+	 * @return void
+	 */
+	public function revoke_expired_app_passwords(): void {
+		$this->sweeper->revoke_expired( self::PRODUCT );
 	}
 
 	/**
