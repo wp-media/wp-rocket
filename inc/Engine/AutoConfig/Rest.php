@@ -1,0 +1,272 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Engine\AutoConfig;
+
+use WP_REST_Controller;
+use WP_REST_Request;
+use WP_REST_Response;
+use WP_REST_Server;
+
+/**
+ * REST entry points of the test: consent, start, status and cancel, all under wp-rocket/v1/auto-config.
+ *
+ * The capability is checked by the permission callback and the cookie nonce by WordPress itself. The work is left to
+ * Actions, whose answer is the body of every response, success or not, so a screen reads the same fields each time.
+ */
+class Rest extends WP_REST_Controller {
+	const ROUTE_NAMESPACE = 'wp-rocket/v1';
+	const ROUTE_BASE      = 'auto-config';
+
+	/**
+	 * HTTP status of a failure, by the code of the answer. A code that is not listed is an unexpected failure.
+	 */
+	const FAILURE_STATUS = [
+		'invalid_options'             => 400,
+		'invalid_pages'               => 400,
+		'invalid'                     => 400,
+		'wap_client_consent_required' => 400,
+		'unauthorized'                => 502,
+		'no_job'                      => 404,
+		'not_found'                   => 404,
+		'active'                      => 409,
+		'busy'                        => 409,
+		'conflict'                    => 409,
+		'not_started'                 => 409,
+		'not_running'                 => 409,
+		'cancel_late'                 => 409,
+		'finished'                    => 409,
+		'too_large'                   => 502,
+		'invalid_response'            => 502,
+		'untracked'                   => 502,
+		'error'                       => 502,
+		'refused'                     => 503,
+		'unavailable'                 => 503,
+		'timeout'                     => 504,
+	];
+
+	/**
+	 * Actions.
+	 *
+	 * @var Actions
+	 */
+	private $actions;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Actions $actions Actions.
+	 */
+	public function __construct( Actions $actions ) {
+		$this->actions = $actions;
+	}
+
+	/**
+	 * Registers the REST routes.
+	 *
+	 * @return void
+	 */
+	public function register_routes(): void {
+		$job = '(?:/(?P<job_id>' . JobStore::JOB_ID_REGEX . '))?';
+
+		register_rest_route(
+			self::ROUTE_NAMESPACE,
+			self::ROUTE_BASE . '/consent',
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'consent' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+				'args'                => [
+					'consent' => [
+						'required'          => true,
+						'validate_callback' => [ $this, 'is_scalar_value' ],
+						'sanitize_callback' => [ $this, 'sanitize_boolean' ],
+					],
+				],
+			]
+		);
+
+		register_rest_route(
+			self::ROUTE_NAMESPACE,
+			self::ROUTE_BASE . '/jobs',
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'start' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+				'args'                => [
+					'options' => $this->text_arg(),
+					'pages'   => $this->text_arg(),
+				],
+			]
+		);
+
+		// The job id is optional: without it the active job is meant. An id of another shape matches no route (404).
+		register_rest_route(
+			self::ROUTE_NAMESPACE,
+			self::ROUTE_BASE . '/jobs' . $job,
+			[
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => [ $this, 'status' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+			]
+		);
+
+		register_rest_route(
+			self::ROUTE_NAMESPACE,
+			self::ROUTE_BASE . '/jobs' . $job . '/cancel',
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'cancel' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+			]
+		);
+	}
+
+	/**
+	 * Checks that the current user can manage the plugin.
+	 *
+	 * @return bool
+	 */
+	public function check_permission(): bool {
+		return current_user_can( 'rocket_manage_options' );
+	}
+
+	/**
+	 * Saves or withdraws the consent of the current user.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function consent( WP_REST_Request $request ): WP_REST_Response {
+		return $this->respond( $this->actions->consent( get_current_user_id(), (bool) $request->get_param( 'consent' ) ), 200 );
+	}
+
+	/**
+	 * Starts a test. A success answers 201 (no Location header, the job is read back through the status route).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function start( WP_REST_Request $request ): WP_REST_Response {
+		return $this->respond(
+			$this->actions->start(
+				get_current_user_id(),
+				(string) wp_get_current_user()->user_login,
+				$this->text( $request->get_param( 'options' ) ),
+				$this->text( $request->get_param( 'pages' ) )
+			),
+			201
+		);
+	}
+
+	/**
+	 * Gets the status of a job.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function status( WP_REST_Request $request ): WP_REST_Response {
+		return $this->respond( $this->actions->status( $this->text( $request->get_param( 'job_id' ) ) ), 200 );
+	}
+
+	/**
+	 * Cancels a job.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function cancel( WP_REST_Request $request ): WP_REST_Response {
+		return $this->respond( $this->actions->cancel( $this->text( $request->get_param( 'job_id' ) ) ), 200 );
+	}
+
+	/**
+	 * Tells if a value is a boolean, a number or a string, what a form or a JSON body gives for a tick box.
+	 *
+	 * @param mixed $value Value.
+	 *
+	 * @return bool
+	 */
+	public function is_scalar_value( $value ): bool {
+		return is_scalar( $value );
+	}
+
+	/**
+	 * Turns a tick box value into a boolean.
+	 *
+	 * @param mixed $value Value.
+	 *
+	 * @return bool
+	 */
+	public function sanitize_boolean( $value ): bool {
+		return filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+	}
+
+	/**
+	 * Tells if a value is a text.
+	 *
+	 * @param mixed $value Value.
+	 *
+	 * @return bool
+	 */
+	public function is_text( $value ): bool {
+		return is_string( $value );
+	}
+
+	/**
+	 * Cleans a text. Invalid UTF-8 is dropped and the end is trimmed, nothing else is changed, so an option name stays
+	 * as typed, an encoded address stays valid and the line numbers of the messages stay right. The text is never
+	 * printed as HTML here, and the parser checks the structure.
+	 *
+	 * @param mixed $value Value.
+	 *
+	 * @return string
+	 */
+	public function sanitize_text( $value ): string {
+		return is_string( $value ) ? rtrim( wp_check_invalid_utf8( $value ) ) : '';
+	}
+
+	/**
+	 * Gets the definition of an optional text argument.
+	 *
+	 * @return array
+	 */
+	private function text_arg(): array {
+		return [
+			'required'          => false,
+			'default'           => '',
+			'validate_callback' => [ $this, 'is_text' ],
+			'sanitize_callback' => [ $this, 'sanitize_text' ],
+		];
+	}
+
+	/**
+	 * Gets a text parameter, empty when it is missing.
+	 *
+	 * @param mixed $value Value of the parameter.
+	 *
+	 * @return string
+	 */
+	private function text( $value ): string {
+		return is_string( $value ) ? $value : '';
+	}
+
+	/**
+	 * Builds the response of an answer of Actions.
+	 *
+	 * @param array $answer         Answer of Actions.
+	 * @param int   $success_status HTTP status when the action worked.
+	 *
+	 * @return WP_REST_Response
+	 */
+	private function respond( array $answer, int $success_status ): WP_REST_Response {
+		if ( $answer['success'] ) {
+			return new WP_REST_Response( $answer, $success_status );
+		}
+
+		return new WP_REST_Response( $answer, self::FAILURE_STATUS[ $answer['code'] ?? '' ] ?? 500 );
+	}
+}
