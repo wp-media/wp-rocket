@@ -265,6 +265,34 @@ return [
 			],
 		],
 
+		'previousVersionChangeShouldTriggerClearing' => [
+			'settings' => [
+				'cache_mobile'        => true,
+				'purge_cron_interval' => true,
+				'purge_cron_unit'     => true,
+				'minify_css'          => false,
+				'exclude_css'         => '',
+				'minify_js'           => false,
+				'exclude_js'          => '',
+				'analytics_enabled'   => '',
+				'cdn'                 => false,
+				'cdn_cnames'          => false,
+				'version'             => '3.15',
+				'previous_version'    => '3.14',
+			],
+			'expected' => [
+				'rocket_clean_domain'         => $rocket_clean_domain,
+				'flush_rocket_htaccess'       => [
+					$htaccess['start'],
+					$htaccess['FileETag'],
+					$htaccess['mod_alias'],
+					$htaccess['wp_rules_start'],
+					$htaccess['end'],
+				],
+				'rocket_generate_config_file' => '<?php $var = "Some contents.";',
+			],
+		],
+
 		// cdn is the only field that differs from the base 'settings' (Subscriber::maybe_clear_cache()
 		// already owns deciding the correct clearing scope for a cdn/cdn_state transition on this same
 		// update_option_wp_rocket_settings hook - rocket_after_save_options() must not redundantly force
