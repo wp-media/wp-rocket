@@ -31,6 +31,20 @@ class Test_TruncateOnThemePluginUpdate extends TestCase {
 		parent::tear_down_after_class();
 	}
 
+	public function set_up() {
+		parent::set_up();
+
+		// Core also hooks wp_version_check(), wp_update_plugins() and wp_update_themes() on this
+		// action, which would send unmocked HTTP requests to WordPress.org.
+		$this->unregisterAllCallbacksExcept( 'upgrader_process_complete', 'truncate_on_theme_plugin_update' );
+	}
+
+	public function tear_down() {
+		$this->restoreWpHook( 'upgrader_process_complete' );
+
+		parent::tear_down();
+	}
+
 	/**
 	 * @dataProvider configTestData
 	 */
@@ -64,9 +78,9 @@ class Test_TruncateOnThemePluginUpdate extends TestCase {
 			'upgrader_process_complete',
 			null,
 			[
-				'action'                => 'update',
-				'type'                  => $config['type'],
-				$config['type'] . 's'   => [ $item ],
+				'action'              => 'update',
+				'type'                => $config['type'],
+				$config['type'] . 's' => [ $item ],
 			]
 		);
 
