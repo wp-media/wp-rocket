@@ -16,11 +16,13 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * - 'nonce': false when the nonce check fails.
  * - 'capable': false when the user lacks the capability.
  * - 'post': the posted fields.
+ * - 'display': true when the answer holds job rows, so the functions building their display fields are stubbed.
  *
  * An ajax scenario 'expected' can hold:
  * - 'exception': message of the exception ending the request.
  * - 'forbidden': HTTP status of the forbidden answer sent.
  * - 'action': ['method', 'args', 'return'] of the call made to the Actions, its return being sent as a success or an error.
+ * - 'log_address': the sent answer is not the return as is: its job and jobs[0] carry the same log_url holding this text, and jobs[1] has an empty log_url.
  */
 abstract class TestCase extends UnitTestCase {
 	protected $actions;
@@ -86,7 +88,24 @@ abstract class TestCase extends UnitTestCase {
 			$action = $expected['action'];
 			$this->actions->shouldReceive( $action['method'] )->once()->with( ...$action['args'] )->andReturn( $action['return'] );
 
-			if ( $action['return']['success'] ) {
+			if ( ! empty( $config['display'] ) ) {
+				$this->stubDisplayFunctions();
+			}
+
+			if ( isset( $expected['log_address'] ) ) {
+				$address = $expected['log_address'];
+
+				Functions\expect( 'wp_send_json_success' )->once()->with(
+					Mockery::on(
+						function ( $data ) use ( $address ) {
+							return false !== strpos( $data['job']['log_url'], $address )
+								&& $data['jobs'][0]['log_url'] === $data['job']['log_url']
+								&& '' === $data['jobs'][1]['log_url'];
+						}
+					)
+				);
+				Functions\expect( 'wp_send_json_error' )->never();
+			} elseif ( $action['return']['success'] ) {
 				Functions\expect( 'wp_send_json_success' )->once()->with( $action['return'] );
 				Functions\expect( 'wp_send_json_error' )->never();
 			} else {
@@ -101,6 +120,21 @@ abstract class TestCase extends UnitTestCase {
 		}
 
 		$this->subscriber->$handler();
+	}
+
+	/**
+	 * Stubs the WordPress functions that build the display fields of a job row.
+	 */
+	private function stubDisplayFunctions(): void {
+		Functions\when( 'admin_url' )->returnArg();
+		Functions\when( 'wp_create_nonce' )->justReturn( 'abc123' );
+		Functions\when( 'esc_url_raw' )->returnArg();
+		Functions\when( 'wp_date' )->justReturn( '2026-01-01 10:00' );
+		Functions\when( 'add_query_arg' )->alias(
+			function ( $args, $url ) {
+				return $url . '?' . http_build_query( $args );
+			}
+		);
 	}
 
 	/**
