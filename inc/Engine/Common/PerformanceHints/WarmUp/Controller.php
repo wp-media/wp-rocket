@@ -216,6 +216,7 @@ class Controller {
 	 * @return void
 	 */
 	public function send_to_saas( string $url ) {
+		// Not sent, and not retried, while the RUCSS "Feature Disabled" pause is active (same rucss-job endpoint).
 		$this->api_client->add_to_performance_hints_queue( $url );
 
 		if ( $this->is_mobile() ) {

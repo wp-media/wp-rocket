@@ -5,7 +5,6 @@ namespace WP_Rocket\Tests\Integration\inc\Engine\CDN\Subscriber;
 use WP_Rocket\Admin\Options;
 use WP_Rocket\Engine\CDN\RocketCDN\APIClient;
 use WP_Rocket\Tests\Integration\AdminTestCase;
-use WPMedia\PHPUnit\Integration\HttpRequestTrait;
 
 /**
  * Integration test covering the full hook chain for the cdn_state migration.
@@ -22,8 +21,6 @@ use WPMedia\PHPUnit\Integration\HttpRequestTrait;
  * @group  AdminOnly
  */
 class Test_OnUpdateAddCdnStateOption extends AdminTestCase {
-	use HttpRequestTrait;
-
 	/**
 	 * Settings present before this test, restored in tear_down.
 	 *
@@ -38,8 +35,6 @@ class Test_OnUpdateAddCdnStateOption extends AdminTestCase {
 
 	public function set_up() {
 		parent::set_up();
-
-		$this->setup_http();
 
 		$this->options          = new Options( 'wp_rocket_' );
 		$this->original_settings = $this->options->get( 'settings', [] );
@@ -68,8 +63,6 @@ class Test_OnUpdateAddCdnStateOption extends AdminTestCase {
 		$this->unregisterAllCallbacks( 'update_option_wp_rocket_settings' );
 		$this->options->set( 'settings', $this->original_settings );
 		$this->restoreWpHook( 'update_option_wp_rocket_settings' );
-
-		$this->tear_down_http();
 
 		parent::tear_down();
 	}
@@ -139,6 +132,10 @@ class Test_OnUpdateAddCdnStateOption extends AdminTestCase {
 		};
 		add_action( 'wp_rocket_upgrade', $restore_transient, 10, 0 );
 
+		// Keep only CdnStateBridge::reconcile on the settings hook: its writes are part of the count below,
+		// while the other subscribers (CDN cache clear, preconnect truncate) query tables this test doesn't install.
+		$this->unregisterAllCallbacksExcept( 'update_option_wp_rocket_settings', 'reconcile', 5 );
+
 		// Count every update_option_wp_rocket_settings call triggered by wp_rocket_upgrade.
 		$write_count = 0;
 		$counter     = static function () use ( &$write_count ) {
@@ -150,6 +147,7 @@ class Test_OnUpdateAddCdnStateOption extends AdminTestCase {
 
 		remove_action( 'wp_rocket_upgrade', $restore_transient, 10 );
 		remove_action( 'update_option_wp_rocket_settings', $counter, PHP_INT_MAX );
+		$this->restoreWpHook( 'update_option_wp_rocket_settings' );
 
 		$final = $this->options->get( 'settings', [] );
 

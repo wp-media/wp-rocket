@@ -6,7 +6,6 @@ namespace WP_Rocket\Tests\Integration\inc\Engine\Admin\RocketInsights\Rest;
 use WP_Rocket\Engine\Admin\RocketInsights\Rest;
 use WP_Rocket\Tests\Integration\DBTrait;
 use WP_Rocket\Tests\Integration\TestCase;
-use WPMedia\PHPUnit\Integration\HttpRequestTrait;
 
 /**
  * Test class covering WP_Rocket\Engine\Admin\RocketInsights\Rest::handle_sync_submission
@@ -15,7 +14,7 @@ use WPMedia\PHPUnit\Integration\HttpRequestTrait;
  * @group AdminOnly
  */
 class HandleSyncSubmissionTest extends TestCase {
-	use DBTrait, HttpRequestTrait;
+	use DBTrait;
 
 	private $controller;
 	private $container;
@@ -52,15 +51,15 @@ class HandleSyncSubmissionTest extends TestCase {
 				'body'     => wp_json_encode( [ 'error' => 'API error' ] ),
 			],
 		];
-
-		$this->setup_http();
 	}
 
 	public function tear_down() {
 		// Clean up data after each test
 		self::truncatePerformanceMonitoringTable();
 
-		$this->tear_down_http();
+		delete_transient( 'wp_rocket_rocket_insights_feature_disabled' );
+		remove_filter( 'rocket_rocket_insights_enabled', [ $this, 'return_true' ] );
+		remove_filter( 'rocket_rocket_insights_enabled', [ $this, 'return_false' ] );
 
 		parent::tear_down();
 	}
@@ -69,6 +68,12 @@ class HandleSyncSubmissionTest extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldDoAsExpected( $config, $expected ) {
+		add_filter( 'rocket_rocket_insights_enabled', [ $this, $config['enabled'] ? 'return_true' : 'return_false' ], PHP_INT_MAX );
+
+		if ( isset( $config['http'] ) ) {
+			$this->config['http'] = $config['http'];
+		}
+
 		// Use reflection to access the private method
 		$method = $this->get_reflective_method( 'handle_sync_submission', Rest::class );
 
@@ -89,6 +94,10 @@ class HandleSyncSubmissionTest extends TestCase {
 			$this->assertNull( $result );
 		}
 
+		if ( isset( $expected['feature_disabled'] ) ) {
+			$this->assertFeatureDisabledPause( $config, $expected['feature_disabled'], $method );
+		}
+
 		// Check database state if specified
 		if ( isset( $expected['db_check'] ) ) {
 			$query = $this->container->get( 'ri_query' );
@@ -103,6 +112,32 @@ class HandleSyncSubmissionTest extends TestCase {
 			} else {
 				$this->assertEmpty( $items );
 			}
+		}
+	}
+
+	/**
+	 * Asserts the pause is stored and that a second submission sends no request.
+	 *
+	 * @param array             $config   Test config.
+	 * @param array             $expected Expected pause.
+	 * @param \ReflectionMethod $method   handle_sync_submission().
+	 */
+	private function assertFeatureDisabledPause( array $config, array $expected, \ReflectionMethod $method ) {
+		$until = get_transient( 'wp_rocket_rocket_insights_feature_disabled' );
+
+		$this->assertEqualsWithDelta( time() + $expected['delay'], $until, 2 );
+
+		$method->invoke( $this->controller, $expected['second_url'], $config['is_mobile'], $config['additional_details'] );
+
+		$this->assertCount( 1, $this->get_http_requests( 'https://saas.wp-rocket.me/performance/' ) );
+
+		$query = $this->container->get( 'ri_query' );
+
+		foreach ( [ $config['url'], $expected['second_url'] ] as $url ) {
+			$items = $query->query( [ 'url' => $url ] );
+
+			$this->assertNotEmpty( $items );
+			$this->assertSame( 'to-submit', $items[0]->status );
 		}
 	}
 }

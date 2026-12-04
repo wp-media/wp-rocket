@@ -253,7 +253,6 @@ On success, tell the user the first score may take a few minutes and offer to tr
 	protected function get_url_validation_payload( string $url ): array {
 		$payload = [
 			'error'         => false,
-			'message'       => '',
 			'processed_url' => '',
 			'data'          => [
 				'status' => 400,
@@ -331,12 +330,16 @@ On success, tell the user the first score may take a few minutes and offer to tr
 
 		// If sync submission failed or returned WP_Error, fall back to async queue.
 		if ( false === $sync_response || empty( $sync_response['uuid'] ) ) {
-			Logger::error(
-				'Rocket Insights: Synchronous Submission failed, Now falling back to Async Queue.',
-				[
-					'url' => $url,
-				]
-			);
+			if ( $this->job_processor->is_paused( 'rocket_insights' ) ) {
+				Logger::debug( 'Rocket Insights: SaaS submissions paused, falling back to Async Queue.', [ 'url' => $url ] );
+			} else {
+				Logger::error(
+					'Rocket Insights: Synchronous Submission failed, Now falling back to Async Queue.',
+					[
+						'url' => $url,
+					]
+				);
+			}
 			return $this->manager->add_to_the_queue( $url, $is_mobile, $additional_details );
 		}
 
