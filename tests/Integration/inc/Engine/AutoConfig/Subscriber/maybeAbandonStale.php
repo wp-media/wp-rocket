@@ -49,46 +49,35 @@ class Test_MaybeAbandonStale extends TestCase {
 		parent::tear_down();
 	}
 
-	public function testShouldBeHookedOnTheSettingsPage() {
-		$this->assertTrue( (bool) has_action( 'load-settings_page_wprocket' ) );
-	}
+	/**
+	 * @dataProvider configTestData
+	 */
+	public function testShouldReturnExpected( $config, $expected ) {
+		$job = null === $config['age'] ? null : $this->job( time() - $config['age'] );
 
-	public function testOpeningTheSettingsPageWithoutAnActiveJobShouldTakeNoLockAndWriteNothing() {
-		do_action( 'load-settings_page_wprocket' );
+		if ( null !== $job ) {
+			$this->store_jobs( [ $job ] );
+		}
 
-		$this->assertFalse( $this->stored_jobs() );
-		$this->assertNull( $this->lock_row() );
-	}
-
-	public function testOpeningTheSettingsPageShouldAbandonAJobOlderThanAnHour() {
-		$this->store_jobs( [ $this->job( time() - 2 * HOUR_IN_SECONDS ) ] );
+		if ( ! $config['capable'] ) {
+			wp_set_current_user( $this->factory()->user->create( [ 'role' => 'editor' ] ) );
+		}
 
 		do_action( 'load-settings_page_wprocket' );
 
 		$jobs = $this->stored_jobs();
 
-		$this->assertSame( JobStore::ABANDONED, $jobs[0]['state'] );
-		$this->assertNull( $this->lock_row(), 'The lock is released.' );
-	}
+		if ( ! $expected['written'] ) {
+			$this->assertFalse( $jobs );
+		} else {
+			$this->assertSame( $expected['state'], $jobs[0]['state'] );
 
-	public function testOpeningTheSettingsPageShouldLeaveAYoungJobAlone() {
-		$job = $this->job( time() - 600 );
-		$this->store_jobs( [ $job ] );
+			if ( 'running' === $expected['state'] ) {
+				$this->assertSame( [ $job ], $jobs );
+			}
+		}
 
-		do_action( 'load-settings_page_wprocket' );
-
-		$this->assertSame( [ $job ], $this->stored_jobs() );
-		$this->assertNull( $this->lock_row() );
-	}
-
-	public function testOpeningTheSettingsPageWithoutTheCapabilityShouldLeaveAnOldJobAlone() {
-		$job = $this->job( time() - 2 * HOUR_IN_SECONDS );
-		$this->store_jobs( [ $job ] );
-		wp_set_current_user( $this->factory()->user->create( [ 'role' => 'editor' ] ) );
-
-		do_action( 'load-settings_page_wprocket' );
-
-		$this->assertSame( [ $job ], $this->stored_jobs() );
+		$this->assertNull( $this->lock_row(), 'No lock is left behind.' );
 	}
 
 	private function job( int $started ): array {
