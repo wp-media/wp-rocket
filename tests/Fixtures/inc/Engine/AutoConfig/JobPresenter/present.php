@@ -21,7 +21,7 @@ return [
 			'started_label'    => '1970-01-02 00:00',
 			'state_label'      => 'Finished',
 			'summary_text'     => 'Outcome: improved. Site restored: Yes. Enabled: 3, disabled: 1.',
-			'log_url_contains' => 'job=CONFIG--01HZX0000000000000000000AA',
+			'log_url_contains' => 'jobs/CONFIG--01HZX0000000000000000000AA/log',
 		],
 	],
 	'testAJobWithoutResultOrServiceIdShouldHaveNoSummaryNorLog' => [

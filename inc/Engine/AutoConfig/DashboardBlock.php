@@ -10,7 +10,7 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
 /**
  * Dashboard block of the test: builds what the view shows and renders it.
  *
- * The block sits inside the settings form: the view has no field names, and everything goes through admin-ajax.
+ * The block sits inside the settings form: the view has no field names, and everything goes through the REST API.
  */
 class DashboardBlock extends Abstract_Render {
 	/**

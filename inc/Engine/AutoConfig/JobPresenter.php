@@ -10,12 +10,8 @@ namespace WP_Rocket\Engine\AutoConfig;
  */
 class JobPresenter {
 	/**
-	 * Name of the admin-ajax action that serves the log of a job. The endpoint itself is not part of this class.
-	 */
-	const LOG_ACTION = 'rocket_auto_config_log';
-
-	/**
-	 * Builds the address of the log of a job.
+	 * Builds the address of the log of a job: a REST route opened by navigation, so it carries the cookie nonce of
+	 * the REST API. The route itself is not part of this class.
 	 *
 	 * @param string $job_id Id of the service job.
 	 *
@@ -28,12 +24,9 @@ class JobPresenter {
 
 		return esc_url_raw(
 			add_query_arg(
-				[
-					'action'      => self::LOG_ACTION,
-					'job'         => $job_id,
-					'_ajax_nonce' => wp_create_nonce( self::LOG_ACTION ),
-				],
-				admin_url( 'admin-ajax.php' )
+				'_wpnonce',
+				wp_create_nonce( 'wp_rest' ),
+				rest_url( 'wp-rocket/v1/auto-config/jobs/' . $job_id . '/log' )
 			)
 		);
 	}

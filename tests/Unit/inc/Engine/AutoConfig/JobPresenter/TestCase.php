@@ -14,16 +14,16 @@ abstract class TestCase extends UnitTestCase {
 		parent::set_up();
 
 		Functions\when( '__' )->returnArg();
-		Functions\when( 'admin_url' )->alias(
+		Functions\when( 'rest_url' )->alias(
 			function ( $path ) {
-				return 'https://site.example.com/wp-admin/' . $path;
+				return 'https://site.example.com/wp-json/' . $path;
 			}
 		);
 		Functions\when( 'wp_create_nonce' )->justReturn( 'abc123' );
 		Functions\when( 'esc_url_raw' )->returnArg();
 		Functions\when( 'add_query_arg' )->alias(
-			function ( $args, $url ) {
-				return $url . '?' . http_build_query( $args );
+			function ( $name, $value, $url ) {
+				return $url . '?' . $name . '=' . $value;
 			}
 		);
 		Functions\when( 'wp_date' )->alias(

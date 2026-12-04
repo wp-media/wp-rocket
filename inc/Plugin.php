@@ -322,6 +322,7 @@ class Plugin {
 		$common_subscribers = [
 			'admin_bar_subscriber',
 			'auto_config_credentials_subscriber',
+			'auto_config_rest_subscriber',
 			'license_subscriber',
 			'cdn_subscriber',
 			'cdn_admin_subscriber',
