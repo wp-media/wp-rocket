@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\JobPresenter;
+
+use WP_Rocket\Engine\AutoConfig\JobPresenter;
+
+/**
+ * Test class covering \WP_Rocket\Engine\AutoConfig\JobPresenter::present
+ *
+ * @group AutoConfig
+ */
+class Present extends TestCase {
+	/**
+	 * Only the fields a scenario 'expected' holds are asserted.
+	 *
+	 * @dataProvider configTestData
+	 */
+	public function testShouldReturnExpected( $config, $expected ) {
+		$job = JobPresenter::present( $config['job'] );
+
+		foreach ( [ 'started_label', 'state_label', 'summary_text', 'log_url' ] as $field ) {
+			if ( array_key_exists( $field, $expected ) ) {
+				$this->assertSame( $expected[ $field ], $job[ $field ] );
+			}
+		}
+
+		if ( isset( $expected['log_url_contains'] ) ) {
+			$this->assertStringContainsString( $expected['log_url_contains'], $job['log_url'] );
+		}
+	}
+}

@@ -10,7 +10,11 @@ use WP_Rocket\Engine\AutoConfig\Actions;
 use WP_Rocket\Engine\AutoConfig\Client;
 use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\Credentials;
+use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\DataManager;
+use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
 use WP_Rocket\Engine\AutoConfig\CredentialsSubscriber;
+use WP_Rocket\Engine\AutoConfig\DashboardBlock;
+use WP_Rocket\Engine\AutoConfig\DashboardSubscriber;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\Rest;
@@ -28,6 +32,9 @@ class Test_Register extends TestCase {
 	public function testShouldRegisterTheServices() {
 		$container = new Container();
 		$container->add( 'options', Mockery::mock( Options_Data::class ) );
+		$container->add( 'template_path', '/templates' );
+		$container->add( 'ri_recommendations_data_manager', Mockery::mock( DataManager::class ) );
+		$container->add( 'ri_recommendation_overrides', Mockery::mock( Overrides::class ) );
 		$provider  = new ServiceProvider();
 		$provider->setContainer( $container );
 		$provider->register();
@@ -40,9 +47,12 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( InputParser::class, $container->get( 'auto_config_input_parser' ) );
 		$this->assertInstanceOf( Actions::class, $container->get( 'auto_config_actions' ) );
 		$this->assertInstanceOf( Subscriber::class, $container->get( 'auto_config_subscriber' ) );
+		$this->assertInstanceOf( DashboardBlock::class, $container->get( 'auto_config_dashboard_block' ) );
+		$this->assertInstanceOf( DashboardSubscriber::class, $container->get( 'auto_config_dashboard_subscriber' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_subscriber' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_dashboard_subscriber' ) );
 		$this->assertInstanceOf( Rest::class, $container->get( 'auto_config_rest' ) );
 		$this->assertInstanceOf( RESTSubscriber::class, $container->get( 'auto_config_rest_subscriber' ) );
-		$this->assertTrue( $provider->provides( 'auto_config_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_rest_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_config' ) );
 		$this->assertFalse( $provider->provides( 'other' ) );

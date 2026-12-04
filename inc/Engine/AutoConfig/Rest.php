@@ -255,7 +255,7 @@ class Rest extends WP_REST_Controller {
 	}
 
 	/**
-	 * Builds the response of an answer of Actions.
+	 * Builds the response of an answer of Actions. The job rows of the answer carry the display fields of the screen.
 	 *
 	 * @param array $answer         Answer of Actions.
 	 * @param int   $success_status HTTP status when the action worked.
@@ -263,10 +263,31 @@ class Rest extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	private function respond( array $answer, int $success_status ): WP_REST_Response {
+		$answer = $this->with_display_fields( $answer );
+
 		if ( $answer['success'] ) {
 			return new WP_REST_Response( $answer, $success_status );
 		}
 
 		return new WP_REST_Response( $answer, self::FAILURE_STATUS[ $answer['code'] ?? '' ] ?? 500 );
+	}
+
+	/**
+	 * Adds the display fields (log address, start time, labels) to the job rows of an answer.
+	 *
+	 * @param array $answer Answer of Actions.
+	 *
+	 * @return array
+	 */
+	private function with_display_fields( array $answer ): array {
+		if ( isset( $answer['job'] ) && is_array( $answer['job'] ) ) {
+			$answer['job'] = JobPresenter::present( $answer['job'] );
+		}
+
+		if ( isset( $answer['jobs'] ) && is_array( $answer['jobs'] ) ) {
+			$answer['jobs'] = JobPresenter::present_all( $answer['jobs'] );
+		}
+
+		return $answer;
 	}
 }
