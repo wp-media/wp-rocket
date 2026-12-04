@@ -49,4 +49,12 @@ return [
 		'config'   => [ 'user' => 'editor', 'method' => 'POST', 'path' => '/jobs/{job}/cancel', 'params' => [] ],
 		'expected' => [ 'status' => 403 ],
 	],
+	'testShouldRefuseALoggedOutVisitorOnLog' => [
+		'config'   => [ 'user' => 'none', 'method' => 'GET', 'path' => '/jobs/{job}/log', 'params' => [] ],
+		'expected' => [ 'status' => 401 ],
+	],
+	'testShouldRefuseAUserWithoutTheCapabilityOnLog' => [
+		'config'   => [ 'user' => 'editor', 'method' => 'GET', 'path' => '/jobs/{job}/log', 'params' => [] ],
+		'expected' => [ 'status' => 403 ],
+	],
 ];
