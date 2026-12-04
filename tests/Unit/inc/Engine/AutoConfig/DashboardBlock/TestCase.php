@@ -1,0 +1,138 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\DashboardBlock;
+
+use Brain\Monkey\Functions;
+use Mockery;
+use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\DataManager;
+use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
+use WP_Rocket\Engine\AutoConfig\Config;
+use WP_Rocket\Engine\AutoConfig\Credentials;
+use WP_Rocket\Engine\AutoConfig\DashboardBlock;
+use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
+
+/**
+ * Shared setup of the tests covering \WP_Rocket\Engine\AutoConfig\DashboardBlock.
+ *
+ * A scenario 'config' can hold, each one setting what the collaborators answer (the defaults are a user without consent,
+ * no job, tracked and completed recommendations, none cached):
+ * - 'recommendations': what the data manager returns, false when none are cached.
+ * - 'tracked' and 'status': what the data manager says about the tracked pages and the recommendations.
+ * - 'available': whether the service is available.
+ * - 'missing' and 'reason': what the config lists as missing, and its unavailable reason.
+ * - 'consent': whether the current user gave consent.
+ * - 'jobs': the kept jobs, whose 'state' is the name of a JobStore constant.
+ * - 'active': the active job, null when none.
+ */
+abstract class TestCase extends UnitTestCase {
+	protected $service_config;
+	protected $store;
+	protected $credentials;
+	protected $data_manager;
+	protected $overrides;
+	protected $block;
+
+	public function set_up() {
+		parent::set_up();
+
+		if ( ! defined( 'HOUR_IN_SECONDS' ) ) {
+			define( 'HOUR_IN_SECONDS', 3600 );
+		}
+
+		Functions\when( '__' )->returnArg();
+		Functions\when( 'get_current_user_id' )->justReturn( 7 );
+		Functions\when( 'admin_url' )->returnArg();
+		Functions\when( 'wp_create_nonce' )->justReturn( 'nonce' );
+		Functions\when( 'add_query_arg' )->alias(
+			function ( $args, $url ) {
+				return $url . '?' . http_build_query( $args );
+			}
+		);
+		Functions\when( 'esc_url_raw' )->returnArg();
+		Functions\when( 'wp_date' )->alias(
+			function ( $format, $timestamp ) {
+				return gmdate( $format, $timestamp );
+			}
+		);
+
+		$this->service_config = Mockery::mock( Config::class );
+		$this->store          = Mockery::mock( JobStore::class );
+		$this->credentials    = Mockery::mock( Credentials::class );
+		$this->data_manager   = Mockery::mock( DataManager::class );
+		$this->overrides      = Mockery::mock( Overrides::class );
+		$this->block          = new DashboardBlock( '/templates', $this->service_config, $this->store, $this->credentials, $this->data_manager, $this->overrides );
+
+		$this->overrides->shouldReceive( 'remove_hidden' )->andReturnUsing(
+			function ( $recommendations ) {
+				return array_values(
+					array_filter(
+						$recommendations,
+						function ( $recommendation ) {
+							return empty( $recommendation['hidden'] );
+						}
+					)
+				);
+			}
+		)->byDefault();
+		$this->store->shouldReceive( 'all' )->andReturn( [] )->byDefault();
+		$this->store->shouldReceive( 'active' )->andReturn( null )->byDefault();
+		$this->credentials->shouldReceive( 'has_consent' )->with( 7 )->andReturn( false )->byDefault();
+		$this->data_manager->shouldReceive( 'has_tracked_pages' )->andReturn( true )->byDefault();
+		$this->data_manager->shouldReceive( 'get_status' )->andReturn( 'completed' )->byDefault();
+		$this->data_manager->shouldReceive( 'get_recommendations' )->andReturn( false )->byDefault();
+	}
+
+	/**
+	 * Sets what the collaborators answer from a scenario 'config'.
+	 *
+	 * @param array $config Scenario config.
+	 */
+	protected function givenConfig( array $config ): void {
+		if ( array_key_exists( 'recommendations', $config ) ) {
+			$this->data_manager->shouldReceive( 'get_recommendations' )->andReturn( $config['recommendations'] );
+		}
+
+		if ( array_key_exists( 'tracked', $config ) ) {
+			$this->data_manager->shouldReceive( 'has_tracked_pages' )->andReturn( $config['tracked'] );
+		}
+
+		if ( array_key_exists( 'status', $config ) ) {
+			$this->data_manager->shouldReceive( 'get_status' )->andReturn( $config['status'] );
+		}
+
+		if ( array_key_exists( 'available', $config ) ) {
+			$this->service_config->shouldReceive( 'is_available' )->andReturn( $config['available'] );
+		}
+
+		if ( array_key_exists( 'missing', $config ) ) {
+			$this->service_config->shouldReceive( 'missing' )->andReturn( $config['missing'] );
+		}
+
+		if ( array_key_exists( 'reason', $config ) ) {
+			$this->service_config->shouldReceive( 'unavailable_reason' )->andReturn( $config['reason'] );
+		}
+
+		if ( array_key_exists( 'consent', $config ) ) {
+			$this->credentials->shouldReceive( 'has_consent' )->with( 7 )->andReturn( $config['consent'] );
+		}
+
+		if ( array_key_exists( 'jobs', $config ) ) {
+			$this->store->shouldReceive( 'all' )->andReturn(
+				array_map(
+					function ( $job ) {
+						$job['state'] = constant( JobStore::class . '::' . $job['state'] );
+
+						return $job;
+					},
+					$config['jobs']
+				)
+			);
+		}
+
+		if ( array_key_exists( 'active', $config ) ) {
+			$this->store->shouldReceive( 'active' )->andReturn( $config['active'] );
+		}
+	}
+}

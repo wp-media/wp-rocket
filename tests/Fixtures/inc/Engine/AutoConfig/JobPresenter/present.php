@@ -1,0 +1,36 @@
+<?php
+
+return [
+	'testShouldAddTheDisplayFields' => [
+		'config'   => [
+			'job' => [
+				'id'      => 'CONFIG--01HZX0000000000000000000AA',
+				'started' => 86400,
+				'state'   => 'final',
+				'step'    => 'done',
+				'summary' => [
+					'outcome'          => 'improved',
+					'restore_verified' => true,
+					'enabled'          => 3,
+					'disabled'         => 1,
+					'failure_reason'   => '',
+				],
+			],
+		],
+		'expected' => [
+			'started_label'    => '1970-01-02 00:00',
+			'state_label'      => 'Finished',
+			'summary_text'     => 'Outcome: improved. Site restored: Yes. Enabled: 3, disabled: 1.',
+			'log_url_contains' => 'job=CONFIG--01HZX0000000000000000000AA',
+		],
+	],
+	'testAJobWithoutResultOrServiceIdShouldHaveNoSummaryNorLog' => [
+		'config'   => [ 'job' => [ 'id' => '', 'started' => 0, 'state' => 'starting', 'summary' => null ] ],
+		'expected' => [
+			'summary_text'  => '',
+			'log_url'       => '',
+			'started_label' => '',
+			'state_label'   => 'Starting',
+		],
+	],
+];
