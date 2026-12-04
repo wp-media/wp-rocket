@@ -1,6 +1,7 @@
 <?php
 
 use WP_Rocket\Dependencies\BerlinDB\Database\Table;
+use WP_Rocket\Dependencies\GroupOne\WapClient\WapClient;
 use WP_Rocket\Engine\Optimization\RUCSS\Database\Tables\UsedCSS;
 use WP_Rocket\Engine\Preload\Database\Tables\Cache;
 use WP_Rocket\Engine\Media\AboveTheFold\Database\Tables\AboveTheFold;
@@ -146,6 +147,7 @@ class WPRocketUninstall {
 		'rocket_cdn_create_request_timeout_active',
 		'rocket_cron_refresh_trial_customer_data',
 		'rocket_rucss_delete_duplicate_rows',
+		'rocket_support_revoke_expired_app_passwords',
 	];
 
 	/**
@@ -213,6 +215,7 @@ class WPRocketUninstall {
 	 * @return void
 	 */
 	public function uninstall() {
+		$this->revoke_support_chat_passwords();
 		$this->delete_plugin_data();
 		$this->delete_cache_files();
 		$this->delete_config_files();
@@ -250,6 +253,22 @@ class WPRocketUninstall {
 	}
 
 	/**
+	 * Revokes the AI Assistant's Application Passwords, for every user and on every site, like deactivation does.
+	 *
+	 * Needed when WP Rocket is deleted without having been deactivated through its own code, for example
+	 * after it stopped loading. Skipped when the chat library can't be loaded.
+	 *
+	 * @return void
+	 */
+	private function revoke_support_chat_passwords(): void {
+		if ( ! class_exists( WapClient::class ) ) {
+			return;
+		}
+
+		WapClient::revoke_app_passwords( 'wprocket' );
+	}
+
+	/**
 	 * Deletes WP Rocket options, transients and events.
 	 *
 	 * @since 3.5.2
@@ -258,6 +277,7 @@ class WPRocketUninstall {
 	 */
 	private function delete_plugin_data() {
 		delete_site_transient( 'wp_rocket_update_data' );
+		delete_site_transient( 'rocket_wap_sweep_last_run' );
 
 		// Delete all user meta related to WP Rocket.
 		delete_metadata( 'user', '', 'rocket_boxes', '', true );
