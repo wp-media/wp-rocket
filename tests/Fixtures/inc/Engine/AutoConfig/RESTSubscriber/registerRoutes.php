@@ -17,4 +17,8 @@ return [
 		'config'   => [ 'route' => '/wp-rocket/v1/auto-config/jobs(?:/(?P<job_id>{job_id}))?/cancel' ],
 		'expected' => [ 'methods' => [ 'POST' ] ],
 	],
+	'testShouldRegisterTheLogRoute'     => [
+		'config'   => [ 'route' => '/wp-rocket/v1/auto-config/jobs/(?P<job_id>{job_id})/log' ],
+		'expected' => [ 'methods' => [ 'GET' ] ],
+	],
 ];

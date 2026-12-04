@@ -54,6 +54,7 @@ class Rest extends WP_REST_Controller {
 	const TEXT_HEADERS = [
 		'Content-Type: text/plain; charset=utf-8',
 		'X-Content-Type-Options: nosniff',
+		'Cache-Control: no-store',
 	];
 
 	/**
@@ -150,7 +151,7 @@ class Rest extends WP_REST_Controller {
 
 		register_rest_route(
 			self::ROUTE_NAMESPACE,
-			self::ROUTE_BASE . '/jobs/(?P<job_id>[^/]+)/log',
+			self::ROUTE_BASE . '/jobs/(?P<job_id>' . JobStore::JOB_ID_REGEX . ')/log',
 			[
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => [ $this, 'log' ],
@@ -223,6 +224,8 @@ class Rest extends WP_REST_Controller {
 	/**
 	 * Gets the log of a job. The body is the plain text, which serve_text() sends as such.
 	 *
+	 * The _fields argument of core is dropped: its filter reads the data as an array, and the data is a text.
+	 *
 	 * @param WP_REST_Request $request Request.
 	 *
 	 * @return WP_REST_Response
@@ -230,15 +233,18 @@ class Rest extends WP_REST_Controller {
 	public function log( WP_REST_Request $request ): WP_REST_Response {
 		$answer = $this->log->build( $this->text( $request->get_param( 'job_id' ) ) );
 
-		$this->log_response = new WP_REST_Response( $answer['body'], $answer['status'] );
+		unset( $request['_fields'] );
 
-		add_filter( 'rest_pre_serve_request', [ $this, 'serve_text' ], 10, 3 );
+		$this->log_response = new WP_REST_Response( $answer['body'], $answer['status'] );
 
 		return $this->log_response;
 	}
 
 	/**
 	 * Filters rest_pre_serve_request: prints the log as plain text instead of JSON.
+	 *
+	 * Only the response of the log is served here, once: the reference to it is dropped so another request of the same
+	 * process (a batch, a later dispatch) is left to core.
 	 *
 	 * When the plain text headers cannot be sent (output already started), the page stays HTML: the text is escaped so
 	 * the service text is never an HTML context.
@@ -254,7 +260,10 @@ class Rest extends WP_REST_Controller {
 			return $served;
 		}
 
-		remove_filter( 'rest_pre_serve_request', [ $this, 'serve_text' ], 10 );
+		$this->log_response = null;
+
+		// A HEAD request gets the same headers as the GET, and no body.
+		$text_headers = $this->send_text_headers();
 
 		if ( 'HEAD' === $request->get_method() ) {
 			return true;
@@ -262,7 +271,7 @@ class Rest extends WP_REST_Controller {
 
 		$body = (string) $result->get_data();
 
-		echo $this->send_text_headers() ? $body : esc_html( $body ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain text with its headers, or escaped.
+		echo $text_headers ? $body : esc_html( $body ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain text with its headers, or escaped.
 
 		return true;
 	}

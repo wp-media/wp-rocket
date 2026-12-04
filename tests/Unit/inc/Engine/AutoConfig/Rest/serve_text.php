@@ -15,7 +15,8 @@ use WP_Rocket\Engine\AutoConfig\Rest;
  * - 'method': HTTP method of the request.
  * - 'headers': false when the plain text headers could not be sent, so the text is escaped.
  *
- * Its 'expected' holds the 'served' value returned and the 'output' printed.
+ * Its 'expected' holds the 'served' value returned, the 'output' printed and the number of 'header_calls'. When 'again'
+ * is set, the same response is served a second time and 'again' is the value returned.
  *
  * @group AutoConfig
  */
@@ -24,13 +25,11 @@ class ServeText extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
-		Functions\when( 'add_filter' )->justReturn( true );
-		Functions\expect( 'remove_filter' )->times( $expected['removed'] ?? 1 )->andReturn( true );
 		Functions\when( 'esc_html' )->alias( 'htmlspecialchars' );
 
 		$rest = Mockery::mock( Rest::class, [ $this->actions, $this->log ] )->makePartial();
 		$rest->shouldAllowMockingProtectedMethods();
-		$rest->shouldReceive( 'send_text_headers' )->andReturn( $config['headers'] ?? true );
+		$rest->shouldReceive( 'send_text_headers' )->times( $expected['header_calls'] )->andReturn( $config['headers'] ?? true );
 
 		$this->log->shouldReceive( 'build' )->andReturn( [ 'status' => 200, 'body' => $config['body'] ] );
 
@@ -46,12 +45,16 @@ class ServeText extends TestCase {
 
 		$this->assertSame( $expected['served'], $result );
 		$this->assertSame( $expected['output'], $output );
+
+		if ( isset( $expected['again'] ) ) {
+			$this->assertSame( $expected['again'], $rest->serve_text( false, $served, $request ) );
+		}
 	}
 
-	public function testTheTextHeadersShouldBePlainTextWithNosniff() {
+	public function testTheTextHeadersShouldBePlainTextWithNosniffAndNoStore() {
 		// The constant is known to the analyser: the point of this test is to pin its value.
 		$this->assertSame( // @phpstan-ignore method.alreadyNarrowedType
-			[ 'Content-Type: text/plain; charset=utf-8', 'X-Content-Type-Options: nosniff' ],
+			[ 'Content-Type: text/plain; charset=utf-8', 'X-Content-Type-Options: nosniff', 'Cache-Control: no-store' ],
 			Rest::TEXT_HEADERS
 		);
 	}

@@ -57,6 +57,15 @@ return [
 			'body'   => 'timeout',
 		],
 	],
+	'testTheFieldsArgumentOfCoreShouldBeDropped' => [
+		'config'   => [ 'params' => [ 'job_id' => $id, '_fields' => 'x' ] ],
+		'expected' => [
+			'id'     => $id,
+			'answer' => [ 'status' => 200, 'body' => "Job: $id" ],
+			'status' => 200,
+			'body'   => "Job: $id",
+		],
+	],
 	'testAJobIdThatIsNotATextShouldBeAskedAsEmpty' => [
 		'config'   => [ 'params' => [ 'job_id' => [ 'a' ] ] ],
 		'expected' => [

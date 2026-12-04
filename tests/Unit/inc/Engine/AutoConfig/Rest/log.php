@@ -3,13 +3,12 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Rest;
 
-use Brain\Monkey\Filters;
-
 /**
  * Test class covering \WP_Rocket\Engine\AutoConfig\Rest::log
  *
  * A scenario 'config' holds the 'params' of the request. Its 'expected' holds the 'id' asked to the log action, its
- * 'answer' and the 'status' and 'body' of the response.
+ * 'answer' and the 'status' and 'body' of the response. The _fields argument of core is never left on the request, as
+ * core would filter the text as if it were an array.
  *
  * @group AutoConfig
  */
@@ -25,11 +24,10 @@ class Log extends TestCase {
 		}
 
 		$this->log->shouldReceive( 'build' )->once()->with( $expected['id'] )->andReturn( $expected['answer'] );
-		Filters\expectAdded( 'rest_pre_serve_request' )->once();
-
 		$response = $this->rest->log( $request );
 
 		$this->assertSame( $expected['status'], $response->get_status() );
 		$this->assertSame( $expected['body'], $response->get_data() );
+		$this->assertFalse( isset( $request['_fields'] ) );
 	}
 }
