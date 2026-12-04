@@ -6,6 +6,7 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Subscriber;
 use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Engine\AutoConfig\Actions;
+use WP_Rocket\Engine\AutoConfig\LogAction;
 use WP_Rocket\Engine\AutoConfig\Subscriber;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
@@ -26,6 +27,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  */
 abstract class TestCase extends UnitTestCase {
 	protected $actions;
+	protected $log;
 	protected $subscriber;
 
 	public function set_up() {
@@ -41,7 +43,8 @@ abstract class TestCase extends UnitTestCase {
 		Functions\when( 'wp_check_invalid_utf8' )->returnArg();
 
 		$this->actions    = Mockery::mock( Actions::class );
-		$this->subscriber = new Subscriber( $this->actions );
+		$this->log        = Mockery::mock( LogAction::class );
+		$this->subscriber = new Subscriber( $this->actions, $this->log );
 	}
 
 	public function tear_down() {
