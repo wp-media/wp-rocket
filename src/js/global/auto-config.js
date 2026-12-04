@@ -1,7 +1,7 @@
 /**
  * Auto-config test block of the dashboard.
  *
- * Posts the four admin-ajax actions and prints every answer as text. The block is inside the settings form, so it
+ * Calls the REST routes of the test and prints every answer as text. The block is inside the settings form, so it
  * never submits it: the buttons are type="button" and the fields have no name.
  */
 (function () {
@@ -9,7 +9,7 @@
 
 	const root = document.querySelector('[data-wpr-ac="root"]');
 
-	if (!root || typeof ajaxurl === 'undefined' || typeof rocket_ajax_data === 'undefined') {
+	if (!root || !window.wp || !window.wp.apiFetch) {
 		return;
 	}
 
@@ -110,52 +110,83 @@
 	}
 
 	/**
-	 * Posts an action to admin-ajax and gives the answer as an object, never a rejected promise.
+	 * Tells if a value has the shape of an answer of the REST routes: an object with a boolean success.
 	 *
-	 * @param {string} action Action name, without the rocket_auto_config_ prefix.
-	 * @param {Object} params Other fields to post.
+	 * @param {*} value Value.
+	 *
+	 * @return {boolean}
+	 */
+	function isAnswer(value) {
+		return value !== null && typeof value === 'object' && !Array.isArray(value) && typeof value.success === 'boolean';
+	}
+
+	/**
+	 * Gives the route of an action: its path and HTTP method.
+	 *
+	 * @param {string} action Action name: consent, start, status or cancel.
+	 * @param {Object} params Fields of the action.
+	 *
+	 * @return {{path: string, method: string, data: (Object|undefined)}}
+	 */
+	function routeOf(action, params) {
+		const base = '/wp-rocket/v1/auto-config/';
+		const job = params.job_id ? '/' + encodeURIComponent(params.job_id) : '';
+
+		switch (action) {
+			case 'consent':
+				return { path: base + 'consent', method: 'POST', data: params };
+			case 'start':
+				return { path: base + 'jobs', method: 'POST', data: params };
+			case 'cancel':
+				return { path: base + 'jobs' + job + '/cancel', method: 'POST', data: undefined };
+			default:
+				return { path: base + 'jobs' + job, method: 'GET', data: undefined };
+		}
+	}
+
+	/**
+	 * Calls a REST route and gives the answer as an object, never a rejected promise.
+	 *
+	 * A failure the route answers (HTTP 4xx/5xx) has the same body as a success, which apiFetch rejects with. Any
+	 * other failure (not logged in, not allowed, network) becomes a failed answer with a message.
+	 *
+	 * @param {string} action Action name: consent, start, status or cancel.
+	 * @param {Object} params Fields of the action.
 	 *
 	 * @return {Promise<Object>} The answer of the action, or a failure with a message.
 	 */
 	function post(action, params) {
-		const body = new URLSearchParams();
-
-		body.append('action', 'rocket_auto_config_' + action);
-		body.append('_ajax_nonce', rocket_ajax_data.nonce);
-		Object.keys(params).forEach((key) => body.append(key, params[key]));
-
-		return fetch(ajaxurl, {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-			body,
-		})
-			.then((response) =>
-				response.text().then((text) => {
-					let json = null;
-
-					try {
-						json = JSON.parse(text);
-					} catch (error) {
-						json = null;
-					}
-
-					if (json && typeof json.data === 'object' && json.data !== null && !Array.isArray(json.data)) {
-						return json.data;
-					}
-
-					return {
-						success: false,
-						code: 'unexpected',
-						message: 'The server gave an answer that cannot be read (HTTP ' + response.status + ').',
-					};
-				})
-			)
-			.catch(() => ({
+		if (!window.wp || !window.wp.apiFetch) {
+			return Promise.resolve({
 				success: false,
-				code: 'network',
-				message: 'The request failed. Check the connection and try again.',
-			}));
+				code: 'unavailable',
+				message: 'The request cannot be sent: reload the page and try again.',
+			});
+		}
+
+		return window
+			.wp.apiFetch(routeOf(action, params))
+			.then((response) =>
+				isAnswer(response)
+					? response
+					: {
+							success: false,
+							code: 'unexpected',
+							message: 'The server gave an answer that cannot be read.',
+					  }
+			)
+			.catch((error) =>
+				isAnswer(error)
+					? error
+					: {
+							success: false,
+							code: error && error.code ? String(error.code) : 'network',
+							message:
+								error && error.message
+									? String(error.message)
+									: 'The request failed. Check the connection and try again.',
+					  }
+			);
 	}
 
 	/**
