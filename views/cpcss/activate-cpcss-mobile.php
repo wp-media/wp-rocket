@@ -7,6 +7,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+$rocket_more_info = $this->get_more_info_attributes(
+	$this->get_assistant_prompt( __( 'Tools', 'rocket' ), __( 'Load CSS asynchronously for mobile', 'rocket' ) )
+);
+
 ?>
 <div id="wpr-mobile_cpcss_view" class="wpr-tools">
 	<div class="wpr-tools-col">
@@ -18,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 			printf(
 				// translators: %1$s = opening link tag, %2$s = closing link tag.
 				esc_html__( 'This is a one-time action and this button will be removed afterwards. %1$sMore info%2$s', 'rocket' ),
-				'<a href="' . esc_url( $data['beacon']['url'] ) . '" data-beacon-article="' . esc_attr( $data['beacon']['id'] ) . '" target="_blank" rel="noopener noreferrer">',
+				'<a href="' . esc_url( $data['beacon']['url'] ) . '" data-wap-prompt="' . esc_attr( $rocket_more_info['data-wap-prompt'] ) . '" data-wpr_track_button="' . esc_attr( $rocket_more_info['data-wpr_track_button'] ) . '" data-wpr_track_context="' . esc_attr( $rocket_more_info['data-wpr_track_context'] ) . '" target="_blank" rel="noopener noreferrer">',
 				'</a>'
 				);
 			?>
@@ -28,7 +32,7 @@ defined( 'ABSPATH' ) || exit;
 			printf(
 				// translators: %1$s = opening link tag, %2$s = closing link tag.
 				esc_html__( 'Your site is now using mobile-specific critical path CSS. %1$sMore info%2$s', 'rocket' ),
-				'<a href="' . esc_url( $data['beacon']['url'] ) . '" data-beacon-article="' . esc_attr( $data['beacon']['id'] ) . '" target="_blank" rel="noopener noreferrer">',
+				'<a href="' . esc_url( $data['beacon']['url'] ) . '" data-wap-prompt="' . esc_attr( $rocket_more_info['data-wap-prompt'] ) . '" data-wpr_track_button="' . esc_attr( $rocket_more_info['data-wpr_track_button'] ) . '" data-wpr_track_context="' . esc_attr( $rocket_more_info['data-wpr_track_context'] ) . '" target="_blank" rel="noopener noreferrer">',
 				'</a>'
 				);
 			?>

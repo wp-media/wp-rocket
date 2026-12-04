@@ -1,7 +1,12 @@
-// WAP prompt: intercept "Need Help?" clicks that carry a pre-filled prompt.
+// WAP prompt: intercept "Need Help?" and "More info" clicks that carry a pre-filled prompt.
 document.addEventListener( 'click', function( e ) {
-    var btn = e.target && e.target.closest( '.wpr-infoAction--help[data-wap-prompt]' );
+    var btn = e.target && e.target.closest( '[data-wap-prompt]' );
     if ( ! btn ) {
+        return;
+    }
+
+    // Modified and non-primary clicks on a link keep the link behavior, for example opening it in a new tab.
+    if ( 'A' === btn.tagName && ( e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ) ) {
         return;
     }
 
@@ -13,7 +18,7 @@ document.addEventListener( 'click', function( e ) {
 
     // Stopping the click below keeps main.js from tracking it, so track it here, as main.js does.
     if ( typeof window.wprTrackHelpButton === 'function' ) {
-        window.wprTrackHelpButton( 'Need Help', btn.getAttribute( 'data-wpr_track_context' ) || 'General' );
+        window.wprTrackHelpButton( btn.getAttribute( 'data-wpr_track_button' ) || 'Need Help', btn.getAttribute( 'data-wpr_track_context' ) || 'General' );
     }
 
     e.preventDefault();

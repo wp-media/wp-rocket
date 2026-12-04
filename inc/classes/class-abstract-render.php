@@ -196,4 +196,62 @@ abstract class Abstract_Render implements Render_Interface {
 
 		echo $template; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic content is properly escaped in the view.
 	}
+
+	/**
+	 * Builds the prompt sent to the support chat from a "More info" link.
+	 *
+	 * @param string $page    Settings tab title, as shown on screen.
+	 * @param string $feature Option label, as shown on screen without its italic hint. Without one, the prompt only names the tab.
+	 *
+	 * @return string Plain text prompt.
+	 */
+	public function get_assistant_prompt( string $page, string $feature = '' ): string {
+		$page    = $this->get_plain_label( $page );
+		$feature = $this->get_plain_label( $feature );
+
+		if ( '' === $feature ) {
+			return sprintf(
+				// translators: %s: settings tab name.
+				__( 'I need help with \'%s\'', 'rocket' ),
+				$page
+			);
+		}
+
+		return sprintf(
+			// translators: 1: settings tab name, 2: settings section name.
+			__( 'I need help with \'%1$s\' > \'%2$s\'', 'rocket' ),
+			$page,
+			$feature
+		);
+	}
+
+	/**
+	 * Returns a label as plain text, without its italic hint (e.g. "(Enable Minify JavaScript files to select)").
+	 *
+	 * @param string $label Label, possibly holding markup.
+	 *
+	 * @return string
+	 */
+	private function get_plain_label( string $label ): string {
+		$label = (string) preg_replace( '/\s*\(?\s*<em\b[^>]*>.*?<\/em>\s*\)?/is', '', $label );
+
+		return trim( wp_strip_all_tags( $label ) );
+	}
+
+	/**
+	 * Builds the attributes that make a "More info" link open the support chat when it is available.
+	 *
+	 * Without the chat the link keeps its own href and target. Values are not escaped.
+	 *
+	 * @param string $prompt Prompt to send to the chat.
+	 *
+	 * @return array<string, string> Attribute values by attribute name.
+	 */
+	public function get_more_info_attributes( string $prompt ): array {
+		return [
+			'data-wap-prompt'        => $prompt,
+			'data-wpr_track_button'  => 'Documentation Link',
+			'data-wpr_track_context' => 'General',
+		];
+	}
 }
