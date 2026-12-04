@@ -59,7 +59,7 @@ class Subscriber implements Subscriber_Interface {
 	public static function get_subscribed_events(): array {
 		return [
 			'switch_theme'                              => 'truncate_tables',
-			'upgrader_process_complete'                 => [ 'truncate_on_theme_update', 10, 2 ],
+			'upgrader_process_complete'                 => [ 'truncate_on_theme_plugin_update', 10, 2 ],
 			'permalink_structure_changed'               => 'truncate_tables',
 			'rocket_domain_options_changed'             => 'truncate_tables',
 			'wp_trash_post'                             => 'delete_post',
@@ -96,17 +96,17 @@ class Subscriber implements Subscriber_Interface {
 	}
 
 	/**
-	 * Callback for truncating performance hints tables when the active theme is updated
+	 * Callback for truncating performance hints tables when an opted-in theme or plugin is updated
 	 *
 	 * @param WP_Upgrader $upgrader   WP_Upgrader instance, not used but part of the hook signature.
-	 * @param array       $hook_extra Array of bulk item update data.
+	 * @param array       $hook_extra Extra data of the upgrader_process_complete action.
 	 *
 	 * @return void
 	 */
-	public function truncate_on_theme_update( $upgrader, $hook_extra ): void {
+	public function truncate_on_theme_plugin_update( $upgrader, $hook_extra ): void {
 		unset( $upgrader );
 
-		$this->controller->truncate_on_theme_update( $hook_extra );
+		$this->controller->truncate_on_theme_plugin_update( $hook_extra );
 	}
 
 	/**
