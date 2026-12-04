@@ -109,7 +109,10 @@ class Test_LogRoute extends TestCase {
 		// A server of its own, so the plugin's controller (with the real service address) is not the one reached.
 		$this->server              = new WP_REST_Server();
 		$GLOBALS['wp_rest_server'] = $this->server;
-		$this->rest->register_routes();
+		// The routes are registered while rest_api_init runs, as core expects, and by this controller only.
+		remove_all_actions( 'rest_api_init' );
+		add_action( 'rest_api_init', [ $this->rest, 'register_routes' ] );
+		do_action( 'rest_api_init', $this->server );
 
 		$subscriber = new RESTSubscriber( $this->rest );
 		add_filter( 'rest_pre_serve_request', [ $subscriber, 'serve_text' ], 10, 3 );
