@@ -13,6 +13,8 @@ use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\CredentialsSubscriber;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\Rest;
+use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
 use WP_Rocket\Engine\AutoConfig\Subscriber;
 use WP_Rocket\Tests\Unit\TestCase;
@@ -38,7 +40,10 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( InputParser::class, $container->get( 'auto_config_input_parser' ) );
 		$this->assertInstanceOf( Actions::class, $container->get( 'auto_config_actions' ) );
 		$this->assertInstanceOf( Subscriber::class, $container->get( 'auto_config_subscriber' ) );
+		$this->assertInstanceOf( Rest::class, $container->get( 'auto_config_rest' ) );
+		$this->assertInstanceOf( RESTSubscriber::class, $container->get( 'auto_config_rest_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_subscriber' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_rest_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_config' ) );
 		$this->assertFalse( $provider->provides( 'other' ) );
 	}
