@@ -17,10 +17,13 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  *
  * A handler scenario 'config' can hold:
  * - 'params': the parameters of the request.
+ * - 'display': true when the answer holds job rows, so the functions building their display fields are stubbed.
  *
  * A handler scenario 'expected' holds:
  * - 'status': HTTP status of the response.
  * - 'action': ['method', 'args', 'return'] of the call made to the Actions, its return being the body of the response.
+ * - 'log_address': the body is not the return as is: its job and jobs[0] carry the same log_url holding this text, and
+ *   jobs[1] has an empty log_url.
  */
 abstract class TestCase extends UnitTestCase {
 	protected $actions;
@@ -30,6 +33,7 @@ abstract class TestCase extends UnitTestCase {
 		parent::set_up();
 
 		Functions\when( 'wp_check_invalid_utf8' )->returnArg();
+		Functions\when( '__' )->returnArg();
 
 		$this->actions = Mockery::mock( Actions::class );
 		$this->rest    = new Rest( $this->actions );
@@ -55,9 +59,36 @@ abstract class TestCase extends UnitTestCase {
 		$action = $expected['action'];
 		$this->actions->shouldReceive( $action['method'] )->once()->with( ...$action['args'] )->andReturn( $action['return'] );
 
+		if ( ! empty( $config['display'] ) ) {
+			$this->stubDisplayFunctions();
+		}
+
 		$response = $this->rest->$handler( $request );
+		$data     = $response->get_data();
 
 		$this->assertSame( $expected['status'], $response->get_status() );
-		$this->assertSame( $action['return'], $response->get_data() );
+
+		if ( isset( $expected['log_address'] ) ) {
+			$this->assertStringContainsString( $expected['log_address'], $data['job']['log_url'] );
+			$this->assertSame( $data['job']['log_url'], $data['jobs'][0]['log_url'] );
+			$this->assertSame( '', $data['jobs'][1]['log_url'] );
+		} else {
+			$this->assertSame( $action['return'], $data );
+		}
+	}
+
+	/**
+	 * Stubs the WordPress functions that build the display fields of a job row.
+	 */
+	private function stubDisplayFunctions(): void {
+		Functions\when( 'rest_url' )->returnArg();
+		Functions\when( 'wp_create_nonce' )->justReturn( 'abc123' );
+		Functions\when( 'esc_url_raw' )->returnArg();
+		Functions\when( 'wp_date' )->justReturn( '2026-01-01 10:00' );
+		Functions\when( 'add_query_arg' )->alias(
+			function ( $name, $value, $url ) {
+				return $url . '?' . $name . '=' . $value;
+			}
+		);
 	}
 }

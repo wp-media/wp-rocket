@@ -43,11 +43,11 @@ abstract class TestCase extends UnitTestCase {
 
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'get_current_user_id' )->justReturn( 7 );
-		Functions\when( 'admin_url' )->returnArg();
+		Functions\when( 'rest_url' )->returnArg();
 		Functions\when( 'wp_create_nonce' )->justReturn( 'nonce' );
 		Functions\when( 'add_query_arg' )->alias(
-			function ( $args, $url ) {
-				return $url . '?' . http_build_query( $args );
+			function ( $name, $value, $url ) {
+				return $url . '?' . $name . '=' . $value;
 			}
 		);
 		Functions\when( 'esc_url_raw' )->returnArg();
