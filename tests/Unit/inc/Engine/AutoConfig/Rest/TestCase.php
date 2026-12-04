@@ -9,6 +9,7 @@ require_once WP_ROCKET_TESTS_FIXTURES_DIR . '/WP_REST_Response.php';
 use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Engine\AutoConfig\Actions;
+use WP_Rocket\Engine\AutoConfig\LogAction;
 use WP_Rocket\Engine\AutoConfig\Rest;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
@@ -27,6 +28,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  */
 abstract class TestCase extends UnitTestCase {
 	protected $actions;
+	protected $log;
 	protected $rest;
 
 	public function set_up() {
@@ -36,7 +38,8 @@ abstract class TestCase extends UnitTestCase {
 		Functions\when( '__' )->returnArg();
 
 		$this->actions = Mockery::mock( Actions::class );
-		$this->rest    = new Rest( $this->actions );
+		$this->log     = Mockery::mock( LogAction::class );
+		$this->rest    = new Rest( $this->actions, $this->log );
 	}
 
 	/**

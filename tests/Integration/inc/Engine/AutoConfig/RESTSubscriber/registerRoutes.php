@@ -19,6 +19,7 @@ class Test_RegisterRoutes extends RESTfulTestCase {
 			'/wp-rocket/v1/auto-config/jobs'                                    => [ 'POST' ],
 			'/wp-rocket/v1/auto-config/jobs(?:/(?P<job_id>[^/]+))?'             => [ 'GET' ],
 			'/wp-rocket/v1/auto-config/jobs(?:/(?P<job_id>[^/]+))?/cancel'      => [ 'POST' ],
+			'/wp-rocket/v1/auto-config/jobs/(?P<job_id>[^/]+)/log'              => [ 'GET' ],
 		];
 
 		foreach ( $expected as $route => $methods ) {

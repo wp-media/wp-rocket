@@ -59,6 +59,7 @@ class Test_Endpoints extends RESTfulTestCase {
 			'status of one' => [ 'GET', '/jobs/' . self::JOB_ID, [] ],
 			'cancel'        => [ 'POST', '/jobs/cancel', [] ],
 			'cancel one'    => [ 'POST', '/jobs/' . self::JOB_ID . '/cancel', [] ],
+			'log'           => [ 'GET', '/jobs/' . self::JOB_ID . '/log', [] ],
 		];
 	}
 

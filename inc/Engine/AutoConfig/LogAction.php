@@ -94,24 +94,6 @@ class LogAction {
 	}
 
 	/**
-	 * Gets the plain text for a link that is no longer valid.
-	 *
-	 * @return array{status: int, body: string}
-	 */
-	public function expired(): array {
-		return $this->text( 403, __( 'This link has expired. Open the log again from the WP Rocket dashboard.', 'rocket' ) );
-	}
-
-	/**
-	 * Gets the plain text for a user who may not read the log.
-	 *
-	 * @return array{status: int, body: string}
-	 */
-	public function forbidden(): array {
-		return $this->text( 403, __( 'You are not allowed to do this.', 'rocket' ) );
-	}
-
-	/**
 	 * Describes the kept job in a few lines.
 	 *
 	 * @param array $job Kept job.

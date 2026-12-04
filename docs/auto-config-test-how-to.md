@@ -36,7 +36,8 @@ The **Last tests** table lists the recent jobs with their state, step and summar
 - It is read live from the service: the plugin keeps no log. The service must be up and still know the job.
 - `State` is the state saved by the plugin. It can say Running while the service answer says succeeded, until you click **Refresh** on the dashboard.
 - The license key is replaced by `[redacted]`. The plugin never stores the application password and the service is not expected to return it; the scrubber removes the license key, not the password.
-- The link lives as long as a WordPress nonce (about 12 to 24 hours). After that, reload the settings page and click **Open log** again.
+- The link is the REST route `GET /wp-json/wp-rocket/v1/auto-config/jobs/<job id>/log?_wpnonce=<nonce>`. It lives as long as a WordPress REST nonce (about 12 to 24 hours): after that WordPress answers a 403 (`rest_cookie_invalid_nonce`), so reload the settings page and click **Open log** again.
+- A visitor who is logged out gets a 401 and a user who cannot manage WP Rocket gets a 403, both as JSON from WordPress.
 - A very large log (2 MiB or more) is not shown: read it with the service API. The 10 second timeout and the 2 MiB size limit are first guesses that may be adjusted.
 - Anyone who can manage WP Rocket on the site can read the log of any job of the site.
 
@@ -46,8 +47,10 @@ Plain texts you can meet instead of the log:
 - "The service did not answer in time or the connection dropped. The outcome is unknown."
 - "The log is too large to show here; read it with the API."
 - "The service no longer has this job, or the license email changed (404)." Both cases give the same text.
-- "This link has expired. Open the log again from the WP Rocket dashboard."
-- "You are not allowed to do this."
+- "This is not a valid job id." (400) and "This job is not in the list of this site." (404).
+- "The WP Rocket license email is empty, so the service cannot tell whose job this is." (400)
+
+The answer is plain text (`Content-Type: text/plain; charset=utf-8`, `X-Content-Type-Options: nosniff`) and its HTTP status follows the case (200, 400, 404, 413, 502 or 504).
 
 ## Limits and good to know
 

@@ -77,12 +77,7 @@ class ServiceProvider extends AbstractServiceProvider {
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_subscriber', Subscriber::class )
-			->addArguments(
-				[
-					'auto_config_actions',
-					'auto_config_log_action',
-				]
-			);
+			->addArgument( 'auto_config_actions' );
 		$this->getContainer()->addShared( 'auto_config_dashboard_block', DashboardBlock::class )
 			->addArguments(
 				[
@@ -97,7 +92,12 @@ class ServiceProvider extends AbstractServiceProvider {
 		$this->getContainer()->addShared( 'auto_config_dashboard_subscriber', DashboardSubscriber::class )
 			->addArgument( 'auto_config_dashboard_block' );
 		$this->getContainer()->addShared( 'auto_config_rest', Rest::class )
-			->addArgument( 'auto_config_actions' );
+			->addArguments(
+				[
+					'auto_config_actions',
+					'auto_config_log_action',
+				]
+			);
 		$this->getContainer()->addShared( 'auto_config_rest_subscriber', RESTSubscriber::class )
 			->addArgument( 'auto_config_rest' );
 	}
