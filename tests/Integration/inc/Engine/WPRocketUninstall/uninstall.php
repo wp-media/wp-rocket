@@ -28,6 +28,8 @@ class Test_Uninstall extends FilesystemTestCase {
 		'rocket_mixpanel_optin'             => null,
 		'wp_rocket_rucss_used_css_deduped'  => null,
 		'wpr_rucss_used_css_upgrade_lock'   => null,
+		'rocket_auto_config_jobs'           => null,
+		'rocket_auto_config_lock'           => null,
 	];
 
 	protected static $transients = [
@@ -257,6 +259,41 @@ class Test_Uninstall extends FilesystemTestCase {
 		foreach ( $user_ids as $user_id ) {
 			$this->assertSame( '', get_user_meta( $user_id, 'wap_client_user_ref_wprocket', true ) );
 			$this->assertSame( str_repeat( 'b', 32 ), get_user_meta( $user_id, 'wap_client_user_ref_otherproduct', true ) );
+		}
+	}
+
+	/**
+	 * The consent of the AI configurator test is deleted for every user; other meta stay.
+	 */
+	public function testShouldDeleteTheAutoConfigConsentMeta() {
+		$user_ids = self::factory()->user->create_many( 2 );
+
+		foreach ( $user_ids as $user_id ) {
+			update_user_meta( $user_id, 'rocket_auto_config_consent', 1 );
+			update_user_meta( $user_id, 'rocket_other_meta', 'kept' );
+		}
+
+		$container = apply_filters( 'rocket_container', null );
+		$uninstall = new WPRocketUninstall(
+			'vfs://public/wp-content/cache/',
+			'vfs://public/wp-content/wp-rocket-config/',
+			[
+				$container->get( 'rucss_usedcss_table' ),
+				$container->get( 'preload_caches_table' ),
+				$container->get( 'atf_table' ),
+				$container->get( 'lrc_table' ),
+				$container->get( 'preload_fonts_table' ),
+				$container->get( 'preconnect_external_domains_table' ),
+				$container->get( 'ri_table' ),
+				$container->get( 'rocketcdn_table' ),
+			]
+		);
+
+		$uninstall->uninstall();
+
+		foreach ( $user_ids as $user_id ) {
+			$this->assertSame( '', get_user_meta( $user_id, 'rocket_auto_config_consent', true ) );
+			$this->assertSame( 'kept', get_user_meta( $user_id, 'rocket_other_meta', true ) );
 		}
 	}
 }

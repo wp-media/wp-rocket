@@ -25,6 +25,7 @@ use WP_Rocket\Engine\Admin\Beacon\ServiceProvider as BeaconServiceProvider;
 use WP_Rocket\Engine\Admin\Database\ServiceProvider as AdminDatabaseServiceProvider;
 use WP_Rocket\Engine\Admin\ServiceProvider as EngineAdminServiceProvider;
 use WP_Rocket\Engine\Admin\Settings\ServiceProvider as SettingsServiceProvider;
+use WP_Rocket\Engine\AutoConfig\ServiceProvider as AutoConfigServiceProvider;
 use WP_Rocket\Engine\Cache\ServiceProvider as CacheServiceProvider;
 use WP_Rocket\Engine\Capabilities\ServiceProvider as CapabilitiesServiceProvider;
 use WP_Rocket\Engine\CDN\RocketCDN\ServiceProvider as RocketCDNServiceProvider;
@@ -314,9 +315,11 @@ class Plugin {
 		$this->container->addServiceProvider( new RocketInsightsServiceProvider() );
 		$this->container->addServiceProvider( new TrackingServiceProvider() );
 		$this->container->addServiceProvider( new AdminBarServiceProvider() );
+		$this->container->addServiceProvider( new AutoConfigServiceProvider() );
 
 		$common_subscribers = [
 			'admin_bar_subscriber',
+			'auto_config_credentials_subscriber',
 			'license_subscriber',
 			'cdn_subscriber',
 			'cdn_admin_subscriber',
