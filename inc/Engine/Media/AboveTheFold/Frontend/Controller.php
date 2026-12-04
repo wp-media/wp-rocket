@@ -330,7 +330,8 @@ class Controller implements ControllerInterface {
 				break;
 			case 'img-srcset':
 				$sources[] = $lcp->src;
-				$tag      .= $start_tag . 'href="' . ( $this->is_relative( $lcp->src ) ? esc_attr( $lcp->src ) : esc_url( $lcp->src ) ) . '" imagesrcset="' . esc_attr( $lcp->srcset ) . '" imagesizes="' . esc_attr( $lcp->sizes ) . '"' . $end_tag;
+				$sizes     = ! empty( $lcp->sizes ) ? sprintf( ' imagesizes="%s"', esc_attr( $lcp->sizes ) ) : '';
+				$tag      .= $start_tag . 'href="' . ( $this->is_relative( $lcp->src ) ? esc_attr( $lcp->src ) : esc_url( $lcp->src ) ) . '" imagesrcset="' . esc_attr( $lcp->srcset ) . '"' . $sizes . $end_tag;
 				break;
 			case 'bg-img-set':
 				foreach ( $lcp->bg_set as $set ) {
