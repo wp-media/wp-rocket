@@ -67,7 +67,7 @@ class Rest extends WP_REST_Controller {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		$job = '(?:/(?P<job_id>[^/]+))?';
+		$job = '(?:/(?P<job_id>' . JobStore::JOB_ID_REGEX . '))?';
 
 		register_rest_route(
 			self::ROUTE_NAMESPACE,
@@ -100,7 +100,7 @@ class Rest extends WP_REST_Controller {
 			]
 		);
 
-		// The job id is optional: without it the active job is meant.
+		// The job id is optional: without it the active job is meant. An id of another shape matches no route (404).
 		register_rest_route(
 			self::ROUTE_NAMESPACE,
 			self::ROUTE_BASE . '/jobs' . $job,
@@ -143,7 +143,7 @@ class Rest extends WP_REST_Controller {
 	}
 
 	/**
-	 * Starts a test.
+	 * Starts a test. A success answers 201 (no Location header, the job is read back through the status route).
 	 *
 	 * @param WP_REST_Request $request Request.
 	 *
