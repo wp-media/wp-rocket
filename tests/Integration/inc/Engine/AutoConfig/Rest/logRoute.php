@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\Rest;
 
 use Mockery;
+use WP_Error;
 use WP_REST_Request;
 use WP_REST_Server;
 use WP_Rocket\Admin\Options_Data;
@@ -13,16 +14,22 @@ use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\LogAction;
 use WP_Rocket\Engine\AutoConfig\Rest;
-use WP_Rocket\Tests\Integration\CapTrait;
+use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
 use WPMedia\PHPUnit\Integration\HttpRequestTrait;
-use WPMedia\PHPUnit\Integration\RESTfulTestCase;
 
 /**
- * Test class covering the log route of \WP_Rocket\Engine\AutoConfig\Rest
+ * Test class covering the log route of \WP_Rocket\Engine\AutoConfig\Rest::log and ::serve_text
  *
  * The route is registered on a server of its own, with a controller whose service address comes from a mock: the
- * address constant cannot be defined per test. rest_do_request() does not run rest_pre_serve_request, so the plain text
- * output is checked by calling the filter of the controller on the dispatched response, with the output buffered.
+ * address constant cannot be defined per test. rest_do_request() does not serve the response, so the text output is
+ * checked by applying rest_pre_serve_request as WP_REST_Server::serve_request() does, through the subscriber, with the
+ * output buffered.
+ *
+ * A scenario 'config' can hold: 'job' (the id in the path, the test job by default), 'stored' (false when no job is
+ * kept), 'query' (query arguments), 'http' (the 'status' and 'body' (a text or an array to encode) of the service answer, or an 'error' message) and
+ * 'headers' (false when the plain text headers cannot be sent). Its 'expected' holds the 'status' and either the
+ * exact 'body', its 'contains' and 'not_contains' parts, or the 'code' of a routing error. '{started}' and '{key}' are
+ * replaced by the start time of the job and by the license key.
  *
  * @uses \WP_Rocket\Engine\AutoConfig\Client
  * @uses \WP_Rocket\Engine\AutoConfig\ClientResult
@@ -30,25 +37,17 @@ use WPMedia\PHPUnit\Integration\RESTfulTestCase;
  * @uses \WP_Rocket\Engine\AutoConfig\JobStore
  * @uses \WP_Rocket\Engine\AutoConfig\LogAction
  * @uses \WP_Rocket\Engine\AutoConfig\LogScrubber
+ * @uses \WP_Rocket\Engine\AutoConfig\RESTSubscriber
  *
  * @group AutoConfig
  */
-class Test_Log extends RESTfulTestCase {
-	use CapTrait;
+class Test_LogRoute extends TestCase {
 	use HttpRequestTrait;
 
-	const JOB_ID  = 'CONFIG--01HZX0000000000000000000AA';
 	const SERVICE = 'https://service.example.com';
 	const URL     = 'https://service.example.com/jobs/CONFIG--01HZX0000000000000000000AA';
 	const KEY     = 'ab/c"d12';
 	const EMAIL   = 'owner@example.com';
-
-	/**
-	 * Fixture of the test: the mocked answers of the service, under 'http'.
-	 *
-	 * @var array
-	 */
-	protected $config = [];
 
 	/**
 	 * @var Rest
@@ -62,26 +61,10 @@ class Test_Log extends RESTfulTestCase {
 	 */
 	private $headers_sent_ok = true;
 
-	public static function set_up_before_class() {
-		parent::set_up_before_class();
-
-		self::hasAdminCapBeforeClass();
-	}
-
-	public static function tear_down_after_class() {
-		self::resetAdminCap();
-
-		parent::tear_down_after_class();
-	}
-
 	public function set_up() {
 		parent::set_up();
 
-		$this->config = [];
 		$this->setup_http();
-		self::setAdminCap();
-		$this->clear_jobs();
-		wp_set_current_user( $this->factory()->user->create( [ 'role' => 'administrator' ] ) );
 
 		// A license set in the environment wins over the options object: the pre-filters win over both.
 		add_filter(
@@ -102,12 +85,13 @@ class Test_Log extends RESTfulTestCase {
 		$config->shouldReceive( 'allow_host' )->andReturnArg( 0 );
 		$config->shouldReceive( 'allow_port' )->andReturnArg( 0 );
 
-		$options    = new Options_Data(
+		$options = new Options_Data(
 			[
 				'consumer_email' => self::EMAIL,
 				'consumer_key'   => self::KEY,
 			]
 		);
+
 		// The CLI runner has always sent its headers, so a test says whether the plain text headers could be set.
 		$this->rest = Mockery::mock(
 			Rest::class,
@@ -126,175 +110,131 @@ class Test_Log extends RESTfulTestCase {
 		$this->server              = new WP_REST_Server();
 		$GLOBALS['wp_rest_server'] = $this->server;
 		$this->rest->register_routes();
+
+		$subscriber = new RESTSubscriber( $this->rest );
+		add_filter( 'rest_pre_serve_request', [ $subscriber, 'serve_text' ], 10, 3 );
 	}
 
 	public function tear_down() {
-		$this->clear_jobs();
-		wp_set_current_user( 0 );
 		$GLOBALS['wp_rest_server'] = null;
 		$this->tear_down_http();
 
 		parent::tear_down();
 	}
 
-	public function testShouldRefuseALoggedOutVisitorWith401() {
-		wp_set_current_user( 0 );
-		$this->stored_job();
-
-		$response = $this->get_log();
-
-		$this->assertSame( 401, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->get_data()['code'] );
-		$this->assertSame( [], $this->get_http_requests() );
-	}
-
-	public function testShouldRefuseAUserWithoutTheCapabilityWith403() {
-		wp_set_current_user( $this->factory()->user->create( [ 'role' => 'editor' ] ) );
-		$this->stored_job();
-
-		$response = $this->get_log();
-
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->get_data()['code'] );
-		$this->assertSame( [], $this->get_http_requests() );
-	}
-
-	public function testShouldGiveThePlainTextOfTheJobAndPrintItWithPlainTextHeaders() {
-		$this->stored_job();
-		$this->config['http'] = [ self::URL => $this->service_answer( '{"state":"succeeded","steps":["a","b"]}' ) ];
-
-		$response = $this->get_log();
-		$expected = "Job: CONFIG--01HZX0000000000000000000AA\nStarted: " . wp_date( 'Y-m-d H:i:s T', 1000 ) . "\nState: Finished\n\n"
-			. wp_json_encode( [ 'state' => 'succeeded', 'steps' => [ 'a', 'b' ] ], JSON_PRETTY_PRINT );
-
-		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame( $expected, $response->get_data() );
-		$this->assertSame( $expected, $this->serve( $response ) );
-		$this->assertSame( self::EMAIL, $this->get_http_requests( self::URL )[0]['args']['headers']['x-license-email'] );
-	}
-
-	public function testTheLicenseKeyShouldBeAbsentFromTheOutput() {
-		$this->stored_job();
-		$answer               = [
-			'log'     => 'sent key ' . self::KEY . ' to the site',
-			self::KEY => 'as a key',
-		];
-		$this->config['http'] = [ self::URL => $this->service_answer( wp_json_encode( $answer ) ) ];
-
-		$body = $this->serve( $this->get_log() );
-
-		$this->assertStringContainsString( 'sent key [redacted] to the site', $body );
-		$this->assertStringNotContainsString( self::KEY, $body );
-	}
-
-	public function testTheTextShouldBeEscapedWhenThePlainTextHeadersCannotBeSent() {
-		$this->stored_job();
-		$this->config['http'] = [ self::URL => $this->service_answer( '{"log":"<script>alert(1)</script>"}' ) ];
-
-		$this->headers_sent_ok = false;
-
-		$body = $this->serve( $this->get_log() );
-
-		$this->assertStringContainsString( '&lt;script&gt;', $body );
-		$this->assertStringNotContainsString( '<script>', $body );
-	}
-
-	public function testShouldAnswer404ForAJobThatIsNotKeptAndCallNothing() {
-		$this->stored_job();
-
-		$response = $this->get_log( 'CONFIG--01HZX0000000000000000000BB' );
-
-		$this->assertSame( 404, $response->get_status() );
-		$this->assertSame( 'This job is not in the list of this site.', $response->get_data() );
-		$this->assertSame( [], $this->get_http_requests() );
-	}
-
-	public function testShouldAnswer400ForAJobIdThatDoesNotMatchThePatternAndCallNothing() {
-		$this->stored_job();
-
-		$response = $this->get_log( 'not-a-job' );
-
-		$this->assertSame( 400, $response->get_status() );
-		$this->assertSame( 'This is not a valid job id.', $response->get_data() );
-		$this->assertSame( [], $this->get_http_requests() );
-	}
-
-	public function testShouldAnswer404WhenTheServiceNoLongerKnowsTheJob() {
-		$this->stored_job();
-		$this->config['http'] = [ self::URL => $this->service_answer( '{"message":"not found"}', 404 ) ];
-
-		$response = $this->get_log();
-
-		$this->assertSame( 404, $response->get_status() );
-		$this->assertSame( 'The service no longer has this job, or the license email changed (404).', $response->get_data() );
-	}
-
-	public function testShouldAnswer502WhenTheServiceCannotBeReached() {
-		$this->stored_job();
-		$this->config['http'] = [ self::URL => new \WP_Error( 'http_request_failed', 'Could not resolve host: service.example.com' ) ];
-
-		$response = $this->get_log();
-
-		$this->assertSame( 502, $response->get_status() );
-		$this->assertSame( 'The service could not be reached.', $response->get_data() );
-	}
-
 	/**
-	 * Dispatches the log request as a browser navigation does: a GET with the cookie nonce in the address.
+	 * @dataProvider configTestData
 	 */
-	private function get_log( string $job = self::JOB_ID ) {
-		$request = new WP_REST_Request( 'GET', '/wp-rocket/v1/auto-config/jobs/' . $job . '/log' );
-		$request->set_query_params( [ '_wpnonce' => wp_create_nonce( 'wp_rest' ) ] );
+	public function testShouldReturnExpected( $config, $expected ) {
+		$this->headers_sent_ok = $config['headers'] ?? true;
 
-		return rest_do_request( $request );
-	}
+		if ( $config['stored'] ?? true ) {
+			$this->store_jobs( [ array_merge( $this->job( JobStore::FINAL ), [ 'service_url' => self::SERVICE, 'started' => 1000 ] ) ] );
+		}
 
-	/**
-	 * Runs the filter that prints the log, and returns what it printed.
-	 */
-	private function serve( $response ): string {
+		$this->config = [ 'http' => $this->mocked_http( $config['http'] ?? null ) ];
+
+		$request = new WP_REST_Request( 'GET', self::BASE . '/jobs/' . ( $config['job'] ?? self::JOB_ID ) . '/log' );
+		$request->set_query_params( array_merge( [ '_wpnonce' => wp_create_nonce( 'wp_rest' ) ], $config['query'] ?? [] ) );
+
+		$response = rest_do_request( $request );
+
+		$this->assertSame( $expected['status'], $response->get_status() );
+
+		if ( isset( $expected['code'] ) ) {
+			$this->assertSame( $expected['code'], $response->get_data()['code'] );
+			$this->assertSame( [], $this->get_http_requests() );
+
+			return;
+		}
+
+		$text = $this->placeholders( $response->get_data() );
+
+		if ( isset( $expected['body'] ) ) {
+			$this->assertSame( $this->placeholders( $expected['body'] ), $text );
+		}
+
+		// Served the way core does it, through the hook of the subscriber.
 		ob_start();
-		$served = $this->rest->serve_text( false, $response, new WP_REST_Request( 'GET', '/' ) );
+		$served = apply_filters( 'rest_pre_serve_request', false, $response, $request, $this->server );
 		$output = (string) ob_get_clean();
 
 		$this->assertTrue( $served );
+		$this->assertSame( $this->headers_sent_ok ? $text : esc_html( $text ), $output );
 
-		return $output;
+		foreach ( $expected['contains'] ?? [] as $part ) {
+			$this->assertStringContainsString( $this->placeholders( $part ), $output );
+		}
+
+		foreach ( $expected['not_contains'] ?? [] as $part ) {
+			$this->assertStringNotContainsString( $this->placeholders( $part ), $output );
+		}
+
+		if ( isset( $expected['requests'] ) ) {
+			$this->assertCount( $expected['requests'], $this->get_http_requests() );
+		}
+
+		if ( ! empty( $expected['license_email'] ) ) {
+			$this->assertSame( self::EMAIL, $this->get_http_requests( self::URL )[0]['args']['headers']['x-license-email'] );
+		}
 	}
 
-	private function stored_job() {
-		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
-			JobStore::OPTION,
-			[
-				[
-					'id'          => self::JOB_ID,
-					'user_id'     => 1,
-					'service_url' => self::SERVICE,
-					'started'     => 1000,
-					'state'       => JobStore::FINAL,
-					'step'        => '',
-					'error'       => '',
-					'summary'     => null,
-				],
-			],
-			false
-		);
-	}
+	/**
+	 * Builds the mocked answer of the service for the job of the test.
+	 *
+	 * @param array|null $http 'status' and 'body' of the answer, or an 'error' message. Null when no call is expected.
+	 *
+	 * @return array
+	 */
+	private function mocked_http( $http ): array {
+		if ( null === $http ) {
+			return [];
+		}
 
-	private function service_answer( $body, int $code = 200 ) {
+		if ( isset( $http['error'] ) ) {
+			return [ self::URL => new WP_Error( 'http_request_failed', $http['error'] ) ];
+		}
+
 		return [
-			'headers'  => [],
-			'body'     => $body,
-			'response' => [
-				'code'    => $code,
-				'message' => '',
+			self::URL => [
+				'headers'  => [],
+				'body'     => is_array( $http['body'] ) ? wp_json_encode( $this->replace_deep( $http['body'] ) ) : $http['body'],
+				'response' => [
+					'code'    => $http['status'],
+					'message' => '',
+				],
+				'cookies'  => [],
 			],
-			'cookies'  => [],
 		];
 	}
 
-	private function clear_jobs() {
-		delete_option( JobStore::OPTION ); // @phpstan-ignore custom.rules.discourageOptionUsage
-		delete_option( JobStore::LOCK ); // @phpstan-ignore custom.rules.discourageOptionUsage
+	/**
+	 * Replaces the placeholders in the keys and values of a fixture array, so the key can be part of a JSON answer.
+	 *
+	 * @param array $data Data.
+	 *
+	 * @return array
+	 */
+	private function replace_deep( array $data ): array {
+		$replaced = [];
+
+		foreach ( $data as $key => $value ) {
+			$replaced[ $this->placeholders( $key ) ] = is_array( $value ) ? $this->replace_deep( $value ) : $this->placeholders( $value );
+		}
+
+		return $replaced;
+	}
+
+	/**
+	 * Replaces the placeholders of a fixture text.
+	 *
+	 * @param mixed $text Text, or any other value, left as is.
+	 *
+	 * @return mixed
+	 */
+	private function placeholders( $text ) {
+		return is_string( $text )
+			? str_replace( [ '{started}', '{key}' ], [ wp_date( 'Y-m-d H:i:s T', 1000 ), self::KEY ], $text )
+			: $text;
 	}
 }
