@@ -94,15 +94,16 @@ class Subscriber implements Subscriber_Interface {
 	 */
 	public static function get_subscribed_events() {
 		return [
-			'plugins_loaded'                => [ 'boot_wap_client', 20 ],
-			'init'                          => 'load_wap_client_textdomain',
-			'rest_api_init'                 => 'register_support_route',
-			'rocket_buffer'                 => [ 'add_meta_generator', PHP_INT_MAX ],
-			'admin_init'                    => 'register_column',
-			'admin_notices'                 => 'maybe_display_unavailable_notice',
-			'rocket_ai_assistant_available' => 'filter_assistant_available',
-			'rocket_localize_admin_script'  => 'add_localize_script_data',
-			'rocket_deactivation'           => 'revoke_app_passwords',
+			'plugins_loaded'                  => [ 'boot_wap_client', 20 ],
+			'init'                            => 'load_wap_client_textdomain',
+			'rest_api_init'                   => 'register_support_route',
+			'rocket_buffer'                   => [ 'add_meta_generator', PHP_INT_MAX ],
+			'admin_init'                      => 'register_column',
+			'admin_notices'                   => 'maybe_display_unavailable_notice',
+			'rocket_ai_assistant_available'   => 'filter_assistant_available',
+			'rocket_localize_admin_script'    => 'add_localize_script_data',
+			'rocket_deactivation'             => 'revoke_app_passwords',
+			'wap_client_allowed_issuer_hosts' => [ 'filter_allowed_issuer_hosts', 10, 2 ],
 		];
 	}
 
@@ -224,6 +225,71 @@ class Subscriber implements Subscriber_Interface {
 	 */
 	public function revoke_app_passwords(): void {
 		WapClient::revoke_app_passwords( self::PRODUCT );
+	}
+
+	/**
+	 * Callback of the `wap_client_allowed_issuer_hosts` filter: restricts the hosts the licence key can be sent to.
+	 *
+	 * The filter is global to every product using the chat library, so other products get the hosts untouched.
+	 * For WP Rocket the incoming hosts are replaced on purpose: the list is the host of the default issuer URL,
+	 * plus the host of WP_ROCKET_WAP_ISSUER_URL when defined and when it belongs to the same domain as the default
+	 * issuer (for example a staging.wp-rocket.me environment). Any other host is ignored, so the licence key can't be
+	 * redirected outside of that domain, even by a constant defined in wp-config.php.
+	 *
+	 * @param array|mixed $hosts   Allowed issuer hosts.
+	 * @param string      $product Chat library product.
+	 *
+	 * @return array|mixed
+	 */
+	public function filter_allowed_issuer_hosts( $hosts, $product = '' ) {
+		if ( self::PRODUCT !== $product ) {
+			return $hosts;
+		}
+
+		$default_host = $this->get_url_host( self::WAP_ISSUER_URL );
+		$allowed      = [ $default_host ];
+		$override     = rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false );
+
+		if ( is_string( $override ) && '' !== trim( $override ) ) {
+			$override_host = $this->get_url_host( trim( $override ) );
+
+			if ( $this->is_host_in_domain( $override_host, $default_host ) ) {
+				$allowed[] = $override_host;
+			}
+		}
+
+		return array_values( array_unique( array_filter( $allowed ) ) );
+	}
+
+	/**
+	 * Gets the lowercase host of a URL.
+	 *
+	 * @param string $url URL.
+	 *
+	 * @return string The host, or an empty string when the URL has none.
+	 */
+	private function get_url_host( string $url ): string {
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+
+		return is_string( $host ) ? strtolower( $host ) : '';
+	}
+
+	/**
+	 * Checks if a host is the given domain or one of its subdomains.
+	 *
+	 * @param string $host   Lowercase host to check.
+	 * @param string $domain Lowercase domain.
+	 *
+	 * @return bool
+	 */
+	private function is_host_in_domain( string $host, string $domain ): bool {
+		if ( '' === $host || '' === $domain ) {
+			return false;
+		}
+
+		$suffix = '.' . $domain;
+
+		return $host === $domain || substr( $host, -strlen( $suffix ) ) === $suffix;
 	}
 
 	/**
