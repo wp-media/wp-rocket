@@ -69,6 +69,7 @@
 		"php-stubs/wp-cli-stubs": "^2.12",
 		"phpcompatibility/phpcompatibility-wp": "^2.0",
 		"phpstan/extension-installer": "^1.4",
+		"phpstan/phpstan": "~2.3.7",
 		"phpstan/phpstan-mockery": "^2.0",
 		"phpstan/phpstan-phpunit": "^2.0",
 		"phpunit/phpunit": "^7.5 || ^8 || ^9",
