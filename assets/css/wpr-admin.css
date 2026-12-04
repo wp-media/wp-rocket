@@ -4740,6 +4740,8 @@ div.wpr-tutorial-item {
 }
 
 .wpr-ri-report.wpr-btn-with-tool-tip .wpr-tooltip {
+  top: 100%;
+  left: 0;
   transform: translateX(-32%);
   width: 260px;
 }

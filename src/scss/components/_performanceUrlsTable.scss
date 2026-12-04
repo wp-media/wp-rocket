@@ -527,6 +527,9 @@
 
 .wpr-ri-report.wpr-btn-with-tool-tip {
 	.wpr-tooltip {
+		// The link is inline-flex, so pin the tooltip below it instead of using its static position.
+		top: 100%;
+		left: 0;
 		transform: translateX(-32%);
 		width: 260px;
 		&:before {
