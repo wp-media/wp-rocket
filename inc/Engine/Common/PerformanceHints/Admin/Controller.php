@@ -210,40 +210,14 @@ class Controller {
 	 * @return void
 	 */
 	public function truncate_on_theme_plugin_update( $hook_extra ) {
-		if ( ! is_array( $hook_extra ) || rocket_is_importing() ) {
-			return;
-		}
-
-		if ( ! isset( $hook_extra['action'] ) || 'update' !== $hook_extra['action'] ) {
-			return;
-		}
-
-		if ( ! isset( $hook_extra['type'] ) || ! in_array( $hook_extra['type'], [ 'theme', 'plugin' ], true ) ) {
+		if ( ! $this->is_theme_or_plugin_update( $hook_extra ) ) {
 			return;
 		}
 
 		$type = $hook_extra['type'];
 
 		foreach ( $this->get_updated_items( $type, $hook_extra ) as $item ) {
-			if ( ! $this->is_active_item( $type, $item ) ) {
-				continue;
-			}
-
-			/**
-			 * Filters whether updating an active theme or plugin truncates the Performance Hints data
-			 * (Automatic Lazy Rendering, Critical Images, Preconnect to External Domains, Preload Fonts).
-			 *
-			 * Disabled by default. Return true for the themes and plugins whose updates change the
-			 * markup of the site (above-the-fold images, fonts, external domains, lazy rendering candidates).
-			 *
-			 * @since 3.24.4
-			 *
-			 * @param bool   $truncate   True to truncate the data when this item is updated. Default false.
-			 * @param string $type       Type of the updated item: 'theme' or 'plugin'.
-			 * @param string $item       Theme slug (template or stylesheet directory) or plugin basename (e.g. elementor/elementor.php).
-			 * @param array  $hook_extra Extra data of the upgrader_process_complete action.
-			 */
-			if ( ! wpm_apply_filters_typed( 'boolean', 'rocket_performance_hints_clean_on_update', false, $type, $item, $hook_extra ) ) {
+			if ( ! $this->is_opted_in( $type, $item, $hook_extra ) ) {
 				continue;
 			}
 
@@ -253,6 +227,53 @@ class Controller {
 
 			return;
 		}
+	}
+
+	/**
+	 * Checks whether an upgrader_process_complete event is an update of themes or plugins
+	 *
+	 * @param mixed $hook_extra Extra data of the upgrader_process_complete action.
+	 *
+	 * @return bool
+	 */
+	private function is_theme_or_plugin_update( $hook_extra ): bool {
+		if ( ! is_array( $hook_extra ) || rocket_is_importing() ) {
+			return false;
+		}
+
+		return 'update' === ( $hook_extra['action'] ?? '' )
+			&& in_array( $hook_extra['type'] ?? '', [ 'theme', 'plugin' ], true );
+	}
+
+	/**
+	 * Checks whether an updated theme or plugin is active and opted in to truncate the data
+	 *
+	 * @param string $type       Type of the updated item: 'theme' or 'plugin'.
+	 * @param string $item       Theme slug or plugin basename.
+	 * @param array  $hook_extra Extra data of the upgrader_process_complete action.
+	 *
+	 * @return bool
+	 */
+	private function is_opted_in( string $type, string $item, array $hook_extra ): bool {
+		if ( ! $this->is_active_item( $type, $item ) ) {
+			return false;
+		}
+
+		/**
+		 * Filters whether updating an active theme or plugin truncates the Performance Hints data
+		 * (Automatic Lazy Rendering, Critical Images, Preconnect to External Domains, Preload Fonts).
+		 *
+		 * Disabled by default. Return true for the themes and plugins whose updates change the
+		 * markup of the site (above-the-fold images, fonts, external domains, lazy rendering candidates).
+		 *
+		 * @since 3.24.4
+		 *
+		 * @param bool   $truncate   True to truncate the data when this item is updated. Default false.
+		 * @param string $type       Type of the updated item: 'theme' or 'plugin'.
+		 * @param string $item       Theme slug (template or stylesheet directory) or plugin basename (e.g. elementor/elementor.php).
+		 * @param array  $hook_extra Extra data of the upgrader_process_complete action.
+		 */
+		return wpm_apply_filters_typed( 'boolean', 'rocket_performance_hints_clean_on_update', false, $type, $item, $hook_extra );
 	}
 
 	/**
