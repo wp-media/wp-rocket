@@ -1,6 +1,6 @@
 <?php
 
-namespace WP_Rocket\Tests\Integration\Inc\Engine\Common\Performance\AJAX\Subscriber;
+namespace WP_Rocket\Tests\Integration\inc\Engine\Common\PerformanceHints\AJAX\Subscriber;
 
 use WP_Rocket\Tests\Integration\AjaxTestCase;
 use WPAjaxDieContinueException;
@@ -8,23 +8,12 @@ use WPAjaxDieContinueException;
 /**
  * Test class covering WP_Rocket\Engine\Common\PerformanceHints\AJAX\Subscriber::add_nonce
  *
+ * Uses the ATF table the bootstrap keeps for this group: installing it here would leak its
+ * "exists" filter into the hook snapshot and later test classes.
+ *
  * @group PerformanceHints
  */
 class Test_AddNonce extends AjaxTestCase {
-
-	public static function set_up_before_class() {
-		parent::set_up_before_class();
-
-		// Same table lifecycle as the sibling AJAX tests: a test class that leaves the ATF table
-		// uninstalled while its exists() check stays cached breaks Test_CheckData, which runs after it.
-		self::installAtfTable();
-	}
-
-	public static function tear_down_after_class() {
-		self::uninstallAtfTable();
-
-		parent::tear_down_after_class();
-	}
 
 	public function set_up() {
 		parent::set_up();

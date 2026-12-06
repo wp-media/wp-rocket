@@ -1,6 +1,6 @@
 <?php
 
-namespace WP_Rocket\Tests\Unit\Inc\Engine\Common\PerformanceHints\AJAX\Subscriber;
+namespace WP_Rocket\Tests\Unit\inc\Engine\Common\PerformanceHints\AJAX\Subscriber;
 
 use Brain\Monkey\Functions;
 use Mockery;
