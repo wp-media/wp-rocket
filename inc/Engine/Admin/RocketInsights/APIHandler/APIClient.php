@@ -16,6 +16,15 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 	use LoggerAware;
 
 	/**
+	 * Transient key storing the end of the "Feature Disabled" pause.
+	 *
+	 * @return string
+	 */
+	protected function get_feature_disabled_transient_key(): string {
+		return 'wp_rocket_rocket_insights_feature_disabled';
+	}
+
+	/**
 	 * SaaS Director API path for performance tests.
 	 *
 	 * @var string
@@ -59,6 +68,11 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 				'code'    => $this->response_code,
 				'message' => $this->error_message,
 			];
+
+			if ( self::FEATURE_DISABLED_ERROR === $this->error_message ) {
+				$this->logger::debug( 'Rocket Insights: Test initiation skipped, SaaS feature disabled', $error_data );
+				return $error_data;
+			}
 
 			$this->logger::error(
 				'Rocket Insights: Test initiation failed',

@@ -152,6 +152,35 @@ abstract class AbstractOptimization {
 	}
 
 	/**
+	 * Gets the minified file path for a URL path, kept inside the minify cache directory.
+	 *
+	 * @param string $path URL path of the original file.
+	 *
+	 * @return string Minified file path, or an empty string when the path can't be stored in the minify cache.
+	 */
+	protected function get_minified_file_path( string $path ): string {
+		// Encoded dots and separators have no place in an asset path, before or after decoding.
+		if ( preg_match( '/%(?:2e|2f|5c)/i', $path ) ) {
+			return '';
+		}
+
+		$path = rawurldecode( $path );
+
+		if ( preg_match( '/%(?:2e|2f|5c)|[\\\\\x00-\x1f]/i', $path ) ) {
+			return '';
+		}
+
+		$minified_file = $this->minify_base_path . ltrim( rocket_realpath( $path ), '/' );
+		$base_path     = _rocket_normalize_path( rocket_realpath( $this->minify_base_path ) . '/' );
+
+		if ( 0 !== strpos( _rocket_normalize_path( rocket_realpath( $minified_file ) ), $base_path ) ) {
+			return '';
+		}
+
+		return $minified_file;
+	}
+
+	/**
 	 * Writes the content to a file
 	 *
 	 * @since 3.1

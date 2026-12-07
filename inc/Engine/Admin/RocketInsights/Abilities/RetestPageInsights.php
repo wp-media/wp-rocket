@@ -273,12 +273,16 @@ If the user wants results, wait and check every minute with get-page-insights-sc
 
 		// If sync submission failed or returned WP_Error, fall back to async queue.
 		if ( false === $sync_response || empty( $sync_response['uuid'] ) ) {
-			Logger::error(
-				'Rocket Insights: Synchronous Submission failed, Now falling back to Async Queue.',
-				[
-					'url' => $url,
-				]
-			);
+			if ( $this->job_processor->is_paused( 'rocket_insights' ) ) {
+				Logger::debug( 'Rocket Insights: SaaS submissions paused, falling back to Async Queue.', [ 'url' => $url ] );
+			} else {
+				Logger::error(
+					'Rocket Insights: Synchronous Submission failed, Now falling back to Async Queue.',
+					[
+						'url' => $url,
+					]
+				);
+			}
 			return $this->manager->add_to_the_queue( $url, $is_mobile, $additional_details );
 		}
 
