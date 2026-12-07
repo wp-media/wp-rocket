@@ -32,7 +32,8 @@ class DashboardSubscriber implements Subscriber_Interface {
 	 */
 	public static function get_subscribed_events() {
 		return [
-			'rocket_dashboard_content' => [ 'render_block', 21 ],
+			'rocket_dashboard_content'     => [ 'render_block', 21 ],
+			'rocket_localize_admin_script' => 'add_localize_script_data',
 		];
 	}
 
@@ -47,5 +48,24 @@ class DashboardSubscriber implements Subscriber_Interface {
 		}
 
 		$this->block->render();
+	}
+
+	/**
+	 * Adds the texts of the script to the data of the admin script, for the users who can see the block.
+	 *
+	 * @param array $data Localize script data.
+	 *
+	 * @return array
+	 */
+	public function add_localize_script_data( $data ): array {
+		$data = (array) $data;
+
+		if ( ! current_user_can( 'rocket_manage_options' ) ) {
+			return $data;
+		}
+
+		$data['auto_config'] = $this->block->get_strings();
+
+		return $data;
 	}
 }
