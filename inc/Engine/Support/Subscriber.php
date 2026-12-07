@@ -246,19 +246,32 @@ class Subscriber implements Subscriber_Interface {
 			return $hosts;
 		}
 
-		$default_host = $this->get_url_host( self::WAP_ISSUER_URL );
-		$allowed      = [ $default_host ];
-		$override     = rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false );
+		$default_host  = $this->get_url_host( self::WAP_ISSUER_URL );
+		$allowed       = [ $default_host ];
+		$override_host = $this->get_url_host( $this->get_issuer_url() );
 
-		if ( is_string( $override ) && '' !== trim( $override ) ) {
-			$override_host = $this->get_url_host( trim( $override ) );
-
-			if ( $this->is_host_in_domain( $override_host, $default_host ) ) {
-				$allowed[] = $override_host;
-			}
+		if ( $this->is_host_in_domain( $override_host, $default_host ) ) {
+			$allowed[] = $override_host;
 		}
 
 		return array_values( array_unique( array_filter( $allowed ) ) );
+	}
+
+	/**
+	 * Gets the issuer URL: WP_ROCKET_WAP_ISSUER_URL when it is a non-empty string (trimmed), the live one otherwise.
+	 *
+	 * Used for both the allowed hosts and the chat configuration, so the host that is allowed is the one that is fetched.
+	 *
+	 * @return string
+	 */
+	private function get_issuer_url(): string {
+		$override = rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false );
+
+		if ( is_string( $override ) && '' !== trim( $override ) ) {
+			return trim( $override );
+		}
+
+		return self::WAP_ISSUER_URL;
 	}
 
 	/**
@@ -349,9 +362,7 @@ class Subscriber implements Subscriber_Interface {
 				? rocket_get_constant( 'WP_ROCKET_WAP_SERVER_URL', false )
 				: self::WAP_SERVER_URL,
 			'grnd'            => [
-				'issuer_url'     => rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false )
-					? rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false )
-					: self::WAP_ISSUER_URL,
+				'issuer_url'     => $this->get_issuer_url(),
 				'license_key'    => $license_key . '|' . $email,
 				'password_label' => self::APP_PASSWORD_NAME,
 				// Gives each WordPress user their own chat history instead of one shared per site.
