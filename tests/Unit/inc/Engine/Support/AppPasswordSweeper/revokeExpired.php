@@ -12,8 +12,6 @@ use WP_Rocket\Tests\Unit\TestCase;
 /**
  * Test class covering \WP_Rocket\Engine\Support\AppPasswordSweeper::revoke_expired
  *
- * Covers the network-wide throttle. The sweep itself is covered by the integration test.
- *
  * @group Support
  */
 class Test_RevokeExpired extends TestCase {

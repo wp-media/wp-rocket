@@ -11,8 +11,6 @@ use WP_Rocket\Tests\Integration\TestCase;
 /**
  * Test class covering \WP_Rocket\Engine\Support\AppPasswordSweeper::revoke_expired
  *
- * Runs the sweep through its cron event, so the Subscriber wiring is covered too.
- *
  * @group Support
  */
 class Test_RevokeExpired extends TestCase {
@@ -58,12 +56,12 @@ class Test_RevokeExpired extends TestCase {
 	}
 
 	/**
-	 * The sweep revokes the expired WP Rocket and untracked WAP passwords and keeps every other one.
+	 * Revokes expired WP Rocket and untracked WAP passwords only.
 	 *
 	 * @dataProvider configTestData
 	 *
-	 * @param array $config   Network, last sweep and passwords to create.
-	 * @param array $expected Passwords kept and revoked, and whether the cached token is dropped.
+	 * @param array $config   Config.
+	 * @param array $expected Expected results.
 	 *
 	 * @return void
 	 */
@@ -78,7 +76,6 @@ class Test_RevokeExpired extends TestCase {
 
 		$uuids = $this->create_passwords( $config['passwords'] );
 
-		// A token cached for the chat carries the WP Rocket password.
 		set_transient( 'wap_grnd_' . $this->user_id . '_wprocket', 'token', HOUR_IN_SECONDS );
 
 		do_action( 'rocket_support_revoke_expired_app_passwords' );
@@ -109,8 +106,7 @@ class Test_RevokeExpired extends TestCase {
 	}
 
 	/**
-	 * Creates the case's passwords: chat passwords through the library, untracked WAP passwords with the
-	 * library's app_id, the others as the user would.
+	 * Creates the case's passwords.
 	 *
 	 * @param array $passwords Passwords keyed by label.
 	 *
@@ -147,7 +143,7 @@ class Test_RevokeExpired extends TestCase {
 	}
 
 	/**
-	 * Moves the password creation time two hours back by writing the user meta, as core cannot change it.
+	 * Backdates a password's creation by two hours.
 	 *
 	 * @param string $uuid Application Password uuid.
 	 *

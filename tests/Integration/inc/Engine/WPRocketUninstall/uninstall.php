@@ -269,8 +269,7 @@ class Test_Uninstall extends FilesystemTestCase {
 	}
 
 	/**
-	 * Uninstall revokes the AI Assistant's chat passwords, keeps other products' and the user's own,
-	 * and deletes the sweep throttle.
+	 * Revokes only the AI Assistant's chat passwords.
 	 */
 	public function testShouldRevokeTheSupportChatPasswords() {
 		add_filter( 'wp_is_application_passwords_available', '__return_true' );

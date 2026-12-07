@@ -1,6 +1,6 @@
 <?php
 /**
- * Minimal stand-in for WordPress core's WP_Application_Passwords, for unit tests that only need its user meta key.
+ * WP_Application_Passwords stub for unit tests.
  */
 
 if ( ! class_exists( 'WP_Application_Passwords' ) ) {

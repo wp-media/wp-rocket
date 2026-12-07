@@ -253,10 +253,7 @@ class WPRocketUninstall {
 	}
 
 	/**
-	 * Revokes the AI Assistant's Application Passwords, for every user and on every site, like deactivation does.
-	 *
-	 * Needed when WP Rocket is deleted without having been deactivated through its own code, for example
-	 * after it stopped loading. Skipped when the chat library can't be loaded.
+	 * Revokes the AI Assistant's Application Passwords.
 	 *
 	 * @return void
 	 */

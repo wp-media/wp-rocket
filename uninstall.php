@@ -12,7 +12,7 @@ if ( ! defined( 'WP_ROCKET_CONFIG_PATH' ) ) {
 
 require_once __DIR__ . '/inc/Engine/WPRocketUninstall.php';
 
-// Loads the WAP chat library, which revokes the AI Assistant's Application Passwords.
+// Loads the WAP chat library.
 if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 	require_once __DIR__ . '/vendor/autoload.php';
 }

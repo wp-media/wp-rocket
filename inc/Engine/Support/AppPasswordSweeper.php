@@ -10,22 +10,18 @@ use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager;
 use WP_Rocket\Dependencies\GroupOne\WapClient\TokenManager;
 
 /**
- * Revokes the support chat's expired Application Passwords, whether or not a request went through the
- * chat library's scope enforcer, so none is left valid if WP Rocket stops loading without being deactivated.
+ * Revokes the support chat's expired Application Passwords.
  *
- * Temporary: the user lookup and the lock fallback copy the private parts of wap-client's
- * AppPasswordManager::revoke_product(). Replace this class with a call to the library's
- * WapClient::revoke_expired_app_passwords() once the bundled wap-client provides it.
+ * Temporary: replace with WapClient::revoke_expired_app_passwords() once wap-client ships it.
  */
 class AppPasswordSweeper {
 	/**
-	 * Site transient set when a sweep starts, so a network sweeps once per period whatever its number of sites.
+	 * Site transient throttling the sweep on multisite.
 	 */
 	public const LAST_RUN_TRANSIENT = 'rocket_wap_sweep_last_run';
 
 	/**
-	 * Seconds during which a network skips any other sweep. Shorter than the hourly schedule, so a site's next
-	 * event isn't skipped because the previous one ran a little late.
+	 * Throttle duration, shorter than the hourly schedule.
 	 */
 	private const THROTTLE = 50 * 60;
 
@@ -39,18 +35,14 @@ class AppPasswordSweeper {
 	/**
 	 * Instantiate the class
 	 *
-	 * @param TokenManager $token_manager TokenManager instance, drops the cached tokens of revoked passwords.
+	 * @param TokenManager $token_manager TokenManager instance.
 	 */
 	public function __construct( TokenManager $token_manager ) {
 		$this->token_manager = $token_manager;
 	}
 
 	/**
-	 * Revokes the product's expired WAP Application Passwords, and the expired ones no site tracks, for every user.
-	 *
-	 * Another product's tracked passwords are left alone: every product using the library tags its passwords
-	 * with the same app_id. On multisite, a sweep run by another site in the last THROTTLE seconds skips this one:
-	 * users and their Application Passwords are shared by the whole network.
+	 * Revokes the product's expired and untracked expired WAP passwords, for every user.
 	 *
 	 * @param string $product Product slug.
 	 *
@@ -72,7 +64,7 @@ class AppPasswordSweeper {
 				$this->revoke_user_expired( $user_id, $product );
 			};
 
-			// Like the library: when the lock can't be taken, revoking without it beats leaving the password valid.
+			// Revoke without the lock rather than leave the password valid.
 			if ( is_wp_error( AppPasswordLock::run( $user_id, $revoke ) ) ) {
 				$revoke();
 			}
@@ -80,7 +72,7 @@ class AppPasswordSweeper {
 	}
 
 	/**
-	 * Revokes one user's expired passwords of the product, and their expired untracked WAP passwords.
+	 * Revokes one user's expired WAP passwords.
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $product Sanitized product slug.
@@ -88,7 +80,7 @@ class AppPasswordSweeper {
 	 * @return void
 	 */
 	private function revoke_user_expired( int $user_id, string $product ): void {
-		// A uuid can be tracked by several keys: a site's key and the network-wide key of older releases.
+		// A uuid can be tracked by several keys.
 		$keys_by_uuid = [];
 
 		foreach ( AppPasswordGuard::tracked( $user_id ) as $meta_key => $uuid ) {
@@ -130,21 +122,20 @@ class AppPasswordSweeper {
 			$revoked = $revoked || ! empty( $product_keys );
 		}
 
-		// Tokens cached on this site carry the deleted password.
 		if ( $revoked ) {
 			$this->token_manager->forget( $user_id, $product );
 		}
 	}
 
 	/**
-	 * Gets the IDs of the users with a WAP Application Password, on any site.
+	 * Gets the IDs of the users with a WAP Application Password.
 	 *
 	 * @return int[]
 	 */
 	private function get_user_ids(): array {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No core API to search usermeta values; runs hourly.
 		$user_ids = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value LIKE %s",
