@@ -35,7 +35,7 @@ Method : SUITCSS (modified)
     border-radius: 4px;
   }
 }
-.wpr-Dashboard-sidebar:before {
+.wpr-Dashboard-sidebar-section--ribbon:before {
   right: auto;
   left: 16px;
 }
@@ -399,4 +399,12 @@ Method : SUITCSS (modified)
   right: -8px;
   border-right: none;
   border-left: 8px solid #0e1428;
+}
+
+/*-----------------------------------------------*\
+    WAP support chat launcher button
+\*-----------------------------------------------*/
+.wap-chat-column__launcher,
+.wpr-support-launcher {
+  padding: 10px 12px 10px 16px !important;
 }

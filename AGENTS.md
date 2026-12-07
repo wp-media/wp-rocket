@@ -39,7 +39,7 @@ Locally, run every PHP command inside the wp-env tests container, never with a l
 | Lint — auto-fix | `composer phpcs:fix` | implementer, dod |
 | Static analysis | `composer run-stan` | dod |
 | Build command | `npm run build:js && npm run build:css` (no JS lint script exists) | implementer |
-| Install command | `composer install --no-scripts` and `npm install` | setup |
+| Install command | `composer install --no-scripts` and `npm ci` (Node 22.18+ or 24.11+, see `.nvmrc`) | setup |
 
 **Local run:**
 
@@ -217,17 +217,20 @@ Test files **mirror** the source structure: `inc/Engine/Foo/Bar.php` → `tests/
 
 ## 4.3 Key patterns
 
-**Unit test with data provider:**
+**Unit test with data provider (fixture):**
 ```php
 class ProcessDataTest extends TestCase {
-    /** @dataProvider dataProvider */
-    public function testShouldReturnExpectedResult( $input, $expected ): void {
-        $result = ( new MyService() )->process( $input );
-        $this->assertSame( $expected, $result );
+    /** @dataProvider configTestData */
+    public function testShouldReturnExpectedResult( $config, $expected ): void {
+        $result = ( new MyService() )->process( $config['input'] );
+        $this->assertSame( $expected['result'], $result );
     }
-    public function dataProvider(): array { return [ ... ]; }
 }
+// fixture: tests/Fixtures/inc/Engine/MyFeature/MyService/process.php → return [ 'scenario' => [ 'config' => …, 'expected' => … ] ];
 ```
+
+Test data always lives in a fixture read by the inherited `configTestData()` provider, in unit and integration tests alike
+(`config` and `expected` keys per scenario). Do not write an inline `providerData()` / `dataProvider()` method.
 
 **Integration test with fixture:**
 ```php
@@ -502,7 +505,12 @@ plus `wp-rocket-frontend-architecture` when it touches JS, CSS or templates.
 - `wp_unslash()` before any `sanitize_*` call; use type-appropriate sanitizers.
 - Forms and side-effect requests: `wp_nonce_field()` + `check_admin_referer()`, with nonce actions
   named `rocket_<feature>_<action>`, plus a WP Rocket capability check (see the capability map).
-- No blanket `phpcs:ignore`.
+- No blanket `phpcs:ignore`. Never suppress a rule to keep a PHP native when WordPress has the equivalent (`wp_parse_url()`
+  instead of `parse_url()`, `wp_json_encode()` instead of `json_encode()`): use the WordPress function. A remaining
+  `phpcs:ignore` needs an inline reason the reviewer can verify.
+- Hardening changes (pin, restrict, allow-list, validate) must enforce what the title says. Any override or escape hatch
+  (constant, filter, option, wp-config value) must stay inside the intended scope, for example the same domain, or be
+  named in the PR description as a deliberate exception.
 - Sensitive files under `wp-content/`: see the last HIGH-risk item in Grooming conventions. A
   confirmed instance is at least HIGH; an exploitable one is CRITICAL.
 
@@ -520,7 +528,7 @@ plus `wp-rocket-frontend-architecture` when it touches JS, CSS or templates.
 header presence and admin notice order. Treat any change to them as a potential breaking change.
 
 **Tests:** new logic is covered in `tests/Unit/` and/or `tests/Integration/`; integration tests carry
-`@group FeatureName`.
+`@group FeatureName`. Test data comes from a fixture through `configTestData()`, not an inline provider.
 
 ## IMPLEMENTER configuration
 
@@ -533,6 +541,11 @@ Single implementer for PHP and JS/CSS. Commit format and permissions: §5.1.
   integration tests for the changed code during your own iterations; CI runs the full matrix.
 - ❌ jQuery, inline event handlers or `innerHTML` in admin JS → ✅ vanilla DOM APIs, event delegation,
   data passed with `wp_localize_script()`.
+- ❌ Inline `providerData()` / `dataProvider()` in a test → ✅ `@dataProvider configTestData` plus a fixture under
+  `tests/Fixtures/`.
+- ❌ `parse_url()` (or another PHP native) with a `phpcs:ignore` → ✅ the WordPress function, e.g. `wp_parse_url()`.
+- ❌ A "pin" or "restrict" change that still accepts any host through an override → ✅ keep overrides inside the
+  intended domain, or call the exception out in the PR description.
 - ❌ `apply_filters()`, `get_option( 'wp_rocket_settings' )`, raw constants → ✅
   `wpm_apply_filters_typed()`, injected `Options_Data`, `rocket_get_constant()`.
 - ❌ Invoking the bare `docs` or `dod` skill (`anthropic-skills:docs` also exists) → ✅ use the fully
