@@ -155,7 +155,7 @@ class TestRocketCleanPostCacheOnSlugChange extends TestCase {
 		// rocket_clean_files() should run.
 		Functions\expect( 'rocket_clean_files' )
 			->once()
-			->with( get_permalink( $this->original_post->ID ) )
+			->with( [ get_permalink( $this->original_post->ID ) ], null, true, true )
 			->andReturn(); // don't do anything.
 
 		// Edit the post.
@@ -170,5 +170,58 @@ class TestRocketCleanPostCacheOnSlugChange extends TestCase {
 
 		// Double check the post names (slugs) are no longer the same.
 		$this->assertNotSame( $this->original_post->post_name, get_post( $post_id )->post_name );
+	}
+
+	/**
+	 * Test rocket_clean_post_cache_on_slug_change() should also clean the old URLs of the page's descendants,
+	 * children before their parents.
+	 */
+	public function testShouldCleanDescendantsWhenPageSlugChanges() {
+		$parent_id     = self::factory()->post->create(
+			[
+				'post_type'   => 'page',
+				'post_name'   => 'parent',
+				'post_status' => 'publish',
+			]
+		);
+		$child_id      = self::factory()->post->create(
+			[
+				'post_type'   => 'page',
+				'post_name'   => 'child',
+				'post_parent' => $parent_id,
+				'post_status' => 'publish',
+			]
+		);
+		$grandchild_id = self::factory()->post->create(
+			[
+				'post_type'   => 'page',
+				'post_name'   => 'grandchild',
+				'post_parent' => $child_id,
+				'post_status' => 'publish',
+			]
+		);
+
+		$old_urls = [
+			get_permalink( $grandchild_id ),
+			get_permalink( $child_id ),
+			get_permalink( $parent_id ),
+		];
+		$this->assertStringContainsString( '/parent/child/grandchild/', $old_urls[0] );
+
+		Functions\expect( 'rocket_clean_files' )
+			->once()
+			->with( $old_urls, null, true, true )
+			->andReturn(); // don't do anything.
+
+		edit_post(
+			[
+				'post_type'   => 'page',
+				'post_name'   => 'new-parent',
+				'post_status' => 'publish',
+				'post_ID'     => $parent_id,
+			]
+		);
+
+		$this->assertStringContainsString( '/new-parent/child/grandchild/', get_permalink( $grandchild_id ) );
 	}
 }

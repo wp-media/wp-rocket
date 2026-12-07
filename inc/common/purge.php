@@ -238,8 +238,8 @@ function rocket_clean_post( $post_id, $post = null ) {
 	 */
 	$purge_urls = apply_filters( 'rocket_post_purge_urls', $purge_urls, $post );
 
-	// Purge all files.
-	rocket_clean_files( $purge_urls );
+	// Purge all files, but keep the cache of other pages nested below these URLs, e.g. child pages.
+	rocket_clean_files( $purge_urls, null, true, true );
 
 	if ( wpm_apply_filters_typed( 'boolean', 'rocket_clean_home_after_clean_post', true, $post_id ) ) {
 		// Never forget to purge homepage and their pagination.
@@ -337,8 +337,8 @@ function rocket_clean_post_cache_on_status_change( $post_id, $post_data ) {
 	 */
 	do_action( 'before_rocket_clean_post', $post, $purge_urls, $lang ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 
-	// Purge all files.
-	rocket_clean_files( $purge_urls );
+	// Purge all files, but keep the cache of other pages nested below these URLs, e.g. child pages.
+	rocket_clean_files( $purge_urls, null, true, true );
 
 	// Never forget to purge homepage and their pagination.
 	rocket_clean_home( $lang );
@@ -611,9 +611,42 @@ function rocket_clean_cache_theme_update( $wp_upgrader, $hook_extra ) {
 add_action( 'upgrader_process_complete', 'rocket_clean_cache_theme_update', 10, 2 );  // When a theme is updated.
 
 /**
+ * Gets the IDs of all published descendants of a post: children, grandchildren, etc.
+ *
+ * @since 3.24.4
+ *
+ * @param int $post_id The post ID.
+ *
+ * @return int[] Descendant IDs, each parent before its own children. Empty when the post type is not hierarchical.
+ */
+function rocket_get_post_descendants( $post_id ) {
+	$post_type = get_post_type( $post_id );
+
+	if ( ! $post_type || ! is_post_type_hierarchical( $post_type ) ) {
+		return [];
+	}
+
+	$descendants = get_pages(
+		[
+			'child_of'  => $post_id,
+			'post_type' => $post_type,
+		]
+	);
+
+	if ( empty( $descendants ) ) {
+		return [];
+	}
+
+	return array_map( 'intval', array_column( $descendants, 'ID' ) );
+}
+
+/**
  * Purge WP Rocket cache on Slug / Permalink change.
  *
- * @since  3.4.2
+ * The URLs of the post's descendants change with it, so their cache under the old URLs is purged too.
+ *
+ * @since 3.24.4 Purges the cache of the post's descendants, and keeps the cache of other pages nested below the old URL.
+ * @since 3.4.2
  *
  * @param int   $post_id   The post ID.
  * @param array $post_data Array of unslashed post data.
@@ -636,6 +669,18 @@ function rocket_clean_post_cache_on_slug_change( $post_id, $post_data ) {
 	if ( empty( $post_name ) ) {
 		return;
 	}
-	rocket_clean_files( get_the_permalink( $post_id ) );
+
+	// The post is not updated yet, so these are the old URLs.
+	$purge_urls = [];
+	foreach ( rocket_get_post_descendants( $post_id ) as $descendant_id ) {
+		$purge_urls[] = get_the_permalink( $descendant_id );
+	}
+
+	// Children before their parents, so each emptied directory can be removed.
+	$purge_urls   = array_reverse( $purge_urls );
+	$purge_urls[] = get_the_permalink( $post_id );
+
+	// Keep the cache of other pages nested below the old URLs, e.g. posts whose permalink starts with the old slug.
+	rocket_clean_files( $purge_urls, null, true, true );
 }
 add_action( 'pre_post_update', 'rocket_clean_post_cache_on_slug_change', PHP_INT_MAX, 2 );
