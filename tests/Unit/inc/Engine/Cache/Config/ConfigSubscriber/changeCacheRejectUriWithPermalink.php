@@ -67,6 +67,34 @@ class Test_ChangeCacheRejectUriWithPermalink extends TestCase {
 		);
 	}
 
+	public function testShouldConvertAStringOfPatternsIntoAList() {
+		Functions\when( 'user_trailingslashit' )->alias(
+			function ( $uri ) {
+				return rtrim( $uri, '/' ) . '/';
+			}
+		);
+
+		$this->assertSame(
+			[ 'cache_reject_uri' => [ '/qa-cli-string/', '/other/' ] ],
+			$this->config_subscriber->change_cache_reject_uri_with_permalink(
+				[ 'cache_reject_uri' => "/qa-cli-string\n\n/other" ],
+				[ 'cache_reject_uri' => [] ]
+			)
+		);
+	}
+
+	public function testShouldReturnValueUnchangedWhenPatternsAreNeitherAStringNorAList() {
+		Functions\expect( 'user_trailingslashit' )->never();
+
+		$this->assertSame(
+			[ 'cache_reject_uri' => 5 ],
+			$this->config_subscriber->change_cache_reject_uri_with_permalink(
+				[ 'cache_reject_uri' => 5 ],
+				[ 'cache_reject_uri' => [] ]
+			)
+		);
+	}
+
 	public function nonArrayValueProvider(): array {
 		return [
 			'falseValue'    => [ false, [ 'cache_reject_uri' => [ '/a' ] ] ],
