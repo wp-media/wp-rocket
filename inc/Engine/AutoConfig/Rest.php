@@ -9,10 +9,11 @@ use WP_REST_Response;
 use WP_REST_Server;
 
 /**
- * REST entry points of the test: consent, start, status and cancel, all under wp-rocket/v1/auto-config.
+ * REST entry points of the test: consent, start, status, cancel and log, all under wp-rocket/v1/auto-config.
  *
  * The capability is checked by the permission callback and the cookie nonce by WordPress itself. The work is left to
  * Actions, whose answer is the body of every response, success or not, so a screen reads the same fields each time.
+ * The log is the exception: it is opened in a browser tab, so it is served as plain text.
  */
 class Rest extends WP_REST_Controller {
 	const ROUTE_NAMESPACE = 'wp-rocket/v1';
@@ -46,6 +47,17 @@ class Rest extends WP_REST_Controller {
 	];
 
 	/**
+	 * Headers of the plain text log answer.
+	 *
+	 * @var string[]
+	 */
+	const TEXT_HEADERS = [
+		'Content-Type: text/plain; charset=utf-8',
+		'X-Content-Type-Options: nosniff',
+		'Cache-Control: no-store',
+	];
+
+	/**
 	 * Actions.
 	 *
 	 * @var Actions
@@ -53,12 +65,28 @@ class Rest extends WP_REST_Controller {
 	private $actions;
 
 	/**
+	 * Log action.
+	 *
+	 * @var LogAction
+	 */
+	private $log;
+
+	/**
+	 * Response of the log being served, so only that one is sent as plain text.
+	 *
+	 * @var WP_REST_Response|null
+	 */
+	private $log_response;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Actions $actions Actions.
+	 * @param Actions   $actions Actions.
+	 * @param LogAction $log     Log action.
 	 */
-	public function __construct( Actions $actions ) {
+	public function __construct( Actions $actions, LogAction $log ) {
 		$this->actions = $actions;
+		$this->log     = $log;
 	}
 
 	/**
@@ -117,6 +145,16 @@ class Rest extends WP_REST_Controller {
 			[
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => [ $this, 'cancel' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+			]
+		);
+
+		register_rest_route(
+			self::ROUTE_NAMESPACE,
+			self::ROUTE_BASE . '/jobs/(?P<job_id>' . JobStore::JOB_ID_REGEX . ')/log',
+			[
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => [ $this, 'log' ],
 				'permission_callback' => [ $this, 'check_permission' ],
 			]
 		);
@@ -181,6 +219,78 @@ class Rest extends WP_REST_Controller {
 	 */
 	public function cancel( WP_REST_Request $request ): WP_REST_Response {
 		return $this->respond( $this->actions->cancel( $this->text( $request->get_param( 'job_id' ) ) ), 200 );
+	}
+
+	/**
+	 * Gets the log of a job. The body is the plain text, which serve_text() sends as such.
+	 *
+	 * The _fields argument of core is dropped: its filter reads the data as an array, and the data is a text.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function log( WP_REST_Request $request ): WP_REST_Response {
+		$answer = $this->log->build( $this->text( $request->get_param( 'job_id' ) ) );
+
+		unset( $request['_fields'] );
+
+		$this->log_response = new WP_REST_Response( $answer['body'], $answer['status'] );
+
+		return $this->log_response;
+	}
+
+	/**
+	 * Filters rest_pre_serve_request: prints the log as plain text instead of JSON.
+	 *
+	 * Only the response of the log is served here, once: the reference to it is dropped so another request of the same
+	 * process (a batch, a later dispatch) is left to core.
+	 *
+	 * When the plain text headers cannot be sent (output already started), the page stays HTML: the text is escaped so
+	 * the service text is never an HTML context.
+	 *
+	 * @param bool             $served  Whether the request was already served.
+	 * @param WP_REST_Response $result  Response being served.
+	 * @param WP_REST_Request  $request Request.
+	 *
+	 * @return bool
+	 */
+	public function serve_text( $served, $result, $request ) {
+		if ( $result !== $this->log_response ) {
+			return $served;
+		}
+
+		$this->log_response = null;
+
+		// A HEAD request gets the same headers as the GET, and no body.
+		$text_headers = $this->send_text_headers();
+
+		if ( 'HEAD' === $request->get_method() ) {
+			return true;
+		}
+
+		$body = (string) $result->get_data();
+
+		echo $text_headers ? $body : esc_html( $body ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain text with its headers, or escaped.
+
+		return true;
+	}
+
+	/**
+	 * Sends the plain text headers.
+	 *
+	 * @return bool False when the headers were already sent and nothing could be set.
+	 */
+	protected function send_text_headers(): bool {
+		if ( headers_sent() ) {
+			return false;
+		}
+
+		foreach ( self::TEXT_HEADERS as $header ) {
+			header( $header );
+		}
+
+		return true;
 	}
 
 	/**
