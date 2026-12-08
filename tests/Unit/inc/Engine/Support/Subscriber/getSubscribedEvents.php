@@ -23,31 +23,15 @@ class TestGetSubscribedEvents extends TestCase {
 		$this->assertSame( 'maybe_display_unavailable_notice', $events['admin_notices'] );
 	}
 
-	public function testShouldRevokeTheAppPasswordsAndUnscheduleTheSweepOnDeactivation() {
-		$this->assertSame(
-			[
-				[ 'revoke_app_passwords' ],
-				[ 'unschedule_app_password_sweep' ],
-			],
-			Subscriber::get_subscribed_events()['rocket_deactivation']
-		);
-	}
-
-	public function testShouldRevokeTheExpiredAppPasswordsOnTheSweepEvent() {
-		$this->assertSame( 'revoke_expired_app_passwords', Subscriber::get_subscribed_events()['rocket_support_revoke_expired_app_passwords'] );
+	public function testShouldRevokeTheAppPasswordsOnDeactivation() {
+		$this->assertSame( 'revoke_app_passwords', Subscriber::get_subscribed_events()['rocket_deactivation'] );
 	}
 
 	public function testShouldBootTheWapClientAfterAllPluginsAreLoaded() {
 		$this->assertSame( [ 'boot_wap_client', 20 ], Subscriber::get_subscribed_events()['plugins_loaded'] );
 	}
 
-	public function testShouldLoadTheWapClientTranslationsAndScheduleTheSweepOnInit() {
-		$this->assertSame(
-			[
-				[ 'load_wap_client_textdomain' ],
-				[ 'schedule_app_password_sweep' ],
-			],
-			Subscriber::get_subscribed_events()['init']
-		);
+	public function testShouldLoadTheWapClientTranslationsOnInit() {
+		$this->assertSame( 'load_wap_client_textdomain', Subscriber::get_subscribed_events()['init'] );
 	}
 }

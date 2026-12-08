@@ -8,7 +8,6 @@ use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\License\API\User;
-use WP_Rocket\Engine\Support\AppPasswordSweeper;
 use WP_Rocket\Engine\Support\Meta;
 use WP_Rocket\Engine\Support\Rest;
 use WP_Rocket\Engine\Support\Subscriber;
@@ -32,8 +31,7 @@ class TestFilterAssistantAvailable extends TestCase {
 			Mockery::mock( Rest::class ),
 			Mockery::mock( Meta::class ),
 			Mockery::mock( Options_Data::class ),
-			$this->user,
-			Mockery::mock( AppPasswordSweeper::class )
+			$this->user
 		);
 	}
 

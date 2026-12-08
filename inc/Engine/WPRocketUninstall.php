@@ -147,7 +147,6 @@ class WPRocketUninstall {
 		'rocket_cdn_create_request_timeout_active',
 		'rocket_cron_refresh_trial_customer_data',
 		'rocket_rucss_delete_duplicate_rows',
-		'rocket_support_revoke_expired_app_passwords',
 	];
 
 	/**
@@ -215,7 +214,7 @@ class WPRocketUninstall {
 	 * @return void
 	 */
 	public function uninstall() {
-		$this->revoke_support_chat_passwords();
+		$this->uninstall_support_chat();
 		$this->delete_plugin_data();
 		$this->delete_cache_files();
 		$this->delete_config_files();
@@ -253,16 +252,16 @@ class WPRocketUninstall {
 	}
 
 	/**
-	 * Revokes the AI Assistant's Application Passwords.
+	 * Removes the AI Assistant's chat data: Application Passwords and the library's sweep event, on every site.
 	 *
 	 * @return void
 	 */
-	private function revoke_support_chat_passwords(): void {
+	private function uninstall_support_chat(): void {
 		if ( ! class_exists( WapClient::class ) ) {
 			return;
 		}
 
-		WapClient::revoke_app_passwords( 'wprocket' );
+		WapClient::uninstall( 'wprocket', [ 'wp-rocket-support' ] );
 	}
 
 	/**
@@ -274,7 +273,6 @@ class WPRocketUninstall {
 	 */
 	private function delete_plugin_data() {
 		delete_site_transient( 'wp_rocket_update_data' );
-		delete_site_transient( 'rocket_wap_sweep_last_run' );
 
 		// Delete all user meta related to WP Rocket.
 		delete_metadata( 'user', '', 'rocket_boxes', '', true );

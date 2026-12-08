@@ -86,7 +86,6 @@ class Test_Uninstall extends FilesystemTestCase {
 		'rocket_cron_deactivate_cloudflare_devmode',
 		'rocket_cron_refresh_trial_customer_data',
 		'rocket_rucss_delete_duplicate_rows',
-		'rocket_support_revoke_expired_app_passwords',
 	];
 
 	public static function set_up_before_class() {
@@ -148,7 +147,7 @@ class Test_Uninstall extends FilesystemTestCase {
 
 		delete_metadata( 'user', 0, 'wap_client_user_ref_wprocket', '', true );
 		delete_metadata( 'user', 0, 'wap_client_user_ref_otherproduct', '', true );
-		delete_site_transient( 'rocket_wap_sweep_last_run' );
+		wp_clear_scheduled_hook( 'wap_client_revoke_expired_app_passwords', [ 'imagify' ] );
 
 		remove_filter( 'wp_is_application_passwords_available', '__return_true' );
 		remove_filter( 'wap_client_consent_granted', '__return_true' );
@@ -269,7 +268,7 @@ class Test_Uninstall extends FilesystemTestCase {
 	}
 
 	/**
-	 * Revokes only the AI Assistant's chat passwords.
+	 * Revokes only the AI Assistant's chat passwords and clears only its expired-password sweep.
 	 */
 	public function testShouldRevokeTheSupportChatPasswords() {
 		add_filter( 'wp_is_application_passwords_available', '__return_true' );
@@ -286,8 +285,6 @@ class Test_Uninstall extends FilesystemTestCase {
 
 		$rocket_uuid = get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'wprocket' ), true );
 		$other_uuid  = get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'imagify' ), true );
-
-		set_site_transient( 'rocket_wap_sweep_last_run', time(), HOUR_IN_SECONDS );
 
 		$container = apply_filters( 'rocket_container', null );
 		$uninstall = new WPRocketUninstall(
@@ -311,6 +308,7 @@ class Test_Uninstall extends FilesystemTestCase {
 		$this->assertSame( '', get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'wprocket' ), true ) );
 		$this->assertNotNull( WP_Application_Passwords::get_user_application_password( $user_id, $other_uuid ) );
 		$this->assertNotNull( WP_Application_Passwords::get_user_application_password( $user_id, $own[1]['uuid'] ) );
-		$this->assertFalse( get_site_transient( 'rocket_wap_sweep_last_run' ) );
+		$this->assertFalse( wp_next_scheduled( AppPasswordManager::EXPIRED_SWEEP_EVENT, [ 'wprocket' ] ) );
+		$this->assertNotFalse( wp_next_scheduled( AppPasswordManager::EXPIRED_SWEEP_EVENT, [ 'imagify' ] ) );
 	}
 }

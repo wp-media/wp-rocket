@@ -5,7 +5,6 @@ namespace WP_Rocket\Engine\Support;
 
 use WP_Rocket\Dependencies\League\Container\ServiceProvider\AbstractServiceProvider;
 use WP_Rocket\Dependencies\Detection\MobileDetect;
-use WP_Rocket\Dependencies\GroupOne\WapClient\TokenManager;
 
 class ServiceProvider extends AbstractServiceProvider {
 	/**
@@ -18,8 +17,6 @@ class ServiceProvider extends AbstractServiceProvider {
 		'support_rest',
 		'support_meta',
 		'support_subscriber',
-		'support_wap_token_manager',
-		'support_app_password_sweeper',
 		'mobile_detect',
 	];
 
@@ -59,9 +56,6 @@ class ServiceProvider extends AbstractServiceProvider {
 					'user',
 				]
 			);
-		$this->getContainer()->add( 'support_wap_token_manager', TokenManager::class );
-		$this->getContainer()->add( 'support_app_password_sweeper', AppPasswordSweeper::class )
-			->addArgument( 'support_wap_token_manager' );
 		$this->getContainer()->addShared( 'support_subscriber', Subscriber::class )
 			->addArguments(
 				[
@@ -69,7 +63,6 @@ class ServiceProvider extends AbstractServiceProvider {
 					'support_meta',
 					'options',
 					'user',
-					'support_app_password_sweeper',
 				]
 			);
 	}
