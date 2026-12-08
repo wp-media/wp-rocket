@@ -239,6 +239,7 @@ class Plugin {
 			'preload_fonts_admin_subscriber',
 			'ri_subscriber',
 			'ri_settings_subscriber',
+			'auto_config_subscriber',
 		];
 
 		return $subscribers;
@@ -320,6 +321,7 @@ class Plugin {
 		$common_subscribers = [
 			'admin_bar_subscriber',
 			'auto_config_credentials_subscriber',
+			'auto_config_rest_subscriber',
 			'license_subscriber',
 			'cdn_subscriber',
 			'cdn_admin_subscriber',

@@ -6,12 +6,17 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\ServiceProvider;
 use Mockery;
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Dependencies\League\Container\Container;
+use WP_Rocket\Engine\AutoConfig\Actions;
 use WP_Rocket\Engine\AutoConfig\Client;
 use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\CredentialsSubscriber;
+use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\Rest;
+use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
+use WP_Rocket\Engine\AutoConfig\Subscriber;
 use WP_Rocket\Tests\Unit\TestCase;
 
 /**
@@ -32,6 +37,13 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( JobStore::class, $container->get( 'auto_config_job_store' ) );
 		$this->assertInstanceOf( Credentials::class, $container->get( 'auto_config_credentials' ) );
 		$this->assertInstanceOf( CredentialsSubscriber::class, $container->get( 'auto_config_credentials_subscriber' ) );
+		$this->assertInstanceOf( InputParser::class, $container->get( 'auto_config_input_parser' ) );
+		$this->assertInstanceOf( Actions::class, $container->get( 'auto_config_actions' ) );
+		$this->assertInstanceOf( Subscriber::class, $container->get( 'auto_config_subscriber' ) );
+		$this->assertInstanceOf( Rest::class, $container->get( 'auto_config_rest' ) );
+		$this->assertInstanceOf( RESTSubscriber::class, $container->get( 'auto_config_rest_subscriber' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_subscriber' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_rest_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_config' ) );
 		$this->assertFalse( $provider->provides( 'other' ) );
 	}

@@ -30,11 +30,18 @@ class JobStore {
 	const ACTIVE_STATES = [ self::STARTING, self::RUNNING, self::CANCEL_REQUESTED, self::CANCEL_FAILED ];
 
 	/**
-	 * The service's exact job id pattern (src/lib/ids.ts in the service). The id comes from the service and is used in URLs.
+	 * The service's exact job id shape (src/lib/ids.ts in the service), without delimiters, so a route can reuse it.
 	 *
 	 * @var string
 	 */
-	const JOB_ID_PATTERN = '/^CONFIG--[0-9A-HJKMNP-TV-Z]{26}$/';
+	const JOB_ID_REGEX = 'CONFIG--[0-9A-HJKMNP-TV-Z]{26}';
+
+	/**
+	 * The full pattern of a job id. The id comes from the service and is used in URLs.
+	 *
+	 * @var string
+	 */
+	const JOB_ID_PATTERN = '/^' . self::JOB_ID_REGEX . '$/';
 
 	/**
 	 * Number of jobs kept.
