@@ -125,15 +125,15 @@ class ExecuteTest extends TestCase {
 			->andReturn( 1 );
 
 		// The raw input is http + www, but the site's home_url() is https + non-www.
-		// The lookup must be normalized to https://example.com/page before hitting the query.
+		// Only the URL's own scheme and host are normalized, not the same host in the query string.
 		$this->query->expects( $this->once() )
 			->method( 'get_rows_by_url' )
-			->with( 'https://example.com/page' )
+			->with( 'https://example.com/page?next=http://www.example.com/y' )
 			->willReturn( [ $row ] );
 
-		$result = $this->ability->execute( [ 'url' => 'http://www.example.com/page' ] );
+		$result = $this->ability->execute( [ 'url' => 'http://www.example.com/page?next=http://www.example.com/y' ] );
 
-		$this->assertSame( 'https://example.com/page', $result['resolved_url'] );
+		$this->assertSame( 'https://example.com/page?next=http://www.example.com/y', $result['resolved_url'] );
 		$this->assertTrue( $result['tracked'] );
 		$this->assertSame( 'pending', $result['status'] );
 	}

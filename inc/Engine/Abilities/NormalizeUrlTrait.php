@@ -58,7 +58,13 @@ trait NormalizeUrlTrait {
 		}
 
 		if ( $with_host && $url_host !== $home_host ) {
-			$url = str_replace( '://' . $url_host, '://' . $home_host, $url );
+			// Only the authority's host: the same host may also appear in the path or query string.
+			$url = preg_replace(
+				'#^([a-z][a-z0-9+.\-]*://(?:[^/?\#@]*@)?)' . preg_quote( $url_host, '#' ) . '#i',
+				'${1}' . $home_host,
+				$url,
+				1
+			) ?? $url;
 		}
 
 		return $url;
