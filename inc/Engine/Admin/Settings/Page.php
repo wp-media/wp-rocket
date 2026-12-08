@@ -113,6 +113,13 @@ class Page extends Abstract_Render {
 	private $ri_context;
 
 	/**
+	 * Shared user instance
+	 *
+	 * @var User
+	 */
+	private $shared_user;
+
+	/**
 	 * Creates an instance of the Page object.
 	 *
 	 * @param array        $args        Array of required arguments to add the admin page.
@@ -125,6 +132,7 @@ class Page extends Abstract_Render {
 	 * @param string       $template_path Path to views.
 	 * @param Options_Data $options       WP Rocket options instance.
 	 * @param Context      $ri_context   Rocket Insights context instance.
+	 * @param User         $shared_user  Shared user instance.
 	 * @since 3.0
 	 */
 	public function __construct(
@@ -137,7 +145,8 @@ class Page extends Abstract_Render {
 		SiteList $delayjs_sitelist,
 		$template_path,
 		Options_Data $options,
-		Context $ri_context
+		Context $ri_context,
+		User $shared_user
 	) {
 		parent::__construct( $template_path );
 		$args = array_merge(
@@ -160,6 +169,7 @@ class Page extends Abstract_Render {
 		$this->delayjs_sitelist = $delayjs_sitelist;
 		$this->options          = $options;
 		$this->ri_context       = $ri_context;
+		$this->shared_user      = $shared_user;
 	}
 
 	/**
@@ -285,6 +295,34 @@ class Page extends Abstract_Render {
 	}
 
 	/**
+	 * Appends the "Cache files" action to the quick actions of the Dashboard sidebar.
+	 *
+	 * @since 3.24.4
+	 *
+	 * @param array $actions Quick actions data.
+	 *
+	 * @return array
+	 */
+	public function add_cache_quick_action( array $actions ): array {
+		if ( ! current_user_can( 'rocket_purge_cache' ) || ! rocket_valid_key() ) {
+			return $actions;
+		}
+
+		$referer = rawurlencode( admin_url( 'options-general.php?page=' . $this->slug ) . '#dashboard' );
+		$preload = (bool) $this->options->get( 'manual_preload', 0 );
+
+		$actions[] = [
+			'id'           => 'purge_cache',
+			'title'        => __( 'Cache files', 'rocket' ),
+			'description'  => $preload ? __( 'Clear and preload all the cache files.', 'rocket' ) : __( 'Clear all the cache files.', 'rocket' ),
+			'button_label' => $preload ? __( 'Clear and preload', 'rocket' ) : __( 'Clear', 'rocket' ),
+			'button_url'   => wp_nonce_url( admin_url( 'admin-post.php?action=purge_cache&type=all&_wp_http_referer=' . $referer ), 'purge_cache_all' ),
+		];
+
+		return $actions;
+	}
+
+	/**
 	 * Adds the async attribute to the Wistia script
 	 *
 	 * @since 3.6.1
@@ -328,6 +366,12 @@ class Page extends Abstract_Render {
 		if ( ! is_object( $user_data ) ) {
 			return $data;
 		}
+
+		// The refresh of the customer data runs in this request: keep the shared user current for the assistant check.
+		$this->shared_user->set_user( $user_data );
+
+		/** This filter is documented in inc/Engine/Support/Subscriber.php */
+		$data['assistant_available'] = wpm_apply_filters_typed( 'boolean', 'rocket_ai_assistant_available', true );
 
 		if ( ! empty( $user_data->licence_expiration ) ) {
 			$data['license_class'] = ( time() < $user_data->licence_expiration && ! $user->is_revoked() ) ? 'wpr-isValid' : 'wpr-isInvalid';
@@ -2334,6 +2378,17 @@ class Page extends Abstract_Render {
 
 		$data = $this->beacon->get_suggest( 'mobile_cache' );
 		echo $this->generate( 'settings/mobile-cache', $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic content is properly escaped in the view.
+	}
+
+	/**
+	 * Prints the floating link to the contact page.
+	 *
+	 * @param string $url URL of the contact page.
+	 *
+	 * @return void
+	 */
+	public function render_support_launcher( string $url ): void {
+		echo $this->generate( 'settings/support-launcher', [ 'url' => $url ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic content is properly escaped in the view.
 	}
 
 	/**

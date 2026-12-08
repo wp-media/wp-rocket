@@ -815,14 +815,19 @@ a:focus, button:focus {
   }
 }
 .wpr-Dashboard-sidebar {
-  position: relative;
+  display: flex;
+  flex-flow: column;
+  gap: 16px;
   flex: 0 0 346px;
   align-self: flex-start;
+}
+.wpr-Dashboard-sidebar-section {
+  position: relative;
   padding: 24px;
   background: #fff;
   border-radius: 4px;
 }
-.wpr-Dashboard-sidebar:before {
+.wpr-Dashboard-sidebar-section--ribbon:before {
   content: "";
   position: absolute;
   top: 0;
@@ -919,7 +924,7 @@ a:focus, button:focus {
   color: #121116;
   padding: 8px 0;
   padding-left: 4px;
-  border-bottom: 1px solid rgb(76.1450240474%, 79.2230854606%, 83.0706622272%);
+  border-bottom: 1px solid rgb(194.1698113208, 202.0188679245, 211.8301886792);
 }
 .wpr-Popin .wp-rocket-data-table td:not(.column-primary) {
   font-family: "Monaco";
@@ -2656,6 +2661,97 @@ div.wpr-upgrade-websites.notstacked {
 }
 
 /*-----------------------------------------------*\
+    WAP support chat launcher button, and the
+    link to the contact page that replaces it
+\*-----------------------------------------------*/
+.wap-chat-column__launcher,
+.wpr-support-launcher {
+  padding: 10px 16px 10px 12px !important;
+  width: auto !important;
+  background-color: rgb(64, 186, 203) !important;
+  border-color: rgb(64, 186, 203) !important;
+  color: #fff !important;
+  transition: transform 125ms ease-in-out, box-shadow 250ms ease;
+  height: 60px !important;
+  border-radius: 24px !important;
+  inset-block-end: 40px !important;
+  inset-inline-end: 40px !important;
+  box-shadow: 0 4px 7px rgba(0, 0, 0, 0.1);
+  font-family: PlusJakartaSans, Arial, Verdana, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21px;
+}
+.wap-chat-column__launcher:focus,
+.wpr-support-launcher:focus {
+  box-shadow: 0 4px 7px rgba(0, 0, 0, 0.1);
+}
+.wap-chat-column__launcher:hover,
+.wpr-support-launcher:hover {
+  transform: scale(1.125);
+  opacity: 1 !important;
+  box-shadow: 0 4px 7px rgba(0, 0, 0, 0.1);
+}
+.wap-chat-column__launcher:active,
+.wpr-support-launcher:active {
+  box-shadow: none;
+}
+@media (max-height: 740px) {
+  .wap-chat-column__launcher,
+  .wpr-support-launcher {
+    inset-block-end: 10px !important;
+    inset-inline-end: 20px !important;
+  }
+}
+@supports (corner-shape: squircle) {
+  .wap-chat-column__launcher,
+  .wpr-support-launcher {
+    border-radius: 30px !important;
+    corner-shape: superellipse(1.4);
+  }
+}
+
+.wap-chat-column__launcher::after {
+  content: attr(title);
+}
+
+.wap-chat-column__launcher::after {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 14px;
+}
+
+.wpr-support-launcher__label {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wpr-support-launcher {
+  position: fixed;
+  z-index: 9988;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  border: 1px solid;
+  text-decoration: none;
+}
+.wpr-support-launcher:hover, .wpr-support-launcher:focus, .wpr-support-launcher:active {
+  text-decoration: none;
+}
+.wpr-support-launcher:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+@media print {
+  .wpr-support-launcher {
+    display: none;
+  }
+}
+
+/*-----------------------------------------------*\
 
     Field container
 
@@ -4193,7 +4289,7 @@ div.wpr-tutorial-item {
   backface-visibility: hidden;
 }
 .wpr-ri-license-banner .wpr-ri-cta-button:hover {
-  background-color: rgb(95.9705882353%, 40.0065359477%, 23.4411764706%);
+  background-color: rgb(244.725, 102.0166666667, 59.775);
   transform: translateY(-2px);
   box-shadow: 0 7px 14px rgba(50, 50, 93, 0.25), 0 3px 6px rgba(0, 0, 0, 0.2);
 }
@@ -4499,7 +4595,7 @@ div.wpr-tutorial-item {
   margin-right: 6px;
 }
 .wpr-ri-urls-table .wpr-ri-item-actions .wpr-ri-action--disabled, .wpr-ri-urls-table .wpr-ri-item-actions .wpr-ri-action:disabled {
-  color: rgb(52.7487976323%, 58.84572697%, 66.4668886422%) !important;
+  color: rgb(134.5094339623, 150.0566037736, 169.4905660377) !important;
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -4572,7 +4668,7 @@ div.wpr-tutorial-item {
   border-top: 0;
 }
 .wpr-ri-urls-table .details-section .report-link.wpr-ri-action--disabled, .wpr-ri-urls-table .details-section .report-link .wpr-ri-action--disabled {
-  color: rgb(52.7487976323%, 58.84572697%, 66.4668886422%) !important;
+  color: rgb(134.5094339623, 150.0566037736, 169.4905660377) !important;
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -6110,7 +6206,7 @@ div.wpr-tutorial-item {
   flex-shrink: 0;
 }
 .wpr-cdn-add-page__homepage:hover {
-  background: rgb(91.6470588235%, 93.0392156863%, 94.431372549%);
+  background: rgb(233.7, 237.25, 240.8);
 }
 .wpr-cdn-add-page__homepage.wpr-isHidden {
   display: none;
@@ -6287,7 +6383,7 @@ div.wpr-tutorial-item {
   flex-shrink: 0;
 }
 .wpr-cdn-purge__button:hover {
-  background: rgb(94.0470588235%, 95.0392156863%, 96.031372549%);
+  background: rgb(239.82, 242.35, 244.88);
   color: #121116;
   text-decoration: none;
 }
@@ -7111,6 +7207,101 @@ div.wpr-tutorial-item {
 .wpr-Dashboard-sidebar .wpr-addonCard-list[hidden] + .wpr-addonCard-button {
   margin-top: 4px;
 }
+.wpr-Dashboard-sidebar .wpr-Dashboard-sidebar-section--quickActions {
+  overflow: hidden;
+}
+.wpr-Dashboard-sidebar .wpr-Dashboard-sidebar-category--quickActions {
+  display: flex;
+  flex-flow: column;
+  gap: 16px;
+}
+.wpr-Dashboard-sidebar .wpr-Dashboard-sidebar-category--quickActions .wpr-Dashboard-sidebar-title {
+  margin: 0;
+  color: #0C0F1F;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction--disabled .wpr-quickAction-title,
+.wpr-Dashboard-sidebar .wpr-quickAction--disabled .wpr-quickAction-description {
+  opacity: 0.5;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction + .wpr-quickAction {
+  padding-top: 16px;
+  border-top: 1px solid #E2E5E9;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction {
+  display: flex;
+  flex-flow: column;
+  gap: 4px;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-title, .wpr-Dashboard-sidebar .wpr-quickAction-description {
+  margin: 0;
+  color: #0C0F1F;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-title {
+  font-weight: 600;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-description {
+  font-weight: 400;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-actions {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 8px;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-actions .wpr-tooltip {
+  bottom: 100%;
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-actions .wpr-tooltip:before {
+  top: auto;
+  bottom: -6px;
+  border-top: 8px solid #0e1428;
+  border-bottom: 0;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-actions .wpr-quickAction-button:hover + .wpr-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 6px 12px;
+  border: 1px solid #D4D9DD;
+  border-radius: 4px;
+  background: #fff;
+  color: #0C0F1F;
+  font-family: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 600;
+  transition: background-color 200ms ease-out;
+  -webkit-transition: background-color 200ms ease-out;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-button:hover, .wpr-Dashboard-sidebar .wpr-quickAction-button:focus {
+  background: #F9FAFB;
+  color: #0C0F1F;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-button:focus-visible {
+  outline: 2px solid #182352;
+  outline-offset: 2px;
+}
+.wpr-Dashboard-sidebar .wpr-quickAction-button:disabled {
+  opacity: 0.5;
+  background: #fff;
+  cursor: not-allowed;
+}
 
 /*-----------------------------------------------*\
 
@@ -7364,7 +7555,7 @@ div.wpr-tutorial-item {
   font-family: Monaco;
   color: #121116;
   background: #fff;
-  border: 2px solid rgb(76.1450240474%, 79.2230854606%, 83.0706622272%);
+  border: 2px solid rgb(194.1698113208, 202.0188679245, 211.8301886792);
   border-radius: 3px;
   font-size: 0.8125rem;
   line-height: 1.2307692308;
@@ -7396,7 +7587,7 @@ div.wpr-tutorial-item {
   height: 32px;
   color: #121116;
   background: #fff;
-  border: 2px solid rgb(76.1450240474%, 79.2230854606%, 83.0706622272%);
+  border: 2px solid rgb(194.1698113208, 202.0188679245, 211.8301886792);
   border-radius: 3px;
   font-family: Monaco;
   font-size: 0.75rem;
