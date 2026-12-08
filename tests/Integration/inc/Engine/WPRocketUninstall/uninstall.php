@@ -287,6 +287,7 @@ class Test_Uninstall extends FilesystemTestCase {
 
 		$rocket_uuid = get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'wprocket' ), true );
 		$other_uuid  = get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'imagify' ), true );
+		$this->assertNotFalse( wp_next_scheduled( AppPasswordManager::EXPIRED_SWEEP_EVENT, [ 'wprocket' ] ) );
 
 		$container = apply_filters( 'rocket_container', null );
 		$uninstall = new WPRocketUninstall(
