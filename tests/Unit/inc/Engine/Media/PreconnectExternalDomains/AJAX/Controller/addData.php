@@ -93,4 +93,26 @@ class Test_AddData extends TestCase {
 
 		$this->assertSame( [ 'preconnect_external_domains' => $expected['message'] ], $this->controller->add_data() );
 	}
+
+	public function testShouldReturnInvalidResultsWhenResultsIsAnArray() {
+		$_POST = [
+			'url'       => 'http://example.org',
+			'is_mobile' => '0',
+			'results'   => [ 'x' ],
+		];
+
+		Functions\expect( 'check_ajax_referer' )
+			->once()
+			->with( 'rocket_beacon', 'rocket_beacon_nonce' )
+			->andReturn( true );
+
+		$this->context->shouldReceive( 'is_allowed' )
+			->once()
+			->andReturn( true );
+
+		$this->query->expects( $this->never() )
+			->method( 'add_item' );
+
+		$this->assertSame( [ 'preconnect_external_domains' => 'invalid results' ], $this->controller->add_data() );
+	}
 }
