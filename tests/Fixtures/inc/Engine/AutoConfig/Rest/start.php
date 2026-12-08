@@ -161,4 +161,26 @@ return [
 			],
 		],
 	],
+	'testTheJobRowsOfAnAnswerShouldCarryTheLogAddress' => [
+		'config'   => [
+			'display' => true,
+			'params'  => [],
+		],
+		'expected' => [
+			'status'      => 201,
+			'log_address' => 'wp-rocket/v1/auto-config/jobs/CONFIG--01HZX0000000000000000000AA/log?_wpnonce=abc123',
+			'action'      => [
+				'method' => 'start',
+				'args'   => [ 7, 'admin', '', '' ],
+				'return' => [
+					'success' => true,
+					'job'     => [ 'id' => 'CONFIG--01HZX0000000000000000000AA', 'started' => 10, 'state' => 'running', 'summary' => null ],
+					'jobs'    => [
+						[ 'id' => 'CONFIG--01HZX0000000000000000000AA', 'started' => 10, 'state' => 'running', 'summary' => null ],
+						[ 'id' => '', 'started' => 10, 'state' => 'starting', 'summary' => null ],
+					],
+				],
+			],
+		],
+	],
 ];
