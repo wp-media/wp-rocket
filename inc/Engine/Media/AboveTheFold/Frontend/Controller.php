@@ -330,7 +330,9 @@ class Controller implements ControllerInterface {
 				break;
 			case 'img-srcset':
 				$sources[] = $lcp->src;
-				$tag      .= $start_tag . 'href="' . ( $this->is_relative( $lcp->src ) ? esc_attr( $lcp->src ) : esc_url( $lcp->src ) ) . '" imagesrcset="' . esc_attr( $lcp->srcset ) . '" imagesizes="' . esc_attr( $lcp->sizes ) . '"' . $end_tag;
+				// A srcset of density descriptors (`1x, 2x`) has no sizes: an empty imagesizes="" is invalid HTML.
+				$sizes = ! empty( $lcp->sizes ) ? ' imagesizes="' . esc_attr( $lcp->sizes ) . '"' : '';
+				$tag  .= $start_tag . 'href="' . ( $this->is_relative( $lcp->src ) ? esc_attr( $lcp->src ) : esc_url( $lcp->src ) ) . '" imagesrcset="' . esc_attr( $lcp->srcset ) . '"' . $sizes . $end_tag;
 				break;
 			case 'bg-img-set':
 				foreach ( $lcp->bg_set as $set ) {
