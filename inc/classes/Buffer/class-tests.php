@@ -345,10 +345,15 @@ class Tests {
 			return false;
 		}
 
-		if ( $this->has_test( 'is_html' ) ) {
-			if ( $this->is_feed_uri() || defined( 'REST_REQUEST' ) ) {
-				unset( $this->tests['is_html'] );
-			}
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			// REST API responses are not HTML and must not be cached. This class also runs from
+			// advanced-cache.php before the plugin loads, so avoid rocket_* helpers here.
+			$this->set_error( 'REST API request cannot be cached.' );
+			return false;
+		}
+
+		if ( $this->has_test( 'is_html' ) && $this->is_feed_uri() ) {
+			unset( $this->tests['is_html'] );
 		}
 
 		if (
