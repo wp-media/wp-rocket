@@ -1,0 +1,22 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Client;
+
+/**
+ * Test class covering \WP_Rocket\Engine\AutoConfig\Client::start
+ *
+ * @group AutoConfig
+ */
+class Start extends TestCase {
+	/**
+	 * @dataProvider configTestData
+	 */
+	public function testShouldReturnExpected( $config, $expected ) {
+		$this->arrange( $config );
+
+		$result = $this->client->start( 'admin', self::PASSWORD, $config['pages'] ?? [], $config['options'] ?? [] );
+
+		$this->assertResult( $result, $expected );
+	}
+}

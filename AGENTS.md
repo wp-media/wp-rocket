@@ -73,7 +73,7 @@ Read by the `gas-wordpress-engineering` skills.
 | REST namespace | `wp-rocket/v1` |
 | Hook-registration style | Subscriber + ServiceProvider (see `wp-rocket-architecture`). Never call `add_action` / `add_filter` directly |
 | Feature/module entry points | `inc/Engine/<Feature>/ServiceProvider.php` (module layout in `wp-rocket-architecture`) |
-| Admin JS / data layer | Vanilla JS in `src/js` (built to `assets/js`), no jQuery. Views in `views/` |
+| Admin JS / data layer | Vanilla JS in `src/js` (built to `assets/js`), no jQuery. Admin JS is written as ES classes with a constructor and a static `run()` bootstrap, with API, view and state/actions kept apart, strings localized with the `rocket` text domain (see `wp-rocket-frontend-architecture`). REST calls use `wp.apiFetch`. Views in `views/` |
 | PHPCS ruleset | `phpcs.xml` |
 | Unit test base class | `WP_Rocket\Tests\Unit\TestCase` (stubs `rocket_get_constant()` from `$this->constants`) |
 | Integration test base classes | `TestCase`, `AdminTestCase`, `AjaxTestCase` (see §4.2) |
