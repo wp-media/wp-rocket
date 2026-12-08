@@ -54,10 +54,17 @@ class Test_RocketCleanFiles extends FilesystemTestCase {
 		}
 
 		// Run it.
-		rocket_clean_files( $urls );
+		rocket_clean_files( $urls, null, true, $config['preserve_subpages'] ?? false );
 
 		$this->checkEntriesDeleted( $expected['cleaned'] );
 		$this->checkShouldNotDeleteEntries();
+
+		foreach ( $expected['preserved'] ?? [] as $preserved_dirs ) {
+			foreach ( $preserved_dirs as $preserved_dir ) {
+				$this->assertTrue( $this->filesystem->is_dir( $preserved_dir ), "{$preserved_dir} should be preserved." );
+				$this->assertNotEmpty( $this->filesystem->getFilesListing( $preserved_dir ), "{$preserved_dir} should keep its files." );
+			}
+		}
 	}
 
 	public function set_ignored_params() {

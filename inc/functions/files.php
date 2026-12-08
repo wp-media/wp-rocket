@@ -531,6 +531,66 @@ function rocket_maybe_find_right_trash_url( array $parsed_url, int $post_id ) {
 }
 
 /**
+ * Gets the subdirectories of a page's cache directory that hold the cache of other pages.
+ *
+ * Besides the page's own cache files, its cache directory holds subdirectories for variations of the same page
+ * (query strings, pagination, comment pages, feeds, AMP) and, when URLs are nested, the cache directories of other
+ * pages: child pages, or posts whose permalink starts with the slug of the page. Only the latter are returned.
+ *
+ * @since 3.24.4
+ *
+ * @param string $dir Path of the page's cache directory.
+ *
+ * @return string[] Regular expressions matching the full paths of the nested pages' cache directories, as expected
+ *                  by the $dirs_to_preserve parameter of rocket_rrmdir().
+ */
+function rocket_get_nested_pages_cache_dirs( $dir ) {
+	global $wp_rewrite;
+
+	$pagination_base          = ! empty( $wp_rewrite->pagination_base ) ? $wp_rewrite->pagination_base : 'page';
+	$comments_pagination_base = ! empty( $wp_rewrite->comments_pagination_base ) ? $wp_rewrite->comments_pagination_base : 'comment-page';
+
+	$own_subdirs = [
+		'#.*', // Query strings.
+		'\d+', // Pages of a paginated post.
+		preg_quote( $pagination_base, '~' ),
+		preg_quote( $comments_pagination_base, '~' ) . '-\d+',
+		'feed',
+		'amp',
+	];
+
+	/**
+	 * Filters the subdirectories of a page's cache directory that belong to the page itself.
+	 *
+	 * They are deleted together with the page's cache when the cache of nested pages is preserved.
+	 *
+	 * @since 3.24.4
+	 *
+	 * @param string[] $own_subdirs Regular expressions matching the subdirectory names, without delimiters.
+	 * @param string   $dir         Path of the page's cache directory.
+	 */
+	$own_subdirs = (array) apply_filters( 'rocket_page_cache_own_subdirs', $own_subdirs, $dir );
+	$own_regex   = '~^(?:' . implode( '|', $own_subdirs ) . ')$~';
+
+	$nested_dirs = [];
+
+	try {
+		// Same path format as rocket_rrmdir(), so the returned patterns match its entries.
+		foreach ( new FilesystemIterator( rtrim( $dir, '/\\' ) ) as $item ) {
+			if ( ! $item->isDir() || preg_match( $own_regex, $item->getFilename() ) ) {
+				continue;
+			}
+
+			$nested_dirs[] = preg_quote( $item->getPathname(), '#' );
+		}
+	} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+		// The directory can't be read, so there is nothing to preserve.
+	}
+
+	return $nested_dirs;
+}
+
+/**
  * Delete one or several cache files.
  *
  * @since 3.5.5 Optimizes by grabbing root cache dirs once, bailing out when file/dir doesn't exist, & directly
@@ -540,13 +600,17 @@ function rocket_maybe_find_right_trash_url( array $parsed_url, int $post_id ) {
  * @since 1.1.0 Add filter rocket_clean_files.
  * @since 1.0
  *
- * @param string|array              $urls       URLs of cache files to be deleted.
- * @param WP_Filesystem_Direct|null $filesystem Optional. Instance of filesystem handler.
- * @param bool                      $run_actions Run actions.
+ * @param string|array              $urls              URLs of cache files to be deleted.
+ * @param WP_Filesystem_Direct|null $filesystem        Optional. Instance of filesystem handler.
+ * @param bool                      $run_actions       Run actions.
+ * @param bool                      $preserve_subpages Optional. When true, the cache of other pages nested below a
+ *                                                     URL's cache directory is kept, e.g. child pages, or posts
+ *                                                     whose permalink starts with the slug of a page.
+ *                                                     Default false: the whole directory is deleted.
  *
  * @return array Associative array of the given URLs and whether their cache was actually cleared.
  */
-function rocket_clean_files( $urls, $filesystem = null, $run_actions = true ) {
+function rocket_clean_files( $urls, $filesystem = null, $run_actions = true, $preserve_subpages = false ) {
 	$urls = (array) $urls;
 	if ( empty( $urls ) ) {
 		return [];
@@ -667,7 +731,8 @@ function rocket_clean_files( $urls, $filesystem = null, $run_actions = true ) {
 				}
 
 				if ( $filesystem->is_dir( $entry ) ) {
-					rocket_rrmdir( $entry, [], $filesystem );
+					$dirs_to_preserve = $preserve_subpages ? rocket_get_nested_pages_cache_dirs( $entry ) : [];
+					rocket_rrmdir( $entry, $dirs_to_preserve, $filesystem );
 				} else {
 					$filesystem->delete( $entry );
 				}

@@ -85,6 +85,16 @@ class Test_RocketCleanPostCacheOnSlugChange extends TestCase {
 			->with( 'post_name', $post_id )
 			->andReturn( 'original-post-name-slug' );
 
+		Functions\expect( 'get_post_type' )
+			->once()
+			->with( $post_id )
+			->andReturn( 'post' );
+		Functions\expect( 'is_post_type_hierarchical' )
+			->once()
+			->with( 'post' )
+			->andReturn( false );
+		Functions\expect( 'get_pages' )->never();
+
 		Functions\expect( 'get_the_permalink' )
 			->once()
 			->with( $post_id )
@@ -92,9 +102,77 @@ class Test_RocketCleanPostCacheOnSlugChange extends TestCase {
 
 		Functions\expect( 'rocket_clean_files' )
 			->once()
-			->with( $permalink )
+			->with( [ $permalink ], null, true, true )
 			->andReturnNull();
 
 		$this->assertNull( rocket_clean_post_cache_on_slug_change( $post_id, [ 'post_name' => $post_name ] ) );
+	}
+
+	/**
+	 * Test the old URLs of the descendants are cleaned too, children before their parents.
+	 */
+	public function testShouldAlsoCleanDescendantsChildrenFirst() {
+		$post_id = 300;
+		$child   = (object) [ 'ID' => 301 ];
+		$grand   = (object) [ 'ID' => 302 ];
+		$sibling = (object) [ 'ID' => 303 ];
+
+		Functions\expect( 'get_post_field' )
+			->ordered()
+			->once()
+			->with( 'post_status', $post_id )
+			->andReturn( 'publish' )
+			->andAlsoExpectIt()
+			->once()
+			->with( 'post_name', $post_id )
+			->andReturn( 'parent' );
+
+		Functions\expect( 'get_post_type' )
+			->once()
+			->with( $post_id )
+			->andReturn( 'page' );
+		Functions\expect( 'is_post_type_hierarchical' )
+			->once()
+			->with( 'page' )
+			->andReturn( true );
+		Functions\expect( 'get_pages' )
+			->once()
+			->with(
+				[
+					'child_of'  => $post_id,
+					'post_type' => 'page',
+				]
+			)
+			->andReturn( [ $child, $grand, $sibling ] ); // Each parent before its own children.
+
+		Functions\when( 'get_the_permalink' )->alias(
+			function ( $id ) {
+				$paths = [
+					300 => 'parent/',
+					301 => 'parent/child/',
+					302 => 'parent/child/grandchild/',
+					303 => 'parent/sibling/',
+				];
+
+				return 'https://wp-rocket.test/' . $paths[ $id ];
+			}
+		);
+
+		Functions\expect( 'rocket_clean_files' )
+			->once()
+			->with(
+				[
+					'https://wp-rocket.test/parent/sibling/',
+					'https://wp-rocket.test/parent/child/grandchild/',
+					'https://wp-rocket.test/parent/child/',
+					'https://wp-rocket.test/parent/',
+				],
+				null,
+				true,
+				true
+			)
+			->andReturnNull();
+
+		$this->assertNull( rocket_clean_post_cache_on_slug_change( $post_id, [ 'post_name' => 'new-parent' ] ) );
 	}
 }
