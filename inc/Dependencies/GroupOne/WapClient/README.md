@@ -82,7 +82,7 @@ It gates the menu entry, the page, the assets, the mount point and the admin-aja
 | Auth (GRND minting) | The surface named by the request (`menu_slug`). The request's `product` must be that surface's product, so one surface can never mint, or cache, a GRND for another product. |
 | Column state | The column named by the request. |
 | Consent, Permissions | The product's surfaces: the user needs to be able to use at least one of them, and can only change the Permissions rows declared by the ones they can use. |
-| Delete my data | Any registered surface the user can use. It only erases the current user's own data. |
+| Delete my data | The product's surfaces, like Consent: the user needs to be able to use at least one of them, and only that product's local state is erased. |
 
 Without `capability`, the `wap_client_capability` filter decides (default `wap_use_ai`, which only
 the standalone WAP Client plugin grants, to administrators and editors, when activated). That filter
@@ -735,6 +735,80 @@ whatever its name, including one named `WAP – …`. Don't delete every passwor
 `AppPasswordManager::APP_ID` yourself: every host shares that tag, so you would revoke another
 plugin's live credential (and reset its consent).
 
+**Expired passwords.** A host can also stop loading the library without its deactivation hook: its
+folder deleted over FTP, or a fatal error before it boots. The passwords it minted then stay as
+ordinary ones, with no expiry. So the first time a product mints a password on a site, the library
+schedules an hourly WP-Cron event, `wap_client_revoke_expired_app_passwords`, with the product slug as
+its argument. Every copy of the library hooks it from `Bootstrap::boot()`. Each run deletes that
+product's passwords older than an hour (the enforcer's cutoff), for every user on every site, with
+their uuid keys, plus the expired WAP passwords no site has on record. Another product's tracked
+passwords are kept, expired or not: each product sweeps its own. Fresh passwords and the users' own
+are never touched.
+
+The event is cleared by `revoke_app_passwords()` (on the current site) and `uninstall()` (on every
+site), and scheduled again by the next password minted. The sweep needs a loaded copy of the library:
+while no active plugin bundles this version, the event fires with no callback and nothing is deleted.
+An event left behind by an unclean removal runs again once the host is back, or from another
+product's copy of the library, and sweeps what expired meanwhile. To sweep sooner, for example on
+activation, call `\WapClient::revoke_expired_app_passwords('your-product')`; it returns the number of
+passwords deleted. With `DISABLE_WP_CRON` and no system cron, the sweep runs only when something
+triggers WP-Cron.
+
+Deactivation keeps everything else (consent, preferences, column state), so reactivating the plugin
+resumes where the users left off. Uninstalling removes it all:
+
+```php
+// uninstall.php of the host plugin
+if (!defined('WP_UNINSTALL_PLUGIN')) {
+    exit;
+}
+
+// Composer: the autoloader loads the library's wap-client.php, which registers its class map.
+require_once __DIR__ . '/vendor/autoload.php';
+\GroupOne\WapClient\WapClient::uninstall('your-product', ['your-product-assistant']);
+
+// Mozart / Strauss classmap: the same autoloader file, and the class under your prefix.
+// \Your\Prefix\GroupOne\WapClient\WapClient::uninstall('your-product', ['your-product-assistant']);
+```
+
+`uninstall( string $product, array $surface_ids = [] )` needs no hook, registered surface or
+`Bootstrap::boot()`: it runs from `uninstall.php` with only the autoloader loaded. For the product it
+removes, for every user and on every site:
+
+- the Application Passwords and their uuid keys (what `revoke_app_passwords()` removes);
+- the consent, so the consent screen shows again if the plugin is reinstalled;
+- the per-user chat reference, and the permission choices (`wap_client_permission_{product}_*`);
+- the state of each column named in `$surface_ids`;
+- the cached GRND and the forced re-auth counter of every user;
+- the product's hourly sweep of expired passwords, on every site.
+
+It keeps the other products' data, the `wap_use_ai` capability, the wrap-key cache, the per-user lock
+rows and the network sweep option, which every product shares. Conversations stored on the WAP server
+are not erased. An empty or unsanitisable slug does nothing. Calling it twice is harmless.
+
+- **Column ids.** The state key of a column (`wap_client_column_{id}`) is not product-scoped, so only
+  the ids you pass are removed, and two products must not register the same column id: prefix it with
+  the product (`rank-math-assistant`, not `assistant`).
+- **Slugs with an underscore.** Permission keys are `wap_client_permission_{product}_{id}`, and both the
+  slug and the permission id may contain `_`. So `rank` also matches `wap_client_permission_rank_math_*`.
+  The routine skips a key when a longer product slug it finds in the users' consent, reference or password
+  keys matches it as well (the longest known slug wins). The residual cases: a longer product that holds
+  none of those keys cannot be known, so its keys go; and two products whose keys come out identical
+  (`rank` + id `math_x`, `rank_math` + id `x`) cannot be told apart, so uninstalling the shorter one leaves an
+  orphan key and uninstalling the longer one deletes the other's. Avoid permission ids that start with another
+  product's slug tail, or slugs that are a prefix of another product's up to an underscore.
+- **Multisite.** User meta is network-wide, so it is removed in one pass. The transients live in each
+  site's options table, so the routine visits every site of the current network (100 per page) with
+  `switch_to_blog()`. That can be slow on a very large network: the tokens it would miss expire within the
+  hour anyway. Other networks of a multi-network install are not visited. Under an external object cache the
+  options table holds no transient to find: only the users holding the product's keys are cleaned by name.
+  Besides the stand-in tests (`tests/test-uninstall.php`), the sweep has been run on a real two-site
+  network. CI cannot run that check, so repeat it by hand after changing the sweep: run the call with
+  `wp eval-file` on a two-site network where the product is active on both sites, then check
+  `wp transient list --url=<each site>` and `wp user meta list`.
+- **Passwords.** The password step is `revoke_app_passwords()`, so its `delete_untracked()` sweep of WAP
+  passwords no site tracks any more is not product-scoped (existing behaviour).
+
 Configure one of:
 
 - **`grnd` (recommended)** — the standardized brand exchange. Every brand backend exposes the same
@@ -779,6 +853,42 @@ Configure one of:
   },
   ```
 
+### When the issuer or WAP is down
+
+A failed exchange or wrap-key fetch is remembered in a transient and replayed until a deadline, so
+a backed-off request makes no HTTP call, mints no Application Password and rotates nothing.
+The issuer exchange is remembered per user and product, the wrap-key fetch per WAP backend. A valid
+cached GRND is still served during a backoff.
+
+| Case | Kind | Delay |
+| --- | --- | --- |
+| Transport error or timeout, HTTP 5xx, 408, 429 (issuer or wrap key) | outage | `GrndBackoff::OUTAGE_INITIAL`, doubling up to `GrndBackoff::OUTAGE_MAX`; it grows only once the previous deadline has passed |
+| HTTP 3xx, other 4xx, 401 and 403, a 2xx without a usable body or `grnd`, a GRND failing the sanity check, an invalid wrap key | flat | `GrndBackoff::FLAT_DELAY`, never growing, so a fixed licence recovers quickly |
+
+Consent, configuration and Application Password errors, a busy lock, and the errors a host
+`grnd_provider` returns are never recorded. A GRND failing the sanity check is recorded whichever
+provider returned it, so a host callable returning a malformed GRND also waits
+`GrndBackoff::FLAT_DELAY`. A wrap-key backoff concerns the built-in provider only. Adjust the delay
+with the `wap_client_grnd_backoff_delay` filter (`$delay`, `$failures`, `$kind`); a result of 0 or
+less records nothing.
+
+- A backoff wins over a forced re-auth (`force_new`, New chat): the request gets the same error, is
+  not counted by the forced re-auth brake and drops no password, GRND or wrap key.
+- The replay is a `wap_grnd_backoff` error: it keeps the original message, and the original code,
+  message, the seconds left (`retry_after`) and the kind are in its data (`wap_error_code`,
+  `wap_error_message`, `retry_after`, `kind`).
+- `admin-ajax` `wap_client_auth` failures keep `code: wap_client_unavailable`, which the widget
+  reads to show its unavailable message. They also carry a `diagnostic` (and, for a replay, a
+  `reason` holding the original code) when the error is one of `wap_grnd_backoff`,
+  `wap_grnd_issuer_unreachable`, `wap_wrap_key_unavailable`, `wap_grnd_exchange_failed` and
+  `wap_grnd_not_entitled`. It is for debugging only, never a message, and the widget ignores it.
+- A request already queued behind a failing probe still waits for it (up to the HTTP timeouts)
+  and sees the backoff once it gets the lock.
+- The transients are `GrndBackoff::TRANSIENT_PREFIXES` followed by the user and product, or by a hash
+  of the backend URL. A product-data cleanup (for example `WapClient::uninstall`) must delete them
+  by prefix with an escaped LIKE (`$wpdb->esc_like()`), on both the `_transient_` and the
+  `_transient_timeout_` rows.
+
 ## Per-user chat reference (`send_user_ref`)
 
 By default every WordPress user of a site shares one chat history, because the issuer mints the
@@ -814,12 +924,19 @@ identity from the licence and the site only. A host can opt in to a separate his
   endpoint clears. Treat it as pseudonymous personal data: never expose it to the browser, REST
   responses or logs, and cover it in your own privacy policy or terms (the consent text can be
   extended through the `i18n` overrides `consentAccessText` / `consentText`).
-- **Retention and erasure.** "Delete my data" resets the reference: it is deleted together with the
-  consent, so the user's next chat starts a new identity and what WAP kept outside the conversations
+- **Retention and erasure.** "Delete my data" resets the reference of the product whose chat ran it:
+  it is deleted together with that product's consent, Application Passwords and cached GRND (exact
+  keys, never prefixes), and the user's other products keep theirs. The next chat of that product
+  starts a new identity and what WAP kept outside the conversations
   (analytics, logs, backups) can't be linked to it. A GRND already cached keeps the old identity until
   it expires. WordPress deletes user meta only when the user is deleted: Tools > Erase Personal Data
   does not remove it, so a host that must honour erasure should register a personal-data eraser and
-  exporter, and remove the key for all users on uninstall (`delete_metadata('user', 0, $key, '', true)`).
+  exporter. `WapClient::uninstall()` removes the key for all users on uninstall (see *Deactivation and uninstall*).
+  The widget sends its product with the request. A request without one (a stale cached widget script)
+  is deprecated: it still purges every product, to be removed in the next major version, and logs
+  "wap_client_delete_data called without a product" under `WP_DEBUG`. WAP Application Passwords with
+  no uuid on record are not touched by the scoped purge: the next rotation cleans them or
+  `AppPasswordScopeEnforcer` refuses them.
 - **Choose once.** Switching the option on or off changes the user's identity and orphans their
   existing conversations (they are not migrated). A token cached without a reference is dropped only
   when none was stored yet; if one already existed (for example the option went on, off, on), that
@@ -1153,21 +1270,62 @@ Unit tests are standalone PHP scripts with built-in WordPress shims — no PHPUn
 install needed:
 
 ```bash
-php tests/test-token-manager.php
-php tests/test-grnd-acquisition.php
-php tests/test-consent-gate.php
-php tests/test-chat-widget-page-modes.php
-php tests/test-chat-column.php
-php tests/test-surface-capability.php
-php tests/test-user-ref.php
+scripts/run-php-tests.sh
 ```
 
-Those are examples: run all of them (`for f in tests/test-*.php; do php "$f" || echo "FAILED $f"; done`).
+That is the command CI runs, on PHP 7.4 and 8.4 (`wap-client-php-test`). It runs every
+`tests/test-*.php`, keeps going after a failure, prints `FAILED: tests/<file>` for each one and exits
+non-zero if any failed. It works from any directory. To run both versions locally with Docker, from
+the repository root:
+
+```bash
+for v in 7.4 8.4; do
+  docker run --rm -v "$PWD":/w -w /w/wp-client-plugin/wap-client php:$v-cli sh scripts/run-php-tests.sh
+done
+```
+
+New `tests/test-*.php` scripts are picked up by the glob and must pass on PHP 7.4 (the minimum in
+`composer.json`). Helper files must not be named `test-*`.
 
 The npm half has its own standalone suite: `npm test` (builds `dist/` and runs
 `npm/test-server.mjs`; also wired into `prepack`).
 
 ## Changelog
+
+### 3.2.1
+
+- Expired Application Passwords are now deleted by an hourly WP-Cron sweep, not only refused by the
+  enforcer. The first password a product mints on a site schedules `wap_client_revoke_expired_app_passwords`,
+  which deletes the product's passwords older than an hour, and the expired WAP passwords no site tracks,
+  for every user on every site. Other products' passwords are kept. The sweep runs only while a plugin
+  loads this version of the library: if the host's folder is deleted or it fails before it boots, the
+  event has no callback until the host is back or another product's copy of the library handles it.
+  `revoke_app_passwords()` and `uninstall()` clear the event. New:
+  `WapClient::revoke_expired_app_passwords( $product )`, to sweep on demand (see "Expired passwords"
+  under "Deactivation and uninstall").
+
+### 3.2.0
+
+- "Delete my data" now erases the local state (Application Passwords, cached GRND, consent, chat
+  reference) of the product whose chat ran it, instead of every product's; the widget sends its
+  `product` with `wap_client_delete_data`, and the request is answered by the copy of the library
+  that registered a surface for it, under that product's capability. The JSON reply names the
+  purged `product`. The scope is guaranteed only when every copy of the library on the site runs
+  this version: an older copy that owns the request still purges every product. A request without
+  a product keeps the previous behaviour and is deprecated, to be removed in the next major version.
+- Added `WapClient::uninstall( $product, $surface_ids = [] )`, for the host plugin's `uninstall.php`. It
+  removes the product's Application Passwords, consent, user reference, permission choices, named column
+  state and cached tokens for every user on every site, and keeps other products' data and the shared
+  items. It removes the consent too, so reinstalling shows the consent screen again.
+- A failed GRND exchange or wrap-key fetch now backs off instead of being retried on every request
+  (see "When the issuer or WAP is down"). Behaviour changes: a transport error from the issuer now
+  carries the code `wap_grnd_issuer_unreachable` (it was the raw `WP_Error`); a backoff replays as
+  `wap_grnd_backoff`, with the original code in its data; the wrap key is fetched before the
+  Application Password is minted, so an unavailable key costs no rotation. New filter:
+  `wap_client_grnd_backoff_delay`.
+- Chat replies render markdown links more strictly: a link whose URL has an unsupported scheme or
+  ambiguous characters (quotes, `<`, `>`, `[`, `]`) shows as plain text, and links with `&` in the
+  query string open the right URL.
 
 ### 3.1.1
 
