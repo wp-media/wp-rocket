@@ -161,9 +161,9 @@ If tracked is false, tell the user the URL is not currently tracked by Preload (
 			return $this->error_response( __( 'Could not resolve a URL for the given identifier.', 'rocket' ) );
 		}
 
+		$resolved_url     = $this->normalize_url_scheme_and_host( $resolved_url );
 		$tracking_enabled = (bool) $this->options->get( 'manual_preload', 0 );
-		$lookup_url       = $this->normalize_url_scheme_and_host( $resolved_url );
-		$rows             = $tracking_enabled ? $this->query->get_rows_by_url( $lookup_url ) : false;
+		$rows             = $tracking_enabled ? $this->query->get_rows_by_url( $resolved_url ) : false;
 
 		if ( false === $rows || empty( $rows ) ) {
 			return [

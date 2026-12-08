@@ -133,6 +133,7 @@ class ExecuteTest extends TestCase {
 
 		$result = $this->ability->execute( [ 'url' => 'http://www.example.com/page' ] );
 
+		$this->assertSame( 'https://example.com/page', $result['resolved_url'] );
 		$this->assertTrue( $result['tracked'] );
 		$this->assertSame( 'pending', $result['status'] );
 	}
