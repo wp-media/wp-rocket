@@ -112,18 +112,28 @@ class Test_ExecuteThroughAbility extends FilesystemTestCase {
 		$completes = did_action( 'rocket_saas_complete_job_status' );
 		$settings  = ( new Options( 'wp_rocket_' ) )->get( 'settings' );
 
-		$result = wp_get_ability( 'wp-rocket/rucss-fast-lane' )->execute( [ 'urls' => $urls ] );
+		$limit = ini_get( 'max_execution_time' );
+
+		if ( isset( $config['max_execution_time'] ) ) {
+			ini_set( 'max_execution_time', (string) $config['max_execution_time'] );
+		}
+
+		try {
+			$result = wp_get_ability( 'wp-rocket/rucss-fast-lane' )->execute( [ 'urls' => $urls ] );
+		} finally {
+			ini_set( 'max_execution_time', (string) $limit );
+		}
 
 		remove_filter( 'query', [ $this, 'insert_race_winner' ] );
 
 		$this->assertIsArray( $result, 'The output matches the schema.' );
 		$this->assertSame( $expected['pages'], $this->page_statuses( $result['pages'] ) );
-		$this->assertSame( 38000, $result['budget_ms'] );
+		$this->assertSame( $expected['budget_ms'] ?? 38000, $result['budget_ms'] );
 		$this->assertCount( $expected['requests'], $this->get_http_requests( self::API_URL ) );
 
-		// The timeout is the remaining budget: 38 s minus the 8 s reserve, minus the time already spent.
+		// The timeout is the remaining budget: 38 s by default minus the 8 s reserve, minus the time already spent.
 		foreach ( $this->get_http_requests( self::API_URL ) as $request ) {
-			$this->assertContains( $request['args']['timeout'], [ 28, 29, 30 ] );
+			$this->assertContains( $request['args']['timeout'], $expected['timeouts'] ?? [ 28, 29, 30 ] );
 		}
 
 		foreach ( $expected['rows'] as $url => $row ) {

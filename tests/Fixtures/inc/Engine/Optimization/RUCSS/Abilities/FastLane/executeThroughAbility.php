@@ -298,6 +298,65 @@ return [
 				'hooks'    => 1,
 			],
 		],
+		'testShouldAnswerBudgetTooSmallOnlyForPagesNeedingACall' => [
+			'config'   => [
+				'max_execution_time' => 15,
+				'urls'               => [ 'http://example.org/ready-page/', 'http://example.org/wp-login.php', 'https://other.org/page/', $sample . '/' ],
+				'rows'               => [
+					[
+						'url'        => 'http://example.org/ready-page',
+						'job_id'     => '',
+						'queue_name' => '',
+						'is_mobile'  => false,
+						'status'     => 'completed',
+						'hash'       => $ready_hash,
+					],
+				],
+				'http'               => [],
+			],
+			'expected' => [
+				'pages'     => [ 'applied', 'failed invalid_url', 'failed foreign_host', 'pending budget_too_small' ],
+				'requests'  => 0,
+				'budget_ms' => 15000,
+				'rows'      => [
+					'http://example.org/ready-page' => [ 'status' => 'completed' ],
+					$sample                         => null,
+				],
+				'hooks'     => 0,
+			],
+		],
+		'testShouldPreferPausedOverBudgetTooSmall' => [
+			'config'   => [
+				'max_execution_time' => 15,
+				'urls'               => [ $sample . '/' ],
+				'rows'               => [],
+				'paused'             => true,
+				'http'               => [],
+			],
+			'expected' => [
+				'pages'     => [ 'failed paused' ],
+				'requests'  => 0,
+				'budget_ms' => 15000,
+				'rows'      => [ $sample => null ],
+				'hooks'     => 0,
+			],
+		],
+		'testShouldPreferExcludedOverBudgetTooSmall' => [
+			'config'   => [
+				'max_execution_time' => 15,
+				'urls'               => [],
+				'rows'               => [],
+				'excluded_post'      => true,
+				'http'               => [],
+			],
+			'expected' => [
+				'pages'     => [ 'failed excluded' ],
+				'requests'  => 0,
+				'budget_ms' => 15000,
+				'rows'      => [],
+				'hooks'     => 0,
+			],
+		],
 		'testShouldKeepTheWinnerOfARaceAndCompleteIt' => [
 			'config'   => [
 				'urls' => [ $sample . '/' ],

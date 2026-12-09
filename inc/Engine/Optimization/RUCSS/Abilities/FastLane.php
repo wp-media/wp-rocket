@@ -175,7 +175,7 @@ class FastLane implements AbilitiesInterface {
 			[
 				'label'               => __( 'Build used CSS now', 'rocket' ),
 				'description'         => _x(
-					'Builds the Remove Unused CSS result of 1 to 5 pages of this site now, one page after the other, instead of waiting for the background queue. Reserved to the WP Rocket AI auto-configuration. Batch 2 to 3 URLs per call: a call has a 38 s budget by default, starts no page once less than 12 s are left after an 8 s reserve, and answers pending / not_attempted for the pages it did not start (retrying those bills nothing). When the PHP max_execution_time caps the budget below 20 s, no page can start: every page answers pending / budget_too_small without any SaaS call. A URL given twice (same page) is built once and both get the same answer. The end state is idempotent, but every page sent bills one SaaS build against the licence quota, including a retry of a pending / timeout page: retry a timeout once later, or let the background flow finish it. Per page: applied (used CSS row completed and file stored; a page already applied is not rebuilt), pending (timeout, not_attempted) or failed, with a fixed reason. A built page without used CSS (no_css) or below the minimum size (css_too_small) is billed and marks a new or to-submit row failed, as the background queue does: do not retry it. applied does not mean every visitor gets the used CSS (logged-in visitors, for example).',
+					'Builds the Remove Unused CSS result of 1 to 5 pages of this site now, one page after the other, instead of waiting for the background queue. Reserved to the WP Rocket AI auto-configuration. Batch 2 to 3 URLs per call: a call has a 38 s budget by default, starts no page once less than 12 s are left after an 8 s reserve, and answers pending / not_attempted for the pages it did not start (retrying those bills nothing). When the PHP max_execution_time caps the budget below 20 s, no build can start: every page needing one answers pending / budget_too_small without any SaaS call, while an already applied or refused page answers as usual. A URL given twice (same page) is built once and both get the same answer. The end state is idempotent, but every page sent bills one SaaS build against the licence quota, including a retry of a pending / timeout page: retry a timeout once later, or let the background flow finish it. Per page: applied (used CSS row completed and file stored; a page already applied is not rebuilt), pending (timeout, not_attempted) or failed, with a fixed reason. A built page without used CSS (no_css) or below the minimum size (css_too_small) is billed and marks a new or to-submit row failed, as the background queue does: do not retry it. applied does not mean every visitor gets the used CSS (logged-in visitors, for example).',
 					'Ability description',
 					'rocket'
 				),
@@ -323,8 +323,8 @@ class FastLane implements AbilitiesInterface {
 	}
 
 	/**
-	 * Answers one page of the call: refused when the fast lane is off or beyond the URL cap, pending when the budget
-	 * can start no page, else processed once per row URL (a duplicate gets the answer of the first occurrence).
+	 * Answers one page of the call: refused when the fast lane is off or beyond the URL cap or invalid, else
+	 * processed once per row URL (a duplicate gets the answer of the first occurrence).
 	 *
 	 * @param string $url   Page URL as given.
 	 * @param int    $index Position of the URL in the call.
@@ -339,10 +339,6 @@ class FastLane implements AbilitiesInterface {
 
 		if ( $index >= self::MAX_URLS ) {
 			return $this->page( $url, self::FAILED, 'invalid_url' );
-		}
-
-		if ( ! $run['viable'] ) {
-			return $this->page( $url, self::PENDING, 'budget_too_small' );
 		}
 
 		$resolved = $this->resolver->resolve( $url );
@@ -362,7 +358,8 @@ class FastLane implements AbilitiesInterface {
 	/**
 	 * Checks one valid page, then builds and stores its used CSS when time allows.
 	 *
-	 * Once a page could not start for lack of time, no later page starts.
+	 * A page needing a SaaS call is pending budget_too_small when the budget can start no page at all, and
+	 * not_attempted once the time left is too short; after the first not_attempted, no later page starts.
 	 *
 	 * @param string $url     Page URL as given.
 	 * @param string $row_url Row URL of the page.
@@ -391,6 +388,10 @@ class FastLane implements AbilitiesInterface {
 
 		if ( $this->writer->is_applied( $this->writer->get_row( $row_url, $mobile ) ) ) {
 			return $this->page( $url, self::APPLIED, '' );
+		}
+
+		if ( ! $run['viable'] ) {
+			return $this->page( $url, self::PENDING, 'budget_too_small' );
 		}
 
 		$remaining = $this->budget->get_remaining( $run['start'], $run['budget'] );

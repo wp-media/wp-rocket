@@ -356,25 +356,108 @@ return [
 			'hooks'     => 1,
 		],
 	],
-	'testShouldAnswerBudgetTooSmallForEveryPageUnder20Seconds' => [
+	'testShouldAnswerBudgetTooSmallOnlyForPagesNeedingACall' => [
 		'config'   => [
 			'max_execution_time' => 15,
 			'rows'               => [ $row( 'completed', '', 'abc' ) ],
 			'files'              => [ 'abc' => $css ],
-			'input'              => [ 'urls' => [ $page, 'http://example.org/second/', 'not a url' ] ],
+			'input'              => [ 'urls' => [ $page, 'http://example.org/second/', 'not a url', 'https://other.org/page/', 'http://example.org/second' ] ],
 			'responses'          => [],
 		],
 		'expected' => [
 			'pages'         => [
-				[ 'url' => $page, 'status' => 'pending', 'reason' => 'budget_too_small' ],
+				$applied,
 				[ 'url' => 'http://example.org/second/', 'status' => 'pending', 'reason' => 'budget_too_small' ],
-				[ 'url' => 'not a url', 'status' => 'pending', 'reason' => 'budget_too_small' ],
+				[ 'url' => 'not a url', 'status' => 'failed', 'reason' => 'invalid_url' ],
+				[ 'url' => 'https://other.org/page/', 'status' => 'failed', 'reason' => 'foreign_host' ],
+				[ 'url' => 'http://example.org/second', 'status' => 'pending', 'reason' => 'budget_too_small' ],
 			],
 			'rows'          => [ $key => 'completed' ],
 			'manager_calls' => [],
-			'managers'      => 0,
+			'managers'      => 2,
 			'budget_ms'     => 15000,
 			'hooks'         => 0,
+		],
+	],
+	'testShouldAnswerBudgetTooSmallForACompletedRowWithoutItsFile' => [
+		'config'   => [
+			'max_execution_time' => 15,
+			'rows'               => [ $row( 'completed', '', 'gone' ) ],
+			'input'              => [ 'urls' => [ $page ] ],
+			'responses'          => [],
+		],
+		'expected' => [
+			'pages'         => [ [ 'url' => $page, 'status' => 'pending', 'reason' => 'budget_too_small' ] ],
+			'rows'          => [ $key => 'completed' ],
+			'manager_calls' => [],
+			'budget_ms'     => 15000,
+			'hooks'         => 0,
+		],
+	],
+	'testShouldPreferPausedOverBudgetTooSmall' => [
+		'config'   => [
+			'max_execution_time' => 15,
+			'paused'             => true,
+			'input'              => [ 'urls' => [ $page ] ],
+		],
+		'expected' => [
+			'pages'     => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'paused' ] ],
+			'budget_ms' => 15000,
+			'hooks'     => 0,
+		],
+	],
+	'testShouldPreferRucssDisabledOverBudgetTooSmall' => [
+		'config'   => [
+			'max_execution_time' => 15,
+			'rucss_allowed'      => false,
+			'input'              => [ 'urls' => [ $page ] ],
+		],
+		'expected' => [
+			'pages'     => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'rucss_disabled' ] ],
+			'budget_ms' => 15000,
+			'hooks'     => 0,
+		],
+	],
+	'testShouldPreferExcludedOverBudgetTooSmall' => [
+		'config'   => [
+			'max_execution_time' => 15,
+			'post_id'            => 12,
+			'excluded'           => '1',
+			'input'              => [ 'urls' => [ $page ] ],
+		],
+		'expected' => [
+			'pages'     => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'excluded' ] ],
+			'budget_ms' => 15000,
+			'hooks'     => 0,
+		],
+	],
+	'testShouldPreferMobileCacheDisabledOverBudgetTooSmall' => [
+		'config'   => [
+			'max_execution_time' => 15,
+			'input'              => [
+				'urls'   => [ $page ],
+				'mobile' => true,
+			],
+		],
+		'expected' => [
+			'pages'     => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'mobile_cache_disabled' ] ],
+			'budget_ms' => 15000,
+			'hooks'     => 0,
+		],
+	],
+	'testShouldPreferPlainPermalinksOverBudgetTooSmall' => [
+		'config'   => [
+			'max_execution_time' => 15,
+			'using_permalinks'   => false,
+			'input'              => [ 'urls' => [ $page, 'http://example.org/' ] ],
+		],
+		'expected' => [
+			'pages'     => [
+				[ 'url' => $page, 'status' => 'failed', 'reason' => 'plain_permalinks' ],
+				[ 'url' => 'http://example.org/', 'status' => 'pending', 'reason' => 'budget_too_small' ],
+			],
+			'budget_ms' => 15000,
+			'hooks'     => 0,
 		],
 	],
 	'testShouldStillBuildWithA20SecondsLimit' => [
