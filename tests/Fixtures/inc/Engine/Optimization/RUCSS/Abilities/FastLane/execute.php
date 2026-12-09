@@ -356,6 +356,107 @@ return [
 			'hooks'     => 1,
 		],
 	],
+	'testShouldAnswerBudgetTooSmallForEveryPageUnder20Seconds' => [
+		'config'   => [
+			'max_execution_time' => 15,
+			'rows'               => [ $row( 'completed', '', 'abc' ) ],
+			'files'              => [ 'abc' => $css ],
+			'input'              => [ 'urls' => [ $page, 'http://example.org/second/', 'not a url' ] ],
+			'responses'          => [],
+		],
+		'expected' => [
+			'pages'         => [
+				[ 'url' => $page, 'status' => 'pending', 'reason' => 'budget_too_small' ],
+				[ 'url' => 'http://example.org/second/', 'status' => 'pending', 'reason' => 'budget_too_small' ],
+				[ 'url' => 'not a url', 'status' => 'pending', 'reason' => 'budget_too_small' ],
+			],
+			'rows'          => [ $key => 'completed' ],
+			'manager_calls' => [],
+			'managers'      => 0,
+			'budget_ms'     => 15000,
+			'hooks'         => 0,
+		],
+	],
+	'testShouldStillBuildWithA20SecondsLimit' => [
+		'config'   => [
+			'max_execution_time' => 20,
+			'input'              => [ 'urls' => [ $page ] ],
+			'responses'          => [ $success ],
+		],
+		'expected' => [
+			'pages'     => [ $applied ],
+			'requests'  => [ [ $row_url, false, 12 ] ],
+			'rows'      => [ $key => 'completed' ],
+			'budget_ms' => 20000,
+			'hooks'     => 1,
+		],
+	],
+	'testShouldPreferTheKillSwitchOverBudgetTooSmall' => [
+		'config'   => [
+			'enabled'            => false,
+			'max_execution_time' => 15,
+			'input'              => [ 'urls' => [ $page ] ],
+		],
+		'expected' => [
+			'pages'     => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'disabled_by_filter' ] ],
+			'budget_ms' => 15000,
+			'hooks'     => 0,
+		],
+	],
+	'testShouldBuildADuplicatePageOnce' => [
+		'config'   => [
+			'input'     => [ 'urls' => [ $page, 'HTTP://EXAMPLE.ORG/page', 'http://example.org/second/', 'http://example.org//page/' ] ],
+			'responses' => [ $success, $success ],
+		],
+		'expected' => [
+			'pages'    => [
+				$applied,
+				[ 'url' => 'HTTP://EXAMPLE.ORG/page', 'status' => 'applied', 'reason' => '' ],
+				[ 'url' => 'http://example.org/second/', 'status' => 'applied', 'reason' => '' ],
+				[ 'url' => 'http://example.org//page/', 'status' => 'applied', 'reason' => '' ],
+			],
+			'requests' => [ $request, [ 'http://example.org/second', false, 25 ] ],
+			'rows'     => [
+				$key                          => 'completed',
+				'http://example.org/second|0' => 'completed',
+			],
+			'managers' => 2,
+			'hooks'    => 2,
+		],
+	],
+	'testShouldGiveADuplicateTheFailureOfTheFirst' => [
+		'config'   => [
+			'input'     => [ 'urls' => [ $page, $page ] ],
+			'responses' => [ $saas_failed( 500 ) ],
+		],
+		'expected' => [
+			'pages'         => [ $failed_500, $failed_500 ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'failed' ],
+			'manager_calls' => [
+				[ 'create_new_job', $row_url, false, [] ],
+				[ 'validate_and_fail', $row_url, 'rucss' ],
+			],
+			'managers'      => 1,
+			'hooks'         => 0,
+		],
+	],
+	'testShouldGiveADuplicateThePendingOfTheFirst' => [
+		'config'   => [
+			'input'     => [ 'urls' => [ $page, $page ] ],
+			'responses' => [ [ 'outcome' => 'timeout', 'duration' => 30 ] ],
+		],
+		'expected' => [
+			'pages'    => [
+				[ 'url' => $page, 'status' => 'pending', 'reason' => 'timeout' ],
+				[ 'url' => $page, 'status' => 'pending', 'reason' => 'timeout' ],
+			],
+			'requests' => [ $request ],
+			'rows'     => [],
+			'managers' => 1,
+			'hooks'    => 0,
+		],
+	],
 	'testShouldNotAttemptPagesOnceLessThan12SecondsRemain' => [
 		'config'   => [
 			'input'     => [ 'urls' => [ $page, 'http://example.org/second/', 'http://example.org/third/' ] ],

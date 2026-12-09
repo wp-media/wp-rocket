@@ -285,6 +285,19 @@ return [
 				'hooks'    => 0,
 			],
 		],
+		'testShouldBuildADuplicatePageOnce' => [
+			'config'   => [
+				'urls' => [ $sample . '/', $sample ],
+				'rows' => [],
+				'http' => [ $api => $answer( $css ) ],
+			],
+			'expected' => [
+				'pages'    => [ 'applied', 'applied' ],
+				'requests' => 1,
+				'rows'     => [ $sample => [ 'status' => 'completed' ] ],
+				'hooks'    => 1,
+			],
+		],
 		'testShouldKeepTheWinnerOfARaceAndCompleteIt' => [
 			'config'   => [
 				'urls' => [ $sample . '/' ],

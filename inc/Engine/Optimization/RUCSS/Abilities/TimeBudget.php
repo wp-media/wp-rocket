@@ -7,7 +7,8 @@ namespace WP_Rocket\Engine\Optimization\RUCSS\Abilities;
  * Wall-clock budget of one RUCSS fast lane call: its length, the time left to start a page, and the clock.
  *
  * The budget includes a reserve kept for the work after the last SaaS call (purge listeners, cache removal and
- * database writes run blocking inside the loop), so a page only starts while enough time is left after it.
+ * database writes run blocking inside the loop), so a page only starts while enough time is left after it. A budget
+ * capped by max_execution_time below the reserve plus that minimum (20 s) can start no page at all.
  */
 class TimeBudget {
 	/**
@@ -51,6 +52,17 @@ class TimeBudget {
 	 */
 	public function get_remaining( float $start, int $budget ): float {
 		return $budget - ( $this->now() - $start ) - self::RESERVE;
+	}
+
+	/**
+	 * Whether a budget can start a page at all: it covers the reserve plus the least remaining time.
+	 *
+	 * @param int $budget Time budget, in seconds.
+	 *
+	 * @return bool
+	 */
+	public function is_viable( int $budget ): bool {
+		return $this->can_start( (float) ( $budget - self::RESERVE ) );
 	}
 
 	/**

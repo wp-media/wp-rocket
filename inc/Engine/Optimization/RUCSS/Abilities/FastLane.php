@@ -56,6 +56,7 @@ class FastLane implements AbilitiesInterface {
 		'write_failed',
 		'timeout',
 		'not_attempted',
+		'budget_too_small',
 		'disabled_by_filter',
 	];
 
@@ -174,7 +175,7 @@ class FastLane implements AbilitiesInterface {
 			[
 				'label'               => __( 'Build used CSS now', 'rocket' ),
 				'description'         => _x(
-					'Builds the Remove Unused CSS result of 1 to 5 pages of this site now, one page after the other, instead of waiting for the background queue. Reserved to the WP Rocket AI auto-configuration. Batch 2 to 3 URLs per call: a call has a 38 s budget by default, starts no page once less than 12 s are left after an 8 s reserve, and answers pending / not_attempted for the pages it did not start (retrying those bills nothing). The end state is idempotent, but every page sent bills one SaaS build against the licence quota, including a retry of a pending / timeout page: retry a timeout once later, or let the background flow finish it. Per page: applied (used CSS row completed and file stored; a page already applied is not rebuilt), pending (timeout, not_attempted) or failed, with a fixed reason. A built page without used CSS (no_css) or below the minimum size (css_too_small) is billed and marks a new or to-submit row failed, as the background queue does: do not retry it. applied does not mean every visitor gets the used CSS (logged-in visitors, for example).',
+					'Builds the Remove Unused CSS result of 1 to 5 pages of this site now, one page after the other, instead of waiting for the background queue. Reserved to the WP Rocket AI auto-configuration. Batch 2 to 3 URLs per call: a call has a 38 s budget by default, starts no page once less than 12 s are left after an 8 s reserve, and answers pending / not_attempted for the pages it did not start (retrying those bills nothing). When the PHP max_execution_time caps the budget below 20 s, no page can start: every page answers pending / budget_too_small without any SaaS call. A URL given twice (same page) is built once and both get the same answer. The end state is idempotent, but every page sent bills one SaaS build against the licence quota, including a retry of a pending / timeout page: retry a timeout once later, or let the background flow finish it. Per page: applied (used CSS row completed and file stored; a page already applied is not rebuilt), pending (timeout, not_attempted) or failed, with a fixed reason. A built page without used CSS (no_css) or below the minimum size (css_too_small) is billed and marks a new or to-submit row failed, as the background queue does: do not retry it. applied does not mean every visitor gets the used CSS (logged-in visitors, for example).',
 					'Ability description',
 					'rocket'
 				),
@@ -288,7 +289,10 @@ class FastLane implements AbilitiesInterface {
 			'mobile'      => ! empty( $input['mobile'] ),
 			'enabled'     => true,
 			'out_of_time' => false,
+			'answers'     => [],
 		];
+
+		$run['viable'] = $this->budget->is_viable( $run['budget'] );
 
 		/**
 		 * Filters whether the RUCSS fast lane ability builds pages.
@@ -319,11 +323,12 @@ class FastLane implements AbilitiesInterface {
 	}
 
 	/**
-	 * Answers one page of the call: refused when the fast lane is off or beyond the URL cap, else processed.
+	 * Answers one page of the call: refused when the fast lane is off or beyond the URL cap, pending when the budget
+	 * can start no page, else processed once per row URL (a duplicate gets the answer of the first occurrence).
 	 *
 	 * @param string $url   Page URL as given.
 	 * @param int    $index Position of the URL in the call.
-	 * @param array  $run   State of the call: start, budget, mobile, enabled, out_of_time.
+	 * @param array  $run   State of the call: start, budget, viable, mobile, enabled, out_of_time, answers.
 	 *
 	 * @return array
 	 */
@@ -336,13 +341,22 @@ class FastLane implements AbilitiesInterface {
 			return $this->page( $url, self::FAILED, 'invalid_url' );
 		}
 
+		if ( ! $run['viable'] ) {
+			return $this->page( $url, self::PENDING, 'budget_too_small' );
+		}
+
 		$resolved = $this->resolver->resolve( $url );
+		$row_url  = $resolved['url'];
 
 		if ( '' !== $resolved['reason'] ) {
 			return $this->page( $url, self::FAILED, $resolved['reason'] );
 		}
 
-		return $this->process_page( $url, $resolved['url'], $run );
+		if ( ! isset( $run['answers'][ $row_url ] ) ) {
+			$run['answers'][ $row_url ] = $this->process_page( $url, $row_url, $run );
+		}
+
+		return array_merge( $run['answers'][ $row_url ], [ 'url' => $url ] );
 	}
 
 	/**
@@ -352,7 +366,7 @@ class FastLane implements AbilitiesInterface {
 	 *
 	 * @param string $url     Page URL as given.
 	 * @param string $row_url Row URL of the page.
-	 * @param array  $run     State of the call: start, budget, mobile, enabled, out_of_time.
+	 * @param array  $run     State of the call: start, budget, viable, mobile, enabled, out_of_time, answers.
 	 *
 	 * @return array
 	 */
