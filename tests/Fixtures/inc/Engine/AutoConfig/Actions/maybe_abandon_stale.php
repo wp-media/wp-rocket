@@ -28,6 +28,9 @@ $succeeded = [
 	'fields' => [ 'data' => [ 'state' => 'succeeded' ] ],
 ];
 
+$other_id = 'CONFIG--01HZX0000000000000000000BB';
+$other    = array_merge( $job, [ 'id' => $other_id ] );
+
 $running = [
 	'result' => ClientResult::OK,
 	'fields' => [ 'data' => [ 'state' => 'running' ] ],
@@ -174,6 +177,114 @@ return [
 						'return' => [],
 					],
 					'credentials.revoke'  => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testAnAnswerForAJobAnotherRequestAlreadyAbandonedShouldOnlyRefreshItAndNotRevoke' => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ $job ] ],
+					'client.status'       => [ 'return' => $succeeded ],
+					'store.get'           => [ 'return' => array_merge( $job, [ 'state' => 'abandoned' ] ) ],
+					'store.apply_status'  => [
+						'times'  => 1,
+						'return' => false,
+					],
+					'store.abandon_stale' => [ 'return' => [] ],
+					'credentials.revoke'  => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testAJobThatVanishedWhileAskingShouldNotBeApplied'                  => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ $job ] ],
+					'client.status'       => [ 'return' => $succeeded ],
+					'store.get'           => [ 'return' => null ],
+					'store.apply_status'  => [ 'times' => 0 ],
+					'store.abandon_stale' => [ 'return' => [] ],
+					'credentials.revoke'  => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testAnAnswerWithoutAKnownStateShouldLeaveTheJobToBeAbandoned'       => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ $job ] ],
+					'client.status'       => [
+						'return' => [
+							'result' => ClientResult::OK,
+							'fields' => [ 'data' => [ 'state' => 'weird' ] ],
+						],
+					],
+					'store.get'           => [ 'return' => $job ],
+					'store.apply_status'  => [
+						'times'  => 1,
+						'return' => false,
+					],
+					'store.abandon_stale' => [
+						'times'  => 1,
+						'return' => [ $job ],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testTwoStaleJobsShouldApplyTheFinishedOneAndRevokeOnlyOnce'         => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ $job, $other ] ],
+					'client.status'       => [
+						'times'   => 2,
+						'returns' => [ $succeeded, [ 'result' => ClientResult::NOT_FOUND ] ],
+					],
+					'store.get'           => [ 'return' => $job ],
+					'store.apply_status'  => [
+						'times'  => 1,
+						'return' => true,
+					],
+					'store.abandon_stale' => [
+						'times'  => 1,
+						'return' => [ $other ],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testTheServiceShouldNotBeAskedAgainAfterItCouldNotAnswer'           => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ $job, $other ] ],
+					'client.status'       => [
+						'times'  => 1,
+						'return' => [ 'result' => ClientResult::TIMEOUT ],
+					],
+					'store.apply_status'  => [ 'times' => 0 ],
+					'store.abandon_stale' => [
+						'times'  => 1,
+						'return' => [ $job, $other ],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
 				]
 			),
 		],

@@ -124,10 +124,8 @@ class Actions {
 			return $this->failure( 'invalid_pages', $pages['error'] );
 		}
 
-		// A test that ended while nobody looked is settled first, so its result is kept and it does not block the new one.
-		$this->settle_stale();
-
-		if ( ! $this->store->lock() ) {
+		// A test that ended while nobody looked is settled first, so its result is kept.
+		if ( ! $this->settle_stale() || ! $this->store->lock() ) {
 			return $this->failure( 'busy', __( 'Another request is working on this test. Wait a moment and try again.', 'rocket' ) );
 		}
 
@@ -222,17 +220,16 @@ class Actions {
 	}
 
 	/**
-	 * Settles the jobs that are too old: the service is asked first, because a test can finish while nobody looks at it.
-	 * A job the service reports as finished becomes final with its result; only the others are abandoned.
-	 * Reads first and takes the lock only if there is something to do. The service is asked before the lock, as refresh() does.
+	 * Asks the service about the jobs that are too old, then abandons the ones it does not report as finished.
+	 * The service is asked before the lock, as refresh() does.
 	 *
-	 * @return void
+	 * @return bool False when the lock was busy and nothing was settled.
 	 */
-	private function settle_stale(): void {
+	private function settle_stale(): bool {
 		$stale = $this->store->stale_jobs();
 
 		if ( [] === $stale ) {
-			return;
+			return true;
 		}
 
 		$answers = [];
@@ -246,28 +243,36 @@ class Actions {
 
 			if ( $result->is_ok() ) {
 				$answers[ $job['id'] ] = $result->data();
+				continue;
+			}
+
+			// A service that cannot answer is not asked again for the other jobs: the page must not wait for each.
+			if ( ClientResult::NOT_FOUND !== $result->kind() ) {
+				break;
 			}
 		}
 
 		if ( ! $this->store->lock() ) {
-			return;
+			return false;
 		}
 
 		try {
-			$finished = false;
+			$revoke = false;
 
 			foreach ( $answers as $job_id => $parsed ) {
-				$finished = $this->apply_if_current( (string) $job_id, $parsed ) || $finished;
+				$revoke = $this->apply_if_current( (string) $job_id, $parsed ) || $revoke;
 			}
 
-			if ( $finished ) {
+			$moved = $this->store->abandon_stale();
+
+			if ( $revoke || [] !== $moved ) {
 				$this->credentials->revoke();
 			}
-
-			$this->revoke_if_moved( $this->store->abandon_stale() );
 		} finally {
 			$this->store->unlock();
 		}
+
+		return true;
 	}
 
 	/**

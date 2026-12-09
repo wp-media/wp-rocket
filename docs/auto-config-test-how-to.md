@@ -54,7 +54,7 @@ The answer is plain text (`Content-Type: text/plain; charset=utf-8`, `X-Content-
 
 ## Limits and good to know
 
-- A test that lasts more than 1 hour cannot restore the site. The plugin marks it as abandoned when the settings page is opened, and the library refuses its password after 1 hour.
+- A test that lasts more than 1 hour cannot restore the site. When the settings page is opened (or Start is pressed) the plugin asks the service first: a test the service finished keeps its result, and only the others are marked as abandoned. The library refuses the password after 1 hour.
 - If a start does not get an answer in time, Start stays locked for 1 hour (the block shows the time it is available again), because the service may have started the job.
 - A job started elsewhere (for example with Postman) for this site loses its password when you click **Start**, because only one job can run per site.
 - The temporary password is listed in **Users > Profile > Application Passwords** (named `wpr-ai-auto-config`). You can remove it there. Without a visit to the settings page, the password of a finished or stale job stays listed until the next settings page load.

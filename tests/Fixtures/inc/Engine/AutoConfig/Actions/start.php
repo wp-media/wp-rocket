@@ -289,38 +289,32 @@ return [
 			'job.id'  => $other,
 		],
 	],
-	'testABusyLockWhileSettlingAStaleJobShouldNotBlockTheStartAndSaveNothing'   => [
+	'testABusyLockWhileSettlingAStaleJobShouldAnswerBusyAndAbandonNothing' => [
 		'config'   => [
-			'mocks' => array_merge(
-				$until_the_call(),
-				[
-					'store.stale_jobs'   => [ 'return' => [ $job ] ],
-					// Busy for the settle, free for the start.
-					'store.lock'         => [
-						'times'   => 2,
-						'returns' => [ false, true ],
+			'mocks' => [
+				'store.stale_jobs'    => [ 'return' => [ $job ] ],
+				'client.status'       => [
+					'times'  => 1,
+					'return' => [
+						'result' => ClientResult::OK,
+						'fields' => [ 'data' => [ 'state' => 'succeeded' ] ],
 					],
-					'store.unlock'       => [ 'times' => 1 ],
-					'client.status'      => [
-						'times'  => 1,
-						'return' => [
-							'result' => ClientResult::OK,
-							'fields' => [ 'data' => [ 'state' => 'succeeded' ] ],
-						],
-					],
-					'store.apply_status' => [ 'times' => 0 ],
-					'client.start'       => [
-						'times'  => 1,
-						'return' => $ok( $job_id ),
-					],
-					'store.set_running'  => [ 'return' => true ],
-					'store.get'          => [ 'return' => $job ],
-				]
-			),
+				],
+				'store.lock'          => [
+					'times'  => 1,
+					'return' => false,
+				],
+				'store.unlock'        => [ 'times' => 0 ],
+				'store.apply_status'  => [ 'times' => 0 ],
+				'store.abandon_stale' => [ 'times' => 0 ],
+				'store.save_starting' => [ 'times' => 0 ],
+				'credentials.mint'    => [ 'times' => 0 ],
+				'client.start'        => [ 'times' => 0 ],
+			],
 		],
 		'expected' => [
-			'success' => true,
-			'code'    => 'started',
+			'code'             => 'busy',
+			'message_contains' => 'try again',
 		],
 	],
 	'testStartShouldSendTheParsedPagesAndOptionsAndKeepTheJob'            => [
