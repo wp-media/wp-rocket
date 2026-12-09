@@ -56,6 +56,19 @@ class ChatWidget
         'expandToggle' => 'off',
     ];
 
+    /**
+     * Error codes ajax_auth() may report to the browser as a `diagnostic` (never a message).
+     *
+     * @var string[]
+     */
+    private const AUTH_DIAGNOSTIC_CODES = [
+        'wap_grnd_backoff',
+        'wap_grnd_issuer_unreachable',
+        'wap_wrap_key_unavailable',
+        'wap_grnd_exchange_failed',
+        'wap_grnd_not_entitled',
+    ];
+
     /** Ceiling on Permissions rows; the sheet is a modal, not a settings page. Mirrors wap-chat.js.
      * @var int */
     private const PERMISSION_ROWS_MAX = 10;
@@ -421,7 +434,7 @@ class ChatWidget
      *
      * @return array<string, bool> Empty when no surface uses this product.
      */
-    private static function product_surface_access(string $product): array
+    public static function product_surface_access(string $product): array
     {
         $access = [];
         if ('' === $product) {
@@ -1503,11 +1516,28 @@ class ChatWidget
     }
 
     /**
+     * User-meta key prefix shared by every permission value of a product.
+     *
+     * Slugs and permission ids both allow "_", so the prefix of one product can also match
+     * another product's keys (see Uninstaller).
+     *
+     * @internal
+     *
+     * @param string $product Product slug.
+     *
+     * @return string
+     */
+    public static function permission_meta_prefix(string $product): string
+    {
+        return 'wap_client_permission_' . sanitize_key($product) . '_';
+    }
+
+    /**
      * User-meta key holding one permission value; `$id` is already sanitised.
      */
     private static function permission_meta_key(string $product, string $id): string
     {
-        return 'wap_client_permission_' . sanitize_key($product) . '_' . $id;
+        return self::permission_meta_prefix($product) . $id;
     }
 
     /**
@@ -1769,10 +1799,22 @@ class ChatWidget
             // exchange HTTP failure, …) is for the integrator, not the end
             // user — log it and reply with a generic message.
             self::log_auth_failure('GRND acquisition failed', $grnd);
-            wp_send_json_error([
+            // `code` drives the widget's unavailable message. An allow-listed `diagnostic` code is for
+            // the browser console only, never shown.
+            $reply = [
                 'code'    => 'wap_client_unavailable',
                 'message' => self::unavailable_message(),
-            ], 403);
+            ];
+            $code = $grnd->get_error_code();
+            if (in_array($code, self::AUTH_DIAGNOSTIC_CODES, true)) {
+                $reply['diagnostic'] = $code;
+                $data                = $grnd->get_error_data();
+                $original            = is_array($data) ? ($data['wap_error_code'] ?? null) : null;
+                if ('wap_grnd_backoff' === $code && in_array($original, self::AUTH_DIAGNOSTIC_CODES, true)) {
+                    $reply['reason'] = $original;
+                }
+            }
+            wp_send_json_error($reply, 403);
         }
 
         // Per-call GRND transport (no session exchange): the GRND itself is
@@ -1864,7 +1906,7 @@ class ChatWidget
             wp_send_json_error(['message' => __('Invalid request parameters.', 'wap-client')], 400);
         }
 
-        $meta_key = 'wap_client_consent_' . sanitize_key($product);
+        $meta_key = ConsentGate::meta_key($product);
 
         if ('grant' === $op) {
             update_user_meta($current_user->ID, $meta_key, time());
