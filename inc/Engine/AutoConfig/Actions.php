@@ -232,25 +232,7 @@ class Actions {
 			return true;
 		}
 
-		$answers = [];
-
-		foreach ( $stale as $job ) {
-			if ( '' === $job['id'] ) {
-				continue;
-			}
-
-			$result = $this->client->status( $job['service_url'], $job['id'] );
-
-			if ( $result->is_ok() ) {
-				$answers[ $job['id'] ] = $result->data();
-				continue;
-			}
-
-			// A service that cannot answer is not asked again for the other jobs: the page must not wait for each.
-			if ( ClientResult::NOT_FOUND !== $result->kind() ) {
-				break;
-			}
-		}
+		$answers = $this->ask_stale( $stale );
 
 		if ( ! $this->store->lock() ) {
 			return false;
@@ -273,6 +255,37 @@ class Actions {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Asks the service for the status of the stale jobs that have an id.
+	 *
+	 * @param array[] $stale Stale jobs.
+	 *
+	 * @return array[] Parsed status of each job the service answered, by job id.
+	 */
+	private function ask_stale( array $stale ): array {
+		$answers = [];
+
+		foreach ( $stale as $job ) {
+			if ( '' === $job['id'] ) {
+				continue;
+			}
+
+			$result = $this->client->status( $job['service_url'], $job['id'] );
+
+			if ( $result->is_ok() ) {
+				$answers[ $job['id'] ] = $result->data();
+				continue;
+			}
+
+			// A service that cannot answer is not asked again for the other jobs: the page must not wait for each.
+			if ( ClientResult::NOT_FOUND !== $result->kind() ) {
+				break;
+			}
+		}
+
+		return $answers;
 	}
 
 	/**
