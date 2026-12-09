@@ -178,13 +178,11 @@ class Processor {
 			'status'           => [],
 		];
 
-		$data_modified = null;
 		foreach ( $this->factories as $factory ) {
-			$data          = $data_modified ?? $data;
-			$data_modified = $factory->get_frontend_controller()->add_custom_data( $data );
+			$data = $factory->get_frontend_controller()->add_custom_data( $data );
 		}
 
-		$inline_script = '<script>var rocket_beacon_data = ' . wp_json_encode( $data_modified ) . '</script>';
+		$inline_script = '<script>var rocket_beacon_data = ' . wp_json_encode( $data ) . '</script>';
 
 		// Get the URL of the script.
 		$script_url = rocket_get_constant( 'WP_ROCKET_ASSETS_JS_URL' ) . 'wpr-beacon' . $min . '.js';
