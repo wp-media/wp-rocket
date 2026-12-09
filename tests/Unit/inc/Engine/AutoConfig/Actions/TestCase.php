@@ -1,0 +1,161 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Actions;
+
+use Brain\Monkey\Functions;
+use Mockery;
+use WP_Rocket\Engine\AutoConfig\Actions;
+use WP_Rocket\Engine\AutoConfig\Client;
+use WP_Rocket\Engine\AutoConfig\ClientResult;
+use WP_Rocket\Engine\AutoConfig\Config;
+use WP_Rocket\Engine\AutoConfig\Credentials;
+use WP_Rocket\Engine\AutoConfig\InputParser;
+use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
+
+/**
+ * Shared setup of the tests covering \WP_Rocket\Engine\AutoConfig\Actions.
+ *
+ * A scenario 'config' holds 'mocks', keyed 'collaborator.method' with the collaborator being
+ * config, credentials, client or store. Each mock can hold:
+ * - 'with': the arguments the call must receive.
+ * - 'times': how many calls are expected, 0 for never.
+ * - 'return': the value returned; 'returns': the values returned by successive calls; 'throw': message of the exception thrown.
+ * A returned ['result' => kind, 'fields' => [...]] becomes a ClientResult, a ['wp_error' => ['code', 'message']] a WP_Error.
+ *
+ * A scenario 'expected' holds response fields, a dotted key reaching a nested field, or 'message_contains'.
+ */
+abstract class TestCase extends UnitTestCase {
+	const JOB_ID  = 'CONFIG--01HZX0000000000000000000AA';
+	const OTHER   = 'CONFIG--01HZX0000000000000000000BB';
+	const SERVICE = 'https://service.example.com';
+
+	protected $service_config;
+	protected $credentials;
+	protected $client;
+	protected $store;
+	protected $actions;
+
+	public function set_up() {
+		parent::set_up();
+
+		if ( ! defined( 'HOUR_IN_SECONDS' ) ) {
+			define( 'HOUR_IN_SECONDS', 3600 );
+		}
+
+		Functions\when( '__' )->returnArg();
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+		Functions\when( 'home_url' )->justReturn( 'https://site.example.com' );
+		Functions\when( 'wp_date' )->alias(
+			function ( $format, $timestamp ) {
+				return gmdate( $format, $timestamp );
+			}
+		);
+		Functions\when( 'is_wp_error' )->alias(
+			function ( $thing ) {
+				return $thing instanceof \WP_Error;
+			}
+		);
+
+		$this->service_config = Mockery::mock( Config::class );
+		$this->credentials    = Mockery::mock( Credentials::class );
+		$this->client         = Mockery::mock( Client::class );
+		$this->store          = Mockery::mock( JobStore::class );
+		$this->actions        = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, new InputParser() );
+
+		$this->service_config->shouldReceive( 'is_available' )->andReturn( true )->byDefault();
+		$this->service_config->shouldReceive( 'get_url' )->andReturn( self::SERVICE )->byDefault();
+		$this->store->shouldReceive( 'all' )->andReturn( [] )->byDefault();
+		$this->store->shouldReceive( 'stale_jobs' )->andReturn( [] )->byDefault();
+	}
+
+	/**
+	 * Sets the expectations of the collaborators from a scenario 'config'.
+	 *
+	 * @param array $mocks Mocks keyed 'collaborator.method'.
+	 */
+	protected function arrange( array $mocks ): void {
+		$targets = [
+			'config'      => $this->service_config,
+			'credentials' => $this->credentials,
+			'client'      => $this->client,
+			'store'       => $this->store,
+		];
+
+		foreach ( $mocks as $call => $mock ) {
+			[ $target, $method ] = explode( '.', $call );
+
+			$expectation = $targets[ $target ]->shouldReceive( $method );
+
+			if ( isset( $mock['with'] ) ) {
+				$expectation->with( ...$mock['with'] );
+			}
+
+			if ( isset( $mock['times'] ) ) {
+				$expectation->times( $mock['times'] );
+			}
+
+			if ( array_key_exists( 'throw', $mock ) ) {
+				$expectation->andThrow( new \RuntimeException( $mock['throw'] ) );
+			} elseif ( array_key_exists( 'returns', $mock ) ) {
+				$expectation->andReturn( ...array_map( [ $this, 'build' ], $mock['returns'] ) );
+			} elseif ( array_key_exists( 'return', $mock ) ) {
+				$expectation->andReturn( $this->build( $mock['return'] ) );
+			}
+		}
+	}
+
+	/**
+	 * Asserts what a scenario 'expected' holds about a response.
+	 *
+	 * @param array $response Response of the action.
+	 * @param array $expected Scenario expected.
+	 */
+	protected function assertResponse( array $response, array $expected ): void {
+		foreach ( $expected as $path => $value ) {
+			if ( 'message_contains' === $path ) {
+				$this->assertStringContainsString( $value, $response['message'] );
+				continue;
+			}
+
+			$actual = $response;
+
+			foreach ( explode( '.', (string) $path ) as $segment ) {
+				$actual = $actual[ $segment ];
+			}
+
+			$this->assertSame( $value, $actual, (string) $path );
+		}
+	}
+
+	/**
+	 * Turns the description of a ClientResult or of a WP_Error into the object.
+	 *
+	 * @param mixed $value Value of a mock.
+	 *
+	 * @return mixed
+	 */
+	private function build( $value ) {
+		if ( ! is_array( $value ) ) {
+			return $value;
+		}
+
+		if ( array_key_exists( 'result', $value ) ) {
+			return new ClientResult( $value['result'], $value['fields'] ?? [] );
+		}
+
+		if ( array_key_exists( 'wp_error', $value ) ) {
+			$error = Mockery::mock( 'WP_Error' );
+			$error->shouldReceive( 'get_error_code' )->andReturn( $value['wp_error']['code'] );
+
+			if ( isset( $value['wp_error']['message'] ) ) {
+				$error->shouldReceive( 'get_error_message' )->andReturn( $value['wp_error']['message'] );
+			}
+
+			return $error;
+		}
+
+		return $value;
+	}
+}

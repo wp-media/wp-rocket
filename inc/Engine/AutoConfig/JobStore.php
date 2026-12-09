@@ -1,0 +1,637 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Engine\AutoConfig;
+
+/**
+ * The last jobs of the AI configurator test, their state machine and the lock that lets one request through.
+ *
+ * Only a short summary of a job's result is kept, never the full result, the Application Password,
+ * the license key or any request data: every record is rebuilt from a whitelist before it is saved.
+ *
+ * States: starting, running, cancel_requested, cancel_failed (the four active ones), then final or abandoned.
+ */
+class JobStore {
+	const OPTION = 'rocket_auto_config_jobs';
+	const LOCK   = 'rocket_auto_config_lock';
+
+	const STARTING         = 'starting';
+	const RUNNING          = 'running';
+	const CANCEL_REQUESTED = 'cancel_requested';
+	const CANCEL_FAILED    = 'cancel_failed';
+	const FINAL            = 'final';
+	const ABANDONED        = 'abandoned';
+
+	/**
+	 * States of a job that is not over.
+	 *
+	 * @var string[]
+	 */
+	const ACTIVE_STATES = [ self::STARTING, self::RUNNING, self::CANCEL_REQUESTED, self::CANCEL_FAILED ];
+
+	/**
+	 * The service's exact job id shape (src/lib/ids.ts in the service), without delimiters, so a route can reuse it.
+	 *
+	 * @var string
+	 */
+	const JOB_ID_REGEX = 'CONFIG--[0-9A-HJKMNP-TV-Z]{26}';
+
+	/**
+	 * The full pattern of a job id. The id comes from the service and is used in URLs.
+	 *
+	 * @var string
+	 */
+	const JOB_ID_PATTERN = '/^' . self::JOB_ID_REGEX . '$/';
+
+	/**
+	 * Number of jobs kept.
+	 *
+	 * @var int
+	 */
+	const MAX_JOBS = 50;
+
+	/**
+	 * A lock older than this (seconds) is taken over, as core's WP_Upgrader::create_lock() does.
+	 *
+	 * @var int
+	 */
+	const LOCK_TIMEOUT = 120;
+
+	/**
+	 * A job with no final answer after this (seconds) is abandoned. It matches the 1 hour life of the Application Password.
+	 *
+	 * @var int
+	 */
+	const STALE_AFTER = HOUR_IN_SECONDS;
+
+	/**
+	 * Service states that mean the job is over.
+	 *
+	 * @var string[]
+	 */
+	const SERVICE_FINAL_STATES = [ 'succeeded', 'failed', 'cancelled' ];
+
+	/**
+	 * Service states that mean the job is not over.
+	 *
+	 * @var string[]
+	 */
+	const SERVICE_ACTIVE_STATES = [ 'queued', 'running' ];
+
+	/**
+	 * Value of the lock this instance took, null when it holds none.
+	 *
+	 * @var string|null
+	 */
+	private $lock_value = null;
+
+	/**
+	 * Cuts a text to at most $length bytes without splitting a multibyte character, so it still encodes to JSON.
+	 *
+	 * @param string $text   Text.
+	 * @param int    $length Maximum length in bytes.
+	 *
+	 * @return string
+	 */
+	public static function cut( string $text, int $length ): string {
+		return function_exists( 'mb_strcut' ) ? mb_strcut( $text, 0, $length, 'UTF-8' ) : substr( $text, 0, $length );
+	}
+
+	/**
+	 * Checks if a job id has the service's pattern.
+	 *
+	 * @param mixed $job_id Job id.
+	 *
+	 * @return bool
+	 */
+	public static function is_valid_id( $job_id ): bool {
+		return is_string( $job_id ) && 1 === preg_match( self::JOB_ID_PATTERN, $job_id );
+	}
+
+	/**
+	 * Takes the lock. Only one request gets it; a lock older than LOCK_TIMEOUT is taken over atomically.
+	 *
+	 * @param int|null $now Current time, for tests.
+	 *
+	 * @return bool
+	 */
+	public function lock( ?int $now = null ): bool {
+		global $wpdb;
+
+		$now = $now ?? time();
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$inserted = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT IGNORE INTO `{$wpdb->options}` ( `option_name`, `option_value`, `autoload` ) VALUES ( %s, %s, 'no' ) /* LOCK */",
+				self::LOCK,
+				(string) $now
+			)
+		);
+
+		if ( $inserted ) {
+			$this->lock_value = (string) $now;
+			$this->forget_cache( self::LOCK );
+
+			return true;
+		}
+
+		$held_since = $wpdb->get_var(
+			$wpdb->prepare( "SELECT `option_value` FROM `{$wpdb->options}` WHERE `option_name` = %s", self::LOCK )
+		);
+
+		if ( null === $held_since || (int) $held_since > $now - self::LOCK_TIMEOUT ) {
+			return false;
+		}
+
+		// Take over only if nobody else did meanwhile: the old value must still be there.
+		$taken = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE `{$wpdb->options}` SET `option_value` = %s WHERE `option_name` = %s AND `option_value` = %s",
+				(string) $now,
+				self::LOCK,
+				(string) $held_since
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		$this->forget_cache( self::LOCK );
+
+		if ( 1 === (int) $taken ) {
+			$this->lock_value = (string) $now;
+
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Releases the lock this instance holds. If the lock was taken over meanwhile (it had expired), the new
+	 * holder's lock stays. An instance that holds no lock (lock() returned false) removes nothing.
+	 *
+	 * @return void
+	 */
+	public function unlock(): void {
+		global $wpdb;
+
+		if ( null === $this->lock_value ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->delete(
+			$wpdb->options,
+			[
+				'option_name'  => self::LOCK,
+				'option_value' => $this->lock_value,
+			]
+		);
+
+		$this->lock_value = null;
+
+		$this->forget_cache( self::LOCK );
+	}
+
+	/**
+	 * Gets every kept job, oldest first.
+	 *
+	 * @return array[]
+	 */
+	public function all(): array {
+		return $this->read();
+	}
+
+	/**
+	 * Gets a job by its service job id.
+	 *
+	 * @param string $job_id Job id.
+	 *
+	 * @return array|null
+	 */
+	public function get( string $job_id ): ?array {
+		foreach ( $this->read() as $job ) {
+			if ( '' !== $job_id && $job_id === $job['id'] ) {
+				return $job;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Gets the job in an active state: starting, running, cancel_requested or cancel_failed.
+	 *
+	 * @return array|null
+	 */
+	public function active(): ?array {
+		foreach ( array_reverse( $this->read() ) as $job ) {
+			if ( in_array( $job['state'], self::ACTIVE_STATES, true ) ) {
+				return $job;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Gives, without writing, the active jobs older than the stale limit.
+	 *
+	 * @param int|null $now Current time, for tests.
+	 *
+	 * @return array[]
+	 */
+	public function stale_jobs( ?int $now = null ): array {
+		$now = $now ?? time();
+
+		return array_values(
+			array_filter(
+				$this->read(),
+				function ( array $job ) use ( $now ): bool {
+					return $this->is_stale( $job, $now );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Saves a job in the starting state, before the password is minted. It has no service job id yet.
+	 *
+	 * @param int      $user_id     User who starts it.
+	 * @param string   $service_url Service address used.
+	 * @param int|null $now         Current time, for tests.
+	 *
+	 * @return void
+	 */
+	public function save_starting( int $user_id, string $service_url, ?int $now = null ): void {
+		$jobs   = $this->read();
+		$jobs[] = [
+			'id'          => '',
+			'user_id'     => $user_id,
+			'service_url' => $service_url,
+			'started'     => $now ?? time(),
+			'state'       => self::STARTING,
+			'step'        => '',
+			'error'       => '',
+			'summary'     => null,
+		];
+
+		$this->write( $jobs );
+	}
+
+	/**
+	 * Removes the job in the starting state, after a failed start.
+	 *
+	 * @return void
+	 */
+	public function drop_starting(): void {
+		$jobs = $this->read();
+		$kept = array_values(
+			array_filter(
+				$jobs,
+				function ( $job ) {
+					return self::STARTING !== $job['state'];
+				}
+			)
+		);
+
+		if ( count( $kept ) !== count( $jobs ) ) {
+			$this->write( $kept );
+		}
+	}
+
+	/**
+	 * Moves the starting job to running with the id the service returned.
+	 *
+	 * @param string $job_id Job id from the service.
+	 *
+	 * @return bool False when the id is invalid or there is no starting job.
+	 */
+	public function set_running( string $job_id ): bool {
+		if ( ! self::is_valid_id( $job_id ) ) {
+			return false;
+		}
+
+		$jobs = $this->read();
+
+		foreach ( $jobs as $index => $job ) {
+			if ( self::STARTING === $job['state'] ) {
+				$jobs[ $index ]['id']    = $job_id;
+				$jobs[ $index ]['state'] = self::RUNNING;
+				$this->write( $jobs );
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Tracks a job the service says already runs on this site (409).
+	 *
+	 * The starting record becomes that job, or the record that already has the id is updated. Either way
+	 * the owner is unknown (0), the start time is now and the state is running.
+	 *
+	 * @param string   $job_id Job id from the service.
+	 * @param int|null $now    Current time, for tests.
+	 *
+	 * @return bool False when the id is invalid.
+	 */
+	public function track_existing( string $job_id, ?int $now = null ): bool {
+		if ( ! self::is_valid_id( $job_id ) ) {
+			return false;
+		}
+
+		$now      = $now ?? time();
+		$jobs     = $this->read();
+		$existing = null;
+		$starting = null;
+
+		foreach ( $jobs as $index => $job ) {
+			if ( $job_id === $job['id'] ) {
+				$existing = $index;
+			} elseif ( self::STARTING === $job['state'] && null === $starting ) {
+				$starting = $index;
+			}
+		}
+
+		if ( null !== $existing ) {
+			$target = $existing;
+
+			if ( null !== $starting ) {
+				unset( $jobs[ $starting ] );
+			}
+		} elseif ( null !== $starting ) {
+			$target = $starting;
+		} else {
+			$jobs[] = $this->blank();
+			$target = count( $jobs ) - 1;
+		}
+
+		$jobs[ $target ]['id']      = $job_id;
+		$jobs[ $target ]['user_id'] = 0;
+		$jobs[ $target ]['started'] = $now;
+		$jobs[ $target ]['state']   = self::RUNNING;
+
+		$this->write( array_values( $jobs ) );
+
+		return true;
+	}
+
+	/**
+	 * Applies a status answer to a job.
+	 *
+	 * The service states queued and running keep the job active; succeeded, failed and cancelled make it final.
+	 * A final or abandoned job only gets its stored step, error and summary refreshed: its state never changes.
+	 *
+	 * @param string $job_id Job id.
+	 * @param array  $parsed Parsed status fields (ClientResult::data() of Client::status()).
+	 *
+	 * @return bool True only when the job just moved from an active state to final.
+	 */
+	public function apply_status( string $job_id, array $parsed ): bool {
+		$jobs  = $this->read();
+		$index = $this->index_of( $jobs, $job_id );
+		$state = isset( $parsed['state'] ) && is_string( $parsed['state'] ) ? $parsed['state'] : '';
+
+		if ( null === $index ) {
+			return false;
+		}
+
+		$known = in_array( $state, self::SERVICE_FINAL_STATES, true ) || in_array( $state, self::SERVICE_ACTIVE_STATES, true );
+
+		if ( ! $known ) {
+			return false;
+		}
+
+		$job     = $jobs[ $index ];
+		$stored  = $job;
+		$before  = $job['state'];
+		$was_on  = in_array( $before, self::ACTIVE_STATES, true );
+		$to_over = in_array( $state, self::SERVICE_FINAL_STATES, true );
+
+		$job['step']    = isset( $parsed['step'] ) ? (string) $parsed['step'] : $job['step'];
+		$job['error']   = isset( $parsed['error'] ) ? (string) $parsed['error'] : '';
+		$job['summary'] = isset( $parsed['summary'] ) && is_array( $parsed['summary'] ) ? $parsed['summary'] : $job['summary'];
+
+		if ( $was_on ) {
+			if ( $to_over ) {
+				$job['state'] = self::FINAL;
+			} elseif ( ! empty( $parsed['cancel_requested'] ) && in_array( $before, [ self::RUNNING, self::CANCEL_FAILED, self::STARTING ], true ) ) {
+				$job['state'] = self::CANCEL_REQUESTED;
+			} elseif ( self::STARTING === $before ) {
+				$job['state'] = self::RUNNING;
+			}
+		}
+
+		if ( $this->clean_job( $job ) !== $stored ) {
+			$jobs[ $index ] = $job;
+			$this->write( $jobs );
+		}
+
+		return $was_on && self::FINAL === $job['state'];
+	}
+
+	/**
+	 * Marks a cancel as asked for. Allowed only from running or cancel_failed, so a late answer cannot reopen a final job.
+	 *
+	 * @param string $job_id Job id.
+	 *
+	 * @return bool True when the state changed.
+	 */
+	public function mark_cancel_requested( string $job_id ): bool {
+		return $this->transition( $job_id, [ self::RUNNING, self::CANCEL_FAILED ], self::CANCEL_REQUESTED );
+	}
+
+	/**
+	 * Marks a cancel as failed, so Cancel can be retried. Allowed only from running or cancel_failed.
+	 *
+	 * @param string $job_id Job id.
+	 *
+	 * @return bool True when the state changed.
+	 */
+	public function mark_cancel_failed( string $job_id ): bool {
+		return $this->transition( $job_id, [ self::RUNNING, self::CANCEL_FAILED ], self::CANCEL_FAILED );
+	}
+
+	/**
+	 * Moves every active job older than the stale limit to abandoned.
+	 *
+	 * @param int|null $now Current time, for tests.
+	 *
+	 * @return array[] The jobs it just moved: the caller revokes the password when this is not empty.
+	 */
+	public function abandon_stale( ?int $now = null ): array {
+		$now   = $now ?? time();
+		$jobs  = $this->read();
+		$moved = [];
+
+		foreach ( $jobs as $index => $job ) {
+			if ( $this->is_stale( $job, $now ) ) {
+				$jobs[ $index ]['state'] = self::ABANDONED;
+				$moved[]                 = $jobs[ $index ];
+			}
+		}
+
+		if ( [] !== $moved ) {
+			$this->write( $jobs );
+		}
+
+		return $moved;
+	}
+
+	/**
+	 * Moves a job to a new state only from the allowed ones.
+	 *
+	 * @param string   $job_id  Job id.
+	 * @param string[] $allowed States it may move from.
+	 * @param string   $to      New state.
+	 *
+	 * @return bool True when the state changed.
+	 */
+	private function transition( string $job_id, array $allowed, string $to ): bool {
+		$jobs  = $this->read();
+		$index = $this->index_of( $jobs, $job_id );
+
+		if ( null === $index || ! in_array( $jobs[ $index ]['state'], $allowed, true ) || $to === $jobs[ $index ]['state'] ) {
+			return false;
+		}
+
+		$jobs[ $index ]['state'] = $to;
+		$this->write( $jobs );
+
+		return true;
+	}
+
+	/**
+	 * Checks if a job is active and past the stale limit.
+	 *
+	 * @param array $job Job.
+	 * @param int   $now Current time.
+	 *
+	 * @return bool
+	 */
+	private function is_stale( array $job, int $now ): bool {
+		return in_array( $job['state'], self::ACTIVE_STATES, true ) && $job['started'] <= $now - self::STALE_AFTER;
+	}
+
+	/**
+	 * Finds the position of a job by its id.
+	 *
+	 * @param array  $jobs   Jobs.
+	 * @param string $job_id Job id.
+	 *
+	 * @return int|null
+	 */
+	private function index_of( array $jobs, string $job_id ): ?int {
+		if ( '' === $job_id ) {
+			return null;
+		}
+
+		foreach ( $jobs as $index => $job ) {
+			if ( $job_id === $job['id'] ) {
+				return $index;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Reads the jobs, bypassing the object cache: a request that holds the lock must see what the last one saved.
+	 *
+	 * @return array[]
+	 */
+	private function read(): array {
+		$this->forget_cache( self::OPTION );
+
+		$saved = get_option( self::OPTION, [] );
+
+		if ( ! is_array( $saved ) ) {
+			return [];
+		}
+
+		$jobs = [];
+
+		foreach ( $saved as $job ) {
+			if ( is_array( $job ) ) {
+				$jobs[] = $this->clean_job( $job );
+			}
+		}
+
+		return $jobs;
+	}
+
+	/**
+	 * Saves the last jobs, rebuilt from the whitelist. The option is not autoloaded.
+	 *
+	 * @param array[] $jobs Jobs.
+	 *
+	 * @return void
+	 */
+	private function write( array $jobs ): void {
+		$jobs = array_map( [ $this, 'clean_job' ], array_values( $jobs ) );
+
+		update_option( self::OPTION, array_slice( $jobs, -self::MAX_JOBS ), false );
+	}
+
+	/**
+	 * Rebuilds a job from the whitelist of fields, so nothing else (password, license key, request data) is ever saved.
+	 *
+	 * @param array $job Job.
+	 *
+	 * @return array
+	 */
+	private function clean_job( array $job ): array {
+		$summary = null;
+
+		if ( isset( $job['summary'] ) && is_array( $job['summary'] ) ) {
+			$summary = [
+				'outcome'          => self::cut( (string) ( $job['summary']['outcome'] ?? '' ), 50 ),
+				'restore_verified' => ! empty( $job['summary']['restore_verified'] ),
+				'enabled'          => (int) ( $job['summary']['enabled'] ?? 0 ),
+				'disabled'         => (int) ( $job['summary']['disabled'] ?? 0 ),
+				'failure_reason'   => self::cut( (string) ( $job['summary']['failure_reason'] ?? '' ), 100 ),
+			];
+		}
+
+		$state = (string) ( $job['state'] ?? self::ABANDONED );
+
+		if ( ! in_array( $state, array_merge( self::ACTIVE_STATES, [ self::FINAL, self::ABANDONED ] ), true ) ) {
+			$state = self::ABANDONED;
+		}
+
+		return [
+			'id'          => (string) ( $job['id'] ?? '' ),
+			'user_id'     => (int) ( $job['user_id'] ?? 0 ),
+			'service_url' => self::cut( (string) ( $job['service_url'] ?? '' ), 300 ),
+			'started'     => (int) ( $job['started'] ?? 0 ),
+			'state'       => $state,
+			'step'        => self::cut( (string) ( $job['step'] ?? '' ), 50 ),
+			'error'       => self::cut( (string) ( $job['error'] ?? '' ), 100 ),
+			'summary'     => $summary,
+		];
+	}
+
+	/**
+	 * Builds an empty job record.
+	 *
+	 * @return array
+	 */
+	private function blank(): array {
+		return $this->clean_job( [ 'state' => self::RUNNING ] );
+	}
+
+	/**
+	 * Drops an option from the object cache, so the next read goes to the database.
+	 *
+	 * @param string $name Option name.
+	 *
+	 * @return void
+	 */
+	private function forget_cache( string $name ): void {
+		wp_cache_delete( $name, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+	}
+}

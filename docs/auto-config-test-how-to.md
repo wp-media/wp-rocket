@@ -1,0 +1,63 @@
+# AI configurator test screen: how to run a test
+
+For perf, QA, product and support. This is an internal test screen on a feature branch, not a released feature.
+
+## Before you start
+
+1. Define the address of the service in `wp-config.php`:
+
+   ```php
+   define( 'WP_ROCKET_AUTOCONFIG_URL', 'https://your-service.example.com' );
+   ```
+
+   It must be an `https://` address, without a user name or password. Without it the screen says what is missing.
+2. The site needs a WP Rocket license (email and key), HTTPS, WordPress Application Passwords enabled, and the MCP Adapter plugin active.
+3. For local testing without HTTPS, add `define( 'WAP_CLIENT_DEV_MODE', true );` to `wp-config.php`. It skips only the HTTPS check. Never use it in production.
+4. On a multisite network, WP Rocket must be network-activated, and the test runs as the AI support agent.
+
+## Run a test
+
+Open the WP Rocket dashboard and find the **Auto-config test** block.
+
+1. Read the warning: a test really changes the WP Rocket options of the site and affects visitors until it ends.
+2. Tick the consent box. The service uses your account, through a temporary application password, to change the options. You can withdraw the consent by unticking the box.
+3. Optional, **Options to test**: one option per line, or separated by commas. Empty means everything the service recommends.
+4. Optional, **Extra pages**: one path or address of this site per line. The homepage is always tested.
+5. Click **Start the test**.
+6. Click **Refresh** to read the state of the job. Nothing refreshes by itself.
+7. Click **Cancel the test** to stop a running job. The service then restores the site.
+
+The **Last tests** table lists the recent jobs with their state, step and summary.
+
+## Open the log
+
+**Open log** opens a new tab in plain text. It shows `Job` (the job id), `Started`, `State`, then the answer of the service for that job as pretty-printed text.
+
+- It is read live from the service: the plugin keeps no log. The service must be up and still know the job.
+- `State` is the state saved by the plugin. It can say Running while the service answer says succeeded, until you click **Refresh** on the dashboard.
+- The license key is replaced by `[redacted]`. The plugin never stores the application password and the service is not expected to return it; the scrubber removes the license key, not the password.
+- The link is the REST route `GET /wp-json/wp-rocket/v1/auto-config/jobs/<job id>/log?_wpnonce=<nonce>`. It lives as long as a WordPress REST nonce (about 12 to 24 hours): after that WordPress answers a 403 (`rest_cookie_invalid_nonce`), so reload the settings page and click **Open log** again.
+- A visitor who is logged out gets a 401 and a user who cannot manage WP Rocket gets a 403, both as JSON from WordPress.
+- A very large log (2 MiB or more) is not shown: read it with the service API. The 10 second timeout and the 2 MiB size limit are first guesses that may be adjusted.
+- Anyone who can manage WP Rocket on the site can read the log of any job of the site.
+
+Plain texts you can meet instead of the log:
+
+- "The service could not be reached." The service is down or the address is wrong.
+- "The service did not answer in time or the connection dropped. The outcome is unknown."
+- "The log is too large to show here; read it with the API."
+- "The service no longer has this job, or the license email changed (404)." Both cases give the same text.
+- "This is not a valid job id." (400) and "This job is not in the list of this site." (404).
+- "The WP Rocket license email is empty, so the service cannot tell whose job this is." (400)
+
+The answer is plain text (`Content-Type: text/plain; charset=utf-8`, `X-Content-Type-Options: nosniff`) and its HTTP status follows the case (200, 400, 404, 413, 502 or 504).
+
+## Limits and good to know
+
+- A test that lasts more than 1 hour cannot restore the site. When the settings page is opened (or Start is pressed) the plugin asks the service first: a test the service finished keeps its result, and only the others are marked as abandoned. The library refuses the password after 1 hour.
+- If a start does not get an answer in time, Start stays locked for 1 hour (the block shows the time it is available again), because the service may have started the job.
+- A job started elsewhere (for example with Postman) for this site loses its password when you click **Start**, because only one job can run per site.
+- The temporary password is listed in **Users > Profile > Application Passwords** (named `wpr-ai-auto-config`). You can remove it there. Without a visit to the settings page, the password of a finished or stale job stays listed until the next settings page load.
+- Deactivating WP Rocket during a test revokes the password, so the options are not restored.
+- On a network, jobs saved on the other sites are not removed when WP Rocket is uninstalled.
+- On a multisite network, removing the password removes the `wpr-ai-auto-config` passwords on every site, so every job on the other sites must be finished or abandoned first.
