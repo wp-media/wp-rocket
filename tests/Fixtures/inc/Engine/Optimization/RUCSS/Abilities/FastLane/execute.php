@@ -350,9 +350,9 @@ return [
 		],
 		'expected' => [
 			'pages'     => [ $applied ],
-			'requests'  => [ [ $row_url, false, 12 ] ],
+			'requests'  => [ [ $row_url, false, 13 ] ],
 			'rows'      => [ $key => 'completed' ],
-			'budget_ms' => 20000,
+			'budget_ms' => 21000,
 			'hooks'     => 1,
 		],
 	],
@@ -460,9 +460,34 @@ return [
 			'hooks'     => 0,
 		],
 	],
-	'testShouldStillBuildWithA20SecondsLimit' => [
+	'testShouldAnswerBudgetTooSmallWithA20SecondsLimit' => [
 		'config'   => [
 			'max_execution_time' => 20,
+			'input'              => [ 'urls' => [ $page ] ],
+			'responses'          => [],
+		],
+		'expected' => [
+			'pages'     => [ [ 'url' => $page, 'status' => 'pending', 'reason' => 'budget_too_small' ] ],
+			'budget_ms' => 20000,
+			'hooks'     => 0,
+		],
+	],
+	'testShouldAnswerBudgetTooSmallWithA19SecondsLimit' => [
+		'config'   => [
+			'max_execution_time' => 19,
+			'input'              => [ 'urls' => [ $page ] ],
+			'responses'          => [],
+		],
+		'expected' => [
+			'pages'     => [ [ 'url' => $page, 'status' => 'pending', 'reason' => 'budget_too_small' ] ],
+			'budget_ms' => 19000,
+			'hooks'     => 0,
+		],
+	],
+	'testShouldStillBuildWithA21SecondsLimitAfterSomeMilliseconds' => [
+		'config'   => [
+			'max_execution_time' => 21,
+			'tick'               => 0.005,
 			'input'              => [ 'urls' => [ $page ] ],
 			'responses'          => [ $success ],
 		],
@@ -470,8 +495,36 @@ return [
 			'pages'     => [ $applied ],
 			'requests'  => [ [ $row_url, false, 12 ] ],
 			'rows'      => [ $key => 'completed' ],
-			'budget_ms' => 20000,
+			'budget_ms' => 21000,
 			'hooks'     => 1,
+		],
+	],
+	'testShouldStillBuildWithA21SecondsLimitAfterHalfASecond' => [
+		'config'   => [
+			'max_execution_time' => 21,
+			'tick'               => 0.25,
+			'input'              => [ 'urls' => [ $page ] ],
+			'responses'          => [ $success ],
+		],
+		'expected' => [
+			'pages'     => [ $applied ],
+			'requests'  => [ [ $row_url, false, 12 ] ],
+			'rows'      => [ $key => 'completed' ],
+			'budget_ms' => 21000,
+			'hooks'     => 1,
+		],
+	],
+	'testShouldNotAttemptWithA21SecondsLimitAfterMoreThanASecond' => [
+		'config'   => [
+			'max_execution_time' => 21,
+			'tick'               => 0.75,
+			'input'              => [ 'urls' => [ $page ] ],
+			'responses'          => [],
+		],
+		'expected' => [
+			'pages'     => [ [ 'url' => $page, 'status' => 'pending', 'reason' => 'not_attempted' ] ],
+			'budget_ms' => 21000,
+			'hooks'     => 0,
 		],
 	],
 	'testShouldPreferTheKillSwitchOverBudgetTooSmall' => [

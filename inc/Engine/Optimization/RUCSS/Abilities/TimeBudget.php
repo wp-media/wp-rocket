@@ -8,18 +8,21 @@ namespace WP_Rocket\Engine\Optimization\RUCSS\Abilities;
  *
  * The budget includes a reserve kept for the work after the last SaaS call (purge listeners, cache removal and
  * database writes run blocking inside the loop), so a page only starts while enough time is left after it. A budget
- * capped by max_execution_time below the reserve plus that minimum (20 s) can start no page at all.
+ * capped by max_execution_time below the minimum budget (21 s) can start no page at all.
  */
 class TimeBudget {
 	/**
 	 * Time budget in seconds: default, bounds, reserve kept for the work after the last call, and the least
 	 * remaining time needed to start a page.
+	 *
+	 * The minimum budget keeps 1 s above the reserve plus the least remaining time, for the work done before the
+	 * first page starts, so a viable budget always starts it.
 	 */
 	const DEFAULT_BUDGET = 38;
-	const MIN_BUDGET     = 20;
-	const MAX_BUDGET     = 55;
 	const RESERVE        = 8;
 	const MIN_REMAINING  = 12;
+	const MIN_BUDGET     = self::RESERVE + self::MIN_REMAINING + 1;
+	const MAX_BUDGET     = 55;
 
 	/**
 	 * Gives the time budget in seconds: filtered, clamped, and capped by max_execution_time when it is set.
@@ -28,7 +31,7 @@ class TimeBudget {
 	 */
 	public function get_seconds(): int {
 		/**
-		 * Filters the time budget of one RUCSS fast lane call, in seconds, reserve included. Clamped to 20-55.
+		 * Filters the time budget of one RUCSS fast lane call, in seconds, reserve included. Clamped to 21-55.
 		 *
 		 * @since 3.25
 		 *
@@ -55,14 +58,14 @@ class TimeBudget {
 	}
 
 	/**
-	 * Whether a budget can start a page at all: it covers the reserve plus the least remaining time.
+	 * Whether a budget can start a page at all: it reaches the minimum budget.
 	 *
 	 * @param int $budget Time budget, in seconds.
 	 *
 	 * @return bool
 	 */
 	public function is_viable( int $budget ): bool {
-		return $this->can_start( (float) ( $budget - self::RESERVE ) );
+		return $budget >= self::MIN_BUDGET;
 	}
 
 	/**

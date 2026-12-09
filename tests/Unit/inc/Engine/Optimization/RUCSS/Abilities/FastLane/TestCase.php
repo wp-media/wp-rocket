@@ -27,7 +27,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  */
 abstract class TestCase extends UnitTestCase {
 	/**
-	 * Virtual clock, in seconds.
+	 * Virtual clock, in seconds; it advances by the data set "tick" on each read.
 	 *
 	 * @var float
 	 */
@@ -237,9 +237,13 @@ abstract class TestCase extends UnitTestCase {
 		$resolver->shouldReceive( 'using_permalinks' )->andReturn( $config['using_permalinks'] ?? true );
 
 		$budget = Mockery::mock( TimeBudget::class )->makePartial()->shouldAllowMockingProtectedMethods();
+		$tick = $config['tick'] ?? 0.0;
 		$budget->shouldReceive( 'now' )->andReturnUsing(
-			function () {
-				return $this->clock;
+			function () use ( $tick ) {
+				$now          = $this->clock;
+				$this->clock += $tick;
+
+				return $now;
 			}
 		);
 		$budget->shouldReceive( 'get_max_execution_time' )->andReturn( $config['max_execution_time'] ?? 0 );

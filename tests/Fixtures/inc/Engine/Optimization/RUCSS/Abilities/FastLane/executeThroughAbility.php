@@ -325,6 +325,37 @@ return [
 				'hooks'     => 0,
 			],
 		],
+		'testShouldAnswerBudgetTooSmallWithA20SecondsLimit' => [
+			'config'   => [
+				'max_execution_time' => 20,
+				'urls'               => [ $sample . '/' ],
+				'rows'               => [],
+				'http'               => [],
+			],
+			'expected' => [
+				'pages'     => [ 'pending budget_too_small' ],
+				'requests'  => 0,
+				'budget_ms' => 20000,
+				'rows'      => [ $sample => null ],
+				'hooks'     => 0,
+			],
+		],
+		'testShouldBuildWithA21SecondsLimit' => [
+			'config'   => [
+				'max_execution_time' => 21,
+				'urls'               => [ $sample . '/' ],
+				'rows'               => [],
+				'http'               => [ $api => $answer( $css ) ],
+			],
+			'expected' => [
+				'pages'     => [ 'applied' ],
+				'requests'  => 1,
+				'timeouts'  => [ 12, 13 ],
+				'budget_ms' => 21000,
+				'rows'      => [ $sample => [ 'status' => 'completed' ] ],
+				'hooks'     => 1,
+			],
+		],
 		'testShouldPreferPausedOverBudgetTooSmall' => [
 			'config'   => [
 				'max_execution_time' => 15,
