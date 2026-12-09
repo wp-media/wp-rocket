@@ -691,7 +691,7 @@ class Page extends Abstract_Render {
 					'helper'            => $disable_ocd ? sprintf(
 						// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
 						__( 'Optimize CSS Delivery features are disabled on local environments. %1$sLearn more%2$s', 'rocket' ),
-						'<a href="' . esc_url( $offline_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $offline_beacon['id'] ) . '" target="_blank">',
+						'<a href="' . esc_url( $offline_beacon['url'] ) . '"' . $this->get_more_info_attributes_html( $this->get_assistant_prompt( 'WP Rocket', __( 'Optimize CSS Delivery', 'rocket' ) ) ) . ' target="_blank">',
 						'</a>'
 					) : '',
 				],
@@ -1312,7 +1312,7 @@ class Page extends Abstract_Render {
 			$reject_uri_desc .= sprintf(
 					// translators: %1$s = opening <a> tag, %2$s = plugin name, %3$s closing </a> tag.
 					__( '<br>Cart, checkout and "my account" pages set in <strong>%1$s%2$s%3$s</strong> will be detected and never cached by default.', 'rocket' ),
-					'<a href="' . esc_url( $ecommerce_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $ecommerce_beacon['id'] ) . '" target="_blank">',
+					'<a href="' . esc_url( $ecommerce_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $ecommerce_beacon['id'] ) . '" target="_blank">',
 					$ecommerce_plugin,
 					'</a>'
 			);
@@ -1361,7 +1361,7 @@ class Page extends Abstract_Render {
 					'title'       => __( 'Cache Query String(s)', 'rocket' ),
 					'type'        => 'fields_container',
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description' => sprintf( __( '%1$sCache for query strings%2$s enables you to force caching for specific GET parameters.', 'rocket' ), '<a href="' . esc_url( $cache_query_strings_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $cache_query_strings_beacon['id'] ) . '" target="_blank">', '</a>' ),
+					'description' => sprintf( __( '%1$sCache for query strings%2$s enables you to force caching for specific GET parameters.', 'rocket' ), '<a href="' . esc_url( $cache_query_strings_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $cache_query_strings_beacon['id'] ) . '" target="_blank">', '</a>' ),
 					'help'        => $cache_query_strings_beacon,
 					'page'        => 'advanced_cache',
 				],
@@ -1380,7 +1380,7 @@ class Page extends Abstract_Render {
 					'type'              => 'cache_lifespan',
 					'label'             => __( 'Specify time after which the global cache is cleared<br>(0 = unlimited )', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'Reduce lifespan to 10 hours or less if you notice issues that seem to appear periodically. %1$sWhy?%2$s', 'rocket' ), '<a href="' . esc_url( $nonce_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $nonce_beacon['id'] ) . '" target="_blank">', '</a>' ),
+					'description'       => sprintf( __( 'Reduce lifespan to 10 hours or less if you notice issues that seem to appear periodically. %1$sWhy?%2$s', 'rocket' ), '<a href="' . esc_url( $nonce_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $nonce_beacon['id'] ) . '" target="_blank">', '</a>' ),
 					'section'           => 'cache_lifespan',
 					'page'              => 'advanced_cache',
 					'default'           => 10,
@@ -1447,7 +1447,7 @@ class Page extends Abstract_Render {
 					'hide_status_label' => true,
 					'title'             => __( 'If you need to create a dedicated set of cache files for each logged-in WordPress user, you must activate this add-on.', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'User cache is great when you have user-specific or restricted content on your website.<br>%1$sLearn more%2$s', 'rocket' ), '<a href="' . esc_url( $user_cache_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $user_cache_beacon['id'] ) . '" target="_blank">', '</a>' ),
+					'description'       => sprintf( __( 'User cache is great when you have user-specific or restricted content on your website.<br>%1$sLearn more%2$s', 'rocket' ), '<a href="' . esc_url( $user_cache_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $user_cache_beacon['id'] ) . '" target="_blank">', '</a>' ),
 					'section'           => 'user_cache_section',
 					'page'              => 'advanced_cache',
 					'settings_page'     => 'user_cache',
@@ -2007,7 +2007,7 @@ class Page extends Abstract_Render {
 							],
 							'title'             => __( 'If Varnish runs on your server, you must activate this add-on.', 'rocket' ),
 							// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-							'description'       => sprintf( __( 'Varnish cache will be purged each time WP Rocket clears its cache to ensure content is always up-to-date.<br>%1$sLearn more%2$s', 'rocket' ), '<a href="' . esc_url( $varnish_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $varnish_beacon['id'] ) . '" target="_blank">', '</a>' ),
+							'description'       => sprintf( __( 'Varnish cache will be purged each time WP Rocket clears its cache to ensure content is always up-to-date.<br>%1$sLearn more%2$s', 'rocket' ), '<a href="' . esc_url( $varnish_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $varnish_beacon['id'] ) . '" target="_blank">', '</a>' ),
 							'section'           => 'one_click',
 							'page'              => 'addons',
 							'settings_page'     => 'varnish',

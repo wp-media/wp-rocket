@@ -21,24 +21,50 @@ $pricing = [
 	),
 ];
 
+$prompt = function ( string $page, string $feature ): string {
+	return 'data-wap-prompt="I need help with &#039;' . $page . '&#039; &gt; &#039;' . $feature . '&#039;"';
+};
+
+$common_contains = [
+	$prompt( 'Cache Rules', 'Specify time after which the global cache is cleared (0 = unlimited )' ),
+	$prompt( 'Cache Rules', 'Cache Query String(s)' ),
+	$prompt( 'Cache Rules', 'User Cache' ),
+	$prompt( 'Add-ons', 'Varnish' ),
+	$prompt( 'Tools', 'MCP Server' ),
+	'&gt; &#039;Combine JavaScript files&#039;"',
+	'&gt; &#039;Fallback critical CSS&#039;"',
+	'data-wpr_track_button="Documentation Link"',
+];
+
+$common_not_contains = [
+	'data-wpr-more-info',
+	'data-wap-prompt="I need help with &#039;&#039;',
+	'Enable Minify JavaScript files to select&#039;',
+];
+
 return [
-	'renderedPageConvertsEveryMoreInfoLink' => [
+	'renderedPageOnALocalEnvironment' => [
 		'config'   => [
-			'http' => [
+			'environment' => 'local',
+			'http'        => [
 				'https://rocketcdn.me/api/pricing' => $pricing,
 			],
 		],
 		'expected' => [
-			'contains'     => [
-				'&gt; &#039;Combine JavaScript files&#039;"',
-				'&gt; &#039;Fallback critical CSS&#039;"',
-				'data-wpr_track_button="Documentation Link"',
+			'contains'     => array_merge( $common_contains, [ $prompt( 'WP Rocket', 'Optimize CSS Delivery' ) ] ),
+			'not_contains' => $common_not_contains,
+		],
+	],
+	'renderedPageOnAProductionEnvironment' => [
+		'config'   => [
+			'environment' => 'production',
+			'http'        => [
+				'https://rocketcdn.me/api/pricing' => $pricing,
 			],
-			'not_contains' => [
-				'data-wpr-more-info',
-				'data-wap-prompt="I need help with &#039;&#039;',
-				'Enable Minify JavaScript files to select&#039;',
-			],
+		],
+		'expected' => [
+			'contains'     => $common_contains,
+			'not_contains' => array_merge( $common_not_contains, [ $prompt( 'WP Rocket', 'Optimize CSS Delivery' ) ] ),
 		],
 	],
 ];

@@ -3,7 +3,6 @@
 namespace WP_Rocket\Tests\Integration\inc\Engine\Admin\Settings\Page;
 
 use Brain\Monkey\Functions;
-use ReflectionProperty;
 use WP_Rocket\Dependencies\WPMedia\PluginFamily\Model\PluginFamily;
 use WP_Rocket\Engine\Admin\Settings\Page;
 use WP_Rocket\Engine\Admin\Settings\Render;
@@ -64,18 +63,15 @@ class Test_PageMoreInfoLinks extends TestCase {
 		$this->config = $config;
 
 		Functions\when( 'rocket_valid_key' )->justReturn( true );
+		Functions\when( 'wp_get_environment_type' )->justReturn( $config['environment'] );
 
 		$container = apply_filters( 'rocket_container', null );
 		$page      = $container->get( 'settings_page' );
 
-		$page_render = new ReflectionProperty( Page::class, 'render' );
-		$page_render->setAccessible( true );
-		$this->render = $page_render->getValue( $page );
+		$this->render                 = $this->getNonPublicPropertyValue( 'render', Page::class, $page );
+		$this->original_plugin_family = $this->getNonPublicPropertyValue( 'plugin_family', Render::class, $this->render );
 
 		// PluginFamily includes its data file with require_once, which returns true from the second render of the process on.
-		$plugin_family_property = new ReflectionProperty( Render::class, 'plugin_family' );
-		$plugin_family_property->setAccessible( true );
-		$this->original_plugin_family = $plugin_family_property->getValue( $this->render );
 		$this->setPluginFamily(
 			new class() extends PluginFamily {
 				public function get_filtered_plugins( string $main_plugin ): array {
@@ -113,8 +109,6 @@ class Test_PageMoreInfoLinks extends TestCase {
 	 * @param PluginFamily $plugin_family Plugin family.
 	 */
 	private function setPluginFamily( PluginFamily $plugin_family ) {
-		$property = new ReflectionProperty( Render::class, 'plugin_family' );
-		$property->setAccessible( true );
-		$property->setValue( $this->render, $plugin_family );
+		$this->set_reflective_property( $plugin_family, 'plugin_family', $this->render );
 	}
 }

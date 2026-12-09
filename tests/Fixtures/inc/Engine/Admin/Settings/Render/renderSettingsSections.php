@@ -98,4 +98,15 @@ return [
 			'not_contains' => [ 'data-wpr-more-info', 'data-beacon-article' ],
 		],
 	],
+	'fields_container_converts_a_link_around_a_strong_plugin_name' => [
+		'config'   => [
+			'type'        => 'fields_container',
+			'title'       => 'Never Cache URL(s)',
+			'description' => 'Cart pages set in <strong><a href="https://docs.example.org/a" data-wpr-more-info data-beacon-article="abc" target="_blank">WooCommerce</a></strong> are never cached.',
+		],
+		'expected' => [
+			'contains'     => [ '<strong><a href="https://docs.example.org/a" target="_blank" data-wap-prompt="I need help with &#039;Page title&#039; &gt; &#039;Never Cache URL(s)&#039;" data-wpr_track_button="Documentation Link" data-wpr_track_context="General">WooCommerce</a></strong>' ],
+			'not_contains' => [ 'data-wpr-more-info', 'data-beacon-article' ],
+		],
+	],
 ];
