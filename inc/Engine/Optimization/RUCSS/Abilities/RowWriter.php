@@ -207,6 +207,9 @@ class RowWriter {
 	/**
 	 * Fires the hooks the background status check fires once a job is completed.
 	 *
+	 * Both fire only once process() stored the completed row and its file, so listeners read the final state; the
+	 * background lane unlocks the preload URL just before process() instead.
+	 *
 	 * @param string $url         Row URL.
 	 * @param array  $job_details Normalised job details.
 	 *
