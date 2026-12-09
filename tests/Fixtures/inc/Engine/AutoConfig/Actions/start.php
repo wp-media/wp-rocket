@@ -239,6 +239,90 @@ return [
 		],
 		'expected' => [],
 	],
+	'testAStaleJobTheServiceFinishedShouldBeSettledBeforeTheStartAndRevokeOnce' => [
+		'config'   => [
+			'mocks' => array_merge(
+				$until_the_call(),
+				[
+					'store.stale_jobs'    => [
+						'times'  => 1,
+						'return' => [ $job ],
+					],
+					// The settle takes the lock once, then the start takes it.
+					'store.lock'          => [
+						'times'  => 2,
+						'return' => true,
+					],
+					'store.unlock'        => [ 'times' => 2 ],
+					'store.abandon_stale' => [
+						'times'  => 2,
+						'return' => [],
+					],
+					'client.status'       => [
+						'times'  => 1,
+						'with'   => [ $service, $job_id ],
+						'return' => [
+							'result' => ClientResult::OK,
+							'fields' => [ 'data' => [ 'state' => 'succeeded' ] ],
+						],
+					],
+					'store.apply_status'  => [
+						'times'  => 1,
+						'with'   => [ $job_id, [ 'state' => 'succeeded' ] ],
+						'return' => true,
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'client.start'        => [
+						'times'  => 1,
+						'return' => $ok( $other ),
+					],
+					'store.set_running'   => [ 'return' => true ],
+					'store.get'           => [
+						'returns' => [ $job, array_merge( $job, [ 'id' => $other ] ) ],
+					],
+				]
+			),
+		],
+		'expected' => [
+			'success' => true,
+			'code'    => 'started',
+			'job.id'  => $other,
+		],
+	],
+	'testABusyLockWhileSettlingAStaleJobShouldNotBlockTheStartAndSaveNothing'   => [
+		'config'   => [
+			'mocks' => array_merge(
+				$until_the_call(),
+				[
+					'store.stale_jobs'   => [ 'return' => [ $job ] ],
+					// Busy for the settle, free for the start.
+					'store.lock'         => [
+						'times'   => 2,
+						'returns' => [ false, true ],
+					],
+					'store.unlock'       => [ 'times' => 1 ],
+					'client.status'      => [
+						'times'  => 1,
+						'return' => [
+							'result' => ClientResult::OK,
+							'fields' => [ 'data' => [ 'state' => 'succeeded' ] ],
+						],
+					],
+					'store.apply_status' => [ 'times' => 0 ],
+					'client.start'       => [
+						'times'  => 1,
+						'return' => $ok( $job_id ),
+					],
+					'store.set_running'  => [ 'return' => true ],
+					'store.get'          => [ 'return' => $job ],
+				]
+			),
+		],
+		'expected' => [
+			'success' => true,
+			'code'    => 'started',
+		],
+	],
 	'testStartShouldSendTheParsedPagesAndOptionsAndKeepTheJob'            => [
 		'config'   => [
 			'options_text' => "minify_css,\nDelay_JS",
