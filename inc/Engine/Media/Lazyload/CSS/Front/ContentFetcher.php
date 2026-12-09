@@ -59,14 +59,11 @@ class ContentFetcher {
 	 */
 	protected function fetch_content( string $path ) {
 		if ( ! wp_http_validate_url( $path ) ) {
-			$file_extension = pathinfo( $path, PATHINFO_EXTENSION );
+			$local_path = $this->get_allowed_local_path( $path );
 
-			if ( strtolower( $file_extension ) !== 'php' ) {
-				$local_path = $this->get_allowed_local_path( $path );
-
-				return '' === $local_path ? false : $this->filesystem->get_contents( $local_path );
-			}
+			return '' === $local_path ? false : $this->filesystem->get_contents( $local_path );
 		}
+
 		return $this->get_remote_asset_content( $path );
 	}
 

@@ -76,6 +76,33 @@ return [
 		],
 		'expected' => false,
 	],
+	'LoopbackPhpUrlShouldReturnFalse' => [
+		'config' => [
+			'path' => 'http://127.0.0.1:8080/x.php',
+			'is_url' => false,
+			'content' => 'content',
+			'destination' => '/path/new',
+		],
+		'expected' => false,
+	],
+	'PhpFragmentUrlShouldReturnFalse' => [
+		'config' => [
+			'path' => 'http://10.0.0.1/status#x.php',
+			'is_url' => false,
+			'content' => 'content',
+			'destination' => '/path/new',
+		],
+		'expected' => false,
+	],
+	'LocalPhpPathShouldReturnFalse' => [
+		'config' => [
+			'path' => '/var/www/html/wp-content/themes/a/style.php',
+			'is_url' => false,
+			'content' => 'content',
+			'destination' => '/path/new',
+		],
+		'expected' => false,
+	],
 	'PharPathShouldReturnFalse' => [
 		'config' => [
 			'path' => 'phar:///var/www/html/wp-content/uploads/a.jpg/x.css',

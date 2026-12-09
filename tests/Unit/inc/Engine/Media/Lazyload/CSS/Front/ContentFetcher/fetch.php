@@ -102,6 +102,8 @@ class TestFetch extends TestCase {
 
 	protected function configure_url( $config ) {
 		if ( ! $config['is_url'] ) {
+			Functions\expect( 'wp_remote_get' )->never();
+
 			return;
 		}
 
