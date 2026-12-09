@@ -45,6 +45,7 @@ class Test_GetManifest extends TestCase {
 		'wp-rocket/clear-website-cache',
 		'wp-rocket/remove-page-insights',
 		'wp-rocket/retest-page-insights',
+		'wp-rocket/rucss-fast-lane',
 		'wp-rocket/set-option',
 	];
 
