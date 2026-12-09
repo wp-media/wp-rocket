@@ -102,21 +102,25 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'Pages to test: 1', $html );
 	}
 
-	public function testOptionsFieldShouldBePrefilledWithoutTheOptionsTheServiceRefuses() {
+	public function testOptionsFieldShouldBePrefilledWithoutTheExcludedOptions() {
 		$html = $this->html(
 			$this->block(
 				true,
 				[
-					[ 'option_slug' => 'delay_js' ],
+					[ 'option_slug' => 'minify_css' ],
 					[ 'option_slug' => 'optimize_css_delivery' ],
 					[ 'option_slug' => 'lazyload' ],
 					[ 'option_slug' => 'delay_js_execution_safe_mode' ],
 					[ 'option_slug' => 'minify_concatenate_js' ],
+					[ 'option_slug' => 'delay_js' ],
+					[ 'option_slug' => 'remove_unused_css' ],
+					[ 'option_slug' => 'plugin_imagify' ],
+					[ 'option_slug' => 'plugin_rocketcdn' ],
 				]
 			)
 		);
 
-		$this->assertMatchesRegularExpression( '#<textarea[^>]*>[^<]*delay_js[^<]*lazyload[^<]*</textarea>#s', $html );
+		$this->assertMatchesRegularExpression( '#<textarea[^>]*>[^<]*minify_css[^<]*lazyload[^<]*</textarea>#s', $html );
 
 		foreach ( DashboardBlock::REFUSED_OPTIONS as $option ) {
 			$this->assertStringNotContainsString( $option, $html );
