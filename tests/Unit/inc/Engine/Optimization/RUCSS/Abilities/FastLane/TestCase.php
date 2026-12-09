@@ -55,7 +55,7 @@ abstract class TestCase extends UnitTestCase {
 	protected $requests = [];
 
 	/**
-	 * Manager calls, in order.
+	 * Row writes (create_new_job on the query, validate_and_fail and process on the Manager), in order.
 	 *
 	 * @var array
 	 */
@@ -167,6 +167,39 @@ abstract class TestCase extends UnitTestCase {
 				return $this->rows[ $url . '|' . (int) $is_mobile ] ?? false;
 			}
 		);
+		$query->method( 'create_new_job' )->willReturnCallback(
+			function ( $url, $job_id = '', $queue_name = '', $is_mobile = false, $details = [] ) {
+				$this->manager_calls[] = [ 'create_new_job', $url, $is_mobile, $details ];
+				$key                   = $url . '|' . (int) $is_mobile;
+
+				$this->assertArrayNotHasKey( $key, $this->rows, 'A row is only created when none was read.' );
+
+				if ( isset( $this->scenario['race_winner'] ) ) {
+					// A concurrent insert wins: the unique key makes this insert fail.
+					$this->rows[ $key ] = (object) array_merge(
+						[
+							'url'       => $url,
+							'is_mobile' => $is_mobile,
+							'hash'      => '',
+							'job_id'    => '',
+						],
+						$this->scenario['race_winner']
+					);
+
+					return false;
+				}
+
+				$this->rows[ $key ] = (object) [
+					'url'       => $url,
+					'is_mobile' => $is_mobile,
+					'status'    => $details['status'] ?? 'to-submit',
+					'hash'      => '',
+					'job_id'    => '',
+				];
+
+				return 1;
+			}
+		);
 
 		$filesystem = Mockery::mock( Filesystem::class );
 		$filesystem->shouldReceive( 'get_used_css' )->andReturnUsing(
@@ -238,24 +271,8 @@ abstract class TestCase extends UnitTestCase {
 		$manager = Mockery::mock( Manager::class );
 		$manager->shouldReceive( 'is_allowed' )->andReturn( $this->scenario['rucss_allowed'] ?? true );
 		$manager->shouldReceive( 'set_request_param' )->andReturn( $this->request_param );
-		$manager->shouldReceive( 'add_url_to_the_queue' )->andReturnUsing(
-			function ( $url, $is_mobile, $details = [] ) {
-				$this->manager_calls[] = [ 'add_url_to_the_queue', $url, $is_mobile, $details ];
-				$key                   = $url . '|' . (int) $is_mobile;
-
-				$this->assertArrayNotHasKey( $key, $this->rows, 'add_url_to_the_queue() is never called on an existing row.' );
-
-				$this->rows[ $key ] = (object) [
-					'url'       => $url,
-					'is_mobile' => $is_mobile,
-					'status'    => $details['status'] ?? 'to-submit',
-					'hash'      => '',
-					'job_id'    => '',
-				];
-
-				return 1;
-			}
-		);
+		// It resets an existing row, so rows are created with the query's create_new_job() instead.
+		$manager->shouldNotReceive( 'add_url_to_the_queue' );
 		$manager->shouldReceive( 'validate_and_fail' )->andReturnUsing(
 			function ( $job_details, $row, $type ) {
 				$this->manager_calls[] = [ 'validate_and_fail', $row->url, $type ];

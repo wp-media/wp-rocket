@@ -38,6 +38,16 @@ $too_small = [
 	],
 ];
 
+$no_css = [
+	'outcome'     => 'no_css',
+	'code'        => 200,
+	'job_details' => [
+		'code'    => 200,
+		'status'  => 'completed',
+		'message' => '',
+	],
+];
+
 $saas_failed = static function ( $code ) {
 	return [
 		'outcome'     => 'saas_failed',
@@ -71,6 +81,13 @@ $failed_500 = [
 	'status' => 'failed',
 	'reason' => 'saas_error',
 	'code'   => 500,
+];
+
+$failed_no_css = [
+	'url'    => $page,
+	'status' => 'failed',
+	'reason' => 'no_css',
+	'code'   => 200,
 ];
 
 $failed_408 = [
@@ -232,7 +249,7 @@ return [
 			'requests'      => [ [ $row_url, true, 30 ] ],
 			'rows'          => [ $row_url . '|1' => 'completed' ],
 			'manager_calls' => [
-				[ 'add_url_to_the_queue', $row_url, true, [ 'status' => 'in-progress' ] ],
+				[ 'create_new_job', $row_url, true, [ 'status' => 'in-progress' ] ],
 				[ 'validate_and_fail', $row_url, 'rucss' ],
 				[ 'process', $row_url, 'rucss' ],
 			],
@@ -450,26 +467,62 @@ return [
 			'hooks'    => 0,
 		],
 	],
-	'testShouldLeaveRowsUntouchedWithoutCss' => [
+	'testShouldCreateAFailedRowWithoutCss' => [
 		'config'   => [
 			'input'     => [ 'urls' => [ $page ] ],
-			'responses' => [
-				[
-					'outcome'     => 'no_css',
-					'code'        => 200,
-					'job_details' => [
-						'code'    => 200,
-						'status'  => 'completed',
-						'message' => '',
-					],
-				],
-			],
+			'responses' => [ $no_css ],
 		],
 		'expected' => [
-			'pages'    => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'no_css', 'code' => 200 ] ],
-			'requests' => [ $request ],
-			'rows'     => [],
-			'hooks'    => 0,
+			'pages'         => [ $failed_no_css ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'failed' ],
+			'manager_calls' => [
+				[ 'create_new_job', $row_url, false, [] ],
+				[ 'validate_and_fail', $row_url, 'rucss' ],
+			],
+			'hooks'         => 0,
+		],
+	],
+	'testShouldFailAToSubmitRowWithoutCss' => [
+		'config'   => [
+			'rows'      => [ $row( 'to-submit' ) ],
+			'input'     => [ 'urls' => [ $page ] ],
+			'responses' => [ $no_css ],
+		],
+		'expected' => [
+			'pages'         => [ $failed_no_css ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'failed' ],
+			'manager_calls' => [ [ 'validate_and_fail', $row_url, 'rucss' ] ],
+			'hooks'         => 0,
+		],
+	],
+	'testShouldLeaveAPendingRowWithoutCss' => [
+		'config'   => [
+			'rows'      => [ $row( 'pending', 'job-42' ) ],
+			'input'     => [ 'urls' => [ $page ] ],
+			'responses' => [ $no_css ],
+		],
+		'expected' => [
+			'pages'         => [ $failed_no_css ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'pending job-42' ],
+			'manager_calls' => [],
+			'hooks'         => 0,
+		],
+	],
+	'testShouldLeaveACompletedRowWithoutCss' => [
+		'config'   => [
+			'rows'      => [ $row( 'completed', '', 'gone' ) ],
+			'input'     => [ 'urls' => [ $page ] ],
+			'responses' => [ $no_css ],
+		],
+		'expected' => [
+			'pages'         => [ $failed_no_css ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'completed' ],
+			'manager_calls' => [],
+			'hooks'         => 0,
 		],
 	],
 	'testShouldCreateAFailedRowOnCode500WithoutRow' => [
@@ -482,7 +535,7 @@ return [
 			'requests'      => [ $request ],
 			'rows'          => [ $key => 'failed' ],
 			'manager_calls' => [
-				[ 'add_url_to_the_queue', $row_url, false, [] ],
+				[ 'create_new_job', $row_url, false, [] ],
 				[ 'validate_and_fail', $row_url, 'rucss' ],
 			],
 			'hooks'         => 0,
@@ -585,6 +638,101 @@ return [
 			'hooks'         => 0,
 		],
 	],
+	'testShouldCreateAFailedRowOnCode404WithoutRow' => [
+		'config'   => [
+			'input'     => [ 'urls' => [ $page ] ],
+			'responses' => [ $saas_failed( 404 ) ],
+		],
+		'expected' => [
+			'pages'         => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'saas_error', 'code' => 404 ] ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'failed' ],
+			'manager_calls' => [
+				[ 'create_new_job', $row_url, false, [] ],
+				[ 'validate_and_fail', $row_url, 'rucss' ],
+			],
+			'hooks'         => 0,
+		],
+	],
+	'testShouldCreateNoRowOnCode401' => [
+		'config'   => [
+			'input'     => [ 'urls' => [ $page ] ],
+			'responses' => [ $saas_failed( 401 ) ],
+		],
+		'expected' => [
+			'pages'         => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'saas_error', 'code' => 401 ] ],
+			'requests'      => [ $request ],
+			'rows'          => [],
+			'manager_calls' => [],
+			'hooks'         => 0,
+		],
+	],
+	'testShouldLeaveAToSubmitRowOnCode401' => [
+		'config'   => [
+			'rows'      => [ $row( 'to-submit' ) ],
+			'input'     => [ 'urls' => [ $page ] ],
+			'responses' => [ $saas_failed( 401 ) ],
+		],
+		'expected' => [
+			'pages'         => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'saas_error', 'code' => 401 ] ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'to-submit' ],
+			'manager_calls' => [],
+			'hooks'         => 0,
+		],
+	],
+	'testShouldLeaveTheToSubmitRowOfARaceWinnerOnCode500' => [
+		'config'   => [
+			'race_winner' => [ 'status' => 'to-submit' ],
+			'input'       => [ 'urls' => [ $page ] ],
+			'responses'   => [ $saas_failed( 500 ) ],
+		],
+		'expected' => [
+			'pages'         => [ $failed_500 ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'to-submit' ],
+			'manager_calls' => [ [ 'create_new_job', $row_url, false, [] ] ],
+			'hooks'         => 0,
+		],
+	],
+	'testShouldLeaveThePendingRowOfARaceWinnerWithoutCss' => [
+		'config'   => [
+			'race_winner' => [
+				'status' => 'pending',
+				'job_id' => 'job-9',
+			],
+			'input'       => [ 'urls' => [ $page ] ],
+			'responses'   => [ $no_css ],
+		],
+		'expected' => [
+			'pages'         => [ $failed_no_css ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'pending job-9' ],
+			'manager_calls' => [ [ 'create_new_job', $row_url, false, [] ] ],
+			'hooks'         => 0,
+		],
+	],
+	'testShouldCompleteTheRowOfARaceWinnerOnSuccess' => [
+		'config'   => [
+			'race_winner' => [
+				'status' => 'pending',
+				'job_id' => 'job-9',
+			],
+			'input'       => [ 'urls' => [ $page ] ],
+			'responses'   => [ $success ],
+		],
+		'expected' => [
+			'pages'         => [ $applied ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'completed job-9' ],
+			'manager_calls' => [
+				[ 'create_new_job', $row_url, false, [ 'status' => 'in-progress' ] ],
+				[ 'validate_and_fail', $row_url, 'rucss' ],
+				[ 'process', $row_url, 'rucss' ],
+			],
+			'hooks'         => 1,
+		],
+	],
 	'testShouldCreateAnInProgressRowAndCompleteItOnSuccess' => [
 		'config'   => [
 			'input'     => [ 'urls' => [ $page ] ],
@@ -595,7 +743,7 @@ return [
 			'requests'      => [ $request ],
 			'rows'          => [ $key => 'completed' ],
 			'manager_calls' => [
-				[ 'add_url_to_the_queue', $row_url, false, [ 'status' => 'in-progress' ] ],
+				[ 'create_new_job', $row_url, false, [ 'status' => 'in-progress' ] ],
 				[ 'validate_and_fail', $row_url, 'rucss' ],
 				[ 'process', $row_url, 'rucss' ],
 			],
@@ -643,7 +791,7 @@ return [
 			'requests'      => [ $request ],
 			'rows'          => [ $key => 'failed' ],
 			'manager_calls' => [
-				[ 'add_url_to_the_queue', $row_url, false, [] ],
+				[ 'create_new_job', $row_url, false, [] ],
 				[ 'validate_and_fail', $row_url, 'rucss' ],
 			],
 			'hooks'         => 0,

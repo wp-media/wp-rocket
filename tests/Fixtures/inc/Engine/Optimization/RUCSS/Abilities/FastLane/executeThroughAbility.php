@@ -253,6 +253,38 @@ return [
 				'hooks'    => 0,
 			],
 		],
+		'testShouldWriteAFailedRowWithoutCss' => [
+			'config'   => [
+				'urls' => [ 'http://example.org/empty-page/' ],
+				'rows' => [],
+				'http' => [ $api => $answer( '' ) ],
+			],
+			'expected' => [
+				'pages'    => [ 'failed no_css 200' ],
+				'requests' => 1,
+				'rows'     => [
+					'http://example.org/empty-page' => [
+						'status'  => 'failed',
+						'message' => 'shakedCSS size is less than 150',
+					],
+				],
+				'hooks'    => 0,
+			],
+		],
+		'testShouldLeaveTheWinnerOfARaceOnFailure' => [
+			'config'   => [
+				'urls' => [ $sample . '/' ],
+				'rows' => [],
+				'race' => true,
+				'http' => [ $api => $failed ],
+			],
+			'expected' => [
+				'pages'    => [ 'failed saas_error 500' ],
+				'requests' => 1,
+				'rows'     => [ $sample => [ 'status' => 'to-submit' ] ],
+				'hooks'    => 0,
+			],
+		],
 		'testShouldKeepTheWinnerOfARaceAndCompleteIt' => [
 			'config'   => [
 				'urls' => [ $sample . '/' ],
