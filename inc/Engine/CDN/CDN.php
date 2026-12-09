@@ -36,6 +36,13 @@ class CDN {
 	private $preload_cdn_prefixes = null;
 
 	/**
+	 * Value of the rocket_cdn_exclude_inline_scripts filter read by the last should_exclude_inline_scripts() call
+	 *
+	 * @var bool|null
+	 */
+	private $exclude_inline_scripts = null;
+
+	/**
 	 * Constructor
 	 *
 	 * @param Options_Data $options WP Rocket Options instance.
@@ -126,43 +133,51 @@ class CDN {
 
 		$gate = $this->get_gate_pattern();
 
-		$this->preload_cdn_prefixes = [];
+		try {
+			$this->preload_cdn_prefixes = [];
 
-		foreach ( $this->get_cdn_urls( [ 'all', 'images', 'css_and_js', 'css', 'js' ] ) as $cdn_url ) {
-			$this->preload_cdn_prefixes[] = strtolower( rocket_remove_url_protocol( untrailingslashit( $cdn_url ) ) ) . '/';
-		}
-
-		$rewrite = function ( string $chunk ) use ( $gate ): string {
-			if ( false === stripos( $chunk, 'data-rocket-preload' ) ) {
-				return $chunk;
+			foreach ( $this->get_cdn_urls( [ 'all', 'images', 'css_and_js', 'css', 'js' ] ) as $cdn_url ) {
+				$this->preload_cdn_prefixes[] = strtolower( rocket_remove_url_protocol( untrailingslashit( $cdn_url ) ) ) . '/';
 			}
 
-			$result = preg_replace_callback(
-				'#<link\b(?=[^>]*\sdata-rocket-preload(?=[\s=/>]))(?=[^>]*\sas\s*=\s*(["\'])image\1)[^>]*>#i',
-				function ( $tag ) use ( $gate ) {
-					return $this->rewrite_preload_tag( $tag[0], $gate );
-				},
-				$chunk
-			);
+			$rewrite = function ( string $chunk ) use ( $gate ): string {
+				if ( false === stripos( $chunk, 'data-rocket-preload' ) ) {
+					return $chunk;
+				}
 
-			return null === $result ? $chunk : $result;
-		};
+				$result = preg_replace_callback(
+					'#<link\b(?=[^>]*\sdata-rocket-preload(?=[\s=/>]))(?=[^>]*\sas\s*=\s*(["\'])image\1)[^>]*>#i',
+					function ( $tag ) use ( $gate ) {
+						return $this->rewrite_preload_tag( $tag[0], $gate );
+					},
+					$chunk
+				);
 
-		$result = $this->should_exclude_inline_scripts() ? $this->map_outside_inline_scripts( $html, $rewrite ) : $rewrite( $html );
+				return null === $result ? $chunk : $result;
+			};
 
-		$this->preload_cdn_prefixes = null;
-
-		return $result;
+			return $this->should_exclude_inline_scripts( true ) ? $this->map_outside_inline_scripts( $html, $rewrite ) : $rewrite( $html );
+		} finally {
+			// Always clear the prefixes, even when a filter callback throws.
+			$this->preload_cdn_prefixes = null;
+		}
 	}
 
 	/**
 	 * Checks if the CDN rewrite must skip the inline scripts
 	 *
 	 * Shared by rewrite() and rewrite_preload_links() so a filter value is interpreted the same way by both.
+	 * The filter is always applied, except when the preload links pass can reuse the value rewrite() just read:
+	 * the filter then runs once per page, as it did before the preload links pass existed.
 	 *
+	 * @param bool $reuse True to reuse the value of the last call, when there is one.
 	 * @return bool
 	 */
-	private function should_exclude_inline_scripts(): bool {
+	private function should_exclude_inline_scripts( bool $reuse = false ): bool {
+		if ( $reuse && null !== $this->exclude_inline_scripts ) {
+			return $this->exclude_inline_scripts;
+		}
+
 		/**
 		 * Filters the exclusion of CDN rewriting inside inline scripts
 		 *
@@ -170,7 +185,9 @@ class CDN {
 		 *
 		 * @param bool $enable True to exclude, false otherwise.
 		 */
-		return (bool) apply_filters( 'rocket_cdn_exclude_inline_scripts', true );
+		$this->exclude_inline_scripts = (bool) apply_filters( 'rocket_cdn_exclude_inline_scripts', true );
+
+		return $this->exclude_inline_scripts;
 	}
 
 	/**
