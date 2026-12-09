@@ -51,12 +51,16 @@ if ( rocket_direct_filesystem()->exists( Logger::get_log_file_path() ) ) {
 				[
 					'label'      => __( 'How to set up MCP', 'rocket' ),
 					'url'        => ! empty( $rocket_mcp_server_beacon['url'] ) ? $rocket_mcp_server_beacon['url'] : '',
-					'attributes' => [
-						'target'              => '_blank',
-						'rel'                 => 'noopener noreferrer',
-						'data-beacon-article' => ! empty( $rocket_mcp_server_beacon['id'] ) ? $rocket_mcp_server_beacon['id'] : '',
-						'class'               => 'wpr-button wpr-button--icon wpr-button--small wpr-button--purple wpr-icon-chevron-down',
-					],
+					'attributes' => array_merge(
+						[
+							'target' => '_blank',
+							'rel'    => 'noopener noreferrer',
+						],
+						$this->get_more_info_attributes( $this->get_assistant_prompt( __( 'Tools', 'rocket' ), __( 'MCP Server', 'rocket' ) ) ),
+						[
+							'class' => 'wpr-button wpr-button--icon wpr-button--small wpr-button--purple wpr-icon-chevron-down',
+						]
+					),
 				]
 			);
 			?>

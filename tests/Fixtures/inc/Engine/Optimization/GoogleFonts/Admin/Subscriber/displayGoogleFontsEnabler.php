@@ -8,11 +8,11 @@ Enable Google Font Optimization</div>
 <div class="wpr-field-description wpr-hide-on-click">
 Improves font performance and combines multiple font requests to reduce the number of HTTP requests.</div>
 <div class="wpr-field-description wpr-hide-on-click">
-This is a one-time action and this button will be removed afterwards.<a href="https://docs.wp-rocket.me/article/1312-optimize-google-fonts" data-beacon-article="5e8687c22c7d3a7e9aea4c4a" target="_blank" rel="noopener noreferrer">
+This is a one-time action and this button will be removed afterwards.<a href="https://docs.wp-rocket.me/article/1312-optimize-google-fonts" data-wap-prompt="I need help with &#039;Tools&#039; &gt; &#039;Enable Google Font Optimization&#039;" data-wpr_track_button="Documentation Link" data-wpr_track_context="General" target="_blank" rel="noopener noreferrer">
 More info</a>
 </div>
 <div class="wpr-field-description wpr-field wpr-isHidden wpr-show-on-click">
-Google Fonts Optimization is now enabled for your site.<a href="https://docs.wp-rocket.me/article/1312-optimize-google-fonts" data-beacon-article="5e8687c22c7d3a7e9aea4c4a" target="_blank" rel="noopener noreferrer">
+Google Fonts Optimization is now enabled for your site.<a href="https://docs.wp-rocket.me/article/1312-optimize-google-fonts" data-wap-prompt="I need help with &#039;Tools&#039; &gt; &#039;Enable Google Font Optimization&#039;" data-wpr_track_button="Documentation Link" data-wpr_track_context="General" target="_blank" rel="noopener noreferrer">
 More info</a>
 </div>
 </div>
