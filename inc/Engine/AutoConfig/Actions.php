@@ -124,7 +124,8 @@ class Actions {
 			return $this->failure( 'invalid_pages', $pages['error'] );
 		}
 
-		if ( ! $this->store->lock() ) {
+		// A test that ended while nobody looked is settled first, so its result is kept.
+		if ( ! $this->settle_stale() || ! $this->store->lock() ) {
 			return $this->failure( 'busy', __( 'Another request is working on this test. Wait a moment and try again.', 'rocket' ) );
 		}
 
@@ -210,24 +211,81 @@ class Actions {
 	}
 
 	/**
-	 * Abandons the jobs that are too old, when the settings page opens. Reads first and takes the lock only if there is something to do.
+	 * Abandons the jobs that are too old, when the settings page opens.
 	 *
 	 * @return void
 	 */
 	public function maybe_abandon_stale(): void {
-		if ( ! $this->store->has_stale() ) {
-			return;
+		$this->settle_stale();
+	}
+
+	/**
+	 * Asks the service about the jobs that are too old, then abandons the ones it does not report as finished.
+	 * The service is asked before the lock, as refresh() does.
+	 *
+	 * @return bool False when the lock was busy and nothing was settled.
+	 */
+	private function settle_stale(): bool {
+		$stale = $this->store->stale_jobs();
+
+		if ( [] === $stale ) {
+			return true;
 		}
 
+		$answers = $this->ask_stale( $stale );
+
 		if ( ! $this->store->lock() ) {
-			return;
+			return false;
 		}
 
 		try {
-			$this->revoke_if_moved( $this->store->abandon_stale() );
+			$revoke = false;
+
+			foreach ( $answers as $job_id => $parsed ) {
+				$revoke = $this->apply_if_current( (string) $job_id, $parsed ) || $revoke;
+			}
+
+			$moved = $this->store->abandon_stale();
+
+			if ( $revoke || [] !== $moved ) {
+				$this->credentials->revoke();
+			}
 		} finally {
 			$this->store->unlock();
 		}
+
+		return true;
+	}
+
+	/**
+	 * Asks the service for the status of the stale jobs that have an id.
+	 *
+	 * @param array[] $stale Stale jobs.
+	 *
+	 * @return array[] Parsed status of each job the service answered, by job id.
+	 */
+	private function ask_stale( array $stale ): array {
+		$answers = [];
+
+		foreach ( $stale as $job ) {
+			if ( '' === $job['id'] ) {
+				continue;
+			}
+
+			$result = $this->client->status( $job['service_url'], $job['id'] );
+
+			if ( $result->is_ok() ) {
+				$answers[ $job['id'] ] = $result->data();
+				continue;
+			}
+
+			// A service that cannot answer is not asked again for the other jobs: the page must not wait for each.
+			if ( ClientResult::NOT_FOUND !== $result->kind() ) {
+				break;
+			}
+		}
+
+		return $answers;
 	}
 
 	/**

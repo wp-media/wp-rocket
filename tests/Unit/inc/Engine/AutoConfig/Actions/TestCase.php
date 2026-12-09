@@ -67,6 +67,7 @@ abstract class TestCase extends UnitTestCase {
 		$this->service_config->shouldReceive( 'is_available' )->andReturn( true )->byDefault();
 		$this->service_config->shouldReceive( 'get_url' )->andReturn( self::SERVICE )->byDefault();
 		$this->store->shouldReceive( 'all' )->andReturn( [] )->byDefault();
+		$this->store->shouldReceive( 'stale_jobs' )->andReturn( [] )->byDefault();
 	}
 
 	/**
