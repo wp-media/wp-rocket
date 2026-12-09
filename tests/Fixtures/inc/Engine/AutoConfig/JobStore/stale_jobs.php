@@ -1,5 +1,7 @@
 <?php
 
+$id_1 = 'CONFIG--01HZX0000000000000000000AA';
+
 return [
 	'not stale one second before the limit' => [
 		'config'   => [
@@ -7,7 +9,7 @@ return [
 			'now' => 4599,
 		],
 		'expected' => [
-			'stale'  => false,
+			'ids'    => [],
 			'writes' => 0,
 		],
 	],
@@ -17,7 +19,7 @@ return [
 			'now' => 4600,
 		],
 		'expected' => [
-			'stale'  => true,
+			'ids'    => [ $id_1 ],
 			'writes' => 0,
 		],
 	],
@@ -30,7 +32,7 @@ return [
 			'now' => 99999,
 		],
 		'expected' => [
-			'stale'  => false,
+			'ids'    => [],
 			'writes' => 0,
 		],
 	],

@@ -1,9 +1,13 @@
 <?php
 
-$job = [
-	'id'          => 'CONFIG--01HZX0000000000000000000AA',
+use WP_Rocket\Engine\AutoConfig\ClientResult;
+
+$job_id  = 'CONFIG--01HZX0000000000000000000AA';
+$service = 'https://service.example.com';
+$job     = [
+	'id'          => $job_id,
 	'user_id'     => 7,
-	'service_url' => 'https://service.example.com',
+	'service_url' => $service,
 	'started'     => 1000000,
 	'state'       => 'running',
 	'step'        => '',
@@ -19,14 +23,25 @@ $lock = [
 	'store.unlock' => [ 'times' => 1 ],
 ];
 
+$succeeded = [
+	'result' => ClientResult::OK,
+	'fields' => [ 'data' => [ 'state' => 'succeeded' ] ],
+];
+
+$running = [
+	'result' => ClientResult::OK,
+	'fields' => [ 'data' => [ 'state' => 'running' ] ],
+];
+
 return [
-	'testTheSettingsPageShouldTakeNoLockWithoutAStaleJob'     => [
+	'testTheSettingsPageShouldDoNothingWithoutAStaleJob'                 => [
 		'config'   => [
 			'mocks' => [
-				'store.has_stale'     => [
+				'store.stale_jobs'    => [
 					'times'  => 1,
-					'return' => false,
+					'return' => [],
 				],
+				'client.status'       => [ 'times' => 0 ],
 				'store.lock'          => [ 'times' => 0 ],
 				'store.abandon_stale' => [ 'times' => 0 ],
 				'credentials.revoke'  => [ 'times' => 0 ],
@@ -34,26 +49,70 @@ return [
 		],
 		'expected' => [],
 	],
-	'testTheSettingsPageShouldSkipQuietlyWhenTheLockIsBusy'   => [
+	'testTheSettingsPageShouldSkipQuietlyWhenTheLockIsBusy'              => [
 		'config'   => [
 			'mocks' => [
-				'store.has_stale'     => [ 'return' => true ],
+				'store.stale_jobs'    => [ 'return' => [ $job ] ],
+				'client.status'       => [
+					'times'  => 1,
+					'return' => $succeeded,
+				],
 				'store.lock'          => [
 					'times'  => 1,
 					'return' => false,
 				],
+				'store.apply_status'  => [ 'times' => 0 ],
 				'store.abandon_stale' => [ 'times' => 0 ],
 				'store.unlock'        => [ 'times' => 0 ],
 			],
 		],
 		'expected' => [],
 	],
-	'testTheSettingsPageShouldAbandonAStaleJobAndRevoke'      => [
+	'testAStaleJobTheServiceFinishedShouldBecomeFinalNotAbandoned'       => [
 		'config'   => [
 			'mocks' => array_merge(
 				$lock,
 				[
-					'store.has_stale'     => [ 'return' => true ],
+					'store.stale_jobs'    => [ 'return' => [ $job ] ],
+					'client.status'       => [
+						'times'  => 1,
+						'with'   => [ $service, $job_id ],
+						'return' => $succeeded,
+					],
+					'store.get'           => [
+						'with'   => [ $job_id ],
+						'return' => $job,
+					],
+					'store.apply_status'  => [
+						'times'  => 1,
+						'with'   => [ $job_id, [ 'state' => 'succeeded' ] ],
+						'return' => true,
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'store.abandon_stale' => [
+						'times'  => 1,
+						'return' => [],
+					],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testAStaleJobTheServiceStillRunsShouldBeAbandonedAndRevoke'         => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ $job ] ],
+					'client.status'       => [
+						'times'  => 1,
+						'return' => $running,
+					],
+					'store.get'           => [ 'return' => $job ],
+					'store.apply_status'  => [
+						'times'  => 1,
+						'return' => false,
+					],
 					'store.abandon_stale' => [
 						'times'  => 1,
 						'return' => [ $job ],
@@ -64,12 +123,52 @@ return [
 		],
 		'expected' => [],
 	],
-	'testTheSettingsPageShouldNotRevokeWhenNothingWasAbandoned' => [
+	'testAStaleJobTheServiceCannotAnswerShouldBeAbandonedAndRevoke'      => [
 		'config'   => [
 			'mocks' => array_merge(
 				$lock,
 				[
-					'store.has_stale'     => [ 'return' => true ],
+					'store.stale_jobs'    => [ 'return' => [ $job ] ],
+					'client.status'       => [
+						'times'  => 1,
+						'return' => [ 'result' => ClientResult::NOT_FOUND ],
+					],
+					'store.apply_status'  => [ 'times' => 0 ],
+					'store.abandon_stale' => [
+						'times'  => 1,
+						'return' => [ $job ],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testAStaleJobWithoutAServiceIdShouldBeAbandonedWithoutAskingTheService' => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ array_merge( $job, [ 'id' => '' ] ) ] ],
+					'client.status'       => [ 'times' => 0 ],
+					'store.apply_status'  => [ 'times' => 0 ],
+					'store.abandon_stale' => [
+						'times'  => 1,
+						'return' => [ $job ],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testTheSettingsPageShouldNotRevokeWhenNothingWasAbandoned'          => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ $job ] ],
+					'client.status'       => [ 'return' => [ 'result' => ClientResult::NOT_FOUND ] ],
 					'store.abandon_stale' => [
 						'times'  => 1,
 						'return' => [],

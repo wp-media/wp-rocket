@@ -124,6 +124,9 @@ class Actions {
 			return $this->failure( 'invalid_pages', $pages['error'] );
 		}
 
+		// A test that ended while nobody looked is settled first, so its result is kept and it does not block the new one.
+		$this->settle_stale();
+
 		if ( ! $this->store->lock() ) {
 			return $this->failure( 'busy', __( 'Another request is working on this test. Wait a moment and try again.', 'rocket' ) );
 		}
@@ -210,13 +213,40 @@ class Actions {
 	}
 
 	/**
-	 * Abandons the jobs that are too old, when the settings page opens. Reads first and takes the lock only if there is something to do.
+	 * Abandons the jobs that are too old, when the settings page opens.
 	 *
 	 * @return void
 	 */
 	public function maybe_abandon_stale(): void {
-		if ( ! $this->store->has_stale() ) {
+		$this->settle_stale();
+	}
+
+	/**
+	 * Settles the jobs that are too old: the service is asked first, because a test can finish while nobody looks at it.
+	 * A job the service reports as finished becomes final with its result; only the others are abandoned.
+	 * Reads first and takes the lock only if there is something to do. The service is asked before the lock, as refresh() does.
+	 *
+	 * @return void
+	 */
+	private function settle_stale(): void {
+		$stale = $this->store->stale_jobs();
+
+		if ( [] === $stale ) {
 			return;
+		}
+
+		$answers = [];
+
+		foreach ( $stale as $job ) {
+			if ( '' === $job['id'] ) {
+				continue;
+			}
+
+			$result = $this->client->status( $job['service_url'], $job['id'] );
+
+			if ( $result->is_ok() ) {
+				$answers[ $job['id'] ] = $result->data();
+			}
 		}
 
 		if ( ! $this->store->lock() ) {
@@ -224,6 +254,16 @@ class Actions {
 		}
 
 		try {
+			$finished = false;
+
+			foreach ( $answers as $job_id => $parsed ) {
+				$finished = $this->apply_if_current( (string) $job_id, $parsed ) || $finished;
+			}
+
+			if ( $finished ) {
+				$this->credentials->revoke();
+			}
+
 			$this->revoke_if_moved( $this->store->abandon_stale() );
 		} finally {
 			$this->store->unlock();
