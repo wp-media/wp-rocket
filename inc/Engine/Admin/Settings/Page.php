@@ -1380,7 +1380,7 @@ class Page extends Abstract_Render {
 					'type'              => 'cache_lifespan',
 					'label'             => __( 'Specify time after which the global cache is cleared<br>(0 = unlimited )', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'Reduce lifespan to 10 hours or less if you notice issues that seem to appear periodically. %1$sWhy?%2$s', 'rocket' ), '<a href="' . esc_url( $nonce_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $nonce_beacon['id'] ) . '" target="_blank">', '</a>' ),
+					'description'       => sprintf( __( 'Reduce lifespan to 10 hours or less if you notice issues that seem to appear periodically. %1$sWhy?%2$s', 'rocket' ), '<a href="' . esc_url( $nonce_beacon['url'] ) . '"' . $this->get_more_info_attributes_html( $this->get_assistant_prompt( __( 'Cache Rules', 'rocket' ), __( 'Cache Lifespan', 'rocket' ) ) ) . ' target="_blank">', '</a>' ),
 					'section'           => 'cache_lifespan',
 					'page'              => 'advanced_cache',
 					'default'           => 10,

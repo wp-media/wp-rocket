@@ -26,7 +26,7 @@ $prompt = function ( string $page, string $feature ): string {
 };
 
 $common_contains = [
-	$prompt( 'Cache Rules', 'Specify time after which the global cache is cleared (0 = unlimited )' ),
+	$prompt( 'Cache Rules', 'Cache Lifespan' ) . ' data-wpr_track_button="Documentation Link" data-wpr_track_context="General" target="_blank">Why?</a>',
 	$prompt( 'Cache Rules', 'Cache Query String(s)' ),
 	$prompt( 'Cache Rules', 'User Cache' ),
 	$prompt( 'Add-ons', 'Varnish' ),
@@ -38,6 +38,7 @@ $common_contains = [
 
 $common_not_contains = [
 	'data-wpr-more-info',
+	'&gt; &#039;Specify time after which',
 	'data-wap-prompt="I need help with &#039;&#039;',
 	'Enable Minify JavaScript files to select&#039;',
 ];

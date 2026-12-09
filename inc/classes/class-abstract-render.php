@@ -226,7 +226,7 @@ abstract class Abstract_Render implements Render_Interface {
 	}
 
 	/**
-	 * Returns a label as plain text: without its italic hint (e.g. "(Enable Minify JavaScript files to select)") and with line breaks as spaces.
+	 * Returns a label as plain text: without its italic hint (e.g. "(Enable Minify JavaScript files to select)").
 	 *
 	 * @param string $label Label, possibly holding markup.
 	 *
@@ -234,7 +234,6 @@ abstract class Abstract_Render implements Render_Interface {
 	 */
 	private function get_plain_label( string $label ): string {
 		$label = (string) preg_replace( '/\s*\(?\s*<em\b[^>]*>.*?<\/em>\s*\)?/is', '', $label );
-		$label = (string) preg_replace( '/<br\s*\/?>/i', ' ', $label );
 
 		return trim( wp_strip_all_tags( $label ) );
 	}

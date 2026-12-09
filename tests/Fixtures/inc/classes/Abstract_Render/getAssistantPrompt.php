@@ -73,13 +73,4 @@ return [
 			'prompt' => 'I need help with \'Tools\'',
 		],
 	],
-	'lineBreakOfTheLabelIsASpace' => [
-		'config'   => [
-			'page'    => 'Cache Rules',
-			'feature' => 'Specify time after which the global cache is cleared<br>(0 = unlimited )',
-		],
-		'expected' => [
-			'prompt' => 'I need help with \'Cache Rules\' > \'Specify time after which the global cache is cleared (0 = unlimited )\'',
-		],
-	],
 ];
