@@ -359,4 +359,187 @@ return [
 			'logged'      => true,
 		],
 	],
+	'testShouldReturnUnknownOnAFailureWithoutCodeOrError' => [
+		'config'   => [
+			'settings'       => $settings,
+			'url'            => 'http://example.org/page',
+			'is_mobile'      => false,
+			'request_config' => $request_config,
+			'timeout'        => 20,
+			'constants'      => [],
+			'api_url'        => 'https://saas.wp-rocket.me/api/',
+			'response'       => [
+				'body'     => json_encode( [ 'returnvalue' => [ 'status' => 'failed', 'message' => 'Oops' ] ] ),
+				'response' => [ 'code' => 200, 'message' => 'OK' ],
+			],
+		],
+		'expected' => [
+			'outcome'     => 'unknown',
+			'code'        => 200,
+			'job_details' => [],
+			'logged'      => true,
+		],
+	],
+	'testShouldUseTheErrorAndCode400OnAFailureWithoutCodeOrMessage' => [
+		'config'   => [
+			'settings'       => $settings,
+			'url'            => 'http://example.org/page',
+			'is_mobile'      => false,
+			'request_config' => $request_config,
+			'timeout'        => 20,
+			'constants'      => [],
+			'api_url'        => 'https://saas.wp-rocket.me/api/',
+			'response'       => [
+				'body'     => json_encode( [ 'returnvalue' => [ 'status' => 'failed', 'error' => 'Page unreachable' ] ] ),
+				'response' => [ 'code' => 200, 'message' => 'OK' ],
+			],
+		],
+		'expected' => [
+			'outcome'     => 'saas_failed',
+			'code'        => 400,
+			'job_details' => [
+				'code'    => 400,
+				'status'  => 'failed',
+				'message' => 'Page unreachable',
+			],
+			'logged'      => true,
+		],
+	],
+	'testShouldReturnUnknownWithoutStatusNorCss' => [
+		'config'   => [
+			'settings'       => $settings,
+			'url'            => 'http://example.org/page',
+			'is_mobile'      => false,
+			'request_config' => $request_config,
+			'timeout'        => 20,
+			'constants'      => [],
+			'api_url'        => 'https://saas.wp-rocket.me/api/',
+			'response'       => [
+				'body'     => json_encode( [ 'returnvalue' => [ 'code' => 200, 'contents' => [] ] ] ),
+				'response' => [ 'code' => 200, 'message' => 'OK' ],
+			],
+		],
+		'expected' => [
+			'outcome'     => 'unknown',
+			'code'        => 200,
+			'job_details' => [],
+			'logged'      => true,
+		],
+	],
+	'testShouldReturnNoCssWhenTheCssIsNotAString' => [
+		'config'   => [
+			'settings'       => $settings,
+			'url'            => 'http://example.org/page',
+			'is_mobile'      => false,
+			'request_config' => $request_config,
+			'timeout'        => 20,
+			'constants'      => [],
+			'api_url'        => 'https://saas.wp-rocket.me/api/',
+			'response'       => [
+				'body'     => json_encode(
+					[
+						'returnvalue' => [
+							'status'   => 'completed',
+							'error'    => 'No stylesheet',
+							'contents' => [ 'shakedCSS' => [ 'a' ] ],
+						],
+					]
+				),
+				'response' => [ 'code' => 200, 'message' => 'OK' ],
+			],
+		],
+		'expected' => [
+			'outcome'     => 'no_css',
+			'code'        => 400,
+			'job_details' => [
+				'code'    => 400,
+				'status'  => 'completed',
+				'message' => 'No stylesheet',
+			],
+			'logged'      => true,
+		],
+	],
+	'testShouldDefaultTheCodeAndStatusOfASuccess' => [
+		'config'   => [
+			'settings'       => $settings,
+			'url'            => 'http://example.org/page',
+			'is_mobile'      => false,
+			'request_config' => $request_config,
+			'timeout'        => 20,
+			'constants'      => [],
+			'api_url'        => 'https://saas.wp-rocket.me/api/',
+			'response'       => [
+				'body'     => json_encode(
+					[
+						'returnvalue' => [
+							'contents' => [
+								'shakedCSS'       => $css,
+								'shakedCSS_size'  => '12',
+								'orginalCSS_size' => '650',
+							],
+						],
+					]
+				),
+				'response' => [ 'code' => 200, 'message' => 'OK' ],
+			],
+		],
+		'expected' => [
+			'outcome'     => 'success',
+			'code'        => 200,
+			'job_details' => [
+				'code'     => 200,
+				'status'   => 'completed',
+				'message'  => '',
+				'contents' => [
+					'success'         => true,
+					'shakedCSS'       => $css,
+					'shakedCSS_size'  => 12,
+					'orginalCSS_size' => 650,
+				],
+			],
+			'logged'      => false,
+		],
+	],
+	'testShouldReturnPausedOnAFeatureDisabledReturnValue' => [
+		'config'   => [
+			'settings'       => $settings,
+			'url'            => 'http://example.org/page',
+			'is_mobile'      => false,
+			'request_config' => $request_config,
+			'timeout'        => 20,
+			'constants'      => [],
+			'api_url'        => 'https://saas.wp-rocket.me/api/',
+			'response'       => [
+				'body'     => json_encode( [ 'returnvalue' => [ 'code' => 403, 'error' => 'Feature Disabled' ] ] ),
+				'response' => [ 'code' => 503, 'message' => 'Service Unavailable' ],
+			],
+		],
+		'expected' => [
+			'outcome'     => 'paused',
+			'code'        => 503,
+			'job_details' => [],
+			'logged'      => true,
+		],
+	],
+	'testShouldReturnNoLicenceOnBodyCode403' => [
+		'config'   => [
+			'settings'       => $settings,
+			'url'            => 'http://example.org/page',
+			'is_mobile'      => false,
+			'request_config' => $request_config,
+			'timeout'        => 20,
+			'constants'      => [],
+			'api_url'        => 'https://saas.wp-rocket.me/api/',
+			'response'       => [
+				'body'     => json_encode( [ 'code' => 403, 'message' => 'Forbidden' ] ),
+				'response' => [ 'code' => 403, 'message' => 'Forbidden' ],
+			],
+		],
+		'expected' => [
+			'outcome'     => 'no_licence',
+			'code'        => 401,
+			'job_details' => [],
+			'logged'      => true,
+		],
+	],
 ];

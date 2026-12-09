@@ -10,7 +10,10 @@ use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\AutoConfig\CallerGuard;
 use WP_Rocket\Engine\Common\JobManager\JobProcessor;
 use WP_Rocket\Engine\Optimization\RUCSS\Abilities\FastLane;
+use WP_Rocket\Engine\Optimization\RUCSS\Abilities\RowUrlResolver;
+use WP_Rocket\Engine\Optimization\RUCSS\Abilities\RowWriter;
 use WP_Rocket\Engine\Optimization\RUCSS\Abilities\SyncClient;
+use WP_Rocket\Engine\Optimization\RUCSS\Abilities\TimeBudget;
 use WP_Rocket\Engine\Optimization\RUCSS\Controller\Filesystem;
 use WP_Rocket\Engine\Optimization\RUCSS\Database\Queries\UsedCSS as UsedCSS_Query;
 use WP_Rocket\Engine\Optimization\RUCSS\Jobs\Manager;
@@ -196,28 +199,29 @@ abstract class TestCase extends UnitTestCase {
 			}
 		);
 
-		$fast_lane = Mockery::mock(
-			FastLane::class,
-			[
-				function () {
-					return $this->build_manager();
-				},
-				$client,
-				$options,
-				$query,
-				$filesystem,
-				$job_processor,
-				Mockery::mock( CallerGuard::class ),
-			]
-		)->makePartial()->shouldAllowMockingProtectedMethods();
+		$resolver = Mockery::mock( RowUrlResolver::class )->makePartial()->shouldAllowMockingProtectedMethods();
+		$resolver->shouldReceive( 'using_permalinks' )->andReturn( $config['using_permalinks'] ?? true );
 
-		$fast_lane->shouldReceive( 'now' )->andReturnUsing(
+		$budget = Mockery::mock( TimeBudget::class )->makePartial()->shouldAllowMockingProtectedMethods();
+		$budget->shouldReceive( 'now' )->andReturnUsing(
 			function () {
 				return $this->clock;
 			}
 		);
-		$fast_lane->shouldReceive( 'get_max_execution_time' )->andReturn( $config['max_execution_time'] ?? 0 );
-		$fast_lane->shouldReceive( 'using_permalinks' )->andReturn( $config['using_permalinks'] ?? true );
+		$budget->shouldReceive( 'get_max_execution_time' )->andReturn( $config['max_execution_time'] ?? 0 );
+
+		$fast_lane = new FastLane(
+			function () {
+				return $this->build_manager();
+			},
+			$client,
+			$options,
+			$job_processor,
+			Mockery::mock( CallerGuard::class ),
+			$resolver,
+			$budget,
+			new RowWriter( $query, $filesystem )
+		);
 
 		return $fast_lane;
 	}

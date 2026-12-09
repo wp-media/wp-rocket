@@ -1,0 +1,71 @@
+<?php
+
+$refused = static function ( $reason ) {
+	return [ 'url' => '', 'reason' => $reason ];
+};
+
+$row = static function ( $url ) {
+	return [ 'url' => $url, 'reason' => '' ];
+};
+
+return [
+	'testShouldResolveAPage'                       => [
+		'config'   => [ 'url' => ' http://example.org/sample-page/ ' ],
+		'expected' => $row( 'http://example.org/sample-page' ),
+	],
+	'testShouldResolveTheHomeWithoutPath'          => [
+		'config'   => [ 'url' => 'https://example.org' ],
+		'expected' => $row( 'http://example.org' ),
+	],
+	'testShouldRefuseANonUrl'                      => [
+		'config'   => [ 'url' => 'not a url' ],
+		'expected' => $refused( 'invalid_url' ),
+	],
+	'testShouldRefuseAnotherScheme'                => [
+		'config'   => [ 'url' => 'ftp://example.org/page/' ],
+		'expected' => $refused( 'invalid_url' ),
+	],
+	'testShouldRefuseAQueryString'                 => [
+		'config'   => [ 'url' => 'http://example.org/page/?a=1' ],
+		'expected' => $refused( 'invalid_url' ),
+	],
+	'testShouldRefuseAFragment'                    => [
+		'config'   => [ 'url' => 'http://example.org/page/#top' ],
+		'expected' => $refused( 'invalid_url' ),
+	],
+	'testShouldRefuseCredentials'                  => [
+		'config'   => [ 'url' => 'http://user@example.org/page/' ],
+		'expected' => $refused( 'invalid_url' ),
+	],
+	'testShouldRefuseAnotherHost'                  => [
+		'config'   => [ 'url' => 'http://other.org/page/' ],
+		'expected' => $refused( 'foreign_host' ),
+	],
+	'testShouldRefuseTheAdmin'                     => [
+		'config'   => [ 'url' => 'http://example.org/wp-admin/options.php' ],
+		'expected' => $refused( 'invalid_url' ),
+	],
+	'testShouldRefuseAPathOutsideTheHomePath'      => [
+		'config'   => [
+			'home'     => 'http://example.org/blog',
+			'site_url' => 'http://example.org/blog',
+			'url'      => 'http://example.org/blogger/page/',
+		],
+		'expected' => $refused( 'foreign_host' ),
+	],
+	'testShouldStripTheHomePath'                   => [
+		'config'   => [
+			'home'     => 'http://example.org/blog',
+			'site_url' => 'http://example.org/blog',
+			'url'      => 'http://example.org/blog/hello-world/',
+		],
+		'expected' => $row( 'http://example.org/blog/hello-world' ),
+	],
+	'testShouldRefuseAPageWithPlainPermalinks'     => [
+		'config'   => [
+			'using_permalinks' => false,
+			'url'              => 'http://example.org/sample-page/',
+		],
+		'expected' => $refused( 'plain_permalinks' ),
+	],
+];

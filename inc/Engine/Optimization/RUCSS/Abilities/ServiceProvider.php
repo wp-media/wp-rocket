@@ -16,7 +16,11 @@ class ServiceProvider extends AbstractServiceProvider {
 	 */
 	protected $provides = [
 		'rucss_abilities_manager_factory',
+		'rucss_abilities_sync_response_parser',
 		'rucss_abilities_sync_client',
+		'rucss_abilities_row_url_resolver',
+		'rucss_abilities_time_budget',
+		'rucss_abilities_row_writer',
 		'rucss_abilities_fast_lane',
 		'rucss_abilities_subscriber',
 	];
@@ -51,18 +55,34 @@ class ServiceProvider extends AbstractServiceProvider {
 				};
 			}
 		);
+		$container->addShared( 'rucss_abilities_sync_response_parser', SyncResponseParser::class );
 		$container->addShared( 'rucss_abilities_sync_client', SyncClient::class )
-			->addArgument( 'options' );
+			->addArguments(
+				[
+					'options',
+					'rucss_abilities_sync_response_parser',
+				]
+			);
+		$container->addShared( 'rucss_abilities_row_url_resolver', RowUrlResolver::class );
+		$container->addShared( 'rucss_abilities_time_budget', TimeBudget::class );
+		$container->addShared( 'rucss_abilities_row_writer', RowWriter::class )
+			->addArguments(
+				[
+					'rucss_used_css_query',
+					'rucss_filesystem',
+				]
+			);
 		$container->addShared( 'rucss_abilities_fast_lane', FastLane::class )
 			->addArguments(
 				[
 					'rucss_abilities_manager_factory',
 					'rucss_abilities_sync_client',
 					'options',
-					'rucss_used_css_query',
-					'rucss_filesystem',
 					'job_processor',
 					'auto_config_caller_guard',
+					'rucss_abilities_row_url_resolver',
+					'rucss_abilities_time_budget',
+					'rucss_abilities_row_writer',
 				]
 			);
 		$container->addShared( 'rucss_abilities_subscriber', Subscriber::class )

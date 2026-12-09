@@ -6,7 +6,6 @@ namespace WP_Rocket\Engine\Optimization\RUCSS\Abilities;
 use WP_Error;
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\AutoConfig\LogScrubber;
-use WP_Rocket\Engine\Common\JobManager\APIHandler\AbstractAPIClient;
 use WP_Rocket\Engine\Common\Utils;
 use WP_Rocket\Logger\LoggerAware;
 use WP_Rocket\Logger\LoggerAwareInterface;
@@ -15,8 +14,9 @@ use WP_Rocket\Logger\LoggerAwareInterface;
  * Builds the used CSS of one page with a single blocking call to the synchronous SaaS endpoint.
  *
  * Standalone on purpose: it never writes the RUCSS error counter, the "Feature Disabled" pause or the licence
- * options the background API client writes, and it never returns the raw response. Every answer is reduced to an
- * outcome plus job details in the shape of APIClient::get_queue_job_status(), so the RUCSS Manager can store it.
+ * options the background API client writes, and it never returns the raw response. Every answer is reduced by
+ * SyncResponseParser to an outcome plus job details in the shape of APIClient::get_queue_job_status(), so the
+ * RUCSS Manager can store it.
  */
 class SyncClient implements LoggerAwareInterface {
 	use LoggerAware;
@@ -51,12 +51,21 @@ class SyncClient implements LoggerAwareInterface {
 	private $options;
 
 	/**
+	 * Parser of the synchronous endpoint answers.
+	 *
+	 * @var SyncResponseParser
+	 */
+	private $parser;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Options_Data $options Plugin options instance.
+	 * @param Options_Data       $options Plugin options instance.
+	 * @param SyncResponseParser $parser  Parser of the synchronous endpoint answers.
 	 */
-	public function __construct( Options_Data $options ) {
+	public function __construct( Options_Data $options, SyncResponseParser $parser ) {
 		$this->options = $options;
+		$this->parser  = $parser;
 	}
 
 	/**
@@ -111,131 +120,13 @@ class SyncClient implements LoggerAwareInterface {
 			]
 		);
 
-		$result = $this->parse_response( $response );
+		$result = $this->parser->parse( $response );
 
 		if ( self::SUCCESS !== $result['outcome'] ) {
 			$this->log_failure( $url, $result, $response );
 		}
 
 		return $result;
-	}
-
-	/**
-	 * Reduces the HTTP response to an outcome and normalised job details.
-	 *
-	 * @param array|WP_Error $response HTTP response.
-	 *
-	 * @return array{outcome: string, job_details: array, code: int, message: string}
-	 */
-	private function parse_response( $response ): array {
-		if ( is_wp_error( $response ) ) {
-			$message = $response->get_error_message();
-			$outcome = ( false !== stripos( $message, 'cURL error 28' ) || false !== stripos( $message, 'timed out' ) )
-				? self::TIMEOUT
-				: self::TRANSPORT_ERROR;
-
-			return $this->result( $outcome, [], 0, $message );
-		}
-
-		$http_code   = (int) wp_remote_retrieve_response_code( $response );
-		$body        = json_decode( (string) wp_remote_retrieve_body( $response ), true );
-		$body        = is_array( $body ) ? $body : [];
-		$returnvalue = isset( $body['returnvalue'] ) && is_array( $body['returnvalue'] ) ? $body['returnvalue'] : [];
-
-		if (
-			AbstractAPIClient::FEATURE_DISABLED_ERROR === ( $body['error'] ?? '' )
-			|| AbstractAPIClient::FEATURE_DISABLED_ERROR === ( $returnvalue['error'] ?? '' )
-		) {
-			return $this->result( self::PAUSED, [], $http_code, AbstractAPIClient::FEATURE_DISABLED_ERROR );
-		}
-
-		if (
-			401 === $http_code
-			|| in_array( (int) ( $body['code'] ?? 0 ), [ 401, 403 ], true )
-			|| in_array( (int) ( $returnvalue['code'] ?? 0 ), [ 401, 403 ], true )
-		) {
-			return $this->result( self::NO_LICENCE, [], 401, 'No licence' );
-		}
-
-		if ( 200 !== $http_code || empty( $returnvalue ) ) {
-			return $this->result( self::UNKNOWN, [], $http_code, 'Unexpected response' );
-		}
-
-		$code      = isset( $returnvalue['code'] ) ? (int) $returnvalue['code'] : 400;
-		$status    = (string) ( $returnvalue['status'] ?? '' );
-		$message   = (string) ( $returnvalue['message'] ?? ( $returnvalue['error'] ?? '' ) );
-		$contents  = isset( $returnvalue['contents'] ) && is_array( $returnvalue['contents'] ) ? $returnvalue['contents'] : [];
-		$shakedcss = $contents['shakedCSS'] ?? '';
-
-		if ( 'failed' === $status ) {
-			if ( ! isset( $returnvalue['code'] ) && ! isset( $returnvalue['error'] ) ) {
-				return $this->result( self::UNKNOWN, [], $http_code, 'Unexpected response' );
-			}
-
-			return $this->result(
-				self::SAAS_FAILED,
-				[
-					'code'    => $code,
-					'status'  => 'failed',
-					'message' => $message,
-				],
-				$code,
-				$message
-			);
-		}
-
-		if ( ! is_string( $shakedcss ) || '' === $shakedcss ) {
-			if ( empty( $status ) ) {
-				return $this->result( self::UNKNOWN, [], $http_code, 'Unexpected response' );
-			}
-
-			return $this->result(
-				self::NO_CSS,
-				[
-					'code'    => $code,
-					'status'  => $status,
-					'message' => $message,
-				],
-				$code,
-				$message
-			);
-		}
-
-		return $this->result(
-			self::SUCCESS,
-			[
-				'code'     => isset( $returnvalue['code'] ) ? $code : 200,
-				'status'   => '' !== $status ? $status : 'completed',
-				'message'  => $message,
-				'contents' => [
-					'success'         => true,
-					'shakedCSS'       => $shakedcss,
-					'shakedCSS_size'  => isset( $contents['shakedCSS_size'] ) ? (int) $contents['shakedCSS_size'] : strlen( $shakedcss ),
-					'orginalCSS_size' => (int) ( $contents['orginalCSS_size'] ?? 0 ),
-				],
-			],
-			isset( $returnvalue['code'] ) ? $code : 200,
-			$message
-		);
-	}
-
-	/**
-	 * Builds the result array.
-	 *
-	 * @param string $outcome     Outcome.
-	 * @param array  $job_details Normalised job details.
-	 * @param int    $code        Code.
-	 * @param string $message     Message.
-	 *
-	 * @return array{outcome: string, job_details: array, code: int, message: string}
-	 */
-	private function result( string $outcome, array $job_details, int $code, string $message ): array {
-		return [
-			'outcome'     => $outcome,
-			'job_details' => $job_details,
-			'code'        => $code,
-			'message'     => $message,
-		];
 	}
 
 	/**

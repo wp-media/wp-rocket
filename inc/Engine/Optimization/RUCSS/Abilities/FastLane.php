@@ -7,21 +7,15 @@ use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\Abilities\AbilitiesInterface;
 use WP_Rocket\Engine\AutoConfig\CallerGuard;
 use WP_Rocket\Engine\Common\JobManager\JobProcessor;
-use WP_Rocket\Engine\Optimization\RUCSS\Controller\Filesystem;
-use WP_Rocket\Engine\Optimization\RUCSS\Database\Queries\UsedCSS as UsedCSS_Query;
 use WP_Rocket\Engine\Optimization\RUCSS\Jobs\Manager;
 use WP_Rocket\Engine\Tracking\TrackingTrait;
 
 /**
  * Ability building the used CSS of a few pages now, for the AI auto-configuration.
  *
- * Each page gets one blocking call to the synchronous SaaS endpoint, inside a wall-clock budget, and the answer is
- * stored by a fresh RUCSS Manager (its can_process flag is per instance) exactly like the background lane does:
- * validate_and_fail() then process(). Rows owned by the background lane (pending, in-progress, completed, failed)
- * are never downgraded, and a row is only created once a usable answer came back.
- *
- * On success it fires rocket_preload_unlock_url and rocket_saas_complete_job_status, as the background status
- * check does, but not rocket_saas_check_job_status_end, which marks the end of a cron batch.
+ * Each page URL is resolved to its used CSS row URL (RowUrlResolver), gets one blocking call to the synchronous
+ * SaaS endpoint inside a wall-clock budget (TimeBudget), and the answer is stored by a fresh RUCSS Manager (its
+ * can_process flag is per instance) exactly like the background lane does (RowWriter).
  */
 class FastLane implements AbilitiesInterface {
 	use TrackingTrait;
@@ -35,21 +29,6 @@ class FastLane implements AbilitiesInterface {
 	 * Most URLs a call accepts.
 	 */
 	const MAX_URLS = 5;
-
-	/**
-	 * Time budget in seconds: default, bounds, reserve kept for the work after the last call, and the least
-	 * remaining time needed to start a page.
-	 */
-	const DEFAULT_BUDGET = 38;
-	const MIN_BUDGET     = 20;
-	const MAX_BUDGET     = 55;
-	const RESERVE        = 8;
-	const MIN_REMAINING  = 12;
-
-	/**
-	 * SaaS codes the background lane keeps as failed instead of retrying (StrategyFactory to JobSetFail).
-	 */
-	const FAIL_CODES = [ 500, 422, 404, 401 ];
 
 	/**
 	 * Page statuses.
@@ -81,6 +60,18 @@ class FastLane implements AbilitiesInterface {
 	];
 
 	/**
+	 * Page status, reason, and whether the SaaS code is reported, of each non-success SaaS outcome; any other
+	 * outcome (transport error, unknown answer) is failed / saas_error with its code.
+	 */
+	const OUTCOMES = [
+		SyncClient::SAAS_FAILED => [ self::FAILED, 'saas_error', true ],
+		SyncClient::NO_CSS      => [ self::FAILED, 'no_css', true ],
+		SyncClient::TIMEOUT     => [ self::PENDING, 'timeout', false ],
+		SyncClient::NO_LICENCE  => [ self::FAILED, 'no_licence', true ],
+		SyncClient::PAUSED      => [ self::FAILED, 'paused', false ],
+	];
+
+	/**
 	 * Returns a new RUCSS Manager on each call.
 	 *
 	 * @var callable
@@ -102,20 +93,6 @@ class FastLane implements AbilitiesInterface {
 	private $options;
 
 	/**
-	 * Used CSS query instance.
-	 *
-	 * @var UsedCSS_Query
-	 */
-	private $query;
-
-	/**
-	 * Used CSS filesystem instance.
-	 *
-	 * @var Filesystem
-	 */
-	private $filesystem;
-
-	/**
 	 * Job processor instance.
 	 *
 	 * @var JobProcessor
@@ -130,32 +107,56 @@ class FastLane implements AbilitiesInterface {
 	private $caller_guard;
 
 	/**
+	 * Row URL resolver.
+	 *
+	 * @var RowUrlResolver
+	 */
+	private $resolver;
+
+	/**
+	 * Time budget.
+	 *
+	 * @var TimeBudget
+	 */
+	private $budget;
+
+	/**
+	 * Used CSS row writer.
+	 *
+	 * @var RowWriter
+	 */
+	private $writer;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param callable      $manager_factory Returns a new RUCSS Manager on each call.
-	 * @param SyncClient    $client          Synchronous SaaS client.
-	 * @param Options_Data  $options         Plugin options instance.
-	 * @param UsedCSS_Query $query           Used CSS query instance.
-	 * @param Filesystem    $filesystem      Used CSS filesystem instance.
-	 * @param JobProcessor  $job_processor   Job processor instance.
-	 * @param CallerGuard   $caller_guard    Auto-configuration caller guard.
+	 * @param callable       $manager_factory Returns a new RUCSS Manager on each call.
+	 * @param SyncClient     $client          Synchronous SaaS client.
+	 * @param Options_Data   $options         Plugin options instance.
+	 * @param JobProcessor   $job_processor   Job processor instance.
+	 * @param CallerGuard    $caller_guard    Auto-configuration caller guard.
+	 * @param RowUrlResolver $resolver        Row URL resolver.
+	 * @param TimeBudget     $budget          Time budget.
+	 * @param RowWriter      $writer          Used CSS row writer.
 	 */
 	public function __construct(
 		callable $manager_factory,
 		SyncClient $client,
 		Options_Data $options,
-		UsedCSS_Query $query,
-		Filesystem $filesystem,
 		JobProcessor $job_processor,
-		CallerGuard $caller_guard
+		CallerGuard $caller_guard,
+		RowUrlResolver $resolver,
+		TimeBudget $budget,
+		RowWriter $writer
 	) {
 		$this->manager_factory = $manager_factory;
 		$this->client          = $client;
 		$this->options         = $options;
-		$this->query           = $query;
-		$this->filesystem      = $filesystem;
 		$this->job_processor   = $job_processor;
 		$this->caller_guard    = $caller_guard;
+		$this->resolver        = $resolver;
+		$this->budget          = $budget;
+		$this->writer          = $writer;
 	}
 
 	/**
@@ -279,11 +280,15 @@ class FastLane implements AbilitiesInterface {
 			]
 		);
 
-		$start  = $this->now();
-		$budget = $this->get_budget();
-		$urls   = array_values( array_filter( (array) ( $input['urls'] ?? [] ), 'is_string' ) );
-		$mobile = ! empty( $input['mobile'] );
-		$pages  = [];
+		$urls  = array_values( array_filter( (array) ( $input['urls'] ?? [] ), 'is_string' ) );
+		$pages = [];
+		$run   = [
+			'start'       => $this->budget->now(),
+			'budget'      => $this->budget->get_seconds(),
+			'mobile'      => ! empty( $input['mobile'] ),
+			'enabled'     => true,
+			'out_of_time' => false,
+		];
 
 		/**
 		 * Filters whether the RUCSS fast lane ability builds pages.
@@ -293,57 +298,68 @@ class FastLane implements AbilitiesInterface {
 		 * @param bool $enabled Whether the fast lane is enabled. Default true.
 		 * @return bool
 		 */
-		$enabled = wpm_apply_filters_typed( 'boolean', 'rocket_rucss_fast_lane_enabled', true );
+		$run['enabled'] = wpm_apply_filters_typed( 'boolean', 'rocket_rucss_fast_lane_enabled', true );
 
-		if ( $enabled ) {
+		if ( $run['enabled'] ) {
 			ignore_user_abort( true );
 		}
 
-		$out_of_time = false;
-
 		foreach ( $urls as $index => $url ) {
-			$page_start = $this->now();
-
-			if ( ! $enabled ) {
-				$page = $this->page( $url, self::FAILED, 'disabled_by_filter' );
-			} elseif ( $index >= self::MAX_URLS ) {
-				$page = $this->page( $url, self::FAILED, 'invalid_url' );
-			} else {
-				$page = $this->process_page( $url, $mobile, $start, $budget, $out_of_time );
-			}
-
-			$page['elapsed_ms'] = $this->elapsed_ms( $page_start );
+			$page_start         = $this->budget->now();
+			$page               = $this->answer_page( $url, $index, $run );
+			$page['elapsed_ms'] = $this->budget->elapsed_ms( $page_start );
 			$pages[]            = $page;
 		}
 
 		return [
 			'pages'      => $pages,
-			'elapsed_ms' => $this->elapsed_ms( $start ),
-			'budget_ms'  => $budget * 1000,
+			'elapsed_ms' => $this->budget->elapsed_ms( $run['start'] ),
+			'budget_ms'  => $run['budget'] * 1000,
 		];
 	}
 
 	/**
-	 * Validates one page, then builds and stores its used CSS when time allows.
+	 * Answers one page of the call: refused when the fast lane is off or beyond the URL cap, else processed.
 	 *
-	 * @param string $url         Page URL as given.
-	 * @param bool   $mobile      Whether the mobile version is built.
-	 * @param float  $start       Start of the call, in seconds.
-	 * @param int    $budget      Time budget, in seconds.
-	 * @param bool   $out_of_time Set to true once a page could not start; no page starts after it.
+	 * @param string $url   Page URL as given.
+	 * @param int    $index Position of the URL in the call.
+	 * @param array  $run   State of the call: start, budget, mobile, enabled, out_of_time.
 	 *
 	 * @return array
 	 */
-	private function process_page( string $url, bool $mobile, float $start, int $budget, bool &$out_of_time ): array {
-		$resolved = $this->resolve_row_url( $url );
+	private function answer_page( string $url, int $index, array &$run ): array {
+		if ( ! $run['enabled'] ) {
+			return $this->page( $url, self::FAILED, 'disabled_by_filter' );
+		}
+
+		if ( $index >= self::MAX_URLS ) {
+			return $this->page( $url, self::FAILED, 'invalid_url' );
+		}
+
+		$resolved = $this->resolver->resolve( $url );
 
 		if ( '' !== $resolved['reason'] ) {
 			return $this->page( $url, self::FAILED, $resolved['reason'] );
 		}
 
-		$row_url = $resolved['url'];
+		return $this->process_page( $url, $resolved['url'], $run );
+	}
 
-		if ( $mobile && ! ( $this->options->get( 'cache_mobile', 0 ) && $this->options->get( 'do_caching_mobile_files', 0 ) ) ) {
+	/**
+	 * Checks one valid page, then builds and stores its used CSS when time allows.
+	 *
+	 * Once a page could not start for lack of time, no later page starts.
+	 *
+	 * @param string $url     Page URL as given.
+	 * @param string $row_url Row URL of the page.
+	 * @param array  $run     State of the call: start, budget, mobile, enabled, out_of_time.
+	 *
+	 * @return array
+	 */
+	private function process_page( string $url, string $row_url, array &$run ): array {
+		$mobile = $run['mobile'];
+
+		if ( $mobile && ! $this->is_mobile_cache_enabled() ) {
 			return $this->page( $url, self::FAILED, 'mobile_cache_disabled' );
 		}
 
@@ -353,271 +369,85 @@ class FastLane implements AbilitiesInterface {
 		 * @var Manager $manager
 		 */
 		$manager = ( $this->manager_factory )();
+		$reason  = $this->get_blocked_reason( $manager, $row_url );
 
-		if ( ! $manager->is_allowed() ) {
-			return $this->page( $url, self::FAILED, 'rucss_disabled' );
+		if ( '' !== $reason ) {
+			return $this->page( $url, self::FAILED, $reason );
 		}
 
-		if ( $this->job_processor->is_paused( 'rucss' ) ) {
-			return $this->page( $url, self::FAILED, 'paused' );
-		}
-
-		if ( $this->is_excluded( $row_url ) ) {
-			return $this->page( $url, self::FAILED, 'excluded' );
-		}
-
-		$row = $this->query->get_row( $row_url, $mobile, false );
-
-		if ( $this->is_applied( $row ) ) {
+		if ( $this->writer->is_applied( $this->writer->get_row( $row_url, $mobile ) ) ) {
 			return $this->page( $url, self::APPLIED, '' );
 		}
 
-		$remaining = $budget - ( $this->now() - $start ) - self::RESERVE;
+		$remaining = $this->budget->get_remaining( $run['start'], $run['budget'] );
 
-		if ( $out_of_time || $remaining < self::MIN_REMAINING ) {
-			$out_of_time = true;
+		if ( $run['out_of_time'] || ! $this->budget->can_start( $remaining ) ) {
+			$run['out_of_time'] = true;
 
 			return $this->page( $url, self::PENDING, 'not_attempted' );
 		}
 
 		$result = $this->client->request( $row_url, $mobile, $manager->set_request_param(), (int) floor( $remaining ) );
 
-		switch ( $result['outcome'] ) {
-			case SyncClient::SUCCESS:
-				list( $status, $reason ) = $this->store_success( $manager, $row_url, $mobile, $result['job_details'] );
-
-				return $this->page( $url, $status, $reason );
-			case SyncClient::SAAS_FAILED:
-				$this->store_failure( $manager, $row_url, $mobile, $result['job_details'] );
-
-				return $this->page( $url, self::FAILED, 'saas_error', $result['code'] );
-			case SyncClient::NO_CSS:
-				return $this->page( $url, self::FAILED, 'no_css', $result['code'] );
-			case SyncClient::TIMEOUT:
-				return $this->page( $url, self::PENDING, 'timeout' );
-			case SyncClient::NO_LICENCE:
-				return $this->page( $url, self::FAILED, 'no_licence', $result['code'] );
-			case SyncClient::PAUSED:
-				return $this->page( $url, self::FAILED, 'paused' );
-			default:
-				return $this->page( $url, self::FAILED, 'saas_error', $result['code'] );
-		}
+		return $this->answer_outcome( $url, $manager, $row_url, $mobile, $result );
 	}
 
 	/**
-	 * Stores a successful build through the Manager, as the background status check does.
+	 * Stores the SaaS answer where the background lane would, and maps its outcome to a page status and reason.
 	 *
-	 * @param Manager $manager     Fresh RUCSS Manager.
-	 * @param string  $row_url     Row URL.
-	 * @param bool    $mobile      Whether the mobile version is built.
-	 * @param array   $job_details Normalised job details.
+	 * @param string  $url     Page URL as given.
+	 * @param Manager $manager Fresh RUCSS Manager.
+	 * @param string  $row_url Row URL.
+	 * @param bool    $mobile  Whether the mobile version is built.
+	 * @param array   $result  Result of SyncClient::request().
 	 *
-	 * @return array{0: string, 1: string} Page status and reason.
+	 * @return array
 	 */
-	private function store_success( Manager $manager, string $row_url, bool $mobile, array $job_details ): array {
-		/**
-		 * Filters the rocket min rucss css result size.
-		 *
-		 * @since 3.13.3
-		 *
-		 * @param int $min_rucss_size min size.
-		 * @return int
-		 */
-		$min_size = wpm_apply_filters_typed( 'integer', 'rocket_min_rucss_size', 150 );
+	private function answer_outcome( string $url, Manager $manager, string $row_url, bool $mobile, array $result ): array {
+		if ( SyncClient::SUCCESS === $result['outcome'] ) {
+			$reason = $this->writer->store_success( $manager, $row_url, $mobile, $result['job_details'] );
 
-		if ( (int) $job_details['contents']['shakedCSS_size'] < $min_size ) {
-			$this->store_failure( $manager, $row_url, $mobile, $job_details, true );
-
-			return [ self::FAILED, 'css_too_small' ];
+			return $this->page( $url, '' === $reason ? self::APPLIED : self::FAILED, $reason );
 		}
 
-		$row = $this->query->get_row( $row_url, $mobile, false );
-
-		if ( ! is_object( $row ) ) {
-			// Created in progress so the cron never submits it in between.
-			$manager->add_url_to_the_queue( $row_url, $mobile, [ 'status' => 'in-progress' ] );
-			$row = $this->query->get_row( $row_url, $mobile, false );
+		if ( SyncClient::SAAS_FAILED === $result['outcome'] ) {
+			$this->writer->store_failure( $manager, $row_url, $mobile, $result['job_details'] );
 		}
 
-		if ( ! is_object( $row ) ) {
-			return [ self::FAILED, 'write_failed' ];
-		}
+		list( $status, $reason, $with_code ) = self::OUTCOMES[ $result['outcome'] ] ?? [ self::FAILED, 'saas_error', true ];
 
-		$manager->validate_and_fail( $job_details, $row, 'rucss' );
-		$manager->process( $job_details, $row, 'rucss' );
-
-		if ( ! $this->is_applied( $this->query->get_row( $row_url, $mobile, false ) ) ) {
-			return [ self::FAILED, 'write_failed' ];
-		}
-
-		/**
-		 * Unlock preload URL.
-		 *
-		 * @param string $url URL to unlock
-		 */
-		do_action( 'rocket_preload_unlock_url', $row->url );
-
-		/**
-		 * Fires after successfully processing the SaaS jobs.
-		 *
-		 * @param string $url Optimized Url.
-		 * @param array  $job_details Result of the request to get the job status from SaaS.
-		 */
-		rocket_do_action_and_deprecated(
-			'rocket_saas_complete_job_status',
-			[ $row->url, $job_details ],
-			'3.16',
-			'rocket_rucss_complete_job_status'
-		);
-
-		return [ self::APPLIED, '' ];
+		return $this->page( $url, $status, $reason, $with_code ? $result['code'] : 0 );
 	}
 
 	/**
-	 * Marks the row failed, only where the background lane would, and never over a row it owns.
+	 * Gives the reason a valid page cannot be built now: RUCSS disabled, SaaS paused or post excluded; empty when it can.
 	 *
-	 * A SaaS failure is written only for the codes the background lane does not retry; a result below the minimum
-	 * size always is. Only a missing row (created for it) or a to-submit row is written.
+	 * The pause is only read, never written.
 	 *
-	 * @param Manager $manager     Fresh RUCSS Manager.
-	 * @param string  $row_url     Row URL.
-	 * @param bool    $mobile      Whether the mobile version is built.
-	 * @param array   $job_details Normalised job details.
-	 * @param bool    $too_small   Whether the used CSS is below the minimum size.
-	 *
-	 * @return void
-	 */
-	private function store_failure( Manager $manager, string $row_url, bool $mobile, array $job_details, bool $too_small = false ): void {
-		if ( ! $too_small && ! in_array( (int) $job_details['code'], self::FAIL_CODES, true ) ) {
-			return;
-		}
-
-		$row = $this->query->get_row( $row_url, $mobile, false );
-
-		if ( ! is_object( $row ) ) {
-			$manager->add_url_to_the_queue( $row_url, $mobile );
-			$row = $this->query->get_row( $row_url, $mobile, false );
-		}
-
-		if ( ! is_object( $row ) || 'to-submit' !== $row->status ) {
-			return;
-		}
-
-		$manager->validate_and_fail( $job_details, $row, 'rucss' );
-	}
-
-	/**
-	 * Whether a row is completed and its used CSS file exists.
-	 *
-	 * @param object|false $row Used CSS row.
-	 *
-	 * @return bool
-	 */
-	private function is_applied( $row ): bool {
-		return is_object( $row )
-			&& 'completed' === $row->status
-			&& ! empty( $row->hash )
-			&& '' !== $this->filesystem->get_used_css( (string) $row->hash );
-	}
-
-	/**
-	 * Gives the row URL of a page, as the front end builds it from the request, or the reason it is refused.
-	 *
-	 * The row URL is home_url() of the path relative to the home path, untrailingslashed, with the path
-	 * percent-encoded the way browsers send it (UsedCSS::treeshake() reads it from the raw request).
-	 *
-	 * @param string $url Page URL as given.
-	 *
-	 * @return array{url: string, reason: string}
-	 */
-	private function resolve_row_url( string $url ): array {
-		$parts = wp_parse_url( trim( $url ) );
-
-		if (
-			! is_array( $parts )
-			|| empty( $parts['host'] )
-			|| ! in_array( strtolower( $parts['scheme'] ?? '' ), [ 'http', 'https' ], true )
-			|| isset( $parts['query'] )
-			|| isset( $parts['fragment'] )
-			|| isset( $parts['user'] )
-		) {
-			return $this->refused( 'invalid_url' );
-		}
-
-		if ( strtolower( $parts['host'] ) !== strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
-			return $this->refused( 'foreign_host' );
-		}
-
-		$path = trim( $this->encode_path( $parts['path'] ?? '' ), '/' );
-
-		if ( false === filter_var( $parts['scheme'] . '://' . $parts['host'] . '/' . $path, FILTER_VALIDATE_URL ) ) {
-			return $this->refused( 'invalid_url' );
-		}
-
-		$home_path = trim( $this->encode_path( (string) wp_parse_url( home_url(), PHP_URL_PATH ) ), '/' );
-
-		if ( '' !== $home_path ) {
-			if ( $path !== $home_path && 0 !== strpos( $path, $home_path . '/' ) ) {
-				return $this->refused( 'foreign_host' );
-			}
-
-			$path = trim( (string) substr( $path, strlen( $home_path ) ), '/' );
-		}
-
-		$row_url = untrailingslashit( home_url( $path ) );
-
-		if ( 0 === strpos( trailingslashit( $row_url ), trailingslashit( untrailingslashit( admin_url() ) ) ) ) {
-			return $this->refused( 'invalid_url' );
-		}
-
-		if ( '' !== $path && ! $this->using_permalinks() ) {
-			return $this->refused( 'plain_permalinks' );
-		}
-
-		return [
-			'url'    => $row_url,
-			'reason' => '',
-		];
-	}
-
-	/**
-	 * Percent-encodes a path the way browsers send it: non-ASCII bytes, spaces and unsafe characters, with
-	 * existing escapes uppercased.
-	 *
-	 * @param string $path URL path.
+	 * @param Manager $manager Fresh RUCSS Manager.
+	 * @param string  $row_url Row URL.
 	 *
 	 * @return string
 	 */
-	private function encode_path( string $path ): string {
-		$path = (string) preg_replace_callback(
-			'/%[0-9a-f]{2}/i',
-			static function ( $matches ) {
-				return strtoupper( $matches[0] );
-			},
-			$path
-		);
+	private function get_blocked_reason( Manager $manager, string $row_url ): string {
+		if ( ! $manager->is_allowed() ) {
+			return 'rucss_disabled';
+		}
 
-		return (string) preg_replace_callback(
-			'/[^\x21-\x7E]|["<>`{}]/',
-			static function ( $matches ) {
-				return sprintf( '%%%02X', ord( $matches[0] ) );
-			},
-			$path
-		);
+		if ( $this->job_processor->is_paused( 'rucss' ) ) {
+			return 'paused';
+		}
+
+		return $this->is_excluded( $row_url ) ? 'excluded' : '';
 	}
 
 	/**
-	 * Builds a refused URL result.
+	 * Whether the separate mobile cache is enabled, needed to build the mobile version.
 	 *
-	 * @param string $reason Reason.
-	 *
-	 * @return array{url: string, reason: string}
+	 * @return bool
 	 */
-	private function refused( string $reason ): array {
-		return [
-			'url'    => '',
-			'reason' => $reason,
-		];
+	private function is_mobile_cache_enabled(): bool {
+		return $this->options->get( 'cache_mobile', 0 ) && $this->options->get( 'do_caching_mobile_files', 0 );
 	}
 
 	/**
@@ -655,66 +485,5 @@ class FastLane implements AbilitiesInterface {
 		}
 
 		return $page;
-	}
-
-	/**
-	 * Gives the time budget in seconds: filtered, clamped, and capped by max_execution_time when it is set.
-	 *
-	 * @return int
-	 */
-	private function get_budget(): int {
-		/**
-		 * Filters the time budget of one RUCSS fast lane call, in seconds, reserve included. Clamped to 20-55.
-		 *
-		 * @since 3.25
-		 *
-		 * @param int $budget Time budget in seconds. Default 38.
-		 * @return int
-		 */
-		$budget = wpm_apply_filters_typed( 'integer', 'rocket_rucss_fast_lane_time_budget', self::DEFAULT_BUDGET );
-		$budget = max( self::MIN_BUDGET, min( self::MAX_BUDGET, $budget ) );
-		$limit  = $this->get_max_execution_time();
-
-		return $limit > 0 ? min( $budget, $limit ) : $budget;
-	}
-
-	/**
-	 * Milliseconds elapsed since a time.
-	 *
-	 * @param float $since Time in seconds.
-	 *
-	 * @return int
-	 */
-	private function elapsed_ms( float $since ): int {
-		return (int) round( ( $this->now() - $since ) * 1000 );
-	}
-
-	/**
-	 * Current time in seconds.
-	 *
-	 * @return float
-	 */
-	protected function now(): float {
-		return microtime( true );
-	}
-
-	/**
-	 * PHP max_execution_time in seconds, 0 when unlimited.
-	 *
-	 * @return int
-	 */
-	protected function get_max_execution_time(): int {
-		return (int) ini_get( 'max_execution_time' );
-	}
-
-	/**
-	 * Whether pretty permalinks are used.
-	 *
-	 * @return bool
-	 */
-	protected function using_permalinks(): bool {
-		global $wp_rewrite;
-
-		return is_object( $wp_rewrite ) && $wp_rewrite->using_permalinks();
 	}
 }

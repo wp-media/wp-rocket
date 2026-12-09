@@ -9,9 +9,10 @@ use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\AutoConfig\CallerGuard;
 use WP_Rocket\Engine\Common\JobManager\JobProcessor;
 use WP_Rocket\Engine\Optimization\RUCSS\Abilities\FastLane;
+use WP_Rocket\Engine\Optimization\RUCSS\Abilities\RowUrlResolver;
+use WP_Rocket\Engine\Optimization\RUCSS\Abilities\RowWriter;
 use WP_Rocket\Engine\Optimization\RUCSS\Abilities\SyncClient;
-use WP_Rocket\Engine\Optimization\RUCSS\Controller\Filesystem;
-use WP_Rocket\Engine\Optimization\RUCSS\Database\Queries\UsedCSS as UsedCSS_Query;
+use WP_Rocket\Engine\Optimization\RUCSS\Abilities\TimeBudget;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
 /**
@@ -45,10 +46,11 @@ class Test_CheckPermissions extends UnitTestCase {
 			},
 			Mockery::mock( SyncClient::class ),
 			Mockery::mock( Options_Data::class ),
-			$this->createMock( UsedCSS_Query::class ),
-			Mockery::mock( Filesystem::class ),
 			Mockery::mock( JobProcessor::class ),
-			$guard
+			$guard,
+			Mockery::mock( RowUrlResolver::class ),
+			Mockery::mock( TimeBudget::class ),
+			Mockery::mock( RowWriter::class )
 		);
 
 		$this->assertSame( $expected, $fast_lane->check_permissions() );

@@ -7,6 +7,7 @@ use Mockery;
 use WP_Rocket\Admin\Options;
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\Optimization\RUCSS\Abilities\SyncClient;
+use WP_Rocket\Engine\Optimization\RUCSS\Abilities\SyncResponseParser;
 use WP_Rocket\Logger\Logger;
 use WP_Rocket\Tests\Integration\TestCase;
 
@@ -95,7 +96,7 @@ class Test_Request extends TestCase {
 		$options_api     = new Options( 'wp_rocket_' );
 		$settings_before = $options_api->get( 'settings' );
 
-		$client = new SyncClient( new Options_Data( $config['settings'] ) );
+		$client = new SyncClient( new Options_Data( $config['settings'] ), new SyncResponseParser() );
 		$logger = Mockery::mock( Logger::class );
 		$logger->shouldReceive( 'error' )->andReturnUsing(
 			function ( $message, $context ) {
