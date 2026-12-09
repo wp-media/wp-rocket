@@ -726,11 +726,7 @@ class Render extends Abstract_Render {
 			return $html;
 		}
 
-		$attributes = '';
-
-		foreach ( $this->get_more_info_attributes( $this->get_assistant_prompt( $page_title, $feature ) ) as $name => $value ) {
-			$attributes .= ' ' . esc_attr( $name ) . '="' . esc_attr( $value ) . '"';
-		}
+		$attributes = $this->get_more_info_attributes_html( $this->get_assistant_prompt( $page_title, $feature ) );
 
 		return preg_replace_callback(
 			'/<a\b[^>]*\sdata-wpr-more-info(?=[\s=>])[^>]*>/',
@@ -1130,11 +1126,15 @@ class Render extends Abstract_Render {
 	/**
 	 * Builds the HTML attributes of a field input.
 	 *
-	 * @param array $input_attr Attribute values by attribute name; `disabled` only counts when it is 1.
+	 * @param mixed $input_attr Attribute values by attribute name; `disabled` only counts when it is 1. Anything but an array gives no attribute.
 	 *
 	 * @return string
 	 */
-	private function get_input_attributes( array $input_attr ): string {
+	private function get_input_attributes( $input_attr ): string {
+		if ( ! is_array( $input_attr ) ) {
+			return '';
+		}
+
 		$attributes = '';
 
 		foreach ( $input_attr as $key => $value ) {

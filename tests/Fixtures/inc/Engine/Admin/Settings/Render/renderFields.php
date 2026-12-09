@@ -245,4 +245,70 @@ return [
 			'description' => $converted( 'I need help with &#039;Page title&#039; &gt; &#039;Combine JavaScript files&#039;' ),
 		],
 	],
+	'lineBreakInTheLabelBecomesASpaceInThePrompt' => [
+		'config'   => [
+			'settings' => $settings,
+			'field'    => [
+				'type'        => 'text',
+				'label'       => 'Specify time after which the global cache is cleared<br>(0 = unlimited )',
+				'page'        => 'page_slug',
+				'section'     => 'section_id',
+				'description' => 'Reduce lifespan. <a href="https://docs.example.org/a" data-wpr-more-info data-beacon-article="abc" target="_blank" rel="noopener noreferrer">Why?</a>',
+			],
+		],
+		'expected' => [
+			'description' => 'Reduce lifespan. ' . $converted( 'I need help with &#039;Page title&#039; &gt; &#039;Specify time after which the global cache is cleared (0 = unlimited )&#039;', 'Why?' ),
+		],
+	],
+	'inputAttributesOfAnArrayAreBuilt' => [
+		'config'   => [
+			'settings' => $settings,
+			'field'    => [
+				'type'       => 'text',
+				'label'      => 'Number',
+				'page'       => 'page_slug',
+				'section'    => 'section_id',
+				'input_attr' => [
+					'disabled' => 1,
+					'min'      => '0',
+				],
+			],
+		],
+		'expected' => [
+			'input_attr' => ' disabled min="0"',
+		],
+	],
+	'disabledInputAttributeIsOmittedWhenNotOne' => [
+		'config'   => [
+			'settings' => $settings,
+			'field'    => [
+				'type'       => 'text',
+				'label'      => 'Number',
+				'page'       => 'page_slug',
+				'section'    => 'section_id',
+				'input_attr' => [
+					'disabled' => 0,
+					'max'      => '5',
+				],
+			],
+		],
+		'expected' => [
+			'input_attr' => ' max="5"',
+		],
+	],
+	'inputAttributesOfANonArrayGiveNothingAndDoNotFatal' => [
+		'config'   => [
+			'settings' => $settings,
+			'field'    => [
+				'type'       => 'text',
+				'label'      => 'Number',
+				'page'       => 'page_slug',
+				'section'    => 'section_id',
+				'input_attr' => 'min="0"',
+			],
+		],
+		'expected' => [
+			'input_attr' => '',
+		],
+	],
 ];

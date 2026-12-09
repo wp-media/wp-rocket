@@ -226,7 +226,7 @@ abstract class Abstract_Render implements Render_Interface {
 	}
 
 	/**
-	 * Returns a label as plain text, without its italic hint (e.g. "(Enable Minify JavaScript files to select)").
+	 * Returns a label as plain text: without its italic hint (e.g. "(Enable Minify JavaScript files to select)") and with line breaks as spaces.
 	 *
 	 * @param string $label Label, possibly holding markup.
 	 *
@@ -234,6 +234,7 @@ abstract class Abstract_Render implements Render_Interface {
 	 */
 	private function get_plain_label( string $label ): string {
 		$label = (string) preg_replace( '/\s*\(?\s*<em\b[^>]*>.*?<\/em>\s*\)?/is', '', $label );
+		$label = (string) preg_replace( '/<br\s*\/?>/i', ' ', $label );
 
 		return trim( wp_strip_all_tags( $label ) );
 	}
@@ -253,5 +254,22 @@ abstract class Abstract_Render implements Render_Interface {
 			'data-wpr_track_button'  => 'Documentation Link',
 			'data-wpr_track_context' => 'General',
 		];
+	}
+
+	/**
+	 * Builds the escaped HTML attributes of a "More info" link, from the attributes of get_more_info_attributes().
+	 *
+	 * @param string $prompt Prompt to send to the chat.
+	 *
+	 * @return string Attributes with a leading space.
+	 */
+	public function get_more_info_attributes_html( string $prompt ): string {
+		$html = '';
+
+		foreach ( $this->get_more_info_attributes( $prompt ) as $name => $value ) {
+			$html .= ' ' . esc_attr( $name ) . '="' . esc_attr( $value ) . '"';
+		}
+
+		return $html;
 	}
 }

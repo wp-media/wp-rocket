@@ -197,7 +197,7 @@ class Render extends Abstract_Render {
 		foreach ( $recommendations as $recommendation ) {
 			$formatted[] = [
 				'option_slug'    => $recommendation['option_slug'],
-				'title'          => $recommendation['title'],
+				'title'          => $recommendation['title'] ?? '',
 				'description'    => $recommendation['description'] ?? '',
 				'learn_more_url' => $recommendation['learn_more_url'] ?? '',
 				'icon_slug'      => $recommendation['icon_slug'] ?? '',
