@@ -256,6 +256,8 @@ class WPRocketUninstall {
 	/**
 	 * Removes the AI Assistant's chat data: Application Passwords and the library's sweep event, on every site.
 	 *
+	 * An error in the library must not stop the rest of the uninstall.
+	 *
 	 * @return void
 	 */
 	private function uninstall_support_chat(): void {
@@ -263,7 +265,11 @@ class WPRocketUninstall {
 			return;
 		}
 
-		WapClient::uninstall( 'wprocket', [ 'wp-rocket-support' ] );
+		try {
+			WapClient::uninstall( 'wprocket', [ 'wp-rocket-support' ] );
+		} catch ( \Throwable $e ) {
+			return;
+		}
 	}
 
 	/**

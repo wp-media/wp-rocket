@@ -314,4 +314,49 @@ class Test_Uninstall extends FilesystemTestCase {
 		$this->assertFalse( wp_next_scheduled( AppPasswordManager::EXPIRED_SWEEP_EVENT, [ 'wprocket' ] ) );
 		$this->assertNotFalse( wp_next_scheduled( AppPasswordManager::EXPIRED_SWEEP_EVENT, [ 'imagify' ] ) );
 	}
+
+	/**
+	 * An error thrown by the chat library doesn't stop the rest of the uninstall.
+	 */
+	public function testShouldFinishTheUninstallWhenTheChatLibraryFails() {
+		// The library deletes the consent user meta of every user: make that throw.
+		add_filter(
+			'delete_user_metadata',
+			static function ( $check, $object_id, $meta_key ) {
+				if ( 'wap_client_consent_wprocket' === $meta_key ) {
+					throw new \RuntimeException( 'Chat library failure' );
+				}
+
+				return $check;
+			},
+			10,
+			3
+		);
+
+		$cache_path = 'vfs://public/wp-content/cache/';
+		$container  = apply_filters( 'rocket_container', null );
+		$uninstall  = new WPRocketUninstall(
+			$cache_path,
+			'vfs://public/wp-content/wp-rocket-config/',
+			[
+				$container->get( 'rucss_usedcss_table' ),
+				$container->get( 'preload_caches_table' ),
+				$container->get( 'atf_table' ),
+				$container->get( 'lrc_table' ),
+				$container->get( 'preload_fonts_table' ),
+				$container->get( 'preconnect_external_domains_table' ),
+				$container->get( 'ri_table' ),
+				$container->get( 'rocketcdn_table' ),
+			]
+		);
+
+		$uninstall->uninstall();
+
+		// Deleted by the steps that run after the chat library.
+		foreach ( self::getTransientNames() as $transient ) {
+			$this->assertFalse( get_transient( $transient ), $transient );
+		}
+
+		$this->assertEmpty( $this->filesystem->getListing( $cache_path ) );
+	}
 }
