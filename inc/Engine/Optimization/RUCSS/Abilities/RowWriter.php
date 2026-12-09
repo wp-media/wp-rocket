@@ -27,6 +27,11 @@ class RowWriter {
 	const FAIL_CODES = [ 500, 422, 404 ];
 
 	/**
+	 * Default minimum size of a used CSS result, the one Manager::validate_and_fail() applies.
+	 */
+	const MIN_SIZE = 150;
+
+	/**
 	 * Used CSS query instance.
 	 *
 	 * @var UsedCSS_Query
@@ -188,20 +193,13 @@ class RowWriter {
 	}
 
 	/**
-	 * Gives the minimum size of a used CSS result, the one validate_and_fail() applies.
+	 * Gives the minimum size of a used CSS result: the rocket_min_rucss_size filter, documented in
+	 * Manager::validate_and_fail(), with the same default (a unit test guards it).
 	 *
 	 * @return int
 	 */
 	private function get_min_size(): int {
-		/**
-		 * Filters the rocket min rucss css result size.
-		 *
-		 * @since 3.13.3
-		 *
-		 * @param int $min_rucss_size min size.
-		 * @return int
-		 */
-		return wpm_apply_filters_typed( 'integer', 'rocket_min_rucss_size', 150 );
+		return wpm_apply_filters_typed( 'integer', 'rocket_min_rucss_size', self::MIN_SIZE );
 	}
 
 	/**
