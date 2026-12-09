@@ -235,22 +235,23 @@ class JobStore {
 	}
 
 	/**
-	 * Checks, without writing, if an active job is older than the stale limit.
+	 * Gives, without writing, the active jobs older than the stale limit.
 	 *
 	 * @param int|null $now Current time, for tests.
 	 *
-	 * @return bool
+	 * @return array[]
 	 */
-	public function has_stale( ?int $now = null ): bool {
+	public function stale_jobs( ?int $now = null ): array {
 		$now = $now ?? time();
 
-		foreach ( $this->read() as $job ) {
-			if ( $this->is_stale( $job, $now ) ) {
-				return true;
-			}
-		}
-
-		return false;
+		return array_values(
+			array_filter(
+				$this->read(),
+				function ( array $job ) use ( $now ): bool {
+					return $this->is_stale( $job, $now );
+				}
+			)
+		);
 	}
 
 	/**

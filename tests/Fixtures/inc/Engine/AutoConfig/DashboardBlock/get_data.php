@@ -25,7 +25,7 @@ return [
 			'consent'         => true,
 			'recommendations' => [
 				'status'          => 'completed',
-				'recommendations' => [ [ 'option_slug' => 'minify_css' ], [ 'option_slug' => 'delay_js' ] ],
+				'recommendations' => [ [ 'option_slug' => 'minify_css' ], [ 'option_slug' => 'lazyload' ] ],
 			],
 			'jobs'            => [
 				[
@@ -48,7 +48,7 @@ return [
 			'available'    => true,
 			'unavailable'  => [],
 			'consent'      => true,
-			'options_text' => "minify_css\ndelay_js",
+			'options_text' => "minify_css\nlazyload",
 			'max_pages'    => 3,
 			'job_ids'      => [ 'CONFIG--01HZX0000000000000000000AA', 'CONFIG--01HZX0000000000000000000BB' ],
 			'state_label'  => 'Running',

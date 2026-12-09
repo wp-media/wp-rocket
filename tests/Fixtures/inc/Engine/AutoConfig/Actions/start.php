@@ -239,6 +239,84 @@ return [
 		],
 		'expected' => [],
 	],
+	'testAStaleJobTheServiceFinishedShouldBeSettledBeforeTheStartAndRevokeOnce' => [
+		'config'   => [
+			'mocks' => array_merge(
+				$until_the_call(),
+				[
+					'store.stale_jobs'    => [
+						'times'  => 1,
+						'return' => [ $job ],
+					],
+					// The settle takes the lock once, then the start takes it.
+					'store.lock'          => [
+						'times'  => 2,
+						'return' => true,
+					],
+					'store.unlock'        => [ 'times' => 2 ],
+					'store.abandon_stale' => [
+						'times'  => 2,
+						'return' => [],
+					],
+					'client.status'       => [
+						'times'  => 1,
+						'with'   => [ $service, $job_id ],
+						'return' => [
+							'result' => ClientResult::OK,
+							'fields' => [ 'data' => [ 'state' => 'succeeded' ] ],
+						],
+					],
+					'store.apply_status'  => [
+						'times'  => 1,
+						'with'   => [ $job_id, [ 'state' => 'succeeded' ] ],
+						'return' => true,
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'client.start'        => [
+						'times'  => 1,
+						'return' => $ok( $other ),
+					],
+					'store.set_running'   => [ 'return' => true ],
+					'store.get'           => [
+						'returns' => [ $job, array_merge( $job, [ 'id' => $other ] ) ],
+					],
+				]
+			),
+		],
+		'expected' => [
+			'success' => true,
+			'code'    => 'started',
+			'job.id'  => $other,
+		],
+	],
+	'testABusyLockWhileSettlingAStaleJobShouldAnswerBusyAndAbandonNothing' => [
+		'config'   => [
+			'mocks' => [
+				'store.stale_jobs'    => [ 'return' => [ $job ] ],
+				'client.status'       => [
+					'times'  => 1,
+					'return' => [
+						'result' => ClientResult::OK,
+						'fields' => [ 'data' => [ 'state' => 'succeeded' ] ],
+					],
+				],
+				'store.lock'          => [
+					'times'  => 1,
+					'return' => false,
+				],
+				'store.unlock'        => [ 'times' => 0 ],
+				'store.apply_status'  => [ 'times' => 0 ],
+				'store.abandon_stale' => [ 'times' => 0 ],
+				'store.save_starting' => [ 'times' => 0 ],
+				'credentials.mint'    => [ 'times' => 0 ],
+				'client.start'        => [ 'times' => 0 ],
+			],
+		],
+		'expected' => [
+			'code'             => 'busy',
+			'message_contains' => 'try again',
+		],
+	],
 	'testStartShouldSendTheParsedPagesAndOptionsAndKeepTheJob'            => [
 		'config'   => [
 			'options_text' => "minify_css,\nDelay_JS",

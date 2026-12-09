@@ -55,14 +55,6 @@ class AdminBar extends Abstract_Render {
 			return;
 		}
 
-		if (
-			'local' === wp_get_environment_type()
-			&&
-			(bool) $this->options->get( 'remove_unused_css', 0 )
-		) {
-			return;
-		}
-
 		if ( ! (bool) $this->options->get( 'remove_unused_css', 0 ) ) {
 			return;
 		}

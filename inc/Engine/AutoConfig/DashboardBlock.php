@@ -14,12 +14,18 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
  */
 class DashboardBlock extends Abstract_Render {
 	/**
-	 * Options the service refuses, so they are left out of the prefilled list.
+	 * Options left out of the prefilled list: the ones the service refuses, and the ones not offered for now.
 	 */
 	const REFUSED_OPTIONS = [
+		// Refused by the service.
 		'optimize_css_delivery',
 		'delay_js_execution_safe_mode',
 		'minify_concatenate_js',
+		// Not offered for now.
+		'delay_js',
+		'remove_unused_css',
+		'plugin_imagify',
+		'plugin_rocketcdn',
 	];
 
 	/**
@@ -135,7 +141,7 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	 * Lists the recommended options to prefill: the visible recommendations, without the options the service refuses.
+	 * Lists the recommended options to prefill: the visible recommendations, without the options in REFUSED_OPTIONS.
 	 *
 	 * @return string[]
 	 */
