@@ -123,6 +123,7 @@ abstract class TestCase extends UnitTestCase {
 			}
 		);
 		Functions\when( 'admin_url' )->justReturn( ( $config['site_url'] ?? $home ) . '/wp-admin/' );
+		Functions\when( 'rest_get_url_prefix' )->justReturn( 'wp-json' );
 		Functions\when( 'wp_parse_url' )->alias(
 			static function ( $url, $component = -1 ) {
 				return parse_url( $url, $component );

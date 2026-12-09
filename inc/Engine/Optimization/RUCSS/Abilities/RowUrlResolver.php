@@ -9,7 +9,9 @@ namespace WP_Rocket\Engine\Optimization\RUCSS\Abilities;
  *
  * The row URL is home_url() of the path relative to the home path, untrailingslashed, with the path
  * percent-encoded the way browsers send it (UsedCSS::treeshake() reads it from the raw request). Only http(s)
- * URLs of the home host, without query string, fragment or credentials, outside the admin are accepted.
+ * URLs of the home host, without query string, fragment, credentials or dot segments (".", "..", also
+ * percent-encoded), that can be a page are accepted: the admin, the REST API prefix and the wp-*.php / xmlrpc.php
+ * entry points are refused.
  */
 class RowUrlResolver {
 	/**
@@ -46,7 +48,8 @@ class RowUrlResolver {
 	}
 
 	/**
-	 * Whether the parsed URL is an http(s) URL with a host, without query string, fragment or credentials.
+	 * Whether the parsed URL is an http(s) URL with a host, without query string, fragment, credentials or dot
+	 * segments.
 	 *
 	 * @param mixed $parts Result of wp_parse_url().
 	 *
@@ -58,6 +61,10 @@ class RowUrlResolver {
 		}
 
 		if ( ! in_array( strtolower( $parts['scheme'] ?? '' ), [ 'http', 'https' ], true ) ) {
+			return false;
+		}
+
+		if ( 1 === preg_match( '#(^|/)(\.|%2e){1,2}(/|$)#i', $parts['path'] ?? '' ) ) {
 			return false;
 		}
 
@@ -87,8 +94,8 @@ class RowUrlResolver {
 	}
 
 	/**
-	 * Builds the row URL of a path relative to the home path, refusing the admin and, with plain permalinks, any
-	 * page other than the home.
+	 * Builds the row URL of a path relative to the home path, refusing the admin, the paths that are not pages and,
+	 * with plain permalinks, any page other than the home.
 	 *
 	 * @param string $path Path relative to the home path.
 	 *
@@ -97,7 +104,7 @@ class RowUrlResolver {
 	private function check_row_url( string $path ): array {
 		$row_url = untrailingslashit( home_url( $path ) );
 
-		if ( 0 === strpos( trailingslashit( $row_url ), trailingslashit( untrailingslashit( admin_url() ) ) ) ) {
+		if ( 0 === strpos( trailingslashit( $row_url ), trailingslashit( untrailingslashit( admin_url() ) ) ) || ! $this->is_page_path( $path ) ) {
 			return $this->refused( 'invalid_url' );
 		}
 
@@ -109,6 +116,26 @@ class RowUrlResolver {
 			'url'    => $row_url,
 			'reason' => '',
 		];
+	}
+
+	/**
+	 * Whether a path relative to the home path can be a page: not under the REST API prefix, not a wp-*.php or
+	 * xmlrpc.php entry point (wp-login.php, wp-cron.php, ...).
+	 *
+	 * @param string $path Path relative to the home path.
+	 *
+	 * @return bool
+	 */
+	private function is_page_path( string $path ): bool {
+		$rest_prefix = trim( rest_get_url_prefix(), '/' );
+
+		if ( '' !== $rest_prefix && 0 === strpos( $path . '/', $rest_prefix . '/' ) ) {
+			return false;
+		}
+
+		$segments = explode( '/', $path );
+
+		return 1 !== preg_match( '/^(wp-[a-z0-9-]+|xmlrpc)\.php$/i', (string) end( $segments ) );
 	}
 
 	/**

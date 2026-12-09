@@ -240,6 +240,19 @@ return [
 				'hooks'    => 0,
 			],
 		],
+		'testShouldRefuseDotSegmentsAndNonPagePaths' => [
+			'config'   => [
+				'urls' => [ 'http://example.org/a/../wp-admin/', 'http://example.org/wp-login.php', 'http://example.org/wp-json/' ],
+				'rows' => [],
+				'http' => [],
+			],
+			'expected' => [
+				'pages'    => [ 'failed invalid_url', 'failed invalid_url', 'failed invalid_url' ],
+				'requests' => 0,
+				'rows'     => [ 'http://example.org/wp-login.php' => null ],
+				'hooks'    => 0,
+			],
+		],
 		'testShouldKeepTheWinnerOfARaceAndCompleteIt' => [
 			'config'   => [
 				'urls' => [ $sample . '/' ],

@@ -140,6 +140,31 @@ return [
 			'hooks' => 0,
 		],
 	],
+	'testShouldRefuseDotSegmentsAndNonPagePaths' => [
+		'config'   => [
+			'input'     => [
+				'urls' => [
+					'http://example.org/a/../wp-admin/',
+					'http://example.org/a/%2E%2e/wp-admin/',
+					'http://example.org/wp-login.php',
+					'http://example.org/wp-json/wp/v2/posts',
+					'http://example.org/xmlrpc.php',
+				],
+			],
+			'responses' => [],
+		],
+		'expected' => [
+			'pages' => [
+				[ 'url' => 'http://example.org/a/../wp-admin/', 'status' => 'failed', 'reason' => 'invalid_url' ],
+				[ 'url' => 'http://example.org/a/%2E%2e/wp-admin/', 'status' => 'failed', 'reason' => 'invalid_url' ],
+				[ 'url' => 'http://example.org/wp-login.php', 'status' => 'failed', 'reason' => 'invalid_url' ],
+				[ 'url' => 'http://example.org/wp-json/wp/v2/posts', 'status' => 'failed', 'reason' => 'invalid_url' ],
+				[ 'url' => 'http://example.org/xmlrpc.php', 'status' => 'failed', 'reason' => 'invalid_url' ],
+			],
+			'rows'  => [],
+			'hooks' => 0,
+		],
+	],
 	'testShouldRefuseUrlsBeyondTheFifth' => [
 		'config'   => [
 			'rows'  => [ $row( 'completed', '', 'abc' ) ],
