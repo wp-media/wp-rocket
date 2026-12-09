@@ -101,20 +101,21 @@ public function __construct( Options_Data $options ) {
 $setting = $this->options->get( 'option_key', $default );
 ```
 
-## Constants — read through `rocket_get_constant()`
+## Constants — WP Rocket constants through `rocket_get_constant()`
 
-Read WordPress and WP Rocket constants with `rocket_get_constant()`, cast to the type the code expects, with a default that matches WordPress core. Raw constants can't be changed per test, and their value types vary by WordPress version and wp-config (for example, `COOKIE_DOMAIN` is `false` before WP 6.6 or when defined as `false`).
+Read WP Rocket constants (`WP_ROCKET_*`, and any constant a site can define to change WP Rocket's behavior) with `rocket_get_constant()`, so unit tests can change them per test. Check presence with `rocket_has_constant( 'X' )`, not raw `defined()` or `(bool) rocket_get_constant( 'X' )`. Version gates: `rocket_has_constant( 'X' ) && version_compare( rocket_get_constant( 'X' ), 'Y', '>=' )`.
+
+WordPress constants such as `MINUTE_IN_SECONDS`, `HOUR_IN_SECONDS` or `DAY_IN_SECONDS` are used directly. Some WordPress constants change type with the WordPress version or wp-config (for example, `COOKIE_DOMAIN` is `false` before WP 6.6 or when defined as `false`): cast those to the type the code expects.
 
 ```php
-// ❌ Not mockable, and a TypeError when the constant isn't a string
+// ❌ A TypeError when COOKIE_DOMAIN is false
 $this->set_cookie( $name, $value, $expire, COOKIEPATH, COOKIE_DOMAIN, $secure, true );
 
-// ✅ Required
-$cookie_path   = (string) rocket_get_constant( 'COOKIEPATH', '/' );
-$cookie_domain = (string) rocket_get_constant( 'COOKIE_DOMAIN', '' );
+// ✅ Cast to the expected type
+$this->set_cookie( $name, $value, $expire, (string) COOKIEPATH, (string) COOKIE_DOMAIN, $secure, true );
 ```
 
-In unit tests, don't `define()` constants, use `@runInSeparateProcess`, or stub `rocket_get_constant` yourself. The base `TestCase::setUp()` already stubs it (`tests/StubTrait.php`), and it returns values from `$this->constants`. Set only the keys the test needs, and never replace the whole array:
+In unit tests, don't `define()` constants, use `@runInSeparateProcess`, or stub `rocket_get_constant` / `rocket_has_constant` yourself. The base `TestCase::setUp()` already stubs both (`tests/StubTrait.php`), and they read `$this->constants`. Set only the keys the test needs, and never replace the whole array:
 
 ```php
 // ❌ Wipes out keys set by the base test setup

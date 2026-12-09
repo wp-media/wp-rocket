@@ -61,6 +61,7 @@ Locally, run every PHP command inside the wp-env tests container, never with a l
 | Branch prefixes | `fix` / `enhancement` / `test` (see §6) | orchestrator |
 | Worktree isolation | off | orchestrator |
 | Protected branches (never push directly) | `develop` (merge queue), `trunk` | all |
+| Merge strategy | PRs into `develop` are squash-merged and their branch is deleted: start follow-up work on a new branch off `develop`, and check `git branch --show-current` before committing | all |
 
 ## WordPress Project Configuration
 
@@ -382,7 +383,7 @@ Agents MUST activate the relevant skill depending on the task:
 - Admin JS, CSS or templates → `wp-rocket-frontend-architecture`
 - Core service modifications → `wp-rocket-architecture` + `gas-wordpress-engineering:wordpress-compliance`
 - Adding or changing an ability → `gas-wordpress-engineering:wordpress-ability`
-- Writing PHPUnit tests → `gas-wordpress-engineering:wordpress-phpunit-tests`
+- Writing, fixing or running PHPUnit tests → `gas-wordpress-engineering:wordpress-phpunit-tests` + `wp-rocket-testing`
 - Codebase exploration / dependency tracing → `gas-delivery-pipeline-templates:knowledge-graph`
 
 ## 10.1 Knowledge Graph
@@ -466,6 +467,18 @@ _No entries yet. Add one after the first surprising pipeline finding._
 Project-specific guidance for the GAS delivery pipeline agents. It extends §1–§7 and never
 overrides them.
 
+## Orchestration conventions
+
+When one run covers several issues or slices, state the expected agent count up front and:
+- Keep the orchestrator's default model tiers. Use Opus for implementers and reviewers of
+  security-critical code, or for an agent that failed on its default model.
+- Reuse a grooming plan already posted on the issue: one grooming pass that splits it into slices,
+  then one challenger over all slice specs, not one of each per slice.
+- Run targeted tests on each slice PR, and the full suites once on the combined branch.
+- Ask for adversarial or fuzz probing only on the root-cause code, not on every slice.
+- Beyond about two slices, run each slice in its own session. There is a single wp-env, so
+  implementation and QA can't run in parallel.
+
 ## Grooming conventions
 
 Effort is sized by the grooming and challenger agents; this repo does not define its own scale.
@@ -513,9 +526,13 @@ plus `wp-rocket-frontend-architecture` when it touches JS, CSS or templates.
   named in the PR description as a deliberate exception.
 - Sensitive files under `wp-content/`: see the last HIGH-risk item in Grooming conventions. A
   confirmed instance is at least HIGH; an exploitable one is CRITICAL.
+- MCP: the OAuth authorize, consent and transport layers check only that the user is logged in, by
+  design. Capability checks live in each ability's permission callback. Don't flag the login-only
+  gate; flag an ability that doesn't check a capability.
 
 **Architecture:** the four PHPStan custom rules (§2.2), no direct `add_action` / `add_filter`
-(Subscribers only), constants read through `rocket_get_constant()`.
+(Subscribers only), WP Rocket constants read through `rocket_get_constant()` (WordPress constants
+such as `HOUR_IN_SECONDS` are used directly).
 
 **Sibling updates to check outside the diff:**
 - Option key added or changed → migration, default value and sanitize callback.
@@ -529,6 +546,7 @@ header presence and admin notice order. Treat any change to them as a potential 
 
 **Tests:** new logic is covered in `tests/Unit/` and/or `tests/Integration/`; integration tests carry
 `@group FeatureName`. Test data comes from a fixture through `configTestData()`, not an inline provider.
+Test layout and CI-only traps: `wp-rocket-testing`.
 
 ## IMPLEMENTER configuration
 
@@ -546,7 +564,7 @@ Single implementer for PHP and JS/CSS. Commit format and permissions: §5.1.
 - ❌ `parse_url()` (or another PHP native) with a `phpcs:ignore` → ✅ the WordPress function, e.g. `wp_parse_url()`.
 - ❌ A "pin" or "restrict" change that still accepts any host through an override → ✅ keep overrides inside the
   intended domain, or call the exception out in the PR description.
-- ❌ `apply_filters()`, `get_option( 'wp_rocket_settings' )`, raw constants → ✅
+- ❌ `apply_filters()`, `get_option( 'wp_rocket_settings' )`, raw WP Rocket constants → ✅
   `wpm_apply_filters_typed()`, injected `Options_Data`, `rocket_get_constant()`.
 - ❌ Invoking the bare `docs` or `dod` skill (`anthropic-skills:docs` also exists) → ✅ use the fully
   qualified `gas-delivery-pipeline-templates:docs` and `gas-delivery-pipeline-templates:dod`.
@@ -576,4 +594,5 @@ services, BerlinDB tables, and plugin metadata.
 - The PR body follows `.claude/skills/orchestrator/refs/pr-template.md` with headings copied
   exactly. The `PR Template Checker` CI (`wp-media/pr-checklist-action`) fails otherwise. Ticking
   the Chore or Release type skips most of its checks, and filling "Unticked items justification"
-  opts out of the checkbox check.
+  opts out of the checkbox check. Keep the body short, one line per section, and link the QA report
+  and lead review comments instead of copying them.
