@@ -114,7 +114,8 @@ class Test_Optimize extends TestCase {
 		foreach ($expected['files'] as $file) {
 			$file_mtime = $this->filesystem->mtime( $file );
 			if ( $file_mtime ) {
-				$expected['html'] = str_replace( $file."?ver={{mtime}}", $file."?ver=".$file_mtime, $expected['html'] );
+				$url_path         = implode( '/', array_map( 'rawurlencode', explode( '/', $file ) ) );
+				$expected['html'] = str_replace( $url_path . "?ver={{mtime}}", $url_path . "?ver=" . $file_mtime, $expected['html'] );
 			}
 		}
 
@@ -124,5 +125,9 @@ class Test_Optimize extends TestCase {
 		);
 
 		$this->assertFilesExists( $expected['files'] );
+
+		foreach ( $expected['not_files'] ?? [] as $file ) {
+			$this->assertFalse( $this->filesystem->exists( $file ) );
+		}
 	}
 }

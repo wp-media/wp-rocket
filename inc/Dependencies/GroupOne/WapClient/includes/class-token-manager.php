@@ -36,6 +36,13 @@ class TokenManager
     private const EXPIRY_SLACK = 60;
 
     /**
+     * Transient name prefix of a cached GRND; "{user id}_{product}" follows.
+     *
+     * @var string
+     */
+    private const CACHE_KEY_PREFIX = 'wap_grnd_';
+
+    /**
      * The only signature algorithm the GRND spec allows (Ed25519).
      *
      * @var string
@@ -67,6 +74,8 @@ class TokenManager
      * when the cache is empty, stale, or a refresh is forced. A malformed
      * token is never cached. A cached GRND also requires the backing App
      * Password to still be fresh (AppPasswordGuard::should_rotate()), independent of the GRND's own exp.
+     * While a backoff is active the provider is not called and the remembered failure is returned,
+     * forced or not; a failure the provider tags (and a failed sanity check) starts one.
      *
      * @param int                   $wp_user_id Current WordPress user ID.
      * @param string                $product    Product slug.
@@ -87,14 +96,29 @@ class TokenManager
             }
         }
 
+        $backoff_name = GrndBackoff::issuer_name($wp_user_id, $product);
+        $backoff      = GrndBackoff::active($backoff_name);
+        if (null !== $backoff) {
+            return $backoff;
+        }
+
         $result = $provider->fetch();
         if (is_wp_error($result)) {
+            // Only failures the library tagged are recorded: a replay, a consent refusal or a host's error are not.
+            $data = $result->get_error_data();
+            $kind = is_array($data) ? ($data['wap_failure'] ?? null) : null;
+            if (GrndBackoff::KIND_OUTAGE === $kind || GrndBackoff::KIND_FLAT === $kind) {
+                GrndBackoff::fail($backoff_name, $result, $kind);
+            }
+
             return $result;
         }
 
         $grnd  = (string) $result['grnd'];
         $check = self::sanity_check($grnd);
         if (is_wp_error($check)) {
+            GrndBackoff::fail($backoff_name, $check, GrndBackoff::KIND_FLAT);
+
             return $check;
         }
 
@@ -111,6 +135,7 @@ class TokenManager
         $ttl = max(1, $expires_at - self::EXPIRY_SLACK - time());
 
         set_transient($key, ['grnd' => $grnd, 'expires_at' => $expires_at], $ttl);
+        GrndBackoff::clear($backoff_name);
 
         return $grnd;
     }
@@ -298,6 +323,20 @@ class TokenManager
      */
     private function cache_key(int $wp_user_id, string $product): string
     {
-        return 'wap_grnd_' . $wp_user_id . '_' . sanitize_key($product);
+        return self::CACHE_KEY_PREFIX . $wp_user_id . '_' . sanitize_key($product);
+    }
+
+    /**
+     * Anchored regex matching the transient names of every user's cached GRND for a product.
+     *
+     * @internal Shared with Uninstaller.
+     *
+     * @param string $product Product slug.
+     *
+     * @return string
+     */
+    public static function transient_pattern(string $product): string
+    {
+        return '/^' . preg_quote(self::CACHE_KEY_PREFIX, '/') . '\d+_' . preg_quote(sanitize_key($product), '/') . '\z/';
     }
 }

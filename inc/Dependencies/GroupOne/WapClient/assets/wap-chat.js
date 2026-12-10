@@ -4705,6 +4705,8 @@
                     action:      'wap_client_delete_data',
                     _ajax_nonce: cfg.deleteDataNonce || '',
                 });
+                // Scopes the local purge to the product whose chat ran the erasure.
+                if (cfg.product) data.set('product', cfg.product);
                 return fetch(cfg.ajaxUrl, {
                     method:  'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -5712,6 +5714,14 @@
         return isSafeUrl(url) ? url : '#';
     }
 
+    // A link is made only from a URL that is unambiguous inside an attribute.
+    // `url` is already HTML-escaped, so the quote, apostrophe, '<' and '>'
+    // show up as entities; brackets, backticks, control and private-use
+    // characters are refused as well.
+    function isStrictLinkUrl(url) {
+        return isSafeUrl(url) && !/&(?:quot|#39|lt|gt);|[\[\]`\u0000-\u001f\u007f-\u009f\ue000-\ue003]/.test(url);
+    }
+
     // Private-use sentinels bracketing a code-span's index while we run the
     // other inline rules. They can't occur in real (already-escaped) content,
     // so emphasis/link regexes never touch code contents and we restore the
@@ -5839,21 +5849,28 @@
             media.push(html);
             return MEDIA_OPEN + (media.length - 1) + MEDIA_CLOSE;
         }
+        // The <a> tags are parked like media, so later passes never read a URL
+        // as text; the label stays in the stream. A URL that is not strictly
+        // safe leaves just the label.
+        function parkLink(url, label) {
+            if (!isStrictLinkUrl(url)) return label;
+            return stashMedia('<a href="' + url + '" target="_blank" rel="noopener noreferrer">') + label + stashMedia('</a>');
+        }
         // Images before links: ![alt](url) also matches the link rule. One the
         // backend did not approve is a link, not a stray "!" before one.
         text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (m, alt, url) {
             if (renderMedia && renderMedia.images[url]) return stashMedia(inlineImageHtml(url, alt));
-            return '<a href="' + escapeHtml(safeHref(url)) + '" target="_blank" rel="noopener noreferrer">' + (alt || url) + '</a>';
+            return parkLink(url, alt || url);
         });
         text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, label, url) {
             const videoId = renderMedia && youtubeVideoId(url);
             if (videoId && renderMedia.videos[videoId]) return stashMedia(inlineVideoHtml(videoId, label));
-            return '<a href="' + escapeHtml(safeHref(url)) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+            return parkLink(url, label);
         });
-        // A bare YouTube URL on its own; one inside an <a> above is preceded by
-        // a quote or a ">", so it is never matched twice.
+        // A bare YouTube URL on its own; a link's URL is parked above, so it is
+        // never matched twice. The URL stops at a sentinel.
         if (renderMedia) {
-            text = text.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, function (m, lead, url) {
+            text = text.replace(/(^|[\s(])(https?:\/\/[^\s<)\ue000-\ue003]+)/g, function (m, lead, url) {
                 const videoId = youtubeVideoId(url);
                 return videoId && renderMedia.videos[videoId] ? lead + stashMedia(inlineVideoHtml(videoId, '')) : m;
             });
@@ -6066,6 +6083,7 @@
 
     function renderMarkdownBlocks(src) {
         if (!src) return '';
+        src = src.replace(/[\ue000-\ue003]/g, '');
         src = stripToolScaffolding(src);
         if (!src.trim()) return '';
         const escaped = escapeHtml(src); // '>' becomes '&gt;' — handled below.

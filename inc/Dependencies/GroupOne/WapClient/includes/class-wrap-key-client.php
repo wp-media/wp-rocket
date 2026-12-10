@@ -89,9 +89,14 @@ class WrapKeyClient
     public function get_key()
     {
         $cache_key = $this->cache_key();
-        $cached    = get_transient($cache_key);
-        if (is_array($cached) && !empty($cached['key_id']) && !empty($cached['public_key'])) {
-            return ['key_id' => (string) $cached['key_id'], 'public_key' => (string) $cached['public_key']];
+        $cached    = $this->cached();
+        if (null !== $cached) {
+            return $cached;
+        }
+
+        $backoff = GrndBackoff::active($this->backoff_name());
+        if (null !== $backoff) {
+            return $backoff;
         }
 
         $response = wp_remote_get($this->server_url . '/api/v1/auth/wrap-key', [
@@ -100,13 +105,13 @@ class WrapKeyClient
         ]);
 
         if (is_wp_error($response)) {
-            return new \WP_Error(
-                'wap_wrap_key_unavailable',
+            return $this->unavailable(
                 sprintf(
                     /* translators: 1: underlying error message */
                     __('WAP wrap key could not be fetched: %s', 'wap-client'),
                     $response->get_error_message()
-                )
+                ),
+                GrndBackoff::KIND_OUTAGE
             );
         }
 
@@ -117,13 +122,13 @@ class WrapKeyClient
             || empty($body['key_id']) || !is_string($body['key_id'])
             || empty($body['public_key']) || !is_string($body['public_key'])
         ) {
-            return new \WP_Error(
-                'wap_wrap_key_unavailable',
+            return $this->unavailable(
                 sprintf(
                     /* translators: 1: HTTP status code */
                     __('WAP wrap key endpoint returned an unusable response (HTTP %d).', 'wap-client'),
                     $status
-                )
+                ),
+                $status >= 500 || 408 === $status || 429 === $status ? GrndBackoff::KIND_OUTAGE : GrndBackoff::KIND_FLAT
             );
         }
 
@@ -131,9 +136,9 @@ class WrapKeyClient
         // else before it can reach the sealing step.
         $raw = base64_decode($body['public_key'], true);
         if ($raw === false || strlen($raw) !== self::KEY_BYTES) {
-            return new \WP_Error(
-                'wap_wrap_key_unavailable',
-                __('WAP wrap key is not a valid base64-encoded X25519 public key.', 'wap-client')
+            return $this->unavailable(
+                __('WAP wrap key is not a valid base64-encoded X25519 public key.', 'wap-client'),
+                GrndBackoff::KIND_FLAT
             );
         }
 
@@ -145,21 +150,74 @@ class WrapKeyClient
             : self::DEFAULT_TTL;
 
         set_transient($cache_key, $key, $ttl);
+        GrndBackoff::clear($this->backoff_name());
 
         return $key;
+    }
+
+    /**
+     * Whether a usable wrap key is cached, i.e. get_key() would not fetch.
+     *
+     * @return bool
+     */
+    public function has_cached_key(): bool
+    {
+        return null !== $this->cached();
     }
 
     /**
      * Drop the cached wrap key so the next seal fetches a fresh one.
      *
      * Called on forced re-auth: if the exchange failed because WAP rotated
-     * the key, the retry must not re-seal against the stale one.
+     * the key, the retry must not re-seal against the stale one. A recorded
+     * backoff is left alone.
      *
      * @return void
      */
     public function forget(): void
     {
         delete_transient($this->cache_key());
+    }
+
+    /**
+     * The cached key, when there is a usable one.
+     *
+     * @return array{key_id: string, public_key: string}|null
+     */
+    private function cached(): ?array
+    {
+        $cached = get_transient($this->cache_key());
+        if (is_array($cached) && !empty($cached['key_id']) && !empty($cached['public_key'])) {
+            return ['key_id' => (string) $cached['key_id'], 'public_key' => (string) $cached['public_key']];
+        }
+
+        return null;
+    }
+
+    /**
+     * Build the unavailable error and record it for the backoff.
+     *
+     * @param string $message Integrator-facing message.
+     * @param string $kind    GrndBackoff::KIND_OUTAGE or KIND_FLAT.
+     *
+     * @return \WP_Error
+     */
+    private function unavailable(string $message, string $kind): \WP_Error
+    {
+        $error = new \WP_Error('wap_wrap_key_unavailable', $message);
+        GrndBackoff::fail($this->backoff_name(), $error, $kind);
+
+        return $error;
+    }
+
+    /**
+     * Backoff transient name for this backend.
+     *
+     * @return string
+     */
+    private function backoff_name(): string
+    {
+        return GrndBackoff::wrap_key_name($this->server_url);
     }
 
     /**

@@ -37,6 +37,13 @@ class GrndService
     private const REAUTH_MAX_TRIES = 5;
 
     /**
+     * Transient name prefix of the forced re-auth counter; "{user id}_{product}" follows.
+     *
+     * @var string
+     */
+    private const THROTTLE_KEY_PREFIX = 'wap_grnd_rl_';
+
+    /**
      * Return a validated, cached GRND for a WordPress user.
      *
      * The WordPress credential is handled internally: on a GRND cache miss a
@@ -69,7 +76,8 @@ class GrndService
      *   - user_id / user_login  Defaults to the current WordPress user.
      *   - force_new       Revoke the stored App Password and drop the cached
      *                     GRND + wrap key before acquiring (the widget's
-     *                     retry-after-401 flag). Default false.
+     *                     retry-after-401 flag). It does not bypass a backoff
+     *                     after a failed exchange (see GrndBackoff). Default false.
      *   - send_user_ref   Send the user's opaque per-product reference to the
      *                     issuer as `user_ref` (see UserRef). It is created on
      *                     first use, and the exchange is aborted with
@@ -134,6 +142,14 @@ class GrndService
         // password lives only in this closure and never leaves the site.
         $label       = (string) ($args['password_label'] ?? '');
         $credentials = static function () use ($user_id, $user_login, $product, $label, $wrap_key_client) {
+            // Before the password is minted, so a wrap key that cannot be had costs no rotation.
+            if (ConsentGate::is_granted($user_id, $product)) {
+                $available = $wrap_key_client->get_key();
+                if (is_wp_error($available)) {
+                    return $available;
+                }
+            }
+
             $app_password = (new AppPasswordManager())->provision($user_id, $product, $label);
             if (is_wp_error($app_password)) {
                 return $app_password;
@@ -214,6 +230,12 @@ class GrndService
             )
             : new CallableGrndProvider($provider_callable);
 
+        // A remembered failure answers before the lock is polled, a forced re-auth included.
+        $backoff = GrndBackoff::first_active($user_id, $product, $server_url, $force_new, $is_builtin);
+        if (null !== $backoff) {
+            return $backoff;
+        }
+
         // One rotation per user at a time (AppPasswordLock). A second tab that
         // arrives while the first one mints waits for it, then finds its GRND
         // in the cache instead of revoking the password that GRND carries.
@@ -221,7 +243,14 @@ class GrndService
         // before it, this request would keep its own copy of a cache miss.
         return AppPasswordLock::run(
             $user_id,
-            static function () use ($user_id, $product, $force_new, $token_manager, $wrap_key_client, $provider, $send_user_ref, $is_builtin) {
+            static function () use ($user_id, $product, $server_url, $force_new, $token_manager, $wrap_key_client, $provider, $send_user_ref, $is_builtin) {
+                // Again under the lock, first: a request that waited may find its predecessor's backoff,
+                // and a refused request must not reach the re-auth brake or touch any credential.
+                $backoff = GrndBackoff::first_active($user_id, $product, $server_url, $force_new, $is_builtin);
+                if (null !== $backoff) {
+                    return $backoff;
+                }
+
                 // The reference comes first, before any cache read, so a reference failure
                 // never revokes an App Password, burns the force_new brake or re-fetches the
                 // wrap key. Without a stored reference, any cached GRND predates it: drop it
@@ -249,7 +278,8 @@ class GrndService
                 // indefinitely. Legitimate force_new is rare — New chat, GDPR erasure,
                 // GRND expiry — so this ceiling never touches real use. Note the check
                 // runs BEFORE any invalidation: a throttled call must not strip the
-                // user of the credential it is declining to replace.
+                // user of the credential it is declining to replace. A backoff (above)
+                // wins over a forced re-auth and is not charged to this brake.
                 if ($force_new) {
                     $throttled = self::throttle_reauth($user_id, $product);
                     if (is_wp_error($throttled)) {
@@ -306,6 +336,35 @@ class GrndService
     }
 
     /**
+     * Transient name of a user's forced re-auth counter for a product.
+     *
+     * @internal Shared with Uninstaller.
+     *
+     * @param int    $user_id WordPress user ID.
+     * @param string $product Product slug.
+     *
+     * @return string
+     */
+    public static function throttle_key(int $user_id, string $product): string
+    {
+        return self::THROTTLE_KEY_PREFIX . $user_id . '_' . sanitize_key($product);
+    }
+
+    /**
+     * Anchored regex matching the re-auth counter transients of every user for a product.
+     *
+     * @internal Shared with Uninstaller.
+     *
+     * @param string $product Product slug.
+     *
+     * @return string
+     */
+    public static function throttle_pattern(string $product): string
+    {
+        return '/^' . preg_quote(self::THROTTLE_KEY_PREFIX, '/') . '\d+_' . preg_quote(sanitize_key($product), '/') . '\z/';
+    }
+
+    /**
      * Count this forced re-auth against the rolling window, refusing once the
      * ceiling is reached.
      *
@@ -320,7 +379,7 @@ class GrndService
      */
     private static function throttle_reauth(int $user_id, string $product)
     {
-        $key   = 'wap_grnd_rl_' . $user_id . '_' . sanitize_key($product);
+        $key   = self::throttle_key($user_id, $product);
         $now   = time();
         $state = get_transient($key);
 
