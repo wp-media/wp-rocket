@@ -26,4 +26,23 @@ class Test_MaybeAddDelayJsExclusion extends TestCase {
 			$adthrive->maybe_add_delay_js_exclusion( $settings['value'], $settings['old_value'] )
 		);
 	}
+
+	/**
+	 * @dataProvider nonArrayValueProvider
+	 */
+	public function testShouldReturnNonArrayValueUnchanged( $value ) {
+		$adthrive = new Adthrive();
+
+		Functions\when( 'is_plugin_active' )->justReturn( true );
+
+		$this->assertSame( $value, $adthrive->maybe_add_delay_js_exclusion( $value, [ 'delay_js' => 0 ] ) );
+	}
+
+	public function nonArrayValueProvider(): array {
+		return [
+			'false' => [ false ],
+			'null'   => [ null ],
+			'string' => [ 'abc' ],
+		];
+	}
 }

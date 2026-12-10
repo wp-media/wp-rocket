@@ -24,4 +24,21 @@ class Test_MaybeDisableCombineJs extends TestCase {
 			$settings->maybe_disable_combine_js( $config['value'], $config['old_value'] )
 		);
 	}
+
+	/**
+	 * @dataProvider nonArrayValueProvider
+	 */
+	public function testShouldReturnNonArrayValueUnchanged( $value ) {
+		$settings = new Settings( Mockery::mock( Options::class ) );
+
+		$this->assertSame( $value, $settings->maybe_disable_combine_js( $value, [ 'delay_js' => 0 ] ) );
+	}
+
+	public function nonArrayValueProvider(): array {
+		return [
+			'false' => [ false ],
+			'null'   => [ null ],
+			'string' => [ 'abc' ],
+		];
+	}
 }

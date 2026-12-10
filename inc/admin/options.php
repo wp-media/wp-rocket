@@ -96,6 +96,10 @@ add_action( 'update_option_' . rocket_get_constant( 'WP_ROCKET_SLUG' ), 'rocket_
  * @return array Updated submitted options values.
  */
 function rocket_pre_main_option( $newvalue, $oldvalue ) {
+	if ( ! is_array( $newvalue ) ) {
+		return $newvalue;
+	}
+
 	$rocket_settings_errors = [];
 
 	// Make sure that fields that allow users to enter patterns are well formatted.
@@ -244,6 +248,19 @@ function rocket_pre_main_option( $newvalue, $oldvalue ) {
 }
 
 add_filter( 'pre_update_option_' . rocket_get_constant( 'WP_ROCKET_SLUG' ), 'rocket_pre_main_option', 10, 2 );
+
+/**
+ * Ignore an attempt to save the settings as something other than an array, e.g. through WP-CLI or update_option().
+ *
+ * @param mixed $newvalue The submitted value.
+ * @param mixed $oldvalue The previous value.
+ *
+ * @return mixed The submitted value if it is an array, the previous value otherwise.
+ */
+function rocket_reject_non_array_settings( $newvalue, $oldvalue ) {
+	return is_array( $newvalue ) ? $newvalue : $oldvalue;
+}
+add_filter( 'pre_update_option_' . rocket_get_constant( 'WP_ROCKET_SLUG' ), 'rocket_reject_non_array_settings', 1, 2 );
 
 /**
  * Auto-activate the SSL cache if the website URL is updated with https protocol

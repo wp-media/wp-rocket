@@ -33,4 +33,23 @@ class Test_RegenerateMinifyCssKey extends TestCase {
 			$subcriber->regenerate_minify_css_key( $value, $this->config['settings'] )
 		);
 	}
+
+	/**
+	 * @dataProvider nonArrayValueProvider
+	 */
+	public function testShouldReturnNonArrayValueUnchanged( $value ) {
+		Functions\expect( 'create_rocket_uniqid' )->never();
+
+		$subscriber = new AdminSubscriber();
+
+		$this->assertSame( $value, $subscriber->regenerate_minify_css_key( $value, [ 'minify_css' => 0 ] ) );
+	}
+
+	public function nonArrayValueProvider(): array {
+		return [
+			'false' => [ false ],
+			'null'   => [ null ],
+			'string' => [ 'abc' ],
+		];
+	}
 }

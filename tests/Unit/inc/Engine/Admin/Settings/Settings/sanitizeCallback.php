@@ -205,4 +205,19 @@ class Test_SanitizeCallback extends TestCase {
 			'core notice queued in this request'      => [ [ $core_notice ], false, false ],
 		];
 	}
+
+	/**
+	 * @dataProvider nonArrayValueProvider
+	 */
+	public function testShouldReturnNonArrayValueUnchanged( $value ) {
+		$this->assertSame( $value, $this->settings->sanitize_callback( $value ) );
+	}
+
+	public function nonArrayValueProvider(): array {
+		return [
+			'false'  => [ false ],
+			'null'   => [ null ],
+			'string' => [ 'abc' ],
+		];
+	}
 }

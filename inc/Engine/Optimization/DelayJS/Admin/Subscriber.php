@@ -139,13 +139,13 @@ class Subscriber implements Subscriber_Interface {
 	/**
 	 * Disable combine JS option when delay JS is enabled
 	 *
-	 * @param array $value     The new, unserialized option value.
-	 * @param array $old_value The old option value.
+	 * @param mixed $value     The new, unserialized option value.
+	 * @param mixed $old_value The old option value.
 	 *
-	 * @return array
+	 * @return mixed
 	 * @since 3.9
 	 */
-	public function maybe_disable_combine_js( $value, $old_value ): array {
+	public function maybe_disable_combine_js( $value, $old_value ) {
 		return $this->settings->maybe_disable_combine_js( $value, $old_value );
 	}
 
