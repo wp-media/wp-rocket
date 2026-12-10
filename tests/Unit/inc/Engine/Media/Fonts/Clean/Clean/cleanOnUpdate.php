@@ -40,6 +40,6 @@ class Test_CleanOnUpdate extends TestCase {
 			$this->filesystem->shouldNotReceive( 'delete_all_files_from_directory' );
 		}
 
-		$this->clean->clean_on_update( '3.24.4', $old_version );
+		$this->clean->clean_on_update( '3.24.5', $old_version );
 	}
 }

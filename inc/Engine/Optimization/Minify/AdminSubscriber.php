@@ -56,15 +56,17 @@ class AdminSubscriber implements Subscriber_Interface {
 	}
 
 	/**
-	 * Delete all minified cache files when updating from a version before 3.24.4
+	 * Delete all minified cache files when updating from a version before 3.24.5
 	 *
 	 * @param string $new_version New plugin version.
 	 * @param string $old_version Previous plugin version.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings("PHPMD.UnusedFormalParameter")
 	 */
 	public function clean_minify_on_update( $new_version, $old_version ) {
-		if ( empty( $old_version ) || version_compare( $old_version, '3.24.4', '>=' ) ) {
+		if ( empty( $old_version ) || version_compare( $old_version, '3.24.5', '>=' ) ) {
 			return;
 		}
 

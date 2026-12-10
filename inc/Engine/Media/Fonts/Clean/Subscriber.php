@@ -62,7 +62,7 @@ class Subscriber implements Subscriber_Interface {
 	}
 
 	/**
-	 * Clean the whole locally stored fonts cache of the current site when updating from a version before 3.24.4
+	 * Clean the whole locally stored fonts cache of the current site when updating from a version before 3.24.5
 	 *
 	 * @param string $new_version New plugin version.
 	 * @param string $old_version Previous plugin version.

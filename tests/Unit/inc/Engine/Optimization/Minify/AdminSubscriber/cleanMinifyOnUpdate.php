@@ -28,6 +28,6 @@ class Test_CleanMinifyOnUpdate extends TestCase {
 			Functions\expect( 'rocket_clean_minify' )->never();
 		}
 
-		$subscriber->clean_minify_on_update( '3.24.4', $old_version );
+		$subscriber->clean_minify_on_update( '3.24.5', $old_version );
 	}
 }

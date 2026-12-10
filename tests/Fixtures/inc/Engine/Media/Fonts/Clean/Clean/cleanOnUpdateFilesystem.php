@@ -52,7 +52,7 @@ return [
 			],
 		],
 		'testShouldKeepFontsDirectoryWhenUpdatingFromCurrentVersion' => [
-			'old_version' => '3.24.4',
+			'old_version' => '3.24.5',
 			'expected'    => [
 				'cleaned' => [],
 			],

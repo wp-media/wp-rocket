@@ -23,7 +23,7 @@ class Test_CleanOnUpdate extends FilesystemTestCase {
 
 		$this->generateEntriesShouldExistAfter( $expected['cleaned'] );
 
-		$clean->clean_on_update( '3.24.4', $old_version );
+		$clean->clean_on_update( '3.24.5', $old_version );
 
 		$this->checkEntriesDeleted( $expected['cleaned'] );
 		$this->checkShouldNotDeleteEntries();

@@ -36,7 +36,7 @@ class Test_CleanMinifyOnUpdate extends FilesystemTestCase {
 	public function testShouldDoExpected( $old_version, $expected ) {
 		$this->generateEntriesShouldExistAfter( $expected['cleaned'] );
 
-		do_action( 'wp_rocket_upgrade', '3.24.4', $old_version );
+		do_action( 'wp_rocket_upgrade', '3.24.5', $old_version );
 
 		$this->checkEntriesDeleted( $expected['cleaned'] );
 		$this->checkShouldNotDeleteEntries();
