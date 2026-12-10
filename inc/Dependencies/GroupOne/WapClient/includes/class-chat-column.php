@@ -37,6 +37,22 @@ class ChatColumn
     private const META_PREFIX = 'wap_client_column_';
 
     /**
+     * User meta key holding a column's collapsed/expanded state.
+     *
+     * Not scoped to a product: the id is the only part of the key.
+     *
+     * @internal
+     *
+     * @param string $id Column id (already sanitised).
+     *
+     * @return string
+     */
+    public static function meta_key(string $id): string
+    {
+        return self::META_PREFIX . $id;
+    }
+
+    /**
      * Presentation defaults for a docked column: it owns a full-height panel of
      * its own, so it fills that panel and draws no card inside it.
      * Caller-supplied layout keys always win over these.
@@ -282,7 +298,7 @@ class ChatColumn
             return $default;
         }
 
-        $stored = get_user_meta($user->ID, self::META_PREFIX . $id, true);
+        $stored = get_user_meta($user->ID, self::meta_key($id), true);
 
         return in_array($stored, ['expanded', 'collapsed'], true) ? $stored : $default;
     }
@@ -337,7 +353,7 @@ class ChatColumn
             if (!in_array($state, ['expanded', 'collapsed'], true)) {
                 wp_send_json_error(['message' => __('Invalid request parameters.', 'wap-client')], 400);
             }
-            update_user_meta($user->ID, self::META_PREFIX . $id, $state);
+            update_user_meta($user->ID, self::meta_key($id), $state);
             wp_send_json_success(['state' => $state]);
         }
 
