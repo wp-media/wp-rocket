@@ -34,4 +34,8 @@ class TestGetSubscribedEvents extends TestCase {
 	public function testShouldLoadTheWapClientTranslationsOnInit() {
 		$this->assertSame( 'load_wap_client_textdomain', Subscriber::get_subscribed_events()['init'] );
 	}
+
+	public function testShouldFilterTheAllowedIssuerHostsWithTwoArguments() {
+		$this->assertSame( [ 'filter_allowed_issuer_hosts', 10, 2 ], Subscriber::get_subscribed_events()['wap_client_allowed_issuer_hosts'] );
+	}
 }

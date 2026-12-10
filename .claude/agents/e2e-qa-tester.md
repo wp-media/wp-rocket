@@ -89,6 +89,17 @@ Verify entries against the current code before depending on them — they drift.
 - **Guards that block rendering on localhost:** `rocket_valid_key()`,
   `get_rocket_option( 'consumer_key' )`, `RocketLicence`, `rocket_is_live_site()`, `is_ssl()` used as
   a gate, and any external API call whose failure changes the output.
+- **SaaS features (RUCSS, Rocket Insights):** RUCSS switches itself back off when the settings page
+  loads if the `wp_rocket_no_licence` option is set
+  (`Optimization\RUCSS\Admin\Subscriber::disable_russ_on_wrong_license()`) or the licence expired more
+  than 15 days ago (`License\Renewal::maybe_disable_option()`). Bypass both in a throwaway mu-plugin
+  and remove it after the run. `rocket_is_live_site()` is false on localhost unless `WP_ROCKET_DEBUG`
+  is defined, so the Rocket Insights cron needs it. Rows inserted by hand need a URL without a trailing
+  slash and `url_hash = md5( url )`, or lookups miss them.
+- **Site fatals after a branch switch** with `add_subscriber(): Argument #1 … string given`: the
+  classmap is stale. Run `composer dump-autoload --no-scripts` in the tests-wordpress container.
+- **` D licence-data.php` in `git status`** is WP Rocket deleting that file at runtime, not a change
+  to report. Never commit the deletion (`git checkout -- licence-data.php` restores it).
 - **Third-party plugins** named by "How to test": install free ones with
   `npx @wordpress/env run cli wp plugin install <slug> --activate` and record each slug. If a premium
   plugin isn't already in `npx @wordpress/env run cli wp plugin list`, report a setup blocker.

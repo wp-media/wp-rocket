@@ -48,6 +48,13 @@ class Test_CheckData extends AjaxTestCase {
 
 		$result = $this->callAjaxAction();
 
+		if ( isset( $expected['error'] ) ) {
+			$this->assertFalse( $result->success );
+			$this->assertSame( $expected['error'], $result->data );
+
+			return;
+		}
+
 		$this->assertSame( $expected['result'], $result->data->lcp );
 	}
 	public function set_allowed() {

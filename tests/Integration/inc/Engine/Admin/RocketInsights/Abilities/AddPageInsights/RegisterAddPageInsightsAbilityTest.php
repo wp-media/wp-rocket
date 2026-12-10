@@ -16,6 +16,8 @@ use WP_Rocket\Tests\Integration\TestCase;
 class RegisterAddPageInsightsAbilityTest extends TestCase {
 	use DBTrait;
 
+	private $home = '';
+
 	private $hook_fired = false;
 	private $hook_data = [];
 
@@ -61,6 +63,8 @@ class RegisterAddPageInsightsAbilityTest extends TestCase {
 		remove_filter( 'rocket_rocket_insights_enabled', '__return_true' );
 		remove_action( 'rocket_rocket_insights_job_added', [ $this, 'capture_hook_fired' ] );
 
+		remove_filter( 'pre_option_home', [ $this, 'filter_home' ] );
+
 		parent::tear_down();
 	}
 
@@ -83,10 +87,24 @@ class RegisterAddPageInsightsAbilityTest extends TestCase {
 	}
 
 	/**
+	 * Returns the home URL set by the test.
+	 *
+	 * @return string
+	 */
+	public function filter_home() {
+		return $this->home;
+	}
+
+	/**
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpectedOutput( $config, $expected ) {
 		$this->set_up_user( $config['has_permission'] );
+
+		if ( isset( $config['home'] ) ) {
+			$this->home = $config['home'];
+			add_filter( 'pre_option_home', [ $this, 'filter_home' ] );
+		}
 
 		// Add existing items if provided.
 		if ( ! empty( $config['existing_items'] ) ) {
@@ -134,6 +152,15 @@ class RegisterAddPageInsightsAbilityTest extends TestCase {
 		// Check hook data if hook was fired.
 		if ( $expected['hook_fired'] ?? false ) {
 			$this->assertSame( 'mcp-ai', $this->hook_data['source'] );
+		}
+
+		if ( isset( $expected['stored_url'] ) ) {
+			$container = apply_filters( 'rocket_container', null );
+
+			$this->assertNotEmpty(
+				$container->get( 'ri_query' )->query( [ 'url' => $expected['stored_url'] ] ),
+				'The page should be stored with the expected URL.'
+			);
 		}
 	}
 
