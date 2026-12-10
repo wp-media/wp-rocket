@@ -21,7 +21,8 @@ jobs:
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       - name: Merge develop into transifex
-        uses: devmasx/merge-branch@master
+        # Pinned to the last commit that works: the 2026-12-07 update of the action fails with "Could not locate Gemfile".
+        uses: devmasx/merge-branch@dd60e3efede0524f24d3b0e08222634430dddbdf
         with:
           type: now
           from_branch: develop
@@ -75,7 +76,8 @@ jobs:
           branch: "transifex"
 
       - name: Merge transifex into develop
-        uses: devmasx/merge-branch@master
+        # Pinned to the last commit that works: the 2026-12-07 update of the action fails with "Could not locate Gemfile".
+        uses: devmasx/merge-branch@dd60e3efede0524f24d3b0e08222634430dddbdf
         with:
           type: now
           from_branch: transifex
