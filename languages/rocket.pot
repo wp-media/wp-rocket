@@ -2,41 +2,41 @@
 # This file is distributed under the same license as the WP Rocket plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Rocket 3.24.3-beta\n"
-"Report-Msgid-Bugs-To: http://wp-rocket.me/\n"
-"Last-Translator: WP Media (http://wp-rocket.me/)\n"
-"Language-Team: WP Media (http://www.transifex.com/projects/p/wp-media/) <contact@wp-media.me>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T06:24:56+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: WP Media (http://www.transifex.com/projects/p/wp-media/) <contact@wp-media.me>\n"
+"Last-Translator: WP Media (http://wp-rocket.me/)\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-10T14:23:03+00:00\n"
+"Project-Id-Version: WP Rocket 3.24.4-alpha\n"
+"Report-Msgid-Bugs-To: http://wp-rocket.me/\n"
 "X-Domain: rocket\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: wp-rocket.php
+#: wp-rocket.php:3
 #: views/settings/page-sections/account.php:28
 msgid "WP Rocket"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: wp-rocket.php
+#: wp-rocket.php:4
 msgid "https://wp-rocket.me"
 msgstr ""
 
 #. Description of the plugin
-#: wp-rocket.php
+#: wp-rocket.php:5
 msgid "The best WordPress performance plugin."
 msgstr ""
 
 #. Author of the plugin
-#: wp-rocket.php
+#: wp-rocket.php:10
 msgid "WP Media"
 msgstr ""
 
 #. Author URI of the plugin
-#: wp-rocket.php
+#: wp-rocket.php:11
 msgid "https://wp-media.me"
 msgstr ""
 
@@ -317,7 +317,7 @@ msgstr ""
 #: inc/admin/admin.php:18
 #: inc/common/admin-bar.php:277
 #: inc/deprecated/deprecated.php:1787
-#: inc/Engine/Admin/Settings/Subscriber.php:294
+#: inc/Engine/Admin/Settings/Subscriber.php:308
 msgid "Support"
 msgstr ""
 
@@ -332,60 +332,64 @@ msgstr ""
 
 #: inc/admin/admin.php:24
 #: inc/common/admin-bar.php:71
-#: inc/Engine/Admin/Settings/Page.php:1811
-#: inc/Engine/Support/Subscriber.php:262
+#: inc/Engine/Admin/Settings/Page.php:1839
+#: inc/Engine/Support/Subscriber.php:341
 msgid "Settings"
 msgstr ""
 
-#: inc/admin/admin.php:96
-#: inc/admin/admin.php:117
+#: inc/admin/admin.php:53
+msgid "Changelog"
+msgstr ""
+
+#: inc/admin/admin.php:101
+#: inc/admin/admin.php:122
 #: inc/deprecated/3.5.php:898
 #: inc/Engine/Cache/AdminSubscriber.php:135
 msgid "Clear this cache"
 msgstr ""
 
-#: inc/admin/admin.php:394
+#: inc/admin/admin.php:399
 msgid "Settings import failed: you do not have the permissions to do this."
 msgstr ""
 
-#: inc/admin/admin.php:398
+#: inc/admin/admin.php:403
 msgid "Settings import failed: no file uploaded."
 msgstr ""
 
-#: inc/admin/admin.php:402
+#: inc/admin/admin.php:407
 msgid "Settings import failed: incorrect filename. Only JSON format is supported."
 msgstr ""
 
-#: inc/admin/admin.php:413
+#: inc/admin/admin.php:418
 msgid "Settings import failed: only JSON format is supported for security reasons."
 msgstr ""
 
-#: inc/admin/admin.php:423
+#: inc/admin/admin.php:428
 msgid "Settings import failed: "
 msgstr ""
 
-#: inc/admin/admin.php:434
+#: inc/admin/admin.php:439
 msgid "Settings import failed: unexpected file content."
 msgstr ""
 
-#: inc/admin/admin.php:478
+#: inc/admin/admin.php:483
 msgid "Settings imported and saved."
 msgstr ""
 
 #: inc/admin/options.php:106
-#: inc/Engine/Admin/Settings/Page.php:633
+#: inc/Engine/Admin/Settings/Page.php:661
 msgid "Excluded CSS Files"
 msgstr ""
 
 #: inc/admin/options.php:107
-#: inc/Engine/Admin/Settings/Page.php:781
+#: inc/Engine/Admin/Settings/Page.php:809
 msgid "Excluded Inline JavaScript"
 msgstr ""
 
 #: inc/admin/options.php:108
-#: inc/Engine/Admin/Settings/Page.php:799
-#: inc/Engine/Admin/Settings/Page.php:832
-#: inc/Engine/Admin/Settings/Page.php:882
+#: inc/Engine/Admin/Settings/Page.php:827
+#: inc/Engine/Admin/Settings/Page.php:860
+#: inc/Engine/Admin/Settings/Page.php:910
 msgid "Excluded JavaScript Files"
 msgstr ""
 
@@ -398,17 +402,17 @@ msgid "Excluded Delay JavaScript Files"
 msgstr ""
 
 #: inc/admin/options.php:111
-#: inc/Engine/Admin/Settings/Page.php:1307
+#: inc/Engine/Admin/Settings/Page.php:1335
 msgid "Never Cache URL(s)"
 msgstr ""
 
 #: inc/admin/options.php:112
-#: inc/Engine/Admin/Settings/Page.php:1321
+#: inc/Engine/Admin/Settings/Page.php:1349
 msgid "Never Cache User Agent(s)"
 msgstr ""
 
 #: inc/admin/options.php:113
-#: inc/Engine/Admin/Settings/Page.php:1327
+#: inc/Engine/Admin/Settings/Page.php:1355
 msgid "Always Purge URL(s)"
 msgstr ""
 
@@ -711,7 +715,7 @@ msgid "Purge RocketCDN cache"
 msgstr ""
 
 #: inc/common/admin-bar.php:250
-#: inc/Engine/Admin/Settings/Subscriber.php:306
+#: inc/Engine/Admin/Settings/Subscriber.php:320
 msgid "Documentation"
 msgstr ""
 
@@ -1012,7 +1016,7 @@ msgid "Choose a file from your computer (maximum size: %s)"
 msgstr ""
 
 #: inc/deprecated/deprecated.php:1294
-#: inc/Engine/Admin/Settings/Render.php:897
+#: inc/Engine/Admin/Settings/Render.php:1003
 msgid "Upload file and import settings"
 msgstr ""
 
@@ -1107,25 +1111,25 @@ msgid "Advanced"
 msgstr ""
 
 #: inc/deprecated/deprecated.php:1775
-#: inc/Engine/Admin/Settings/Page.php:1448
+#: inc/Engine/Admin/Settings/Page.php:1476
 msgid "Database"
 msgstr ""
 
 #: inc/deprecated/deprecated.php:1776
-#: inc/Engine/Admin/Settings/Page.php:1166
+#: inc/Engine/Admin/Settings/Page.php:1194
 msgid "Preload"
 msgstr ""
 
 #: inc/deprecated/deprecated.php:1786
 #: inc/Engine/Admin/Settings/Render.php:164
-#: inc/Engine/Admin/Settings/Subscriber.php:271
+#: inc/Engine/Admin/Settings/Subscriber.php:285
 #: views/settings/page-sections/tools.php:39
 msgid "Tools"
 msgstr ""
 
 #: inc/deprecated/deprecated.php:1789
-#: inc/Engine/Admin/Settings/Page.php:436
-#: inc/Engine/Admin/Settings/Render.php:380
+#: inc/Engine/Admin/Settings/Page.php:464
+#: inc/Engine/Admin/Settings/Render.php:416
 #: inc/Engine/CDN/RocketCDN/views/dashboard-status.php:31
 #: views/settings/page-sections/account.php:48
 msgid "License"
@@ -1226,27 +1230,27 @@ msgid "Abilities that retrieve or update WP Rocket options"
 msgstr ""
 
 #: inc/Engine/Admin/Database/Optimization.php:33
-#: inc/Engine/Admin/Settings/Page.php:1493
+#: inc/Engine/Admin/Settings/Page.php:1521
 msgid "Revisions"
 msgstr ""
 
 #: inc/Engine/Admin/Database/Optimization.php:34
-#: inc/Engine/Admin/Settings/Page.php:1503
+#: inc/Engine/Admin/Settings/Page.php:1531
 msgid "Auto Drafts"
 msgstr ""
 
 #: inc/Engine/Admin/Database/Optimization.php:35
-#: inc/Engine/Admin/Settings/Page.php:1513
+#: inc/Engine/Admin/Settings/Page.php:1541
 msgid "Trashed Posts"
 msgstr ""
 
 #: inc/Engine/Admin/Database/Optimization.php:36
-#: inc/Engine/Admin/Settings/Page.php:1523
+#: inc/Engine/Admin/Settings/Page.php:1551
 msgid "Spam Comments"
 msgstr ""
 
 #: inc/Engine/Admin/Database/Optimization.php:37
-#: inc/Engine/Admin/Settings/Page.php:1533
+#: inc/Engine/Admin/Settings/Page.php:1561
 msgid "Trashed Comments"
 msgstr ""
 
@@ -1290,11 +1294,11 @@ msgstr ""
 msgid "Regenerate WP Rocket configuration files now"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:98
+#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:100
 msgid "Add Page Insights"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:99
+#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:101
 msgctxt "Ability description"
 msgid ""
 "Adds a URL to Rocket Insights monitoring. Requires a valid URI.\n"
@@ -1303,15 +1307,15 @@ msgid ""
 "On success, tell the user the first score may take a few minutes and offer to trigger an immediate test with retest-page-insights Recheck every minute in the background and poll results with get-page-insights-score."
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:123
+#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:125
 msgid "Indicates whether the page was successfully added"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:127
+#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:129
 msgid "Error message if the page could not be added"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:185
+#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:187
 #: inc/Engine/Admin/RocketInsights/Controller.php:132
 #: inc/Engine/Admin/RocketInsights/Rest.php:378
 #: inc/Engine/CDN/RocketCDN/Rest.php:387
@@ -1333,11 +1337,11 @@ msgid ""
 "When showing scores or metrics, use only the approved performance colors and thresholds."
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/GetPageInsightsScore.php:50
+#: inc/Engine/Admin/RocketInsights/Abilities/GetPageInsightsScore.php:52
 msgid "Get Rocket Insights Score for a Page"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/GetPageInsightsScore.php:51
+#: inc/Engine/Admin/RocketInsights/Abilities/GetPageInsightsScore.php:53
 msgctxt "Ability description"
 msgid ""
 "Returns the latest Rocket Insights score for one specific URL. Requires a URI and returns score, status, report_url, and metric_data such as LCP, FCP, and TBT.\n"
@@ -1359,11 +1363,11 @@ msgid ""
 "For each recommendation, mcp_actionable: true means it can be applied with set-option and may be suggested for activation. mcp_actionable: false means the recommendation requires a manual step."
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:52
+#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:54
 msgid "Remove Page Insights"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:53
+#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:55
 msgctxt "Ability description"
 msgid ""
 "Permanently removes a URL from Rocket Insights monitoring and deletes its historical score data.\n"
@@ -1371,23 +1375,23 @@ msgid ""
 "This action is destructive and non-idempotent. Before calling, explicitly confirm the exact URL with the user. Never remove multiple pages in bulk; require separate confirmation for each URL."
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:67
+#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:69
 msgid "Full URL of the page to remove from Rocket Insights monitoring."
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:77
+#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:79
 msgid "Indicates whether the page was successfully removed"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:81
+#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:83
 msgid "Error message if the page could not be removed"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:75
+#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:77
 msgid "Retest Page Insights"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:76
+#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:78
 msgid ""
 "Triggers a fresh Rocket Insights performance test for an already monitored URL. Requires a valid URI.\n"
 "Use this when the user wants a fresh test for a monitored page. Do not call it while a test is already running.\n"
@@ -1395,15 +1399,15 @@ msgid ""
 "If the user wants results, wait and check every minute with get-page-insights-score, since the test may take a few minutes."
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:99
+#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:101
 msgid "Whether the retest was triggered"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:104
+#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:106
 msgid "Current job status: running = test already in flight; triggered = retest queued; not_found = URL not tracked; failed = error"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:108
+#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:110
 msgid "Error message if retest could not be triggered"
 msgstr ""
 
@@ -1412,7 +1416,7 @@ msgstr ""
 #: inc/Engine/Admin/RocketInsights/PostListing/Subscriber.php:264
 #: inc/Engine/Admin/RocketInsights/Render.php:139
 #: inc/Engine/Admin/RocketInsights/Settings/Controller.php:58
-#: inc/Engine/Admin/Settings/Page.php:1803
+#: inc/Engine/Admin/Settings/Page.php:1831
 msgid "Rocket Insights"
 msgstr ""
 
@@ -1468,7 +1472,7 @@ msgid "Analyzing your page (~1 min)."
 msgstr ""
 
 #: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:112
-#: inc/Engine/Admin/Settings/Page.php:510
+#: inc/Engine/Admin/Settings/Page.php:538
 msgid "Dashboard"
 msgstr ""
 
@@ -1509,7 +1513,7 @@ msgstr ""
 
 #. translators: %1$s: opening <strong> tag, %2$s: closing </strong> tag
 #: inc/Engine/Admin/RocketInsights/Render.php:573
-#: inc/Engine/Admin/RocketInsights/Rest.php:841
+#: inc/Engine/Admin/RocketInsights/Rest.php:845
 #, php-format
 msgid "You've %1$sreached the page limit%2$s. Please remove at least one page to continue."
 msgstr ""
@@ -1546,12 +1550,12 @@ msgstr ""
 msgid "Unable to reset performance test. Please try again."
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Rest.php:698
+#: inc/Engine/Admin/RocketInsights/Rest.php:702
 msgid "You are not allowed to update this item."
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Rest.php:732
-#: inc/Engine/Admin/RocketInsights/Rest.php:789
+#: inc/Engine/Admin/RocketInsights/Rest.php:736
+#: inc/Engine/Admin/RocketInsights/Rest.php:793
 msgid "You are not allowed to access items."
 msgstr ""
 
@@ -1615,626 +1619,645 @@ msgstr ""
 msgid "Validate License"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:328
-#: inc/functions/admin.php:572
+#: inc/Engine/Admin/Settings/Page.php:316
+msgid "Cache files"
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:317
+msgid "Clear and preload all the cache files."
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:317
+msgid "Clear all the cache files."
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:318
+msgid "Clear and preload"
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:318
+msgid "Clear"
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:356
+#: inc/functions/admin.php:580
 msgid "Unavailable"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:333
+#: inc/Engine/Admin/Settings/Page.php:361
 msgid "Expiration date"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:353
+#: inc/Engine/Admin/Settings/Page.php:381
 msgid "Ended"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:367
+#: inc/Engine/Admin/Settings/Page.php:395
 msgid "Trial end date"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:453
+#: inc/Engine/Admin/Settings/Page.php:481
 msgid "API key"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:468
+#: inc/Engine/Admin/Settings/Page.php:496
 msgid "Email address"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:494
+#: inc/Engine/Admin/Settings/Page.php:522
 msgid "Account"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:495
+#: inc/Engine/Admin/Settings/Page.php:523
 msgid "License & billing"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:511
+#: inc/Engine/Admin/Settings/Page.php:539
 msgid "Performance overview"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:558
+#: inc/Engine/Admin/Settings/Page.php:586
 msgid "JavaScript & CSS"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:559
+#: inc/Engine/Admin/Settings/Page.php:587
 msgid "Optimize CSS & JS"
 msgstr ""
 
 #. translators: %1$s = type of minification (HTML, CSS or JS), %2$s = “WP Rocket”.
-#: inc/Engine/Admin/Settings/Page.php:568
+#: inc/Engine/Admin/Settings/Page.php:596
 #, php-format
 msgid "%1$s Minification is currently activated in <strong>Autoptimize</strong>. If you want to use %2$s’s minification, disable this option in Autoptimize."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:578
+#: inc/Engine/Admin/Settings/Page.php:606
 msgid "JavaScript Files"
 msgstr ""
 
 #. translators: %1$s = type of minification (HTML, CSS or JS), %2$s = “WP Rocket”.
-#: inc/Engine/Admin/Settings/Page.php:585
+#: inc/Engine/Admin/Settings/Page.php:613
 #, php-format
 msgid "%1$s Minification is currently activated in <strong>Autoptimize</strong>. If you want to use %2$s’s minification, disable those options in Autoptimize."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:588
+#: inc/Engine/Admin/Settings/Page.php:616
 msgid "CSS Files"
 msgstr ""
 
 #. translators: %1$s = opening </a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:601
+#: inc/Engine/Admin/Settings/Page.php:629
 #, php-format
 msgid "Also, please check our %1$sdocumentation%2$s for a list of compatibility exclusions."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:606
+#: inc/Engine/Admin/Settings/Page.php:634
 msgid "Internal scripts are excluded by default to prevent issues. Remove them to take full advantage of this option."
 msgstr ""
 
 #. translators: %1$s = opening </a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:609
+#: inc/Engine/Admin/Settings/Page.php:637
 #, php-format
 msgid "If this causes trouble, restore the default exclusions, found %1$shere%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:618
+#: inc/Engine/Admin/Settings/Page.php:646
 msgid "Minify CSS files"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:619
+#: inc/Engine/Admin/Settings/Page.php:647
 msgid "Minify CSS removes whitespace and comments to reduce the file size."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:634
+#: inc/Engine/Admin/Settings/Page.php:662
 msgid "Specify URLs of CSS files to be excluded from minification (one per line)."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:635
+#: inc/Engine/Admin/Settings/Page.php:663
 msgid "<strong>Internal:</strong> The domain part of the URL will be stripped automatically. Use (.*).css wildcards to exclude all CSS files located at a specific path."
-msgstr ""
-
-#. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:637
-#, php-format
-msgid "<strong>3rd Party:</strong> Use either the full URL path or only the domain name, to exclude external CSS. %1$sMore info%2$s"
-msgstr ""
-
-#: inc/Engine/Admin/Settings/Page.php:650
-#: inc/Engine/Admin/Settings/Page.php:672
-msgid "Optimize CSS delivery"
-msgstr ""
-
-#: inc/Engine/Admin/Settings/Page.php:655
-msgid "Optimize CSS delivery eliminates render-blocking CSS on your website. Only one method can be selected. Remove Unused CSS is recommended for optimal performance, but limited only to the users with active license."
-msgstr ""
-
-#: inc/Engine/Admin/Settings/Page.php:655
-msgid "Optimize CSS delivery eliminates render-blocking CSS on your website. Only one method can be selected. Remove Unused CSS is recommended for optimal performance."
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
 #: inc/Engine/Admin/Settings/Page.php:665
 #, php-format
+msgid "<strong>3rd Party:</strong> Use either the full URL path or only the domain name, to exclude external CSS. %1$sMore info%2$s"
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:678
+#: inc/Engine/Admin/Settings/Page.php:700
+msgid "Optimize CSS delivery"
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:683
+msgid "Optimize CSS delivery eliminates render-blocking CSS on your website. Only one method can be selected. Remove Unused CSS is recommended for optimal performance, but limited only to the users with active license."
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:683
+msgid "Optimize CSS delivery eliminates render-blocking CSS on your website. Only one method can be selected. Remove Unused CSS is recommended for optimal performance."
+msgstr ""
+
+#. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
+#: inc/Engine/Admin/Settings/Page.php:693
+#, php-format
 msgid "Optimize CSS Delivery features are disabled on local environments. %1$sLearn more%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:685
+#: inc/Engine/Admin/Settings/Page.php:713
 #: inc/Engine/Optimization/RUCSS/Admin/OptionSubscriber.php:74
 msgid "Remove Unused CSS"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:688
+#: inc/Engine/Admin/Settings/Page.php:716
 #, php-format
 msgid "Removes unused CSS per page and helps to reduce page size and HTTP requests. Recommended for best performance. Test thoroughly! %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:690
-#: inc/Engine/Admin/Settings/Page.php:774
+#: inc/Engine/Admin/Settings/Page.php:718
+#: inc/Engine/Admin/Settings/Page.php:802
 msgid "This could break things!"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:691
-#: inc/Engine/Admin/Settings/Page.php:775
+#: inc/Engine/Admin/Settings/Page.php:719
+#: inc/Engine/Admin/Settings/Page.php:803
 msgid "If you notice any errors on your website after having activated this setting, just deactivate it again, and your site will be back to normal."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:692
+#: inc/Engine/Admin/Settings/Page.php:720
 msgid "Activate Remove Unused CSS"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:698
+#: inc/Engine/Admin/Settings/Page.php:726
 msgid "CSS safelist"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:699
+#: inc/Engine/Admin/Settings/Page.php:727
 msgid "Specify CSS filenames, IDs or classes that should not be removed (one per line)."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:714
+#: inc/Engine/Admin/Settings/Page.php:742
 #: inc/Engine/CriticalPath/Admin/Subscriber.php:201
 msgid "Load CSS asynchronously"
 msgstr ""
 
 #. translators: %1$s = plugin name.
-#: inc/Engine/Admin/Settings/Page.php:717
+#: inc/Engine/Admin/Settings/Page.php:745
 #, php-format
 msgctxt "WP Critical CSS compatibility"
 msgid "Load CSS asynchronously is currently handled by the %1$s plugin. If you want to use WP Rocket’s load CSS asynchronously option, disable the %1$s plugin."
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:719
+#: inc/Engine/Admin/Settings/Page.php:747
 #, php-format
 msgid "Generates critical path CSS and loads CSS asynchronously. %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:725
+#: inc/Engine/Admin/Settings/Page.php:753
 msgid "Fallback critical CSS"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:727
+#: inc/Engine/Admin/Settings/Page.php:755
 #, php-format
 msgid "Provides a fallback if auto-generated critical path CSS is incomplete. %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:742
+#: inc/Engine/Admin/Settings/Page.php:770
 msgid "Minify JavaScript files"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:743
+#: inc/Engine/Admin/Settings/Page.php:771
 msgid "Minify JavaScript removes whitespace and comments to reduce the file size."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:757
+#: inc/Engine/Admin/Settings/Page.php:785
 msgid "Combine JavaScript files <em>(Enable Minify JavaScript files to select)</em>"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:759
+#: inc/Engine/Admin/Settings/Page.php:787
 #, php-format
 msgid "Combine JavaScript files combines your site’s internal, 3rd party and inline JS reducing HTTP requests. Not recommended if your site uses HTTP/2. %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:760
+#: inc/Engine/Admin/Settings/Page.php:788
 msgid "For compatibility and best results, this option is disabled when delay javascript execution is enabled."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:776
+#: inc/Engine/Admin/Settings/Page.php:804
 msgid "Activate combine JavaScript"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:783
+#: inc/Engine/Admin/Settings/Page.php:811
 #, php-format
 msgid "Specify patterns of inline JavaScript to be excluded from concatenation (one per line). %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:800
+#: inc/Engine/Admin/Settings/Page.php:828
 msgid "Specify URLs of JavaScript files to be excluded from minification and concatenation (one per line)."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:801
+#: inc/Engine/Admin/Settings/Page.php:829
 msgid "<strong>Internal:</strong> The domain part of the URL will be stripped automatically. Use (.*).js wildcards to exclude all JS files located at a specific path."
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:803
+#: inc/Engine/Admin/Settings/Page.php:831
 #, php-format
 msgid "<strong>3rd Party:</strong> Use either the full URL path or only the domain name, to exclude external JS. %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:819
+#: inc/Engine/Admin/Settings/Page.php:847
 #: inc/Engine/Optimization/DeferJS/AdminSubscriber.php:76
 msgid "Load JavaScript deferred"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:821
+#: inc/Engine/Admin/Settings/Page.php:849
 #, php-format
 msgid "Load JavaScript deferred eliminates render-blocking JS on your site and can improve load time. %1$sMore info%2$s"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:834
+#: inc/Engine/Admin/Settings/Page.php:862
 #, php-format
 msgid "Specify URLs or keywords of JavaScript files to be excluded from defer (one per line). %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:850
+#: inc/Engine/Admin/Settings/Page.php:878
 #: inc/Engine/Optimization/DelayJS/Admin/Subscriber.php:210
 msgid "Delay JavaScript execution"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:852
+#: inc/Engine/Admin/Settings/Page.php:880
 #, php-format
 msgid "Improves performance by delaying the loading of JavaScript files until user interaction (e.g. scroll, click). %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:861
+#: inc/Engine/Admin/Settings/Page.php:889
 msgid "One-click exclusions"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:862
+#: inc/Engine/Admin/Settings/Page.php:890
 msgid "When using the Delay JavaScript feature, you might notice that some elements in the viewport take time to appear."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:863
+#: inc/Engine/Admin/Settings/Page.php:891
 msgid "If you need these elements to load immediately, select the related plugins, themes, or services below to ensure they appear without delay."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:883
+#: inc/Engine/Admin/Settings/Page.php:911
 msgid "Specify URLs or keywords that can identify inline or JavaScript files to be excluded from delaying execution (one per line)."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:897
+#: inc/Engine/Admin/Settings/Page.php:925
 msgid "Safe Mode for Delay JavaScript Execution"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:899
+#: inc/Engine/Admin/Settings/Page.php:927
 msgid "The Safe Mode mode prevents all internal scripts from being delayed."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:915
+#: inc/Engine/Admin/Settings/Page.php:943
 msgid "Performance impact"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:916
+#: inc/Engine/Admin/Settings/Page.php:944
 msgid "By enabling Safe Mode, you significantly reduce your website performance improvements. We recommend using it only as a temporary solution. If you’re experiencing issues with the Delay JavaScript feature, our support team can help you troubleshoot."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:917
+#: inc/Engine/Admin/Settings/Page.php:945
 msgid "ACTIVATE SAFE MODE"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:939
+#: inc/Engine/Admin/Settings/Page.php:967
 msgid "Image & Media"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:940
+#: inc/Engine/Admin/Settings/Page.php:968
 msgid "LazyLoad, image dimensions, font optimization"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:950
+#: inc/Engine/Admin/Settings/Page.php:978
 msgid "Autoptimize"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1004
+#: inc/Engine/Admin/Settings/Page.php:1032
 msgid "Imagify"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1009
+#: inc/Engine/Admin/Settings/Page.php:1037
 msgid "LazyLoad"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1012
+#: inc/Engine/Admin/Settings/Page.php:1040
 #, php-format
 msgid "It can improve actual and perceived loading time as images, iframes, and videos will be loaded only as they enter (or about to enter) the viewport and reduces the number of HTTP requests. %1$sMore Info%2$s"
 msgstr ""
 
 #. translators: %1$s = “WP Rocket”, %2$s = a list of plugin names.
-#: inc/Engine/Admin/Settings/Page.php:1019
+#: inc/Engine/Admin/Settings/Page.php:1047
 #, php-format
 msgid "LazyLoad is currently activated in %2$s. If you want to use WP Rocket’s LazyLoad, disable this option in %2$s."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1022
+#: inc/Engine/Admin/Settings/Page.php:1050
 msgid "Image Dimensions"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1025
+#: inc/Engine/Admin/Settings/Page.php:1053
 #, php-format
 msgid "Add missing width and height attributes to images. Helps prevent layout shifts and improve the reading experience for your visitors. %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1030
+#: inc/Engine/Admin/Settings/Page.php:1058
 msgid "Fonts"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1050
+#: inc/Engine/Admin/Settings/Page.php:1078
 msgid "Enable for images"
 msgstr ""
 
 #. translators: %1$s = “WP Rocket”, %2$s = a list of plugin names.
-#: inc/Engine/Admin/Settings/Page.php:1062
+#: inc/Engine/Admin/Settings/Page.php:1090
 #, php-format
 msgid "LazyLoad for images is currently activated in %2$s. If you want to use %1$s’s LazyLoad, disable this option in %2$s."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1070
+#: inc/Engine/Admin/Settings/Page.php:1098
 msgid "Enable for CSS background images"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1085
+#: inc/Engine/Admin/Settings/Page.php:1113
 msgid "Enable for iframes and videos"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1100
+#: inc/Engine/Admin/Settings/Page.php:1128
 msgid "Replace YouTube iframe with preview image"
 msgstr ""
 
 #. translators: %1$s = “WP Rocket”, %2$s = a list of plugin or themes names.
-#: inc/Engine/Admin/Settings/Page.php:1102
+#: inc/Engine/Admin/Settings/Page.php:1130
 #, php-format
 msgid "Replace YouTube iframe with preview image is not compatible with %2$s."
 msgstr ""
 
-#. translators: %1$s = “WP Rocket”, %2$s = a list of plugin or themes names.
-#: inc/Engine/Admin/Settings/Page.php:1102
+#: inc/Engine/Admin/Settings/Page.php:1130
 msgid "This can significantly improve your loading time if you have a lot of YouTube videos on a page."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1117
-msgid "Excluded images or iframes"
-msgstr ""
-
-#. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1119
-#, php-format
-msgid "Specify keywords (e.g. image filename, CSS filename, CSS class, domain) from the image or iframe code to be excluded (one per line). %1$sMore info%2$s"
-msgstr ""
-
-#: inc/Engine/Admin/Settings/Page.php:1127
-msgid "Add missing image dimensions"
-msgstr ""
-
-#: inc/Engine/Admin/Settings/Page.php:1135
-msgid "Preload fonts"
-msgstr ""
-
-#. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1137
-#, php-format
-msgid "Preload above-the-fold fonts to enhance layout stability and optimize text-based LCP elements. %1$sMore info%2$s"
-msgstr ""
-
 #: inc/Engine/Admin/Settings/Page.php:1145
-msgid "Self-host Google Fonts"
+msgid "Excluded images or iframes"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
 #: inc/Engine/Admin/Settings/Page.php:1147
 #, php-format
+msgid "Specify keywords (e.g. image filename, CSS filename, CSS class, domain) from the image or iframe code to be excluded (one per line). %1$sMore info%2$s"
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:1155
+msgid "Add missing image dimensions"
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:1163
+msgid "Preload fonts"
+msgstr ""
+
+#. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
+#: inc/Engine/Admin/Settings/Page.php:1165
+#, php-format
+msgid "Preload above-the-fold fonts to enhance layout stability and optimize text-based LCP elements. %1$sMore info%2$s"
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Page.php:1173
+msgid "Self-host Google Fonts"
+msgstr ""
+
+#. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
+#: inc/Engine/Admin/Settings/Page.php:1175
+#, php-format
 msgid "Download and serve fonts directly from your server. Reduces connections to external servers and minimizes font shifts. %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1167
+#: inc/Engine/Admin/Settings/Page.php:1195
 msgid "Generate cache files"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1179
+#: inc/Engine/Admin/Settings/Page.php:1207
 msgid "Preload Cache"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1182
+#: inc/Engine/Admin/Settings/Page.php:1210
 msgid "When you enable preloading WP Rocket will automatically detect your sitemaps and save all URLs to the database. The plugin will make sure that your cache is always preloaded."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1190
+#: inc/Engine/Admin/Settings/Page.php:1218
 msgid "Preload Links"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1193
+#: inc/Engine/Admin/Settings/Page.php:1221
 #, php-format
 msgid "Link preloading improves the perceived load time by downloading a page when a user hovers over the link. %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1207
+#: inc/Engine/Admin/Settings/Page.php:1235
 msgid "Activate Preloading"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1218
+#: inc/Engine/Admin/Settings/Page.php:1246
 msgid "Exclude URLs"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1223
+#: inc/Engine/Admin/Settings/Page.php:1251
 #, php-format
 msgid "Specify URLs to be excluded from the preload feature (one per line). %1$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1234
+#: inc/Engine/Admin/Settings/Page.php:1262
 msgid "Enable link preloading"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1253
-#: inc/Engine/Admin/Settings/Page.php:1254
+#: inc/Engine/Admin/Settings/Page.php:1281
+#: inc/Engine/Admin/Settings/Page.php:1282
 msgid "Cache Rules"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1269
+#: inc/Engine/Admin/Settings/Page.php:1297
 msgid "Sensitive pages like custom login/logout URLs should be excluded from cache."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1272
+#: inc/Engine/Admin/Settings/Page.php:1300
 msgctxt "plugin name"
 msgid "WooCommerce"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1274
+#: inc/Engine/Admin/Settings/Page.php:1302
 msgctxt "plugin name"
 msgid "Easy Digital Downloads"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1276
+#: inc/Engine/Admin/Settings/Page.php:1304
 msgctxt "plugin name"
 msgid "iThemes Exchange"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1278
+#: inc/Engine/Admin/Settings/Page.php:1306
 msgctxt "plugin name"
 msgid "Jigoshop"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1280
+#: inc/Engine/Admin/Settings/Page.php:1308
 msgctxt "plugin name"
 msgid "WP-Shop"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = plugin name, %3$s closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1286
+#: inc/Engine/Admin/Settings/Page.php:1314
 #, php-format
 msgid "<br>Cart, checkout and \"my account\" pages set in <strong>%1$s%2$s%3$s</strong> will be detected and never cached by default."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1296
+#: inc/Engine/Admin/Settings/Page.php:1324
 msgid "Cache Lifespan"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1299
+#: inc/Engine/Admin/Settings/Page.php:1327
 #, php-format
 msgid "Cache files older than the specified lifespan will be deleted.<br>Enable %1$spreloading%2$s for the cache to be rebuilt automatically after lifespan expiration."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1315
+#: inc/Engine/Admin/Settings/Page.php:1343
 msgid "Never Cache Cookies"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1333
+#: inc/Engine/Admin/Settings/Page.php:1361
 msgid "Cache Query String(s)"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1336
+#: inc/Engine/Admin/Settings/Page.php:1364
 #, php-format
 msgid "%1$sCache for query strings%2$s enables you to force caching for specific GET parameters."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1341
-#: inc/Engine/Admin/Settings/Page.php:1412
+#: inc/Engine/Admin/Settings/Page.php:1369
+#: inc/Engine/Admin/Settings/Page.php:1440
 msgid "User Cache"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1353
+#: inc/Engine/Admin/Settings/Page.php:1381
 msgid "Specify time after which the global cache is cleared<br>(0 = unlimited )"
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1355
+#: inc/Engine/Admin/Settings/Page.php:1383
 #, php-format
 msgid "Reduce lifespan to 10 hours or less if you notice issues that seem to appear periodically. %1$sWhy?%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1361
+#: inc/Engine/Admin/Settings/Page.php:1389
 #: inc/Engine/License/views/promo-banner.php:31
 #: inc/Engine/License/views/renewal-soon-banner.php:22
 msgid "Hours"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1362
+#: inc/Engine/Admin/Settings/Page.php:1390
 #: inc/Engine/License/views/promo-banner.php:30
 #: inc/Engine/License/views/renewal-soon-banner.php:21
 msgid "Days"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1367
+#: inc/Engine/Admin/Settings/Page.php:1395
 msgid "Specify URLs of pages or posts that should never be cached (one per line)"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1368
 #: inc/Engine/Admin/Settings/Page.php:1396
+#: inc/Engine/Admin/Settings/Page.php:1424
 msgid "The domain part of the URL will be stripped automatically.<br>Use (.*) wildcards to address multiple URLs under a given path."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1377
+#: inc/Engine/Admin/Settings/Page.php:1405
 msgid "Specify full or partial IDs of cookies that, when set in the visitor's browser, should prevent a page from getting cached (one per line)"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1385
+#: inc/Engine/Admin/Settings/Page.php:1413
 msgid "Specify user agent strings that should never see cached pages (one per line)"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1386
+#: inc/Engine/Admin/Settings/Page.php:1414
 msgid "Use (.*) wildcards to detect parts of UA strings."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1395
+#: inc/Engine/Admin/Settings/Page.php:1423
 msgid "Specify URLs you always want purged from cache whenever you update any post or page (one per line)"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1404
+#: inc/Engine/Admin/Settings/Page.php:1432
 msgid "Specify query strings for caching (one per line)"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1420
+#: inc/Engine/Admin/Settings/Page.php:1448
 msgid "If you need to create a dedicated set of cache files for each logged-in WordPress user, you must activate this add-on."
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1422
+#: inc/Engine/Admin/Settings/Page.php:1450
 #, php-format
 msgid "User cache is great when you have user-specific or restricted content on your website.<br>%1$sLearn more%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1449
+#: inc/Engine/Admin/Settings/Page.php:1477
 msgid "Optimize, reduce bloat"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1457
+#: inc/Engine/Admin/Settings/Page.php:1485
 msgid "Post Cleanup"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1459
+#: inc/Engine/Admin/Settings/Page.php:1487
 msgid "Post revisions and drafts will be permanently deleted. Do not use this option if you need to retain revisions or drafts."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1464
+#: inc/Engine/Admin/Settings/Page.php:1492
 msgid "Comments Cleanup"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1466
+#: inc/Engine/Admin/Settings/Page.php:1494
 msgid "Spam and trashed comments will be permanently deleted."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1470
+#: inc/Engine/Admin/Settings/Page.php:1498
 msgid "Transients Cleanup"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1472
+#: inc/Engine/Admin/Settings/Page.php:1500
 msgid "Transients are temporary options; they are safe to remove. They will be automatically regenerated as your plugins require them."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1476
+#: inc/Engine/Admin/Settings/Page.php:1504
 msgid "Database Cleanup"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1478
+#: inc/Engine/Admin/Settings/Page.php:1506
 msgid "Reduces overhead of database tables"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1482
+#: inc/Engine/Admin/Settings/Page.php:1510
 msgid "Automatic Cleanup"
 msgstr ""
 
 #. translators: %s is the number of revisions found in the database. It's a formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1495
+#: inc/Engine/Admin/Settings/Page.php:1523
 #, php-format
 msgid "%s revision in your database."
 msgid_plural "%s revisions in your database."
@@ -2242,7 +2265,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is the number of revisions found in the database. It's a formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1505
+#: inc/Engine/Admin/Settings/Page.php:1533
 #, php-format
 msgid "%s draft in your database."
 msgid_plural "%s drafts in your database."
@@ -2250,7 +2273,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is the number of revisions found in the database. It's a formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1515
+#: inc/Engine/Admin/Settings/Page.php:1543
 #, php-format
 msgid "%s trashed post in your database."
 msgid_plural "%s trashed posts in your database."
@@ -2258,7 +2281,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is the number of revisions found in the database. It's a formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1525
+#: inc/Engine/Admin/Settings/Page.php:1553
 #, php-format
 msgid "%s spam comment in your database."
 msgid_plural "%s spam comments in your database."
@@ -2266,326 +2289,326 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is the number of revisions found in the database. It's a formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1535
+#: inc/Engine/Admin/Settings/Page.php:1563
 #, php-format
 msgid "%s trashed comment in your database."
 msgid_plural "%s trashed comments in your database."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Engine/Admin/Settings/Page.php:1543
+#: inc/Engine/Admin/Settings/Page.php:1571
 msgid "All transients"
 msgstr ""
 
 #. translators: %s is the number of revisions found in the database. It's a formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1545
+#: inc/Engine/Admin/Settings/Page.php:1573
 #, php-format
 msgid "%s transient in your database."
 msgid_plural "%s transients in your database."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Engine/Admin/Settings/Page.php:1553
+#: inc/Engine/Admin/Settings/Page.php:1581
 msgid "Optimize Tables"
 msgstr ""
 
 #. translators: %s is the number of revisions found in the database. It's a formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1555
+#: inc/Engine/Admin/Settings/Page.php:1583
 #, php-format
 msgid "%s table to optimize in your database."
 msgid_plural "%s tables to optimize in your database."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Engine/Admin/Settings/Page.php:1566
+#: inc/Engine/Admin/Settings/Page.php:1594
 msgid "Schedule Automatic Cleanup"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1578
+#: inc/Engine/Admin/Settings/Page.php:1606
 msgid "Frequency"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1586
-#: inc/Engine/Admin/Settings/Page.php:1862
+#: inc/Engine/Admin/Settings/Page.php:1614
+#: inc/Engine/Admin/Settings/Page.php:1890
 msgid "Daily"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1587
-#: inc/Engine/Admin/Settings/Page.php:1863
+#: inc/Engine/Admin/Settings/Page.php:1615
+#: inc/Engine/Admin/Settings/Page.php:1891
 msgid "Weekly"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1588
-#: inc/Engine/Admin/Settings/Page.php:1864
+#: inc/Engine/Admin/Settings/Page.php:1616
+#: inc/Engine/Admin/Settings/Page.php:1892
 #: inc/Engine/CDN/RocketCDN/views/cta-big.php:134
 msgid "Monthly"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1604
+#: inc/Engine/Admin/Settings/Page.php:1632
 msgid "Content Delivery"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1605
+#: inc/Engine/Admin/Settings/Page.php:1633
 msgid "Speed up page delivery"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1613
+#: inc/Engine/Admin/Settings/Page.php:1641
 #: views/settings/partials/cdn/cdn-driver-tabs.php:40
 msgid "Your CDN"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1625
-#: inc/Engine/CDN/Render/Controller.php:521
+#: inc/Engine/Admin/Settings/Page.php:1653
+#: inc/Engine/CDN/Render/Controller.php:519
 msgid "Your CDN is active on your website"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1626
+#: inc/Engine/Admin/Settings/Page.php:1654
 msgid "RocketCDN is paused"
 msgstr ""
 
 #. translators: %1$s = opening em tag, %2$l = list of add-on name(s), %3$s = closing em tag.
-#: inc/Engine/Admin/Settings/Page.php:1658
+#: inc/Engine/Admin/Settings/Page.php:1686
 #, php-format
 msgid "%1$s%2$l Add-on%3$s is currently enabled. Configuration of the CDN settings is not required for %2$l to work on your site."
 msgid_plural "%1$s%2$l Add-ons%3$s are currently enabled. Configuration of the CDN settings is not required for %2$l to work on your site."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Engine/Admin/Settings/Page.php:1684
+#: inc/Engine/Admin/Settings/Page.php:1712
 msgid "Enable Content Delivery Network"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1694
+#: inc/Engine/Admin/Settings/Page.php:1722
 msgid "CDN CNAME(s)"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1695
+#: inc/Engine/Admin/Settings/Page.php:1723
 msgid "Specify the CNAME(s) below"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1717
-#: inc/Engine/Admin/Settings/Page.php:1726
+#: inc/Engine/Admin/Settings/Page.php:1745
+#: inc/Engine/Admin/Settings/Page.php:1754
 msgid "Heartbeat"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1718
+#: inc/Engine/Admin/Settings/Page.php:1746
 msgid "Control WordPress Heartbeat API"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1727
+#: inc/Engine/Admin/Settings/Page.php:1755
 msgid "Reducing or disabling the Heartbeat API’s activity can help save some of your server’s resources."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1733
+#: inc/Engine/Admin/Settings/Page.php:1761
 msgid "Reduce or disable Heartbeat activity"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1734
+#: inc/Engine/Admin/Settings/Page.php:1762
 msgid "Reducing activity will change Heartbeat frequency from one hit each minute to one hit every 2 minutes."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1734
+#: inc/Engine/Admin/Settings/Page.php:1762
 msgid "Disabling Heartbeat entirely may break plugins and themes using this API."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1748
+#: inc/Engine/Admin/Settings/Page.php:1776
 msgid "Do not limit"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1749
+#: inc/Engine/Admin/Settings/Page.php:1777
 msgid "Reduce activity"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1750
+#: inc/Engine/Admin/Settings/Page.php:1778
 msgid "Disable"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1758
+#: inc/Engine/Admin/Settings/Page.php:1786
 msgid "Control Heartbeat"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1767
+#: inc/Engine/Admin/Settings/Page.php:1795
 msgid "Behavior in backend"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1774
+#: inc/Engine/Admin/Settings/Page.php:1802
 msgid "Behavior in post editor"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1780
+#: inc/Engine/Admin/Settings/Page.php:1808
 msgid "Behavior in frontend"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1804
+#: inc/Engine/Admin/Settings/Page.php:1832
 msgid "Page insights & recommendations"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1834
+#: inc/Engine/Admin/Settings/Page.php:1862
 msgid "Performance Monitoring"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1835
+#: inc/Engine/Admin/Settings/Page.php:1863
 msgid "Enable automatic performance testing for your pages."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1846
+#: inc/Engine/Admin/Settings/Page.php:1874
 msgid "Upgrade your plan to get access to automatic performance tests"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1885
-#: inc/Engine/Admin/Settings/Render.php:382
+#: inc/Engine/Admin/Settings/Page.php:1913
+#: inc/Engine/Admin/Settings/Render.php:418
 #: views/settings/page-sections/tutorials.php:38
 msgid "Add-ons"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1886
+#: inc/Engine/Admin/Settings/Page.php:1914
 msgid "Add more features"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1894
+#: inc/Engine/Admin/Settings/Page.php:1922
 msgid "One-click Rocket Add-ons"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1895
+#: inc/Engine/Admin/Settings/Page.php:1923
 msgid "One-Click Add-ons are features extending available options without configuration needed. Switch the option \"on\" to enable from this screen."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1905
+#: inc/Engine/Admin/Settings/Page.php:1933
 msgid "Rocket Add-ons"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1906
+#: inc/Engine/Admin/Settings/Page.php:1934
 msgid "Rocket Add-ons are complementary features extending available options."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1916
-#: inc/Engine/Admin/Settings/Page.php:2083
+#: inc/Engine/Admin/Settings/Page.php:1944
+#: inc/Engine/Admin/Settings/Page.php:2111
 msgid "Cloudflare"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1922
+#: inc/Engine/Admin/Settings/Page.php:1950
 msgid "Integrate your Cloudflare account with this add-on."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1923
+#: inc/Engine/Admin/Settings/Page.php:1951
 msgid "Provide your account email, global API key, and domain to use options such as clearing the Cloudflare cache and enabling optimal settings with WP Rocket."
 msgstr ""
 
 #. translators: %1$s = opening span tag, %2$s = closing span tag.
-#: inc/Engine/Admin/Settings/Page.php:1926
+#: inc/Engine/Admin/Settings/Page.php:1954
 #, php-format
 msgid "%1$sPlanning on using Automatic Platform Optimization (APO)?%2$s Just activate the official Cloudflare plugin and configure it. WP Rocket will automatically enable compatibility."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1974
+#: inc/Engine/Admin/Settings/Page.php:2002
 msgid "Varnish"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:1980
+#: inc/Engine/Admin/Settings/Page.php:2008
 msgid "If Varnish runs on your server, you must activate this add-on."
 msgstr ""
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1982
+#: inc/Engine/Admin/Settings/Page.php:2010
 #, php-format
 msgid "Varnish cache will be purged each time WP Rocket clears its cache to ensure content is always up-to-date.<br>%1$sLearn more%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2015
+#: inc/Engine/Admin/Settings/Page.php:2043
 msgid "WebP Compatibility"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2021
+#: inc/Engine/Admin/Settings/Page.php:2049
 msgid "Improve browser compatibility for WebP images."
 msgstr ""
 
 #. translators: %1$s and %3$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:2025
+#: inc/Engine/Admin/Settings/Page.php:2053
 #, php-format
 msgid "Enable this option if you would like WP Rocket to serve WebP images to compatible browsers. Please note that WP Rocket cannot create WebP images for you. To create WebP images we recommend %1$sImagify%2$s. %3$sMore info%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2045
+#: inc/Engine/Admin/Settings/Page.php:2073
 msgid "Clear the Sucuri cache when WP Rocket’s cache is cleared."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2048
+#: inc/Engine/Admin/Settings/Page.php:2076
 msgid "Provide your API key to clear the Sucuri cache when WP Rocket’s cache is cleared."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2056
-#: inc/Engine/Admin/Settings/Page.php:2200
+#: inc/Engine/Admin/Settings/Page.php:2084
+#: inc/Engine/Admin/Settings/Page.php:2228
 msgid "Sucuri"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2062
+#: inc/Engine/Admin/Settings/Page.php:2090
 msgid "Synchronize Sucuri cache with this add-on."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2100
+#: inc/Engine/Admin/Settings/Page.php:2128
 msgid "Cloudflare credentials"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2109
+#: inc/Engine/Admin/Settings/Page.php:2137
 msgid "Cloudflare settings"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2123
+#: inc/Engine/Admin/Settings/Page.php:2151
 msgctxt "Cloudflare"
 msgid "Global API key:"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2124
+#: inc/Engine/Admin/Settings/Page.php:2152
 msgctxt "Cloudflare"
 msgid "Find your API key"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2136
+#: inc/Engine/Admin/Settings/Page.php:2164
 msgctxt "Cloudflare"
 msgid "Account email"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2145
+#: inc/Engine/Admin/Settings/Page.php:2173
 msgctxt "Cloudflare"
 msgid "Zone ID"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2155
+#: inc/Engine/Admin/Settings/Page.php:2183
 msgid "Development mode"
 msgstr ""
 
 #. translators: %1$s = link opening tag, %2$s = link closing tag.
-#: inc/Engine/Admin/Settings/Page.php:2157
+#: inc/Engine/Admin/Settings/Page.php:2185
 #, php-format
 msgid "Temporarily activate development mode on your website. This setting will automatically turn off after 3 hours. %1$sLearn more%2$s"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2165
+#: inc/Engine/Admin/Settings/Page.php:2193
 msgid "Optimal settings"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2166
+#: inc/Engine/Admin/Settings/Page.php:2194
 msgid "Automatically enhances your Cloudflare configuration for speed, performance grade and compatibility."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2174
+#: inc/Engine/Admin/Settings/Page.php:2202
 msgid "Relative protocol"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2175
+#: inc/Engine/Admin/Settings/Page.php:2203
 msgid "Should only be used with Cloudflare's flexible SSL feature. URLs of static files (CSS, JS, images) will be rewritten to use // instead of http:// or https://."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2213
+#: inc/Engine/Admin/Settings/Page.php:2241
 msgid "Sucuri credentials"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2226
+#: inc/Engine/Admin/Settings/Page.php:2254
 msgctxt "Sucuri"
 msgid "Firewall API key (for plugin), must be in format {32 characters}/{32 characters}:"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Page.php:2227
+#: inc/Engine/Admin/Settings/Page.php:2255
 msgctxt "Sucuri"
 msgid "Find your API key"
 msgstr ""
@@ -2627,51 +2650,55 @@ msgstr ""
 msgid "Support & resources"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Render.php:381
+#: inc/Engine/Admin/Settings/Render.php:417
 msgid "Promos"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Render.php:459
+#: inc/Engine/Admin/Settings/Render.php:443
+msgid "Quick Actions"
+msgstr ""
+
+#: inc/Engine/Admin/Settings/Render.php:565
 msgid "Make images up to 80% lighter"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Render.php:462
+#: inc/Engine/Admin/Settings/Render.php:568
 #: views/settings/partials/imagify-banner.php:46
 msgid "Comparison between an unoptimized 1.4MB image and the same image optimized with Imagify at 0.4MB"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Render.php:466
+#: inc/Engine/Admin/Settings/Render.php:572
 msgid "Give your website an extra speed boost."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Render.php:467
+#: inc/Engine/Admin/Settings/Render.php:573
 msgid "Optimize your images in one click with Imagify."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Render.php:469
+#: inc/Engine/Admin/Settings/Render.php:575
 msgid "Install Imagify"
 msgstr ""
 
 #. Translators: %1$s = <strong>, %2$s = </strong>.
-#: inc/Engine/Admin/Settings/Render.php:487
+#: inc/Engine/Admin/Settings/Render.php:593
 #, php-format
 msgid "%1$sCompress all your images%2$s in one click"
 msgstr ""
 
 #. Translators: %1$s = <strong>, %2$s = </strong>.
-#: inc/Engine/Admin/Settings/Render.php:492
+#: inc/Engine/Admin/Settings/Render.php:598
 #, php-format
 msgid "%1$sConvert images%2$s to WebP and Avif"
 msgstr ""
 
 #. Translators: %1$s = <strong>, %2$s = </strong>.
-#: inc/Engine/Admin/Settings/Render.php:497
+#: inc/Engine/Admin/Settings/Render.php:603
 #, php-format
 msgid "%1$sResize your images%2$s on the fly"
 msgstr ""
 
 #. Translators: %1$s = <strong>, %2$s = </strong>.
-#: inc/Engine/Admin/Settings/Render.php:502
+#: inc/Engine/Admin/Settings/Render.php:608
 #, php-format
 msgid "Free plan %1$sincludes 20MB/month%2$s (around 200 images)"
 msgstr ""
@@ -2684,33 +2711,33 @@ msgstr ""
 msgid "Sorry! Adding /(.*) in Cache Rules > Never Cache URL(s) was not saved because it disables caching and optimizations for every page on your site."
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Subscriber.php:272
+#: inc/Engine/Admin/Settings/Subscriber.php:286
 msgid "Export, import, rollback, and set up MCP"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Subscriber.php:295
+#: inc/Engine/Admin/Settings/Subscriber.php:309
 msgid "Get help from our team"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Subscriber.php:307
+#: inc/Engine/Admin/Settings/Subscriber.php:321
 msgid "Read the documentation"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Subscriber.php:355
+#: inc/Engine/Admin/Settings/Subscriber.php:369
 #: views/settings/page-sections/tutorials.php:47
 msgid "Tutorials"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Subscriber.php:356
+#: inc/Engine/Admin/Settings/Subscriber.php:370
 msgid "Getting started and how to videos"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Subscriber.php:423
+#: inc/Engine/Admin/Settings/Subscriber.php:437
 #: views/settings/page-sections/plugins.php:13
 msgid "Our plugins"
 msgstr ""
 
-#: inc/Engine/Admin/Settings/Subscriber.php:424
+#: inc/Engine/Admin/Settings/Subscriber.php:438
 msgid "Build Better, Faster, Safer"
 msgstr ""
 
@@ -2849,83 +2876,83 @@ msgstr ""
 msgid "Manage %s Exclusions"
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:418
+#: inc/Engine/CDN/Render/Controller.php:416
 msgid "Exclude Pages from CDN"
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:419
+#: inc/Engine/CDN/Render/Controller.php:417
 msgid "Specify URL(s) of pages that should not get served via CDN (one per line)."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:420
+#: inc/Engine/CDN/Render/Controller.php:418
 msgid "Use (.*) wildcards to exclude all files of a given file type located at a specific path."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:436
+#: inc/Engine/CDN/Render/Controller.php:434
 msgid "Exclude Files from CDN"
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:437
+#: inc/Engine/CDN/Render/Controller.php:435
 msgid "Specify URL(s) of files that should not get served via CDN (one per line)."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:438
+#: inc/Engine/CDN/Render/Controller.php:436
 msgid "The domain part of the URL will be stripped automatically.<br>Use (.*) wildcards to exclude all files of a given file type located at a specific path."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:879
+#: inc/Engine/CDN/Render/Controller.php:877
 msgid "This option is managed by your host and can’t be changed here."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:897
+#: inc/Engine/CDN/Render/Controller.php:895
 msgid "RocketCDN is currently being activated. Please wait, this should only take a moment."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:901
+#: inc/Engine/CDN/Render/Controller.php:899
 msgid "Renew to use RocketCDN Free."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:905
+#: inc/Engine/CDN/Render/Controller.php:903
 msgid "Contact support to find out how to restore access."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:909
+#: inc/Engine/CDN/Render/Controller.php:907
 msgid "Cancelling your subscription."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:913
+#: inc/Engine/CDN/Render/Controller.php:911
 msgid "Renew to use RocketCDN."
 msgstr ""
 
 #. translators: %1$s = opening <strong> tag, %2$s = closing </strong> tag.
-#: inc/Engine/CDN/Render/Controller.php:1027
+#: inc/Engine/CDN/Render/Controller.php:1025
 #, php-format
 msgid "%1$sStart with your homepage and add up to 2 more key pages.%2$s Includes unlimited traffic across 10 edge locations."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:1040
+#: inc/Engine/CDN/Render/Controller.php:1038
 msgid "Renew now to keep using RocketCDN Free."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:1071
+#: inc/Engine/CDN/Render/Controller.php:1069
 msgid "RocketCDN delivers every page of your site from 100+ edge locations worldwide."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:1168
+#: inc/Engine/CDN/Render/Controller.php:1166
 msgid "Remove page"
 msgstr ""
 
 #. translators: %1$s = opening <strong> tag, %2$s = closing </strong> tag, %3$s = line breaking <br /> tag.
-#: inc/Engine/CDN/Render/Controller.php:1283
+#: inc/Engine/CDN/Render/Controller.php:1281
 #, php-format
 msgid "%1$sOne more step to a faster website:%2$s add your most important page, and RocketCDN Free will speed it up for your visitors everywhere."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:1317
+#: inc/Engine/CDN/Render/Controller.php:1315
 msgid "Creating your subscription..."
 msgstr ""
 
-#: inc/Engine/CDN/Render/Controller.php:1318
+#: inc/Engine/CDN/Render/Controller.php:1316
 msgid "Please wait, RocketCDN will be ready and active shortly. This usually takes about 90 seconds."
 msgstr ""
 
@@ -3245,7 +3272,19 @@ msgstr ""
 msgid "Clear Priority Elements"
 msgstr ""
 
-#: inc/Engine/Common/PerformanceHints/Admin/AdminBar.php:79
+#: inc/Engine/Common/PerformanceHints/Admin/AdminBar.php:73
+msgid "Priority elements"
+msgstr ""
+
+#: inc/Engine/Common/PerformanceHints/Admin/AdminBar.php:74
+msgid "Reset stored optimizations related to Automatic Lazy Rendering, Critical Images, Preconnect to External Domains, and Preload Fonts."
+msgstr ""
+
+#: inc/Engine/Common/PerformanceHints/Admin/AdminBar.php:75
+msgid "Reset"
+msgstr ""
+
+#: inc/Engine/Common/PerformanceHints/Admin/AdminBar.php:121
 msgid "Clear Priority Elements of this URL"
 msgstr ""
 
@@ -3277,35 +3316,31 @@ msgstr ""
 msgid "Regenerate Critical Path CSS"
 msgstr ""
 
-#: inc/Engine/CriticalPath/Admin/Post.php:144
+#: inc/Engine/CriticalPath/Admin/Post.php:152
 #: views/cpcss/metabox/generate.php:47
 msgid "Generate Specific CPCSS"
 msgstr ""
 
-#: inc/Engine/CriticalPath/Admin/Post.php:145
+#: inc/Engine/CriticalPath/Admin/Post.php:153
 #: views/cpcss/metabox/generate.php:45
 msgid "Regenerate specific CPCSS"
 msgstr ""
 
-#: inc/Engine/CriticalPath/Admin/Post.php:216
+#: inc/Engine/CriticalPath/Admin/Post.php:229
 msgid "This feature is not available for non-public post types."
 msgstr ""
 
-#: inc/Engine/CriticalPath/Admin/Post.php:219
+#: inc/Engine/CriticalPath/Admin/Post.php:232
 msgid "%l to use this feature."
 msgstr ""
 
 #. translators: %s = post type.
-#: inc/Engine/CriticalPath/Admin/Post.php:222
+#: inc/Engine/CriticalPath/Admin/Post.php:235
 #, php-format
 msgid "Publish the %s"
 msgstr ""
 
-#: inc/Engine/CriticalPath/Admin/Post.php:223
-msgid "Enable Load CSS asynchronously in WP Rocket settings"
-msgstr ""
-
-#: inc/Engine/CriticalPath/Admin/Post.php:224
+#: inc/Engine/CriticalPath/Admin/Post.php:236
 msgid "Enable Load CSS asynchronously in the options above"
 msgstr ""
 
@@ -3327,13 +3362,11 @@ msgstr ""
 msgid "Critical CSS for %1$s not generated. Error: The API returned an empty response."
 msgstr ""
 
-#. translators: %s = item URL.
 #: inc/Engine/CriticalPath/APIClient.php:187
 #, php-format
 msgid "Critical CSS for %1$s on mobile not generated."
 msgstr ""
 
-#. translators: %s = item URL.
 #. translators: %1$s = item URL or item type.
 #: inc/Engine/CriticalPath/APIClient.php:189
 #: inc/Engine/CriticalPath/ProcessorService.php:171
@@ -3341,13 +3374,11 @@ msgstr ""
 msgid "Critical CSS for %1$s not generated."
 msgstr ""
 
-#. translators: %s = URL.
 #: inc/Engine/CriticalPath/APIClient.php:197
 #, php-format
 msgid "Critical CSS for %1$s on mobile not generated. Error: The API returned an invalid response code."
 msgstr ""
 
-#. translators: %s = URL.
 #: inc/Engine/CriticalPath/APIClient.php:199
 #, php-format
 msgid "Critical CSS for %1$s not generated. Error: The API returned an invalid response code."
@@ -3890,11 +3921,11 @@ msgstr ""
 msgid "~%s"
 msgstr ""
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:52
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:54
 msgid "Get WP Rocket cache status"
 msgstr ""
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:53
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:55
 msgctxt "Ability description"
 msgid ""
 "Returns the Preload queue status for one URL, post, or term: tracked, status (pending, in-progress, completed, or failed), modified, and last_accessed.\n"
@@ -3902,23 +3933,23 @@ msgid ""
 "If tracked is false, tell the user the URL is not currently tracked by Preload (tracking may be disabled, or the URL was excluded or not crawled yet) rather than implying the page is not cached."
 msgstr ""
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:159
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:161
 msgid "Could not resolve a URL for the given identifier."
 msgstr ""
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:174
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:176
 msgid "This URL is not currently tracked by Preload. It may be excluded from preloading, or it has not been crawled yet."
 msgstr ""
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:175
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:177
 msgid "Preload tracking is disabled. Enable \"Preload Cache\" in Settings > WP Rocket > Cache > Preload to track cache status."
 msgstr ""
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:207
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:209
 msgid "The taxonomy parameter is required when term_id is provided."
 msgstr ""
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:213
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:215
 msgid "Provide exactly one of url, post_id, or term_id+taxonomy."
 msgstr ""
 
@@ -3936,7 +3967,23 @@ msgstr ""
 msgid "WP Rocket Preload revert stuck failed jobs"
 msgstr ""
 
-#: inc/Engine/Saas/Admin/AdminBar.php:106
+#: inc/Engine/Saas/Admin/AdminBar.php:94
+msgid "Used CSS"
+msgstr ""
+
+#: inc/Engine/Saas/Admin/AdminBar.php:95
+msgid "Clear the used CSS files."
+msgstr ""
+
+#: inc/Engine/Saas/Admin/AdminBar.php:96
+msgid "Clear used CSS"
+msgstr ""
+
+#: inc/Engine/Saas/Admin/AdminBar.php:107
+msgid "Enable Remove Unused CSS to clear Used CSS"
+msgstr ""
+
+#: inc/Engine/Saas/Admin/AdminBar.php:151
 msgid "Clear Used CSS of this URL"
 msgstr ""
 
@@ -3991,306 +4038,294 @@ msgid "- In the server's firewall. Your host can help you with this"
 msgstr ""
 
 #. translators: Keep {contact}…{/contact} and {docs}…{/docs} as they are: they mark the words that become links.
-#: inc/Engine/Support/Subscriber.php:247
+#: inc/Engine/Support/Subscriber.php:326
 msgid "The AI assistant is temporarily unavailable. Please try again in a few minutes. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}."
 msgstr ""
 
 #. translators: Text of the floating button that opens the support chat.
-#: inc/Engine/Support/Subscriber.php:257
+#: inc/Engine/Support/Subscriber.php:336
 #: views/settings/support-launcher.php:14
 msgid "Ask Support"
 msgstr ""
 
 #. translators: Title of the support chat panel.
 #. translators: Name shown on the assistant's messages.
-#: inc/Engine/Support/Subscriber.php:259
-#: inc/Engine/Support/Subscriber.php:261
+#: inc/Engine/Support/Subscriber.php:338
+#: inc/Engine/Support/Subscriber.php:340
 msgid "AI Assistant"
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:263
+#: inc/Engine/Support/Subscriber.php:342
 msgid "Close"
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:264
+#: inc/Engine/Support/Subscriber.php:343
 msgid "Open the AI assistant"
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:265
+#: inc/Engine/Support/Subscriber.php:344
 msgid "Ask the AI assistant…"
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:266
+#: inc/Engine/Support/Subscriber.php:345
 msgid "This will permanently delete all your conversation history with the AI assistant. This action cannot be undone."
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:267
+#: inc/Engine/Support/Subscriber.php:346
 msgid "Permanently delete your conversation history with the AI assistant."
 msgstr ""
 
 #. translators: Keep {action} as it is: it is replaced by the name of the action the assistant wants to run.
-#: inc/Engine/Support/Subscriber.php:269
+#: inc/Engine/Support/Subscriber.php:348
 msgid "The AI assistant wants to run {action}. Allow it?"
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:270
+#: inc/Engine/Support/Subscriber.php:349
 msgid "The AI assistant wants to run these actions:"
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:271
+#: inc/Engine/Support/Subscriber.php:350
 msgid "Please review and accept the {terms} for the AI assistant."
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:272
+#: inc/Engine/Support/Subscriber.php:351
 msgid "The AI assistant uses a safe {link}WordPress Application Password{/link} with limited permissions, which you can remove at any time."
 msgstr ""
 
 #. translators: Keep {contact}…{/contact} and {docs}…{/docs} as they are: they mark the words that become links.
-#: inc/Engine/Support/Subscriber.php:274
+#: inc/Engine/Support/Subscriber.php:353
 msgid "You need to accept the Terms & Conditions to use the AI assistant. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}."
 msgstr ""
 
 #. translators: Label of the support chat setting deciding whether the assistant may read WP Rocket's settings.
-#: inc/Engine/Support/Subscriber.php:334
+#: inc/Engine/Support/Subscriber.php:411
 msgid "Read WP Rocket settings"
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:338
+#: inc/Engine/Support/Subscriber.php:415
 msgctxt "support chat permission option"
 msgid "Allow"
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:342
+#: inc/Engine/Support/Subscriber.php:419
 msgctxt "support chat permission option"
 msgid "Ask permission"
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:346
-#: inc/Engine/Support/Subscriber.php:379
+#: inc/Engine/Support/Subscriber.php:423
+#: inc/Engine/Support/Subscriber.php:456
 msgctxt "support chat permission option"
 msgid "Deny"
 msgstr ""
 
 #. translators: Label of the support chat setting deciding whether the assistant may change WP Rocket's settings.
-#: inc/Engine/Support/Subscriber.php:354
+#: inc/Engine/Support/Subscriber.php:431
 msgid "Change WP Rocket settings"
 msgstr ""
 
 #. translators: Label of the support chat setting deciding whether the assistant may read and change the rest of the WordPress site.
-#: inc/Engine/Support/Subscriber.php:359
+#: inc/Engine/Support/Subscriber.php:436
 msgid "Read & Write WordPress configuration"
 msgstr ""
 
 #. translators: Badge on a support chat setting that cannot be changed yet.
-#: inc/Engine/Support/Subscriber.php:385
+#: inc/Engine/Support/Subscriber.php:462
 msgid "Coming soon"
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:415
+#: inc/Engine/Support/Subscriber.php:492
 msgid "The AI assistant is not available when WP Rocket is used in a multisite network."
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:418
+#: inc/Engine/Support/Subscriber.php:495
 msgid "The AI assistant requires HTTPS to use WordPress Application Passwords. It will be available once this site is served over HTTPS."
 msgstr ""
 
-#: inc/Engine/Support/Subscriber.php:421
+#: inc/Engine/Support/Subscriber.php:498
 msgid "The AI assistant is unavailable because WordPress Application Passwords have been disabled on this site, for example by a security plugin. Enable Application Passwords to use it."
 msgstr ""
 
-#: inc/functions/admin.php:21
+#: inc/functions/admin.php:16
+msgid "The provided license data are not valid."
+msgstr ""
+
+#. Translators: %1$s = opening link tag, %2$s = closing link tag.
+#: inc/functions/admin.php:19
+#, php-format
+msgid "To resolve, please %1$scontact support%2$s."
+msgstr ""
+
+#: inc/functions/admin.php:29
 msgid "There seems to be an issue validating your license. Please see the error message below."
 msgid_plural "There seems to be an issue validating your license. You can see the error messages below."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/functions/admin.php:361
+#: inc/functions/admin.php:369
 msgid "Server type:"
 msgstr ""
 
-#: inc/functions/admin.php:370
+#: inc/functions/admin.php:378
 msgid "PHP version number:"
 msgstr ""
 
-#: inc/functions/admin.php:379
+#: inc/functions/admin.php:387
 msgid "WordPress version number:"
 msgstr ""
 
-#: inc/functions/admin.php:388
+#: inc/functions/admin.php:396
 msgid "WordPress multisite:"
 msgstr ""
 
-#: inc/functions/admin.php:397
+#: inc/functions/admin.php:405
 msgid "Current theme:"
 msgstr ""
 
-#: inc/functions/admin.php:406
+#: inc/functions/admin.php:414
 msgid "Current site language:"
 msgstr ""
 
-#: inc/functions/admin.php:415
+#: inc/functions/admin.php:423
 msgid "Active plugins:"
 msgstr ""
 
-#: inc/functions/admin.php:418
+#: inc/functions/admin.php:426
 msgid "Plugin names of all active plugins"
 msgstr ""
 
-#: inc/functions/admin.php:424
+#: inc/functions/admin.php:432
 msgid "Anonymized WP Rocket settings:"
 msgstr ""
 
-#: inc/functions/admin.php:427
+#: inc/functions/admin.php:435
 msgid "Which WP Rocket settings are active"
 msgstr ""
 
-#: inc/functions/admin.php:433
+#: inc/functions/admin.php:441
 msgid "Anonymized WP Rocket statistics:"
 msgstr ""
 
-#: inc/functions/admin.php:436
+#: inc/functions/admin.php:444
 msgid "How WP Rocket features function and perform."
 msgstr ""
 
-#: inc/functions/admin.php:442
+#: inc/functions/admin.php:450
 msgid "WP Rocket license type"
 msgstr ""
 
-#: inc/functions/admin.php:576
+#: inc/functions/admin.php:584
 msgid "Revoked"
 msgstr ""
 
-#: inc/functions/options.php:442
-msgid "The provided license data are not valid."
-msgstr ""
-
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:445
-#, php-format
-msgid "To resolve, please %1$scontact support%2$s."
-msgstr ""
-
 #. Translators: %1$s = opening em tag, %2$s = closing em tag, %3$s = opening link tag, %4$s closing link tag.
-#: inc/functions/options.php:502
-#: inc/functions/options.php:548
+#: inc/functions/options.php:495
+#: inc/functions/options.php:541
 msgid "License validation failed. Our server could not resolve the request from your website."
 msgstr ""
 
-#. Translators: %1$s = opening em tag, %2$s = closing em tag, %3$s = opening link tag, %4$s closing link tag.
-#: inc/functions/options.php:502
+#: inc/functions/options.php:495
 #, php-format
 msgid "Try clicking %1$sValidate License%2$s below. If the error persists, follow %3$sthis guide%4$s."
 msgstr ""
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:518
+#: inc/functions/options.php:511
 msgid "License validation failed. You may be using a nulled version of the plugin. Please do the following:"
 msgstr ""
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:518
-#: inc/functions/options.php:567
+#: inc/functions/options.php:511
+#: inc/functions/options.php:560
 #, php-format
 msgid "Login to your WP Rocket %1$saccount%2$s"
 msgstr ""
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:518
-#: inc/functions/options.php:567
+#: inc/functions/options.php:511
+#: inc/functions/options.php:560
 msgid "Download the zip file"
 msgstr ""
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:518
-#: inc/functions/options.php:567
+#: inc/functions/options.php:511
+#: inc/functions/options.php:560
 msgid "Reinstall"
 msgstr ""
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:518
+#: inc/functions/options.php:511
 #, php-format
 msgid "If you do not have a WP Rocket account, please %1$spurchase a license%2$s."
 msgstr ""
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:526
+#: inc/functions/options.php:519
 msgid "License validation failed. This user account does not exist in our database."
 msgstr ""
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:526
+#: inc/functions/options.php:519
 msgid "To resolve, please contact support."
 msgstr ""
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:534
+#: inc/functions/options.php:527
 msgid "License validation failed. This user account is blocked."
 msgstr ""
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:534
-#: inc/functions/options.php:542
+#: inc/functions/options.php:527
+#: inc/functions/options.php:535
 #, php-format
 msgid "Please see %1$sthis guide%2$s for more info."
 msgstr ""
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:542
+#: inc/functions/options.php:535
 msgid "License validation failed. This website is revoked."
 msgstr ""
 
-#. Translators: %1$s = opening em tag, %2$s = closing em tag, %3$s = opening link tag, %4$s closing link tag.
-#: inc/functions/options.php:548
+#: inc/functions/options.php:541
 #, php-format
 msgid "Try clicking %1$sSave Changes%2$s below. If the error persists, follow %3$sthis guide%4$s."
 msgstr ""
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:561
+#: inc/functions/options.php:554
 msgid "Your license is not valid."
 msgstr ""
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:561
+#: inc/functions/options.php:554
 #, php-format
 msgid "Make sure you have an active %1$sWP Rocket license%2$s."
 msgstr ""
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag, %3$s = opening link tag.
-#: inc/functions/options.php:563
+#: inc/functions/options.php:556
 msgid "You have added as many sites as your current license allows."
 msgstr ""
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag, %3$s = opening link tag.
-#: inc/functions/options.php:563
+#: inc/functions/options.php:556
 #, php-format
 msgid "Upgrade your %1$saccount%2$s or %3$stransfer your license%2$s to this domain."
 msgstr ""
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:565
+#: inc/functions/options.php:558
 msgid "This website is not allowed."
 msgstr ""
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:565
+#: inc/functions/options.php:558
 #, php-format
 msgid "Please %1$scontact support%2$s."
 msgstr ""
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:567
+#: inc/functions/options.php:560
 msgid "This license key is not recognized."
 msgstr ""
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:567
+#: inc/functions/options.php:560
 #, php-format
 msgid "If the issue persists, please %1$scontact support%2$s."
 msgstr ""
 
 #. Translators: %s = error message returned.
-#: inc/functions/options.php:573
+#: inc/functions/options.php:566
 #, php-format
 msgid "License validation failed: %s"
 msgstr ""
