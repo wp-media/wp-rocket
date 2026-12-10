@@ -65,6 +65,7 @@ class ServiceProvider extends AbstractServiceProvider {
 				'options',
 				'preload_fonts_query',
 				'preload_fonts_context',
+				'performance_hints_page_hosts',
 			]
 		);
 

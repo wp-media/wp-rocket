@@ -41,10 +41,31 @@ class Subscriber implements Subscriber_Interface {
 	 */
 	public static function get_subscribed_events(): array {
 		return [
-			'rocket_buffer'                   => [ 'maybe_apply_optimizations', 17 ],
-			'rocket_performance_hints_buffer' => [ 'maybe_apply_optimizations', 17 ],
+			'rocket_buffer'                   => [
+				[ 'record_page_hosts', 1 ],
+				[ 'maybe_apply_optimizations', 17 ],
+			],
+			'rocket_performance_hints_buffer' => [
+				[ 'record_page_hosts', 1 ],
+				[ 'maybe_apply_optimizations', 17 ],
+			],
 			'template_redirect'               => [ 'start_performance_hints_buffer', 3 ],
 		];
+	}
+
+	/**
+	 * Records the hosts the page loads resources from, before any optimization rewrites the page.
+	 *
+	 * @param mixed $html HTML content.
+	 *
+	 * @return mixed The unchanged filter value.
+	 */
+	public function record_page_hosts( $html ) {
+		if ( is_string( $html ) ) {
+			$this->processor->record_page_hosts( $html );
+		}
+
+		return $html;
 	}
 
 	/**
