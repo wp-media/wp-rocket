@@ -44,6 +44,13 @@ class ChatWidget
     private static string $screen_owner = '';
 
     /**
+     * Brands without a pinned stylesheet already reported, so a request warns once per brand.
+     *
+     * @var array<string, true>
+     */
+    private static array $unknown_brands = [];
+
+    /**
      * Presentation defaults applied when render_mode is 'standalone'.
      * Caller-supplied layout keys always win over these.
      *
@@ -72,6 +79,28 @@ class ChatWidget
     /** Ceiling on Permissions rows; the sheet is a modal, not a settings page. Mirrors wap-chat.js.
      * @var int */
     private const PERMISSION_ROWS_MAX = 10;
+
+    /**
+     * Subresource Integrity of each Gravity brand stylesheet, by brand: the browser refuses a
+     * stylesheet the CDN changed. Only these brands load; any other falls back to group-one.
+     * GRAVITY_SRI in wap-chat.js repeats them; scripts/gravity-sri.mjs checks and rewrites both.
+     *
+     * @var array<string, string>
+     */
+    private const GRAVITY_STYLESHEET_SRI = [
+        'antagonist' => 'sha384-j0pQ9/m79lezLghSv5O3fi2u6YRa4vUE+HV4zj6BaDhCWuFZ7OwMcaEpMGwWmJUI',
+        'checkdomain' => 'sha384-E7S85XblotSyVH1A5TKVZ8hLYAkt5NEJ3X76Qh4Bdi3hX/feOFq0atcOlIBd5JiG',
+        'easyname' => 'sha384-97KZXygGCYNB+2O0tZJRd24Lp+1yjBvNLBTJnBYCC3vM9wIhO3CMPkpXtrNR3ZRS',
+        'group-one' => 'sha384-97KZXygGCYNB+2O0tZJRd24Lp+1yjBvNLBTJnBYCC3vM9wIhO3CMPkpXtrNR3ZRS',
+        'herold' => 'sha384-/l1fmP83H0dzDilApEAlfiAM2Y7d+YCHHtf+fAleEswnhmDbBrQJvNAPcKzf+W3G',
+        'hostnet' => 'sha384-FHY+w5H/FWH2TZdL4C3As7PsDrcFs+/ksf63lNnvXX5nVuDPi8FM4b+/EWOowb+6',
+        'one' => 'sha384-H/hRlQjLO0AjwDhczcMjYPgouNosBlBKCLfemaz6d4H0jUFLIl0FHrZy9J3KX67X',
+        'partners-one' => 'sha384-97KZXygGCYNB+2O0tZJRd24Lp+1yjBvNLBTJnBYCC3vM9wIhO3CMPkpXtrNR3ZRS',
+        'rankmath' => 'sha384-T+nHQBLrturc4VmgimJHvjI/wLng9on6KBfxR+4TSCZM3gIvsyw2rxGznT0omtHh',
+        'uniweb' => 'sha384-ymj4H38nGOg+hd6YpHDRq/vV52wD9ByUYQJ0FZrw83T+lDEqm5egR2+14Zoaqqa9',
+        'webglobe' => 'sha384-UEr+8l+MxxT8LzU+DHUV9FQgB983ZklxyAoAfp+9XFYNjc3o/+U3tMpL8bZwmYac',
+        'wp-rocket' => 'sha384-TG4RRUeCm/mGL53LHZS1lngpAUNza8VWv2sJh7+yZWrmWQ4RlHhthJAnsZ/DGhHC',
+    ];
 
     // -------------------------------------------------------------------------
     // Registration
@@ -262,7 +291,7 @@ class ChatWidget
             // `wap_client_custom_css_url` filter without editing this call.
             'custom_css_url'     => esc_url_raw($args['custom_css_url'] ?? ''),
             // Gravity brand stylesheet, e.g. 'rankmath' (default 'group-one').
-            'brand'              => self::sanitize_brand($args['brand'] ?? ''),
+            'brand'              => self::sanitize_brand($args['brand'] ?? '', $context),
             // Optional presentation layout → widget cfg.layout (sanitised).
             'layout'             => $layout,
             // Optional Permissions rows → widget cfg.permissions (sanitised).
@@ -991,18 +1020,14 @@ class ChatWidget
 
         wp_enqueue_style(
             'gravity-design-system',
-            'https://gravity.group-cdn.one/v5.53.2/css/brands/' . $brand . '.min.css',
+            self::gravity_stylesheet_url($brand),
             [],
             null
         );
+        add_filter('style_loader_tag', [ self::class, 'gravity_stylesheet_tag' ], 10, 3);
 
-        wp_enqueue_script(
-            'gravity-design-system-js',
-            'https://gravity.group-cdn.one/v5.53.2/index.umd.js',
-            [],
-            null,
-            true
-        );
+        // No Gravity runtime script: wap-chat.js defines gv-icon and gv-loader itself, and checks
+        // the integrity of the SVGs they load.
 
         wp_enqueue_style(
             'wap-client-chat-' . $menu_slug,
@@ -1329,12 +1354,65 @@ class ChatWidget
      * @return array<string, string|bool> Sanitised layout map (may be empty).
      */
     /**
-     * A Gravity brand slug ('rankmath', 'group-one', …); anything else falls back to group-one.
+     * A Gravity brand with a pinned stylesheet hash (see GRAVITY_STYLESHEET_SRI); anything else
+     * falls back to group-one, with a notice for a non-empty brand.
+     *
+     * @param mixed  $raw     The brand from register() args or the wap_client_brand filter.
+     * @param string $context Caller name used in the _doing_it_wrong() notice.
      */
-    private static function sanitize_brand($raw): string
+    private static function sanitize_brand($raw, string $context = 'wap_client_brand'): string
     {
-        $brand = is_string($raw) ? $raw : '';
-        return preg_match('/^[a-z0-9-]{1,40}$/', $brand) ? $brand : 'group-one';
+        if (is_string($raw) && isset(self::GRAVITY_STYLESHEET_SRI[$raw])) {
+            return $raw;
+        }
+
+        if (is_string($raw) && '' !== $raw && !isset(self::$unknown_brands[$raw])) {
+            self::$unknown_brands[$raw] = true;
+            _doing_it_wrong(
+                $context,
+                sprintf(
+                    'The Gravity brand "%1$s" has no pinned stylesheet, so group-one is used. Pinned brands: %2$s.',
+                    $raw,
+                    implode(', ', array_keys(self::GRAVITY_STYLESHEET_SRI))
+                ),
+                '3.2.0'
+            );
+        }
+
+        return 'group-one';
+    }
+
+    /**
+     * The Gravity CDN URL of a brand stylesheet.
+     */
+    private static function gravity_stylesheet_url(string $brand): string
+    {
+        return 'https://gravity.group-cdn.one/v5.53.2/css/brands/' . $brand . '.min.css';
+    }
+
+    /**
+     * Adds the pinned integrity to the Gravity brand stylesheet's tag. A URL another plugin
+     * rewrote gets none, rather than a hash it cannot match.
+     *
+     * @param string $tag    The <link> tag.
+     * @param string $handle The stylesheet handle.
+     * @param string $href   The stylesheet URL.
+     * @return string
+     */
+    public static function gravity_stylesheet_tag($tag, $handle, $href = '')
+    {
+        if ('gravity-design-system' !== $handle || !is_string($tag) || false !== strpos($tag, ' integrity=')) {
+            return $tag;
+        }
+
+        foreach (self::GRAVITY_STYLESHEET_SRI as $brand => $hash) {
+            if (self::gravity_stylesheet_url($brand) === $href) {
+                $attributes = ' integrity="' . esc_attr($hash) . '" crossorigin="anonymous"';
+                return (string) preg_replace('/\shref=/', $attributes . '$0', $tag, 1);
+            }
+        }
+
+        return $tag;
     }
 
     /**
