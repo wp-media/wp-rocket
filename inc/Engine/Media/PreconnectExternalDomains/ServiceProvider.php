@@ -75,6 +75,7 @@ class ServiceProvider extends AbstractServiceProvider {
 				[
 					'preconnect_external_domains_query',
 					'preconnect_external_domains_context',
+					'performance_hints_page_hosts',
 				]
 			);
 

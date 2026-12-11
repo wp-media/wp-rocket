@@ -5,6 +5,7 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\Media\PreconnectExternalDomains\Fronte
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Mockery;
+use WP_Rocket\Engine\Common\PerformanceHints\Frontend\PageHosts;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Context\Context;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Database\Queries\PreconnectExternalDomains as PreconnectQuery;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Database\Row\PreconnectExternalDomains as PreconnectRow;
@@ -67,7 +68,15 @@ class Test_AddPreconnectToHead extends TestCase {
 				->andReturn( $config['use_prefetch'] );
 		}
 
-		$controller = new Controller( $query, $context );
+		$page_hosts = Mockery::mock( PageHosts::class );
+		$page_hosts->shouldReceive( 'is_allowed' )
+			->andReturnUsing(
+				function ( $origin ) use ( $config ) {
+					return ! in_array( $origin, $config['disallowed'] ?? [], true );
+				}
+			);
+
+		$controller = new Controller( $query, $context, $page_hosts );
 
 		$this->assertSame( $expected, $controller->add_preconnect_to_head( $config['items'] ) );
 	}
