@@ -1,12 +1,13 @@
 <?php
 return [
-	'manualPreloadOffShouldNotClean' => [
+	'manualPreloadOffShouldOnlyRequeueExistingRow' => [
 		'config' => [
 			'manual_preload' => false,
 			'url' => 'https://example.org/url',
 		],
 		'expected' => [
 			'cleaned' => false,
+			'requeued' => true,
 		],
 	],
 	'manualPreloadOnShouldCleanAndReleaseLock' => [
@@ -16,6 +17,7 @@ return [
 		],
 		'expected' => [
 			'cleaned' => true,
+			'requeued' => false,
 		],
 	],
 ];
