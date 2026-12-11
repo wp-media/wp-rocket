@@ -229,6 +229,33 @@ class Controller implements ControllerInterface {
 			return $status;
 		}
 
+		// A row saved before stricter validation may only hold entries that no longer give an origin: it adds no
+		// preconnect hint, so it must not stop the CDN from adding its own.
+		if ( ! $this->has_valid_origin( $row ) ) {
+			return $status;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether at least one of the row's domains gives an origin to preconnect to.
+	 *
+	 * @param PreconnectExternalDomains $row Row of the current URL.
+	 * @return bool
+	 */
+	private function has_valid_origin( $row ): bool {
+		$domains = json_decode( $row->domains, true );
+		if ( ! is_array( $domains ) ) {
+			return false;
+		}
+
+		foreach ( $domains as $domain ) {
+			if ( '' !== $this->get_origin( $domain ) ) {
+				return true;
+			}
+		}
+
 		return false;
 	}
 }
