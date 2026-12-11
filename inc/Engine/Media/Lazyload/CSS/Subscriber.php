@@ -656,7 +656,13 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 		foreach ( $css_files as $url ) {
 			$placeholder = uniqid( 'url_bg_css_' );
 
-			$content = str_replace( $url, $placeholder, $content );
+			// Only a whole attribute value is the URL, quoted or not: `/a.css` must not rewrite the start of
+			// `/a.css?v=3`.
+			$content = preg_replace(
+				'/(?<=[\'"=])' . preg_quote( $url, '/' ) . '(?=[\'"\s>])/',
+				$placeholder,
+				$content
+			);
 
 			$css_files_mapping[ $url ] = $placeholder;
 		}
