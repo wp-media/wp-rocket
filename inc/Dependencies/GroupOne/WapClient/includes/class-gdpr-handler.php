@@ -38,11 +38,27 @@ class GdprHandler
     // -------------------------------------------------------------------------
 
     /**
+     * Whether this copy of the library should answer the erasure request.
+     *
+     * A request naming a product is this copy's when it registered a surface for it. A request without a
+     * product (a stale cached widget script) is this copy's when the user may use one of its surfaces.
+     */
+    public static function owns_delete_request(): bool
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $product = sanitize_text_field(wp_unslash($_POST['product'] ?? ''));
+
+        return '' === $product ? ChatWidget::user_can_use_any_surface() : ChatWidget::owns_product_request();
+    }
+
+    /**
      * AJAX handler: clean up local WordPress state after GDPR erasure.
      *
-     * The WAP backend deletion is performed directly by the JS widget
-     * (DELETE /api/v1/me/data with Bearer token). This handler only removes
-     * local WordPress state (App Passwords) — no token is received or stored.
+     * The JS widget erases the WAP backend data itself (POST /api/v1/me/data/erase
+     * with its Bearer token), so no token reaches this handler. It removes the local
+     * state of the product whose chat ran the erasure: App Passwords, cached tokens,
+     * consent and chat reference. A request without a product, from a stale cached
+     * widget script, clears every product's local state. That path is deprecated.
      *
      * @return void (sends JSON response and exits)
      */
@@ -50,9 +66,32 @@ class GdprHandler
     {
         check_ajax_referer('wap_client_delete_data');
 
-        // Erases the current user's own data for every product, so any surface
-        // the user may use is enough.
-        if (!ChatWidget::user_can_use_any_surface()) {
+        $product = sanitize_text_field(wp_unslash($_POST['product'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+        if ('' === $product) {
+            // Every product: any surface the user may use is enough.
+            if (!ChatWidget::user_can_use_any_surface()) {
+                wp_send_json_error(['message' => __('Insufficient permissions.', 'wap-client')], 403);
+            }
+
+            $current_user = wp_get_current_user();
+            if (!$current_user->exists()) {
+                wp_send_json_error(['message' => __('User not authenticated.', 'wap-client')], 401);
+            }
+
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+                error_log('[wap-client] wap_client_delete_data called without a product: purging every product (deprecated)');
+            }
+
+            self::purge_local_state($current_user->ID);
+
+            wp_send_json_success(['message' => __('Your data has been deleted.', 'wap-client')]);
+        }
+
+        // Gated by the capabilities of this product's surfaces, like consent.
+        $access = ChatWidget::product_surface_access($product);
+        if ($access && !in_array(true, $access, true)) {
             wp_send_json_error(['message' => __('Insufficient permissions.', 'wap-client')], 403);
         }
 
@@ -61,9 +100,16 @@ class GdprHandler
             wp_send_json_error(['message' => __('User not authenticated.', 'wap-client')], 401);
         }
 
-        self::purge_local_state($current_user->ID);
+        if (!$access) {
+            wp_send_json_error(['message' => __('Invalid request parameters.', 'wap-client')], 400);
+        }
 
-        wp_send_json_success(['message' => __('Your data has been deleted.', 'wap-client')]);
+        self::purge_product_local_state($current_user->ID, $product);
+
+        wp_send_json_success([
+            'message' => __('Your data has been deleted.', 'wap-client'),
+            'product' => $product,
+        ]);
     }
 
     // -------------------------------------------------------------------------
@@ -104,6 +150,33 @@ class GdprHandler
 
         // Permission choices (wap_client_permission_*) are settings, not conversation data: kept, so
         // a wipe can't silently put a user who chose Deny back on a more permissive default.
+    }
+
+    /**
+     * Remove the local WAP state of one product for a WordPress user: its App
+     * Passwords and cached GRND, its consent and its chat reference.
+     *
+     * Exact meta keys only: product slugs can share a prefix (rank, rankmath).
+     * The user's other products keep their state.
+     *
+     * @param int    $wp_user_id WordPress user ID.
+     * @param string $product    Product slug.
+     *
+     * @return void
+     */
+    public static function purge_product_local_state(int $wp_user_id, string $product): void
+    {
+        $purge = static function () use ($wp_user_id, $product): void {
+            (new AppPasswordManager())->revoke_user_product($wp_user_id, $product);
+
+            delete_user_meta($wp_user_id, 'wap_client_consent_' . sanitize_key($product));
+            delete_user_meta($wp_user_id, UserRef::meta_key($product));
+        };
+
+        // Under the user's lock, consent included, as in purge_local_state().
+        if (is_wp_error(AppPasswordLock::run($wp_user_id, $purge))) {
+            $purge();
+        }
     }
 
     // -------------------------------------------------------------------------

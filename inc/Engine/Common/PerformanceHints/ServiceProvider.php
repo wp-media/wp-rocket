@@ -14,7 +14,7 @@ use WP_Rocket\Engine\Common\PerformanceHints\Admin\{
 	Notices
 };
 use WP_Rocket\Engine\Common\PerformanceHints\AJAX\{Processor as AjaxProcessor, Subscriber as AjaxSubscriber};
-use WP_Rocket\Engine\Common\PerformanceHints\Frontend\{Processor as FrontendProcessor, Subscriber as FrontendSubscriber };
+use WP_Rocket\Engine\Common\PerformanceHints\Frontend\{PageHosts, Processor as FrontendProcessor, Subscriber as FrontendSubscriber };
 use WP_Rocket\Engine\Common\PerformanceHints\Cron\{Controller as CronController, Subscriber as CronSubscriber};
 use WP_Rocket\Engine\Common\PerformanceHints\WarmUp\{
 	APIClient,
@@ -51,6 +51,7 @@ class ServiceProvider extends AbstractServiceProvider {
 		'performance_hints_admin_bar',
 		'performance_hints_clean',
 		'performance_hints_notices',
+		'performance_hints_page_hosts',
 	];
 
 	/**
@@ -70,6 +71,10 @@ class ServiceProvider extends AbstractServiceProvider {
 	 * @return void
 	 */
 	public function register(): void {
+		// Registered first: the feature frontend controllers resolved below depend on it.
+		$this->getContainer()->addShared( 'performance_hints_page_hosts', PageHosts::class )
+			->addArgument( 'cdn' );
+
 		$factories = [];
 
 		$factory_array = [
@@ -102,6 +107,7 @@ class ServiceProvider extends AbstractServiceProvider {
 				[
 					$factories,
 					'options',
+					'performance_hints_page_hosts',
 				]
 			);
 
