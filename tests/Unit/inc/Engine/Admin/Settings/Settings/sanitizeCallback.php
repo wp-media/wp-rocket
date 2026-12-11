@@ -207,13 +207,13 @@ class Test_SanitizeCallback extends TestCase {
 	}
 
 	/**
-	 * @dataProvider nonArrayValueProvider
+	 * @dataProvider nonArrayInputProvider
 	 */
 	public function testShouldReturnNonArrayValueUnchanged( $config, $expected ) {
 		$this->assertSame( $expected, $this->settings->sanitize_callback( $config['value'] ) );
 	}
 
-	public function nonArrayValueProvider() {
+	public function nonArrayInputProvider() {
 		return $this->getTestData( __DIR__, 'non-array-input' );
 	}
 }

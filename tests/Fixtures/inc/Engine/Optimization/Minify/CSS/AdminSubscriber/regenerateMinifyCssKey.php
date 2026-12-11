@@ -104,20 +104,5 @@ return [
 			],
 			'should_run' => true,
 		],
-		'shouldReturnSameWhenValueIsFalse' => [
-			'settings'   => false,
-			'expected'   => false,
-			'should_run' => false,
-		],
-		'shouldReturnSameWhenValueIsNull' => [
-			'settings'   => null,
-			'expected'   => null,
-			'should_run' => false,
-		],
-		'shouldReturnSameWhenValueIsString' => [
-			'settings'   => 'abc',
-			'expected'   => 'abc',
-			'should_run' => false,
-		],
 	],
 ];

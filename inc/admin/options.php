@@ -91,9 +91,9 @@ add_action( 'update_option_' . rocket_get_constant( 'WP_ROCKET_SLUG' ), 'rocket_
  *
  * @since 1.0
  *
- * @param array $newvalue An array of submitted options values.
- * @param array $oldvalue An array of previous options values.
- * @return array Updated submitted options values.
+ * @param mixed $newvalue An array of submitted options values.
+ * @param mixed $oldvalue An array of previous options values.
+ * @return mixed Updated submitted options values.
  */
 function rocket_pre_main_option( $newvalue, $oldvalue ) {
 	if ( ! is_array( $newvalue ) ) {

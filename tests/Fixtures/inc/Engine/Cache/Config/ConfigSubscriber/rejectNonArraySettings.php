@@ -9,21 +9,21 @@ $settings = [
 ];
 
 return [
-	'testShouldKeepSettingsWhenSavingFalse'          => [
+	'testShouldKeepSettingsWhenSavingFalse'               => [
 		'config'   => [
 			'value'     => false,
 			'old_value' => $settings,
 		],
 		'expected' => $settings,
 	],
-	'testShouldKeepSettingsWhenSavingNull'           => [
+	'testShouldKeepSettingsWhenSavingNull'                => [
 		'config'   => [
 			'value'     => null,
 			'old_value' => $settings,
 		],
 		'expected' => $settings,
 	],
-	'testShouldKeepSettingsWhenSavingString'         => [
+	'testShouldKeepSettingsWhenSavingString'              => [
 		'config'   => [
 			'value'     => 'abc',
 			'old_value' => $settings,

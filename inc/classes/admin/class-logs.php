@@ -42,9 +42,9 @@ class Logs implements Subscriber_Interface {
 	 * @access public
 	 * @author Grégory Viguier
 	 *
-	 * @param  array $newvalue An array of submitted options values.
-	 * @param  array $oldvalue An array of previous options values.
-	 * @return array           Updated submitted options values.
+	 * @param  mixed $newvalue An array of submitted options values.
+	 * @param  mixed $oldvalue An array of previous options values.
+	 * @return mixed           Updated submitted options values.
 	 */
 	public function enable_debug( $newvalue, $oldvalue ) {
 		if ( ! is_array( $newvalue ) || empty( $_POST ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
