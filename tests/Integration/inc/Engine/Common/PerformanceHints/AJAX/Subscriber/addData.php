@@ -1,29 +1,19 @@
 <?php
 
-namespace WP_Rocket\Tests\Integration\Inc\Engine\Common\Performance\AJAX\Subscriber;
+namespace WP_Rocket\Tests\Integration\inc\Engine\Common\PerformanceHints\AJAX\Subscriber;
 
 use WP_Rocket\Tests\Integration\AjaxTestCase;
 
 /**
  * Test class covering WP_Rocket\Engine\Common\PerformanceHints\AJAX\Subscriber::add_data
  *
+ * Uses the ATF table the bootstrap keeps for this group: installing it here would leak its
+ * "exists" filter into the hook snapshot and later test classes.
+ *
  * @group PerformanceHints
  */
 class Test_AddData extends AjaxTestCase {
 	private $allowed;
-
-	public static function set_up_before_class() {
-		parent::set_up_before_class();
-
-		// Install in set_up_before_class because of exists().
-		self::installAtfTable();
-	}
-
-	public static function tear_down_after_class() {
-		self::uninstallAtfTable();
-
-		parent::tear_down_after_class();
-	}
 
 	public function set_up() {
 		parent::set_up();
@@ -58,6 +48,17 @@ class Test_AddData extends AjaxTestCase {
 		add_filter( 'rocket_above_the_fold_optimization', [ $this, 'set_allowed' ] );
 
 		$result = $this->callAjaxAction();
+
+		if ( isset( $expected['error'] ) ) {
+			global $wpdb;
+
+			$this->assertFalse( $result->success );
+			$this->assertSame( $expected['error'], $result->data );
+			// No feature stored a row for that URL.
+			$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpr_above_the_fold WHERE url = %s", untrailingslashit( $config['url'] ) ) ) );
+
+			return;
+		}
 
 		if ( ! $expected['result'] ) {
 			$this->assertSame( $expected['message'], $result->data->lcp );
