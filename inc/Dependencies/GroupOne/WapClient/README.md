@@ -999,16 +999,26 @@ init({
 ```
 
 The widget renders with [Gravity](https://gravity.group.one/) components, so the Gravity brand
-stylesheet and runtime must be on the page. By default the widget loads them itself: on `init()`
-it injects the version-pinned Gravity tags **only if they are not already present**, so a
-standalone page works with zero config and the CDN version lives in the widget package.
+stylesheet must be on the page. By default the widget loads it itself: on `init()` it injects the
+version-pinned stylesheet **only if one is not already present**, so a standalone page works with
+zero config and the CDN version lives in the widget package.
 
 Hosts that already provide Gravity are detected and left untouched — the WordPress adapter enqueues
 it server-side, and SaaS pages that share Gravity with other group.one widgets keep loading it once
 themselves. Pass `loadGravity: false` to opt out entirely (e.g. a strict CSP that blocks the
 Gravity CDN, or a host that manages Gravity through a path the widget can't detect).
 
-The Gravity brand defaults to `group-one`. Pick another with `brand` (`'rankmath'`, …) — the
+Every Gravity stylesheet and SVG the widget loads carries a pinned [Subresource
+Integrity](https://developer.mozilla.org/docs/Web/Security/Subresource_Integrity) hash, so the
+browser refuses one the CDN changed (the fonts and images the stylesheet pulls through `url()` are
+not covered: SRI cannot apply to them). No Gravity runtime script is loaded: the widget defines the
+two Gravity elements it uses, `gv-icon` and `gv-loader`, and fetches their SVGs with that
+integrity. A page's own Gravity runtime, loaded first, keeps its definitions. The hashes are
+`GRAVITY_SRI` in `assets/wap-chat.js` and `GRAVITY_STYLESHEET_SRI` in `ChatWidget`; see
+[Bumping Gravity](#bumping-gravity).
+
+The Gravity brand defaults to `group-one`. Pick another with `brand` (`'rankmath'`, `'wp-rocket'`,
+… — a brand without a pinned hash in `GRAVITY_STYLESHEET_SRI` falls back to `group-one`) — the
 `register_chat_page()` / `register_chat_column()` option on WordPress (also filterable through
 `wap_client_brand`), `WapChat.init({ brand })` on SaaS hosts.
 
@@ -1290,7 +1300,25 @@ New `tests/test-*.php` scripts are picked up by the glob and must pass on PHP 7.
 The npm half has its own standalone suite: `npm test` (builds `dist/` and runs
 `npm/test-server.mjs`; also wired into `prepack`).
 
+### Bumping Gravity
+
+1. Change the version everywhere it is pinned: `GRAVITY_VERSION` in `assets/wap-chat.js`, and the
+   CDN URLs in `ChatWidget` (`gravity_stylesheet_url()` and the loading spinner).
+2. Run `node scripts/gravity-sri.mjs --write` and review the new hashes.
+3. Run `py-backend/scripts/sync_wap_client_assets.sh` for the backend's copy of `wap-chat.js`.
+4. `node scripts/gravity-sri.mjs` must pass. CI runs it (`wap-client-gravity-sri`), and a wrong
+   hash makes the browser refuse the icons or the whole stylesheet.
+
 ## Changelog
+
+### 3.2.2
+
+- Gravity loads with Subresource Integrity: the brand stylesheet and every icon carry a pinned hash,
+  so the browser refuses a file the Gravity CDN changed. The Gravity runtime script
+  (`index.umd.js`, handle `gravity-design-system-js`) is no longer loaded: the widget defines
+  `gv-icon` and `gv-loader` itself. A brand must be one the Gravity CDN serves (pinned in
+  `GRAVITY_STYLESHEET_SRI`); any other falls back to `group-one` (it loaded an empty stylesheet),
+  with a `_doing_it_wrong()` notice.
 
 ### 3.2.1
 
