@@ -3,14 +3,14 @@
 # Translators:
 # Muhittin Sahilli <Muhittinyasarsahilli@gmail.com>, 2021
 # Abdullah Pazarbasi <mail@abdullahpazarbasi.com>, 2025
-# Romain • WP Rocket <contact@wp-rocket.me>, 2025
+# Romain • WP Rocket <contact@wp-rocket.me>, 2026
 # BouRock, 2026
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Rocket 3.24.3-beta\n"
+"Project-Id-Version: WP Rocket 3.24.4-beta\n"
 "Report-Msgid-Bugs-To: http://wp-rocket.me/\n"
-"POT-Creation-Date: 2026-11-26T06:24:56+00:00\n"
+"POT-Creation-Date: 2026-12-10T14:51:48+00:00\n"
 "PO-Revision-Date: 2019-08-26 15:14+0000\n"
 "Last-Translator: BouRock, 2026\n"
 "Language-Team: Turkish (Turkey) (https://app.transifex.com/wp-media/teams/18133/tr_TR/)\n"
@@ -20,30 +20,30 @@ msgstr ""
 "Language: tr_TR\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Domain: rocket\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: wp-rocket.php views/settings/page-sections/account.php:28
+#: wp-rocket.php:3 views/settings/page-sections/account.php:28
 msgid "WP Rocket"
 msgstr "WP Rocket"
 
 #. Plugin URI of the plugin
-#: wp-rocket.php
+#: wp-rocket.php:4
 msgid "https://wp-rocket.me"
 msgstr "https://wp-rocket.me"
 
 #. Description of the plugin
-#: wp-rocket.php
+#: wp-rocket.php:5
 msgid "The best WordPress performance plugin."
 msgstr "En iyi WordPress performans eklentisi."
 
 #. Author of the plugin
-#: wp-rocket.php
+#: wp-rocket.php:10
 msgid "WP Media"
 msgstr "WP Media"
 
 #. Author URI of the plugin
-#: wp-rocket.php
+#: wp-rocket.php:11
 msgid "https://wp-media.me"
 msgstr "https://wp-media.me"
 
@@ -382,7 +382,7 @@ msgstr ""
 
 #: inc/admin/admin.php:18 inc/common/admin-bar.php:277
 #: inc/deprecated/deprecated.php:1787
-#: inc/Engine/Admin/Settings/Subscriber.php:294
+#: inc/Engine/Admin/Settings/Subscriber.php:308
 msgid "Support"
 msgstr "Destek"
 
@@ -395,61 +395,65 @@ msgid "FAQ"
 msgstr "SSS"
 
 #: inc/admin/admin.php:24 inc/common/admin-bar.php:71
-#: inc/Engine/Admin/Settings/Page.php:1811
-#: inc/Engine/Support/Subscriber.php:262
+#: inc/Engine/Admin/Settings/Page.php:1839
+#: inc/Engine/Support/Subscriber.php:341
 msgid "Settings"
 msgstr "Ayarlar"
 
-#: inc/admin/admin.php:96 inc/admin/admin.php:117 inc/deprecated/3.5.php:898
+#: inc/admin/admin.php:53
+msgid "Changelog"
+msgstr "Değişiklik günlüğü"
+
+#: inc/admin/admin.php:101 inc/admin/admin.php:122 inc/deprecated/3.5.php:898
 #: inc/Engine/Cache/AdminSubscriber.php:135
 msgid "Clear this cache"
 msgstr "Bu önbelleği temizle"
 
-#: inc/admin/admin.php:394
+#: inc/admin/admin.php:399
 msgid "Settings import failed: you do not have the permissions to do this."
 msgstr "Ayarları içe aktarma başarısız oldu: bunu yapmak için izniniz yok."
 
-#: inc/admin/admin.php:398
+#: inc/admin/admin.php:403
 msgid "Settings import failed: no file uploaded."
 msgstr "Ayarları içe aktarma başarısız oldu: gönderilen dosya yok."
 
-#: inc/admin/admin.php:402
+#: inc/admin/admin.php:407
 msgid ""
 "Settings import failed: incorrect filename. Only JSON format is supported."
 msgstr ""
 "Ayarları içe aktarma başarısız oldu: yanlış dosya adı. Sadece JSON biçimi "
 "desteklenir."
 
-#: inc/admin/admin.php:413
+#: inc/admin/admin.php:418
 msgid ""
 "Settings import failed: only JSON format is supported for security reasons."
 msgstr ""
 "Ayarları içe aktarma başarısız oldu: Güvenlik nedeniyle sadece JSON biçimi "
 "desteklenir."
 
-#: inc/admin/admin.php:423
+#: inc/admin/admin.php:428
 msgid "Settings import failed: "
 msgstr "Ayarları içe aktarma başarısız oldu:"
 
-#: inc/admin/admin.php:434
+#: inc/admin/admin.php:439
 msgid "Settings import failed: unexpected file content."
 msgstr "Ayarları içe aktarma başarısız oldu: beklenmeyen dosya içeriği."
 
-#: inc/admin/admin.php:478
+#: inc/admin/admin.php:483
 msgid "Settings imported and saved."
 msgstr "Ayarlar içe aktarıldı ve kaydedildi."
 
-#: inc/admin/options.php:106 inc/Engine/Admin/Settings/Page.php:633
+#: inc/admin/options.php:106 inc/Engine/Admin/Settings/Page.php:661
 msgid "Excluded CSS Files"
 msgstr "Hariç Tutulan CSS Dosyaları"
 
-#: inc/admin/options.php:107 inc/Engine/Admin/Settings/Page.php:781
+#: inc/admin/options.php:107 inc/Engine/Admin/Settings/Page.php:809
 msgid "Excluded Inline JavaScript"
 msgstr "Hariç Tutulan Satır İçi JavaScript"
 
-#: inc/admin/options.php:108 inc/Engine/Admin/Settings/Page.php:799
-#: inc/Engine/Admin/Settings/Page.php:832
-#: inc/Engine/Admin/Settings/Page.php:882
+#: inc/admin/options.php:108 inc/Engine/Admin/Settings/Page.php:827
+#: inc/Engine/Admin/Settings/Page.php:860
+#: inc/Engine/Admin/Settings/Page.php:910
 msgid "Excluded JavaScript Files"
 msgstr "Hariç Tutulan JavaScript Dosyaları"
 
@@ -461,15 +465,15 @@ msgstr "JavaScript Dosyalarını Ertele"
 msgid "Excluded Delay JavaScript Files"
 msgstr "Hariç Tutulan JavaScript Dosyalarını Geciktirme"
 
-#: inc/admin/options.php:111 inc/Engine/Admin/Settings/Page.php:1307
+#: inc/admin/options.php:111 inc/Engine/Admin/Settings/Page.php:1335
 msgid "Never Cache URL(s)"
 msgstr "Asla Önbelleklenmeyen URL(ler)"
 
-#: inc/admin/options.php:112 inc/Engine/Admin/Settings/Page.php:1321
+#: inc/admin/options.php:112 inc/Engine/Admin/Settings/Page.php:1349
 msgid "Never Cache User Agent(s)"
 msgstr "Asla Önbelleklenmeyen Kullanıcı Tanıtıcı(ları)sı"
 
-#: inc/admin/options.php:113 inc/Engine/Admin/Settings/Page.php:1327
+#: inc/admin/options.php:113 inc/Engine/Admin/Settings/Page.php:1355
 msgid "Always Purge URL(s)"
 msgstr "Her Zaman Temizlenen URL(ler)"
 
@@ -842,7 +846,7 @@ msgstr "Sucuri önbelleğini temizle"
 msgid "Purge RocketCDN cache"
 msgstr "RocketCDN önbelleğini temizle"
 
-#: inc/common/admin-bar.php:250 inc/Engine/Admin/Settings/Subscriber.php:306
+#: inc/common/admin-bar.php:250 inc/Engine/Admin/Settings/Subscriber.php:320
 msgid "Documentation"
 msgstr "Belgeler"
 
@@ -1220,7 +1224,8 @@ msgstr ""
 msgid "Choose a file from your computer (maximum size: %s)"
 msgstr "Bilgisayarınızdan bir dosya seçin (en fazla boyut: %s)"
 
-#: inc/deprecated/deprecated.php:1294 inc/Engine/Admin/Settings/Render.php:897
+#: inc/deprecated/deprecated.php:1294
+#: inc/Engine/Admin/Settings/Render.php:1003
 msgid "Upload file and import settings"
 msgstr "Dosyayı gönder ve ayarları içe aktar"
 
@@ -1308,22 +1313,22 @@ msgstr "CDN"
 msgid "Advanced"
 msgstr "Gelişmiş"
 
-#: inc/deprecated/deprecated.php:1775 inc/Engine/Admin/Settings/Page.php:1448
+#: inc/deprecated/deprecated.php:1775 inc/Engine/Admin/Settings/Page.php:1476
 msgid "Database"
 msgstr "Veritabanı"
 
-#: inc/deprecated/deprecated.php:1776 inc/Engine/Admin/Settings/Page.php:1166
+#: inc/deprecated/deprecated.php:1776 inc/Engine/Admin/Settings/Page.php:1194
 msgid "Preload"
 msgstr "Önyükleme"
 
 #: inc/deprecated/deprecated.php:1786 inc/Engine/Admin/Settings/Render.php:164
-#: inc/Engine/Admin/Settings/Subscriber.php:271
+#: inc/Engine/Admin/Settings/Subscriber.php:285
 #: views/settings/page-sections/tools.php:39
 msgid "Tools"
 msgstr "Araçlar"
 
-#: inc/deprecated/deprecated.php:1789 inc/Engine/Admin/Settings/Page.php:436
-#: inc/Engine/Admin/Settings/Render.php:380
+#: inc/deprecated/deprecated.php:1789 inc/Engine/Admin/Settings/Page.php:464
+#: inc/Engine/Admin/Settings/Render.php:416
 #: inc/Engine/CDN/RocketCDN/views/dashboard-status.php:31
 #: views/settings/page-sections/account.php:48
 msgid "License"
@@ -1460,27 +1465,27 @@ msgid "Abilities that retrieve or update WP Rocket options"
 msgstr "WP Rocket seçeneklerini alan veya güncelleyen yetenekler"
 
 #: inc/Engine/Admin/Database/Optimization.php:33
-#: inc/Engine/Admin/Settings/Page.php:1493
+#: inc/Engine/Admin/Settings/Page.php:1521
 msgid "Revisions"
 msgstr "Düzeltmeler"
 
 #: inc/Engine/Admin/Database/Optimization.php:34
-#: inc/Engine/Admin/Settings/Page.php:1503
+#: inc/Engine/Admin/Settings/Page.php:1531
 msgid "Auto Drafts"
 msgstr "Otomatik Taslaklar"
 
 #: inc/Engine/Admin/Database/Optimization.php:35
-#: inc/Engine/Admin/Settings/Page.php:1513
+#: inc/Engine/Admin/Settings/Page.php:1541
 msgid "Trashed Posts"
 msgstr "Çöpe Atılmış Yazılar"
 
 #: inc/Engine/Admin/Database/Optimization.php:36
-#: inc/Engine/Admin/Settings/Page.php:1523
+#: inc/Engine/Admin/Settings/Page.php:1551
 msgid "Spam Comments"
 msgstr "İstenmeyen Yorumlar"
 
 #: inc/Engine/Admin/Database/Optimization.php:37
-#: inc/Engine/Admin/Settings/Page.php:1533
+#: inc/Engine/Admin/Settings/Page.php:1561
 msgid "Trashed Comments"
 msgstr "Çöpe Atılmış Yorumlar"
 
@@ -1535,11 +1540,11 @@ msgstr ""
 msgid "Regenerate WP Rocket configuration files now"
 msgstr "WP Rocket yapılandırma dosyalarını şimdi yeniden oluştur"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:98
+#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:100
 msgid "Add Page Insights"
 msgstr "Sayfa İçgörüleri Ekleyin"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:99
+#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:101
 msgctxt "Ability description"
 msgid ""
 "Adds a URL to Rocket Insights monitoring. Requires a valid URI.\n"
@@ -1552,15 +1557,15 @@ msgstr ""
 "Çağırmadan önce tam URL’yi kullanıcıyla doğrulayın. Bu eylem aynı değerde değildir, dolayısıyla aynı URL için iki kez çağrılması hata döndürebilir.\n"
 "Başarı halinde, kullanıcıya ilk puanın birkaç dakika sürebileceğini söyler ve retest-page-insights ile anında bir denemeyi tetiklemeyi teklif eder. Arka planda her dakika ve get-page-insights-score ile anket sonuçlarını yeniden denetler."
 
-#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:123
+#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:125
 msgid "Indicates whether the page was successfully added"
 msgstr "Sayfanın başarılı olarak eklenip eklenmediğini gösterir"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:127
+#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:129
 msgid "Error message if the page could not be added"
 msgstr "Sayfa eklenemediyse hata iletisi"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:185
+#: inc/Engine/Admin/RocketInsights/Abilities/AddPageInsights.php:187
 #: inc/Engine/Admin/RocketInsights/Controller.php:132
 #: inc/Engine/Admin/RocketInsights/Rest.php:378
 #: inc/Engine/CDN/RocketCDN/Rest.php:387
@@ -1588,11 +1593,11 @@ msgstr ""
 "Her zaman `Genel puan: 84/100 - 3 sayfa sağlıklı, 2`sine dikkat edilmesi gerekir` gibi tek satırlık genel bir kararla açın. Sonuçları mümkün olan en zengin formatı kullanarak sunun: önce çizelgeler, ardından Markdown tablosu, ardından yapılandırılmış düzyazı.\n"
 "Puanları veya ölçümleri gösterirken yalnızca onaylanmış performans renklerini ve eşiklerini kullanın."
 
-#: inc/Engine/Admin/RocketInsights/Abilities/GetPageInsightsScore.php:50
+#: inc/Engine/Admin/RocketInsights/Abilities/GetPageInsightsScore.php:52
 msgid "Get Rocket Insights Score for a Page"
 msgstr "Bir Sayfa için Rocket Insights Puanını Alın"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/GetPageInsightsScore.php:51
+#: inc/Engine/Admin/RocketInsights/Abilities/GetPageInsightsScore.php:53
 msgctxt "Ability description"
 msgid ""
 "Returns the latest Rocket Insights score for one specific URL. Requires a URI and returns score, status, report_url, and metric_data such as LCP, FCP, and TBT.\n"
@@ -1623,11 +1628,11 @@ msgstr ""
 "Önce durumu gözden geçirin. Eğer durum yükleniyorsa, birkaç dakika sonra yeniden deneyin. Eğer durum tamamlandıysa, önerileri gösterin. Eğer durum başarısız olduysa veya süresi dolmuşsa, kullanıcıya hiçbir öneri verisinin mevcut olmadığını söyleyin.\n"
 "Her öneri için mcp_actionable: true, set-option ile uygulanabileceği ve etkinleştirme için önerilebileceği anlamına gelir. mcp_actionable: false, önerinin elle bir adım gerektirdiği anlamına gelir."
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:52
+#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:54
 msgid "Remove Page Insights"
 msgstr "Sayfa İçgörülerini Kaldırın"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:53
+#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:55
 msgctxt "Ability description"
 msgid ""
 "Permanently removes a URL from Rocket Insights monitoring and deletes its historical score data.\n"
@@ -1638,23 +1643,23 @@ msgstr ""
 "Bunu yalnızca kullanıcı açıkça bir sayfayı izlemeyi bırakmayı istediğinde ve veri silinmesini kabul ettiğinde kullanın. Duraklatmak veya yeniden denemek için kullanmayın.\n"
 "Bu eylem yıkıcıdır ve önemsizdir. Çağırmadan önce, tam URL’yi kullanıcıyla açıkça doğrulayın. Birden çok sayfayı asla toplu olarak kaldırmayın; her URL için ayrı onay gerektirin."
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:67
+#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:69
 msgid "Full URL of the page to remove from Rocket Insights monitoring."
 msgstr "Rocket Insights izlemesinden kaldırılacak sayfanın tam URL’si."
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:77
+#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:79
 msgid "Indicates whether the page was successfully removed"
 msgstr "Sayfanın başarılı olarak kaldırılıp kaldırılmadığını gösterir"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:81
+#: inc/Engine/Admin/RocketInsights/Abilities/RemovePageInsights.php:83
 msgid "Error message if the page could not be removed"
 msgstr "Sayfa kaldırılamazsa hata iletisi"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:75
+#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:77
 msgid "Retest Page Insights"
 msgstr "Sayfa İçgörülerini Yeniden Dene"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:76
+#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:78
 msgid ""
 "Triggers a fresh Rocket Insights performance test for an already monitored URL. Requires a valid URI.\n"
 "Use this when the user wants a fresh test for a monitored page. Do not call it while a test is already running.\n"
@@ -1666,11 +1671,11 @@ msgstr ""
 "Yanıt durumlarını şu şekilde ele alın: triggered, denemenin sıraya alındığı ve sonuçların get-page-insights-score ile yoklanması gerektiği anlamına gelir; running, bir denemenin zaten devam ettiği ve tekrar tetiklenmemesi gerektiği anlamına gelir; not_found, sayfanın izlenmediği ve add-page-insights sunulması gerektiği anlamına gelir; failed, bir hata meydana geldiği anlamına gelir.\n"
 "Eğer kullanıcı sonuç istiyorsa bekleyin ve deneme birkaç dakika sürebileceğinden her dakika get-page-insights-score ile denetleyin."
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:99
+#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:101
 msgid "Whether the retest was triggered"
 msgstr "Yeniden denemenin tetiklenip tetiklenmediği"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:104
+#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:106
 msgid ""
 "Current job status: running = test already in flight; triggered = retest "
 "queued; not_found = URL not tracked; failed = error"
@@ -1678,7 +1683,7 @@ msgstr ""
 "Şu anki iş durumu: running = deneme zaten uçuşta; triggered = yeniden deneme"
 " kuyruğa alındı; not_found = URL izlenmedi; failed = hata"
 
-#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:108
+#: inc/Engine/Admin/RocketInsights/Abilities/RetestPageInsights.php:110
 msgid "Error message if retest could not be triggered"
 msgstr "Yeniden deneme tetiklenemediğinde hata iletisi"
 
@@ -1687,7 +1692,7 @@ msgstr "Yeniden deneme tetiklenemediğinde hata iletisi"
 #: inc/Engine/Admin/RocketInsights/PostListing/Subscriber.php:264
 #: inc/Engine/Admin/RocketInsights/Render.php:139
 #: inc/Engine/Admin/RocketInsights/Settings/Controller.php:58
-#: inc/Engine/Admin/Settings/Page.php:1803
+#: inc/Engine/Admin/Settings/Page.php:1831
 msgid "Rocket Insights"
 msgstr "Rocket Insights"
 
@@ -1771,7 +1776,7 @@ msgid "Analyzing your page (~1 min)."
 msgstr "Sayfanız çözümleniyor (~1 dak)."
 
 #: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:112
-#: inc/Engine/Admin/Settings/Page.php:510
+#: inc/Engine/Admin/Settings/Page.php:538
 msgid "Dashboard"
 msgstr "Panel"
 
@@ -1812,7 +1817,7 @@ msgstr "Takip Edilen Sayfalar"
 
 #. translators: %1$s: opening <strong> tag, %2$s: closing </strong> tag
 #: inc/Engine/Admin/RocketInsights/Render.php:573
-#: inc/Engine/Admin/RocketInsights/Rest.php:841
+#: inc/Engine/Admin/RocketInsights/Rest.php:845
 #, php-format
 msgid ""
 "You've %1$sreached the page limit%2$s. Please remove at least one page to "
@@ -1853,12 +1858,12 @@ msgstr "Öğe bulunamadı."
 msgid "Unable to reset performance test. Please try again."
 msgstr "Performans denemesi sıfırlanamıyor. Lütfen tekrar deneyin."
 
-#: inc/Engine/Admin/RocketInsights/Rest.php:698
+#: inc/Engine/Admin/RocketInsights/Rest.php:702
 msgid "You are not allowed to update this item."
 msgstr "Bu öğeyi güncellemenize izin verilmiyor."
 
-#: inc/Engine/Admin/RocketInsights/Rest.php:732
-#: inc/Engine/Admin/RocketInsights/Rest.php:789
+#: inc/Engine/Admin/RocketInsights/Rest.php:736
+#: inc/Engine/Admin/RocketInsights/Rest.php:793
 msgid "You are not allowed to access items."
 msgstr "Öğelere erişmenize izin verilmiyor."
 
@@ -1948,53 +1953,73 @@ msgstr "Değişiklikleri Kaydet"
 msgid "Validate License"
 msgstr "Lisansı Doğrula"
 
-#: inc/Engine/Admin/Settings/Page.php:328 inc/functions/admin.php:572
+#: inc/Engine/Admin/Settings/Page.php:316
+msgid "Cache files"
+msgstr "Önbellek dosyaları"
+
+#: inc/Engine/Admin/Settings/Page.php:317
+msgid "Clear and preload all the cache files."
+msgstr "Tüm önbellek dosyalarını temizleyin ve önyükleyin."
+
+#: inc/Engine/Admin/Settings/Page.php:317
+msgid "Clear all the cache files."
+msgstr "Tüm önbellek dosyalarını temizleyin."
+
+#: inc/Engine/Admin/Settings/Page.php:318
+msgid "Clear and preload"
+msgstr "Temizle ve önyükle"
+
+#: inc/Engine/Admin/Settings/Page.php:318
+msgid "Clear"
+msgstr "Temizle"
+
+#: inc/Engine/Admin/Settings/Page.php:356 inc/functions/admin.php:580
 msgid "Unavailable"
 msgstr "Mevcut değil"
 
-#: inc/Engine/Admin/Settings/Page.php:333
+#: inc/Engine/Admin/Settings/Page.php:361
 msgid "Expiration date"
 msgstr "Sona erme tarihi"
 
-#: inc/Engine/Admin/Settings/Page.php:353
+#: inc/Engine/Admin/Settings/Page.php:381
 msgid "Ended"
 msgstr "Sona erdi"
 
-#: inc/Engine/Admin/Settings/Page.php:367
+#: inc/Engine/Admin/Settings/Page.php:395
 msgid "Trial end date"
 msgstr "Deneme sürümü bitiş tarihi"
 
-#: inc/Engine/Admin/Settings/Page.php:453
+#: inc/Engine/Admin/Settings/Page.php:481
 msgid "API key"
 msgstr "API anahtarı"
 
-#: inc/Engine/Admin/Settings/Page.php:468
+#: inc/Engine/Admin/Settings/Page.php:496
 msgid "Email address"
 msgstr "E-posta adresi"
 
-#: inc/Engine/Admin/Settings/Page.php:494
+#: inc/Engine/Admin/Settings/Page.php:522
 msgid "Account"
 msgstr "Hesap"
 
-#: inc/Engine/Admin/Settings/Page.php:495
+#: inc/Engine/Admin/Settings/Page.php:523
 msgid "License & billing"
 msgstr "Lisans ve faturalandırma"
 
-#: inc/Engine/Admin/Settings/Page.php:511
+#: inc/Engine/Admin/Settings/Page.php:539
 msgid "Performance overview"
 msgstr "Performansa genel bakış"
 
-#: inc/Engine/Admin/Settings/Page.php:558
+#: inc/Engine/Admin/Settings/Page.php:586
 msgid "JavaScript & CSS"
 msgstr "JavaScript ve CSS"
 
-#: inc/Engine/Admin/Settings/Page.php:559
+#: inc/Engine/Admin/Settings/Page.php:587
 msgid "Optimize CSS & JS"
 msgstr "CSS ve JS kodlarını iyileştirin"
 
 #. translators: %1$s = type of minification (HTML, CSS or JS), %2$s = “WP
 #. Rocket”.
-#: inc/Engine/Admin/Settings/Page.php:568
+#: inc/Engine/Admin/Settings/Page.php:596
 #, php-format
 msgid ""
 "%1$s Minification is currently activated in <strong>Autoptimize</strong>. If"
@@ -2004,13 +2029,13 @@ msgstr ""
 "Eğer %2$s’in küçültmesini kullanmak istiyorsanız, Autoptimize içindeki bu "
 "seçeneği etkisizleştirin."
 
-#: inc/Engine/Admin/Settings/Page.php:578
+#: inc/Engine/Admin/Settings/Page.php:606
 msgid "JavaScript Files"
 msgstr "JavaScript Dosyaları"
 
 #. translators: %1$s = type of minification (HTML, CSS or JS), %2$s = “WP
 #. Rocket”.
-#: inc/Engine/Admin/Settings/Page.php:585
+#: inc/Engine/Admin/Settings/Page.php:613
 #, php-format
 msgid ""
 "%1$s Minification is currently activated in <strong>Autoptimize</strong>. If"
@@ -2020,12 +2045,12 @@ msgstr ""
 "Eğer %2$s’in küçültmesini kullanmak istiyorsanız, Autoptimize içindeki bu "
 "seçenekleri etkisizleştirin."
 
-#: inc/Engine/Admin/Settings/Page.php:588
+#: inc/Engine/Admin/Settings/Page.php:616
 msgid "CSS Files"
 msgstr "CSS Dosyaları"
 
 #. translators: %1$s = opening </a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:601
+#: inc/Engine/Admin/Settings/Page.php:629
 #, php-format
 msgid ""
 "Also, please check our %1$sdocumentation%2$s for a list of compatibility "
@@ -2034,7 +2059,7 @@ msgstr ""
 "Ayrıca, uyumluluk istisnaları listesi için lütfen %1$sbelgelerimizi%2$s "
 "gözden geçirin."
 
-#: inc/Engine/Admin/Settings/Page.php:606
+#: inc/Engine/Admin/Settings/Page.php:634
 msgid ""
 "Internal scripts are excluded by default to prevent issues. Remove them to "
 "take full advantage of this option."
@@ -2043,7 +2068,7 @@ msgstr ""
 "seçenekten tam olarak yararlanmak için bunları kaldırın."
 
 #. translators: %1$s = opening </a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:609
+#: inc/Engine/Admin/Settings/Page.php:637
 #, php-format
 msgid ""
 "If this causes trouble, restore the default exclusions, found %1$shere%2$s"
@@ -2051,24 +2076,24 @@ msgstr ""
 "Eğer bu, soruna neden olursa, %1$sburada%2$s bulunan varsayılan hariç "
 "tutulanları geri yükleyin"
 
-#: inc/Engine/Admin/Settings/Page.php:618
+#: inc/Engine/Admin/Settings/Page.php:646
 msgid "Minify CSS files"
 msgstr "CSS dosyalarını küçült"
 
-#: inc/Engine/Admin/Settings/Page.php:619
+#: inc/Engine/Admin/Settings/Page.php:647
 msgid "Minify CSS removes whitespace and comments to reduce the file size."
 msgstr ""
 "CSS’yi küçültme, dosya boyutunu düşürmek için boşlukları ve açıklamaları "
 "kaldırır."
 
-#: inc/Engine/Admin/Settings/Page.php:634
+#: inc/Engine/Admin/Settings/Page.php:662
 msgid ""
 "Specify URLs of CSS files to be excluded from minification (one per line)."
 msgstr ""
 "Küçültmeden hariç tutulacak CSS dosyalarının URL’lerini belirtin (her satıra"
 " bir tane)."
 
-#: inc/Engine/Admin/Settings/Page.php:635
+#: inc/Engine/Admin/Settings/Page.php:663
 msgid ""
 "<strong>Internal:</strong> The domain part of the URL will be stripped "
 "automatically. Use (.*).css wildcards to exclude all CSS files located at a "
@@ -2079,7 +2104,7 @@ msgstr ""
 "tutmak için (.*).css joker karakterlerini kullanın."
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:637
+#: inc/Engine/Admin/Settings/Page.php:665
 #, php-format
 msgid ""
 "<strong>3rd Party:</strong> Use either the full URL path or only the domain "
@@ -2088,12 +2113,12 @@ msgstr ""
 "<strong>3. Taraf:</strong> Harici CSS dosyalarını dahil etmemek için ya URL "
 "tam yolunu ya da sadece etki alanı adını kullanın. %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:650
-#: inc/Engine/Admin/Settings/Page.php:672
+#: inc/Engine/Admin/Settings/Page.php:678
+#: inc/Engine/Admin/Settings/Page.php:700
 msgid "Optimize CSS delivery"
 msgstr "CSS teslimini iyileştir"
 
-#: inc/Engine/Admin/Settings/Page.php:655
+#: inc/Engine/Admin/Settings/Page.php:683
 msgid ""
 "Optimize CSS delivery eliminates render-blocking CSS on your website. Only "
 "one method can be selected. Remove Unused CSS is recommended for optimal "
@@ -2104,7 +2129,7 @@ msgstr ""
 "Kullanılmayan CSS’yi Kaldır önerilir, ancak sadece etkin lisansa sahip "
 "kullanıcılarla sınırlıdır."
 
-#: inc/Engine/Admin/Settings/Page.php:655
+#: inc/Engine/Admin/Settings/Page.php:683
 msgid ""
 "Optimize CSS delivery eliminates render-blocking CSS on your website. Only "
 "one method can be selected. Remove Unused CSS is recommended for optimal "
@@ -2115,7 +2140,7 @@ msgstr ""
 "Kullanılmayan CSS’yi Kaldır önerilir."
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:665
+#: inc/Engine/Admin/Settings/Page.php:693
 #, php-format
 msgid ""
 "Optimize CSS Delivery features are disabled on local environments. %1$sLearn"
@@ -2124,13 +2149,13 @@ msgstr ""
 "CSS teslimini iyileştir özellikleri yerel ortamlarda etkisizleştirilir. "
 "%1$sDaha fazla bilgi edinin%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:685
+#: inc/Engine/Admin/Settings/Page.php:713
 #: inc/Engine/Optimization/RUCSS/Admin/OptionSubscriber.php:74
 msgid "Remove Unused CSS"
 msgstr "Kullanılmayan CSS’yi Kaldır"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:688
+#: inc/Engine/Admin/Settings/Page.php:716
 #, php-format
 msgid ""
 "Removes unused CSS per page and helps to reduce page size and HTTP requests."
@@ -2140,13 +2165,13 @@ msgstr ""
 "isteklerini azaltmaya yardımcı olur. Daha iyi performans için önerilir. "
 "İyice deneyin! %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:690
-#: inc/Engine/Admin/Settings/Page.php:774
+#: inc/Engine/Admin/Settings/Page.php:718
+#: inc/Engine/Admin/Settings/Page.php:802
 msgid "This could break things!"
 msgstr "Bu birşeyleri bozabilir!"
 
-#: inc/Engine/Admin/Settings/Page.php:691
-#: inc/Engine/Admin/Settings/Page.php:775
+#: inc/Engine/Admin/Settings/Page.php:719
+#: inc/Engine/Admin/Settings/Page.php:803
 msgid ""
 "If you notice any errors on your website after having activated this "
 "setting, just deactivate it again, and your site will be back to normal."
@@ -2154,15 +2179,15 @@ msgstr ""
 "Eğer bu ayarı etkinleştirdikten sonra web sitenizde herhangi bir hata fark "
 "ederseniz, sadece tekrar devre dışı bırakın, ve siteniz normale dönecektir."
 
-#: inc/Engine/Admin/Settings/Page.php:692
+#: inc/Engine/Admin/Settings/Page.php:720
 msgid "Activate Remove Unused CSS"
 msgstr "Kullanılmayan CSS’yi Kaldır’ı etkinleştir"
 
-#: inc/Engine/Admin/Settings/Page.php:698
+#: inc/Engine/Admin/Settings/Page.php:726
 msgid "CSS safelist"
 msgstr "CSS güvenli listesi"
 
-#: inc/Engine/Admin/Settings/Page.php:699
+#: inc/Engine/Admin/Settings/Page.php:727
 msgid ""
 "Specify CSS filenames, IDs or classes that should not be removed (one per "
 "line)."
@@ -2170,13 +2195,13 @@ msgstr ""
 "Kaldırılmaması gereken CSS dosya adlarını, kimliklerini veya sınıfları "
 "belirtin (her satıra bir tane)."
 
-#: inc/Engine/Admin/Settings/Page.php:714
+#: inc/Engine/Admin/Settings/Page.php:742
 #: inc/Engine/CriticalPath/Admin/Subscriber.php:201
 msgid "Load CSS asynchronously"
 msgstr "CSS’yi eşzamanlı olmadan yükle"
 
 #. translators: %1$s = plugin name.
-#: inc/Engine/Admin/Settings/Page.php:717
+#: inc/Engine/Admin/Settings/Page.php:745
 #, php-format
 msgctxt "WP Critical CSS compatibility"
 msgid ""
@@ -2188,7 +2213,7 @@ msgstr ""
 "kullanmak istiyorsanız, %1$s eklentisini etkisizleştirin."
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:719
+#: inc/Engine/Admin/Settings/Page.php:747
 #, php-format
 msgid ""
 "Generates critical path CSS and loads CSS asynchronously. %1$sMore info%2$s"
@@ -2196,12 +2221,12 @@ msgstr ""
 "Önemli Yol CSS’yi oluşturur ve CSS’yi eşzamanlı olmadan yükler. %1$sDaha "
 "fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:725
+#: inc/Engine/Admin/Settings/Page.php:753
 msgid "Fallback critical CSS"
 msgstr "Son çare önemli CSS"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:727
+#: inc/Engine/Admin/Settings/Page.php:755
 #, php-format
 msgid ""
 "Provides a fallback if auto-generated critical path CSS is incomplete. "
@@ -2210,18 +2235,18 @@ msgstr ""
 "Otomatik oluşturulmuş önemli yol CSS tamamlanmazsa son bir çare sağlar. "
 "%1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:742
+#: inc/Engine/Admin/Settings/Page.php:770
 msgid "Minify JavaScript files"
 msgstr "JavaScript dosyalarını küçült"
 
-#: inc/Engine/Admin/Settings/Page.php:743
+#: inc/Engine/Admin/Settings/Page.php:771
 msgid ""
 "Minify JavaScript removes whitespace and comments to reduce the file size."
 msgstr ""
 "JavaScript’i küçültme, dosya boyutunu düşürmek için boşlukları ve "
 "açıklamaları kaldırır."
 
-#: inc/Engine/Admin/Settings/Page.php:757
+#: inc/Engine/Admin/Settings/Page.php:785
 msgid ""
 "Combine JavaScript files <em>(Enable Minify JavaScript files to select)</em>"
 msgstr ""
@@ -2229,7 +2254,7 @@ msgstr ""
 "küçült’ü etkinleştirin)</em>"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:759
+#: inc/Engine/Admin/Settings/Page.php:787
 #, php-format
 msgid ""
 "Combine JavaScript files combines your site’s internal, 3rd party and inline"
@@ -2240,7 +2265,7 @@ msgstr ""
 "JS dosyalarını birleştirir, HTTP isteklerini azaltır. Siteniz HTTP/2 "
 "kullanıyorsa önerilmez. %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:760
+#: inc/Engine/Admin/Settings/Page.php:788
 msgid ""
 "For compatibility and best results, this option is disabled when delay "
 "javascript execution is enabled."
@@ -2248,12 +2273,12 @@ msgstr ""
 "Uyumluluk ve en iyi sonuçlar için javascript’i geciktir yürütmesi "
 "etkinleştirildiğinde bu seçenek etkisizleştirilir."
 
-#: inc/Engine/Admin/Settings/Page.php:776
+#: inc/Engine/Admin/Settings/Page.php:804
 msgid "Activate combine JavaScript"
 msgstr "JavaScript birleştirmeyi etkinleştir"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:783
+#: inc/Engine/Admin/Settings/Page.php:811
 #, php-format
 msgid ""
 "Specify patterns of inline JavaScript to be excluded from concatenation (one"
@@ -2262,7 +2287,7 @@ msgstr ""
 "Birleştirmeden hariç tutulacak satır içi JavaScript dosyalarının örneklerini"
 " belirtin (her satıra bir tane). %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:800
+#: inc/Engine/Admin/Settings/Page.php:828
 msgid ""
 "Specify URLs of JavaScript files to be excluded from minification and "
 "concatenation (one per line)."
@@ -2270,7 +2295,7 @@ msgstr ""
 "Küçültmeden ve birleştirmeden hariç tutulacak JavaScript dosyalarının "
 "URL’lerini belirtin (her satıra bir tane)."
 
-#: inc/Engine/Admin/Settings/Page.php:801
+#: inc/Engine/Admin/Settings/Page.php:829
 msgid ""
 "<strong>Internal:</strong> The domain part of the URL will be stripped "
 "automatically. Use (.*).js wildcards to exclude all JS files located at a "
@@ -2281,7 +2306,7 @@ msgstr ""
 "tutmak için (.*).js joker karakterlerini kullanın."
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:803
+#: inc/Engine/Admin/Settings/Page.php:831
 #, php-format
 msgid ""
 "<strong>3rd Party:</strong> Use either the full URL path or only the domain "
@@ -2290,13 +2315,13 @@ msgstr ""
 "<strong>3. Taraf:</strong> Harici JS dosyalarını dahil etmemek için ya URL "
 "tam yolunu ya da sadece etki alanı adını kullanın. %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:819
+#: inc/Engine/Admin/Settings/Page.php:847
 #: inc/Engine/Optimization/DeferJS/AdminSubscriber.php:76
 msgid "Load JavaScript deferred"
 msgstr "Ertelenmiş JavaScript yükle"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:821
+#: inc/Engine/Admin/Settings/Page.php:849
 #, php-format
 msgid ""
 "Load JavaScript deferred eliminates render-blocking JS on your site and can "
@@ -2307,7 +2332,7 @@ msgstr ""
 "bilgi%2$s"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:834
+#: inc/Engine/Admin/Settings/Page.php:862
 #, php-format
 msgid ""
 "Specify URLs or keywords of JavaScript files to be excluded from defer (one "
@@ -2317,13 +2342,13 @@ msgstr ""
 "anahtar kelimelerini belirtin (her satıra bir tane). %1$sDaha fazla "
 "bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:850
+#: inc/Engine/Admin/Settings/Page.php:878
 #: inc/Engine/Optimization/DelayJS/Admin/Subscriber.php:210
 msgid "Delay JavaScript execution"
 msgstr "JavaScript’i Geciktir yürütmesi"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:852
+#: inc/Engine/Admin/Settings/Page.php:880
 #, php-format
 msgid ""
 "Improves performance by delaying the loading of JavaScript files until user "
@@ -2332,11 +2357,11 @@ msgstr ""
 "JavaScript dosyalarının yüklenmesini, kullanıcı etkileşimine (örn. kaydırma,"
 " tıklama) kadar geciktirerek performansı artırır. %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:861
+#: inc/Engine/Admin/Settings/Page.php:889
 msgid "One-click exclusions"
 msgstr "Tek tıkla hariç tutmalar"
 
-#: inc/Engine/Admin/Settings/Page.php:862
+#: inc/Engine/Admin/Settings/Page.php:890
 msgid ""
 "When using the Delay JavaScript feature, you might notice that some elements"
 " in the viewport take time to appear."
@@ -2344,7 +2369,7 @@ msgstr ""
 "JavaScript’i Geciktir özelliğini kullanırken, görüntü alanındaki bazı "
 "öğelerin görünmesinin zaman aldığını fark edebilirsiniz."
 
-#: inc/Engine/Admin/Settings/Page.php:863
+#: inc/Engine/Admin/Settings/Page.php:891
 msgid ""
 "If you need these elements to load immediately, select the related plugins, "
 "themes, or services below to ensure they appear without delay."
@@ -2352,7 +2377,7 @@ msgstr ""
 "Eğer bu öğelerin hemen yüklenmesini istiyorsanız, gecikmeden görünmelerini "
 "sağlamak için aşağıdan ilgili eklentileri, temaları veya hizmetleri seçin."
 
-#: inc/Engine/Admin/Settings/Page.php:883
+#: inc/Engine/Admin/Settings/Page.php:911
 msgid ""
 "Specify URLs or keywords that can identify inline or JavaScript files to be "
 "excluded from delaying execution (one per line)."
@@ -2361,20 +2386,20 @@ msgstr ""
 "dosyalarını tanımlayabilecek URL’leri veya anahtar kelimeleri belirtin (her "
 "satıra bir tane)."
 
-#: inc/Engine/Admin/Settings/Page.php:897
+#: inc/Engine/Admin/Settings/Page.php:925
 msgid "Safe Mode for Delay JavaScript Execution"
 msgstr "JavaScript’i Geciktir Yürütmesi için Güvenli Kip"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:899
+#: inc/Engine/Admin/Settings/Page.php:927
 msgid "The Safe Mode mode prevents all internal scripts from being delayed."
 msgstr "Güvenli Kip kipi, tüm dahili komut kodlarının gecikmesini önler."
 
-#: inc/Engine/Admin/Settings/Page.php:915
+#: inc/Engine/Admin/Settings/Page.php:943
 msgid "Performance impact"
 msgstr "Performans etkisi"
 
-#: inc/Engine/Admin/Settings/Page.php:916
+#: inc/Engine/Admin/Settings/Page.php:944
 msgid ""
 "By enabling Safe Mode, you significantly reduce your website performance "
 "improvements. We recommend using it only as a temporary solution. If you’re "
@@ -2386,32 +2411,32 @@ msgstr ""
 "kullanmanızı öneririz. JavaScript’i Geciktir özelliğiyle ilgili sorun "
 "yaşıyorsanız destek ekibimiz sorunu gidermenize yardımcı olabilir."
 
-#: inc/Engine/Admin/Settings/Page.php:917
+#: inc/Engine/Admin/Settings/Page.php:945
 msgid "ACTIVATE SAFE MODE"
 msgstr "GÜVENLİ KİPİ ETKİNLEŞTİR"
 
-#: inc/Engine/Admin/Settings/Page.php:939
+#: inc/Engine/Admin/Settings/Page.php:967
 msgid "Image & Media"
 msgstr "Resim ve Ortam"
 
-#: inc/Engine/Admin/Settings/Page.php:940
+#: inc/Engine/Admin/Settings/Page.php:968
 msgid "LazyLoad, image dimensions, font optimization"
 msgstr "LazyLoad, resim boyutları, yazı tipi iyileştirme"
 
-#: inc/Engine/Admin/Settings/Page.php:950
+#: inc/Engine/Admin/Settings/Page.php:978
 msgid "Autoptimize"
 msgstr "Otoiyileştir"
 
-#: inc/Engine/Admin/Settings/Page.php:1004
+#: inc/Engine/Admin/Settings/Page.php:1032
 msgid "Imagify"
 msgstr "Imagify"
 
-#: inc/Engine/Admin/Settings/Page.php:1009
+#: inc/Engine/Admin/Settings/Page.php:1037
 msgid "LazyLoad"
 msgstr "LazyLoad"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1012
+#: inc/Engine/Admin/Settings/Page.php:1040
 #, php-format
 msgid ""
 "It can improve actual and perceived loading time as images, iframes, and "
@@ -2424,7 +2449,7 @@ msgstr ""
 "Fazla Bilgi%2$s"
 
 #. translators: %1$s = “WP Rocket”, %2$s = a list of plugin names.
-#: inc/Engine/Admin/Settings/Page.php:1019
+#: inc/Engine/Admin/Settings/Page.php:1047
 #, php-format
 msgid ""
 "LazyLoad is currently activated in %2$s. If you want to use WP Rocket’s "
@@ -2433,12 +2458,12 @@ msgstr ""
 "LazyLoad şu anda %2$s içinde etkinleştirildi. Eğer WP Rocket’in LazyLoad’ını"
 " kullanmak istiyorsanız, %2$s içindeki bu seçeneği etkisizleştirin."
 
-#: inc/Engine/Admin/Settings/Page.php:1022
+#: inc/Engine/Admin/Settings/Page.php:1050
 msgid "Image Dimensions"
 msgstr "Resim Boyutları"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1025
+#: inc/Engine/Admin/Settings/Page.php:1053
 #, php-format
 msgid ""
 "Add missing width and height attributes to images. Helps prevent layout "
@@ -2449,16 +2474,16 @@ msgstr ""
 "değişimlerini önlemeye ve ziyaretçileriniz için okuma deneyimini "
 "iyileştirmeye yardımcı olur. %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:1030
+#: inc/Engine/Admin/Settings/Page.php:1058
 msgid "Fonts"
 msgstr "Yazı Tipleri"
 
-#: inc/Engine/Admin/Settings/Page.php:1050
+#: inc/Engine/Admin/Settings/Page.php:1078
 msgid "Enable for images"
 msgstr "Resimler için etkinleştir"
 
 #. translators: %1$s = “WP Rocket”, %2$s = a list of plugin names.
-#: inc/Engine/Admin/Settings/Page.php:1062
+#: inc/Engine/Admin/Settings/Page.php:1090
 #, php-format
 msgid ""
 "LazyLoad for images is currently activated in %2$s. If you want to use "
@@ -2468,27 +2493,26 @@ msgstr ""
 "LazyLoad’ını kullanmak istiyorsanız, %2$s içindeki bu seçeneği "
 "etkisizleştirin."
 
-#: inc/Engine/Admin/Settings/Page.php:1070
+#: inc/Engine/Admin/Settings/Page.php:1098
 msgid "Enable for CSS background images"
 msgstr "CSS arka plan resimleri için etkinleştir"
 
-#: inc/Engine/Admin/Settings/Page.php:1085
+#: inc/Engine/Admin/Settings/Page.php:1113
 msgid "Enable for iframes and videos"
 msgstr "Iframe’ler ve görüntüler için etkinleştir"
 
-#: inc/Engine/Admin/Settings/Page.php:1100
+#: inc/Engine/Admin/Settings/Page.php:1128
 msgid "Replace YouTube iframe with preview image"
 msgstr "Önizleme resmi ile YouTube iframe’ini değiştir"
 
 #. translators: %1$s = “WP Rocket”, %2$s = a list of plugin or themes names.
-#: inc/Engine/Admin/Settings/Page.php:1102
+#: inc/Engine/Admin/Settings/Page.php:1130
 #, php-format
 msgid "Replace YouTube iframe with preview image is not compatible with %2$s."
 msgstr ""
 "Önizleme resmi ile değiştirilen YouTube iframe’i %2$s ile uyumlu değil."
 
-#. translators: %1$s = “WP Rocket”, %2$s = a list of plugin or themes names.
-#: inc/Engine/Admin/Settings/Page.php:1102
+#: inc/Engine/Admin/Settings/Page.php:1130
 msgid ""
 "This can significantly improve your loading time if you have a lot of "
 "YouTube videos on a page."
@@ -2496,12 +2520,12 @@ msgstr ""
 "Bir sayfada çok sayıda YouTube görüntüsüne sahipseniz bu önemli ölçüde "
 "yükleme sürenizi iyileştirebilir."
 
-#: inc/Engine/Admin/Settings/Page.php:1117
+#: inc/Engine/Admin/Settings/Page.php:1145
 msgid "Excluded images or iframes"
 msgstr "Hariç tutulan resimler veya iframe’ler"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1119
+#: inc/Engine/Admin/Settings/Page.php:1147
 #, php-format
 msgid ""
 "Specify keywords (e.g. image filename, CSS filename, CSS class, domain) from"
@@ -2511,16 +2535,16 @@ msgstr ""
 "dosya adı, CSS dosya adı, CSS sınıfı, etki alanı) belirtin (her satıra bir "
 "tane). %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:1127
+#: inc/Engine/Admin/Settings/Page.php:1155
 msgid "Add missing image dimensions"
 msgstr "Eksik resim boyutlarını ekle"
 
-#: inc/Engine/Admin/Settings/Page.php:1135
+#: inc/Engine/Admin/Settings/Page.php:1163
 msgid "Preload fonts"
 msgstr "Yazı tiplerini önyükle"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1137
+#: inc/Engine/Admin/Settings/Page.php:1165
 #, php-format
 msgid ""
 "Preload above-the-fold fonts to enhance layout stability and optimize text-"
@@ -2529,12 +2553,12 @@ msgstr ""
 "Düzen kararlılığını artırmak ve metin tabanlı LCP öğelerini en iyi hale "
 "getirmek için kat üstü yazı tiplerini önyükleyin. %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:1145
+#: inc/Engine/Admin/Settings/Page.php:1173
 msgid "Self-host Google Fonts"
 msgstr "Kendi kendine barındırılan Google Yazı Tipleri"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1147
+#: inc/Engine/Admin/Settings/Page.php:1175
 #, php-format
 msgid ""
 "Download and serve fonts directly from your server. Reduces connections to "
@@ -2544,16 +2568,16 @@ msgstr ""
 "olan bağlantıları azaltır ve yazı tipi kaymalarını en aza indirir. %1$sDaha "
 "fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:1167
+#: inc/Engine/Admin/Settings/Page.php:1195
 msgid "Generate cache files"
 msgstr "Önbellek dosyalarını oluşturun"
 
-#: inc/Engine/Admin/Settings/Page.php:1179
+#: inc/Engine/Admin/Settings/Page.php:1207
 msgid "Preload Cache"
 msgstr "Önbelleği Önyükle"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1182
+#: inc/Engine/Admin/Settings/Page.php:1210
 msgid ""
 "When you enable preloading WP Rocket will automatically detect your sitemaps"
 " and save all URLs to the database. The plugin will make sure that your "
@@ -2563,12 +2587,12 @@ msgstr ""
 "olarak algılayacak ve tüm URL’leri veritabanına kaydedecek. Eklenti, "
 "önbelleğinizin her zaman önceden yüklendiğinden emin olacak."
 
-#: inc/Engine/Admin/Settings/Page.php:1190
+#: inc/Engine/Admin/Settings/Page.php:1218
 msgid "Preload Links"
 msgstr "Bağlantıları Önyükle"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1193
+#: inc/Engine/Admin/Settings/Page.php:1221
 #, php-format
 msgid ""
 "Link preloading improves the perceived load time by downloading a page when "
@@ -2577,16 +2601,16 @@ msgstr ""
 "Bağlantı önyükleme, kullanıcı bağlantının üzerine geldiğinde bir sayfa "
 "indirerek algılanan yükleme süresini iyileştirir. %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:1207
+#: inc/Engine/Admin/Settings/Page.php:1235
 msgid "Activate Preloading"
 msgstr "Önyüklemeyi etkinleştir"
 
-#: inc/Engine/Admin/Settings/Page.php:1218
+#: inc/Engine/Admin/Settings/Page.php:1246
 msgid "Exclude URLs"
 msgstr "Hariç tutulan URL’ler"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1223
+#: inc/Engine/Admin/Settings/Page.php:1251
 #, php-format
 msgid ""
 "Specify URLs to be excluded from the preload feature (one per line). "
@@ -2595,50 +2619,50 @@ msgstr ""
 "Önyükleme özelliğinden hariç tutulacak URL’leri belirtin (her satıra bir "
 "tane). %1$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:1234
+#: inc/Engine/Admin/Settings/Page.php:1262
 msgid "Enable link preloading"
 msgstr "Bağlantı önyüklemeyi etkinleştir"
 
-#: inc/Engine/Admin/Settings/Page.php:1253
-#: inc/Engine/Admin/Settings/Page.php:1254
+#: inc/Engine/Admin/Settings/Page.php:1281
+#: inc/Engine/Admin/Settings/Page.php:1282
 msgid "Cache Rules"
 msgstr "Önbellek Kuralları"
 
-#: inc/Engine/Admin/Settings/Page.php:1269
+#: inc/Engine/Admin/Settings/Page.php:1297
 msgid ""
 "Sensitive pages like custom login/logout URLs should be excluded from cache."
 msgstr ""
 "Özel oturum açma/oturum kapatma URL’leri gibi hassas sayfalar önbellekten "
 "hariç tutulmalıdır."
 
-#: inc/Engine/Admin/Settings/Page.php:1272
+#: inc/Engine/Admin/Settings/Page.php:1300
 msgctxt "plugin name"
 msgid "WooCommerce"
 msgstr "WooCommerce"
 
-#: inc/Engine/Admin/Settings/Page.php:1274
+#: inc/Engine/Admin/Settings/Page.php:1302
 msgctxt "plugin name"
 msgid "Easy Digital Downloads"
 msgstr "Easy Digital Downloads"
 
-#: inc/Engine/Admin/Settings/Page.php:1276
+#: inc/Engine/Admin/Settings/Page.php:1304
 msgctxt "plugin name"
 msgid "iThemes Exchange"
 msgstr "iThemes Exchange"
 
-#: inc/Engine/Admin/Settings/Page.php:1278
+#: inc/Engine/Admin/Settings/Page.php:1306
 msgctxt "plugin name"
 msgid "Jigoshop"
 msgstr "Jigoshop"
 
-#: inc/Engine/Admin/Settings/Page.php:1280
+#: inc/Engine/Admin/Settings/Page.php:1308
 msgctxt "plugin name"
 msgid "WP-Shop"
 msgstr "WP-Shop"
 
 #. translators: %1$s = opening <a> tag, %2$s = plugin name, %3$s closing </a>
 #. tag.
-#: inc/Engine/Admin/Settings/Page.php:1286
+#: inc/Engine/Admin/Settings/Page.php:1314
 #, php-format
 msgid ""
 "<br>Cart, checkout and \"my account\" pages set in "
@@ -2648,12 +2672,12 @@ msgstr ""
 "\"hesabım\" sayfaları algılanacak ve varsayılan olarak asla "
 "önbelleklenmeyecektir."
 
-#: inc/Engine/Admin/Settings/Page.php:1296
+#: inc/Engine/Admin/Settings/Page.php:1324
 msgid "Cache Lifespan"
 msgstr "Önbellek Geçerlilik Süresi"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1299
+#: inc/Engine/Admin/Settings/Page.php:1327
 #, php-format
 msgid ""
 "Cache files older than the specified lifespan will be deleted.<br>Enable "
@@ -2664,16 +2688,16 @@ msgstr ""
 "silinecektir.<br>Geçerlilik süresi sona erdikten sonra otomatik olarak "
 "yeniden oluşturulması için önbellek %1$sönyüklemeyi%2$s etkinleştirin."
 
-#: inc/Engine/Admin/Settings/Page.php:1315
+#: inc/Engine/Admin/Settings/Page.php:1343
 msgid "Never Cache Cookies"
 msgstr "Asla Önbelleklenmeyen Tanımlama Bilgileri"
 
-#: inc/Engine/Admin/Settings/Page.php:1333
+#: inc/Engine/Admin/Settings/Page.php:1361
 msgid "Cache Query String(s)"
 msgstr "Önbelleklenen Sorgu Dizgi(leri)si"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1336
+#: inc/Engine/Admin/Settings/Page.php:1364
 #, php-format
 msgid ""
 "%1$sCache for query strings%2$s enables you to force caching for specific "
@@ -2682,12 +2706,12 @@ msgstr ""
 "%1$sSorgu dizgilerini önbelleklemek%2$s belirli GET parametreleri için "
 "önbelleklemeye zorlamanızı etkinleştirir."
 
-#: inc/Engine/Admin/Settings/Page.php:1341
-#: inc/Engine/Admin/Settings/Page.php:1412
+#: inc/Engine/Admin/Settings/Page.php:1369
+#: inc/Engine/Admin/Settings/Page.php:1440
 msgid "User Cache"
 msgstr "Kullanıcı Önbelleği"
 
-#: inc/Engine/Admin/Settings/Page.php:1353
+#: inc/Engine/Admin/Settings/Page.php:1381
 msgid ""
 "Specify time after which the global cache is cleared<br>(0 = unlimited )"
 msgstr ""
@@ -2695,7 +2719,7 @@ msgstr ""
 "sınırsız)"
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1355
+#: inc/Engine/Admin/Settings/Page.php:1383
 #, php-format
 msgid ""
 "Reduce lifespan to 10 hours or less if you notice issues that seem to appear"
@@ -2704,27 +2728,27 @@ msgstr ""
 "Eğer belirli aralıklarla görünen sorunları fark ederseniz geçerlilik "
 "süresini 10 saat veya daha azına düşürün. %1$sNeden?%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:1361
+#: inc/Engine/Admin/Settings/Page.php:1389
 #: inc/Engine/License/views/promo-banner.php:31
 #: inc/Engine/License/views/renewal-soon-banner.php:22
 msgid "Hours"
 msgstr "Saat"
 
-#: inc/Engine/Admin/Settings/Page.php:1362
+#: inc/Engine/Admin/Settings/Page.php:1390
 #: inc/Engine/License/views/promo-banner.php:30
 #: inc/Engine/License/views/renewal-soon-banner.php:21
 msgid "Days"
 msgstr "Gün"
 
-#: inc/Engine/Admin/Settings/Page.php:1367
+#: inc/Engine/Admin/Settings/Page.php:1395
 msgid ""
 "Specify URLs of pages or posts that should never be cached (one per line)"
 msgstr ""
 "Asla önbelleklenmemesi gereken sayfa ve yazıların URL’lerini belirtin (her "
 "satıra bir tane)"
 
-#: inc/Engine/Admin/Settings/Page.php:1368
 #: inc/Engine/Admin/Settings/Page.php:1396
+#: inc/Engine/Admin/Settings/Page.php:1424
 msgid ""
 "The domain part of the URL will be stripped automatically.<br>Use (.*) "
 "wildcards to address multiple URLs under a given path."
@@ -2732,7 +2756,7 @@ msgstr ""
 "URL’nin etki alanı kısmı otomatik olarak sadeleştirilecektir.<br>Verilen yol"
 " altında çoklu URL’leri adreslemek için (.*) joker karakterlerini kullanın."
 
-#: inc/Engine/Admin/Settings/Page.php:1377
+#: inc/Engine/Admin/Settings/Page.php:1405
 msgid ""
 "Specify full or partial IDs of cookies that, when set in the visitor's "
 "browser, should prevent a page from getting cached (one per line)"
@@ -2741,20 +2765,20 @@ msgstr ""
 "engel olması gereken, tanımlama bilgilerinin tam ya da kısmi kimliklerini "
 "belirtin (satır başına bir tane)"
 
-#: inc/Engine/Admin/Settings/Page.php:1385
+#: inc/Engine/Admin/Settings/Page.php:1413
 msgid ""
 "Specify user agent strings that should never see cached pages (one per line)"
 msgstr ""
 "Önbelleklenmiş sayfaları asla görmemesi gereken kullanıcı tanıtıcı dizgisini"
 " belirtin (her satıra bir tane)"
 
-#: inc/Engine/Admin/Settings/Page.php:1386
+#: inc/Engine/Admin/Settings/Page.php:1414
 msgid "Use (.*) wildcards to detect parts of UA strings."
 msgstr ""
 "UA dizgilerinin parçalarını algılamak için (.*) joker karakterlerini "
 "kullanın."
 
-#: inc/Engine/Admin/Settings/Page.php:1395
+#: inc/Engine/Admin/Settings/Page.php:1423
 msgid ""
 "Specify URLs you always want purged from cache whenever you update any post "
 "or page (one per line)"
@@ -2762,11 +2786,11 @@ msgstr ""
 "Herhangi bir yazıyı veya sayfayı her güncellediğinizde daima önbellekten "
 "temizlenmesini istediğiniz URL’leri belirtin (her satıra bir tane)"
 
-#: inc/Engine/Admin/Settings/Page.php:1404
+#: inc/Engine/Admin/Settings/Page.php:1432
 msgid "Specify query strings for caching (one per line)"
 msgstr "Önbellekleme için sorgu dizgilerini belirtin (her satıra bir tane)"
 
-#: inc/Engine/Admin/Settings/Page.php:1420
+#: inc/Engine/Admin/Settings/Page.php:1448
 msgid ""
 "If you need to create a dedicated set of cache files for each logged-in "
 "WordPress user, you must activate this add-on."
@@ -2775,7 +2799,7 @@ msgstr ""
 " kümesi oluşturmanız gerekiyorsa bu eklentiyi etkinleştirmek zorundasınız."
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1422
+#: inc/Engine/Admin/Settings/Page.php:1450
 #, php-format
 msgid ""
 "User cache is great when you have user-specific or restricted content on "
@@ -2784,15 +2808,15 @@ msgstr ""
 "Web sitenizde kullanıcıya özgü ya da kısıtlı içeriğe sahip olduğunuzda "
 "kullanıcı önbelleği mükemmeldir.<br>%1$sDaha fazla bilgi edinin%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:1449
+#: inc/Engine/Admin/Settings/Page.php:1477
 msgid "Optimize, reduce bloat"
 msgstr "İyileştirin, şişmeyi azaltın"
 
-#: inc/Engine/Admin/Settings/Page.php:1457
+#: inc/Engine/Admin/Settings/Page.php:1485
 msgid "Post Cleanup"
 msgstr "Yazı Temizleme"
 
-#: inc/Engine/Admin/Settings/Page.php:1459
+#: inc/Engine/Admin/Settings/Page.php:1487
 msgid ""
 "Post revisions and drafts will be permanently deleted. Do not use this "
 "option if you need to retain revisions or drafts."
@@ -2800,19 +2824,19 @@ msgstr ""
 "Yazı incelemeleri ve taslaklar kalıcı olarak silinecektir. İncelemeleri ya "
 "da taslakları tutmanız gerekiyorsa bu seçeneği kullanmayın."
 
-#: inc/Engine/Admin/Settings/Page.php:1464
+#: inc/Engine/Admin/Settings/Page.php:1492
 msgid "Comments Cleanup"
 msgstr "Yorumları Temizleme"
 
-#: inc/Engine/Admin/Settings/Page.php:1466
+#: inc/Engine/Admin/Settings/Page.php:1494
 msgid "Spam and trashed comments will be permanently deleted."
 msgstr "İstenmeyen mesaj ve çöpe atılmış yorumlar kalıcı olarak silinecektir."
 
-#: inc/Engine/Admin/Settings/Page.php:1470
+#: inc/Engine/Admin/Settings/Page.php:1498
 msgid "Transients Cleanup"
 msgstr "Geçicileri Temizleme"
 
-#: inc/Engine/Admin/Settings/Page.php:1472
+#: inc/Engine/Admin/Settings/Page.php:1500
 msgid ""
 "Transients are temporary options; they are safe to remove. They will be "
 "automatically regenerated as your plugins require them."
@@ -2820,21 +2844,21 @@ msgstr ""
 "Geçiciler geçici seçeneklerdir; kaldırması güvenlidir. Eklentilerinizin "
 "gerektirdiklerini otomatik olarak oluşturacaklardır."
 
-#: inc/Engine/Admin/Settings/Page.php:1476
+#: inc/Engine/Admin/Settings/Page.php:1504
 msgid "Database Cleanup"
 msgstr "Veritabanı Temizleme"
 
-#: inc/Engine/Admin/Settings/Page.php:1478
+#: inc/Engine/Admin/Settings/Page.php:1506
 msgid "Reduces overhead of database tables"
 msgstr "Veritabanı tablolarının ek yükünü azaltır"
 
-#: inc/Engine/Admin/Settings/Page.php:1482
+#: inc/Engine/Admin/Settings/Page.php:1510
 msgid "Automatic Cleanup"
 msgstr "Otomatik Temizleme"
 
 #. translators: %s is the number of revisions found in the database. It's a
 #. formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1495
+#: inc/Engine/Admin/Settings/Page.php:1523
 #, php-format
 msgid "%s revision in your database."
 msgid_plural "%s revisions in your database."
@@ -2843,7 +2867,7 @@ msgstr[1] "Veritabanınızda %s düzeltme."
 
 #. translators: %s is the number of revisions found in the database. It's a
 #. formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1505
+#: inc/Engine/Admin/Settings/Page.php:1533
 #, php-format
 msgid "%s draft in your database."
 msgid_plural "%s drafts in your database."
@@ -2852,7 +2876,7 @@ msgstr[1] "Veritabanınızda %s taslak."
 
 #. translators: %s is the number of revisions found in the database. It's a
 #. formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1515
+#: inc/Engine/Admin/Settings/Page.php:1543
 #, php-format
 msgid "%s trashed post in your database."
 msgid_plural "%s trashed posts in your database."
@@ -2861,7 +2885,7 @@ msgstr[1] "Veritabanınızda %s çöpe atılmış yazı."
 
 #. translators: %s is the number of revisions found in the database. It's a
 #. formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1525
+#: inc/Engine/Admin/Settings/Page.php:1553
 #, php-format
 msgid "%s spam comment in your database."
 msgid_plural "%s spam comments in your database."
@@ -2870,88 +2894,88 @@ msgstr[1] "Veritabanınızda %s istenmeyen yorum."
 
 #. translators: %s is the number of revisions found in the database. It's a
 #. formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1535
+#: inc/Engine/Admin/Settings/Page.php:1563
 #, php-format
 msgid "%s trashed comment in your database."
 msgid_plural "%s trashed comments in your database."
 msgstr[0] "Veritabanınızda %s çöpe atılmış yorum."
 msgstr[1] "Veritabanınızda %s çöpe atılmış yorum."
 
-#: inc/Engine/Admin/Settings/Page.php:1543
+#: inc/Engine/Admin/Settings/Page.php:1571
 msgid "All transients"
 msgstr "Tüm geçiciler"
 
 #. translators: %s is the number of revisions found in the database. It's a
 #. formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1545
+#: inc/Engine/Admin/Settings/Page.php:1573
 #, php-format
 msgid "%s transient in your database."
 msgid_plural "%s transients in your database."
 msgstr[0] "Veritabanınızda %s geçici."
 msgstr[1] "Veritabanınızda %s geçici."
 
-#: inc/Engine/Admin/Settings/Page.php:1553
+#: inc/Engine/Admin/Settings/Page.php:1581
 msgid "Optimize Tables"
 msgstr "Tabloları iyileştir"
 
 #. translators: %s is the number of revisions found in the database. It's a
 #. formatted number, don't use %d.
-#: inc/Engine/Admin/Settings/Page.php:1555
+#: inc/Engine/Admin/Settings/Page.php:1583
 #, php-format
 msgid "%s table to optimize in your database."
 msgid_plural "%s tables to optimize in your database."
 msgstr[0] "Veritabanınızda iyileştirmek için %s tablo."
 msgstr[1] "Veritabanınızda iyileştirmek için %s tablo."
 
-#: inc/Engine/Admin/Settings/Page.php:1566
+#: inc/Engine/Admin/Settings/Page.php:1594
 msgid "Schedule Automatic Cleanup"
 msgstr "Otomatik Temizlemeyi Zamanla"
 
-#: inc/Engine/Admin/Settings/Page.php:1578
+#: inc/Engine/Admin/Settings/Page.php:1606
 msgid "Frequency"
 msgstr "Sıklıkla"
 
-#: inc/Engine/Admin/Settings/Page.php:1586
-#: inc/Engine/Admin/Settings/Page.php:1862
+#: inc/Engine/Admin/Settings/Page.php:1614
+#: inc/Engine/Admin/Settings/Page.php:1890
 msgid "Daily"
 msgstr "Günlük"
 
-#: inc/Engine/Admin/Settings/Page.php:1587
-#: inc/Engine/Admin/Settings/Page.php:1863
+#: inc/Engine/Admin/Settings/Page.php:1615
+#: inc/Engine/Admin/Settings/Page.php:1891
 msgid "Weekly"
 msgstr "Haftalık"
 
-#: inc/Engine/Admin/Settings/Page.php:1588
-#: inc/Engine/Admin/Settings/Page.php:1864
+#: inc/Engine/Admin/Settings/Page.php:1616
+#: inc/Engine/Admin/Settings/Page.php:1892
 #: inc/Engine/CDN/RocketCDN/views/cta-big.php:134
 msgid "Monthly"
 msgstr "Aylık"
 
-#: inc/Engine/Admin/Settings/Page.php:1604
+#: inc/Engine/Admin/Settings/Page.php:1632
 msgid "Content Delivery"
 msgstr "İçerik Dağıtımı"
 
-#: inc/Engine/Admin/Settings/Page.php:1605
+#: inc/Engine/Admin/Settings/Page.php:1633
 msgid "Speed up page delivery"
 msgstr "Sayfa teslimini hızlandırın"
 
-#: inc/Engine/Admin/Settings/Page.php:1613
+#: inc/Engine/Admin/Settings/Page.php:1641
 #: views/settings/partials/cdn/cdn-driver-tabs.php:40
 msgid "Your CDN"
 msgstr "CDN’niz"
 
-#: inc/Engine/Admin/Settings/Page.php:1625
-#: inc/Engine/CDN/Render/Controller.php:521
+#: inc/Engine/Admin/Settings/Page.php:1653
+#: inc/Engine/CDN/Render/Controller.php:519
 msgid "Your CDN is active on your website"
 msgstr "CDN’niz web sitenizde etkin"
 
-#: inc/Engine/Admin/Settings/Page.php:1626
+#: inc/Engine/Admin/Settings/Page.php:1654
 msgid "RocketCDN is paused"
 msgstr "RocketCDN duraklatıldı"
 
 #. translators: %1$s = opening em tag, %2$l = list of add-on name(s), %3$s =
 #. closing em tag.
-#: inc/Engine/Admin/Settings/Page.php:1658
+#: inc/Engine/Admin/Settings/Page.php:1686
 #, php-format
 msgid ""
 "%1$s%2$l Add-on%3$s is currently enabled. Configuration of the CDN settings "
@@ -2966,28 +2990,28 @@ msgstr[1] ""
 "%1$s%2$l Eklentileri%3$s şu anda etkinleştirildi. CDN ayarlarının "
 "yapılandırması, sitenizde çalışması amacıyla %2$l için gerekmez."
 
-#: inc/Engine/Admin/Settings/Page.php:1684
+#: inc/Engine/Admin/Settings/Page.php:1712
 msgid "Enable Content Delivery Network"
 msgstr "İçerik Dağıtım Ağını (CDN) etkinleştir"
 
-#: inc/Engine/Admin/Settings/Page.php:1694
+#: inc/Engine/Admin/Settings/Page.php:1722
 msgid "CDN CNAME(s)"
 msgstr "CDN CNAME(ler)"
 
-#: inc/Engine/Admin/Settings/Page.php:1695
+#: inc/Engine/Admin/Settings/Page.php:1723
 msgid "Specify the CNAME(s) below"
 msgstr "Aşağıda CNAME(leri) belirtin"
 
-#: inc/Engine/Admin/Settings/Page.php:1717
-#: inc/Engine/Admin/Settings/Page.php:1726
+#: inc/Engine/Admin/Settings/Page.php:1745
+#: inc/Engine/Admin/Settings/Page.php:1754
 msgid "Heartbeat"
 msgstr "Kalp Atışı"
 
-#: inc/Engine/Admin/Settings/Page.php:1718
+#: inc/Engine/Admin/Settings/Page.php:1746
 msgid "Control WordPress Heartbeat API"
 msgstr "WordPress Kalp Atışı API’sini denetleyin"
 
-#: inc/Engine/Admin/Settings/Page.php:1727
+#: inc/Engine/Admin/Settings/Page.php:1755
 msgid ""
 "Reducing or disabling the Heartbeat API’s activity can help save some of "
 "your server’s resources."
@@ -2995,11 +3019,11 @@ msgstr ""
 "Kalp Atışı API’si etkinliğini azaltmak veya etkisizleştirmek, sunucunuzun "
 "kaynaklarının bazılarını kurtarmasına yardımcı olabilir."
 
-#: inc/Engine/Admin/Settings/Page.php:1733
+#: inc/Engine/Admin/Settings/Page.php:1761
 msgid "Reduce or disable Heartbeat activity"
 msgstr "Kalp Atışı etkinliğini azaltma veya etkisizleştirme"
 
-#: inc/Engine/Admin/Settings/Page.php:1734
+#: inc/Engine/Admin/Settings/Page.php:1762
 msgid ""
 "Reducing activity will change Heartbeat frequency from one hit each minute "
 "to one hit every 2 minutes."
@@ -3007,72 +3031,72 @@ msgstr ""
 "Etkinliği azaltmak Kalp Atışı sıklığını, her dakikada bir vuruştan her 2 "
 "dakikada bir vuruşa değiştirecektir."
 
-#: inc/Engine/Admin/Settings/Page.php:1734
+#: inc/Engine/Admin/Settings/Page.php:1762
 msgid ""
 "Disabling Heartbeat entirely may break plugins and themes using this API."
 msgstr ""
 "Kalp Atışı’nın tamamen etkisizleştirilmesi bu API’yi kullanan eklentileri ve"
 " temaları bozabilir."
 
-#: inc/Engine/Admin/Settings/Page.php:1748
+#: inc/Engine/Admin/Settings/Page.php:1776
 msgid "Do not limit"
 msgstr "Sınırlandırma"
 
-#: inc/Engine/Admin/Settings/Page.php:1749
+#: inc/Engine/Admin/Settings/Page.php:1777
 msgid "Reduce activity"
 msgstr "Etkinliği azalt"
 
-#: inc/Engine/Admin/Settings/Page.php:1750
+#: inc/Engine/Admin/Settings/Page.php:1778
 msgid "Disable"
 msgstr "Etkisizleştir"
 
-#: inc/Engine/Admin/Settings/Page.php:1758
+#: inc/Engine/Admin/Settings/Page.php:1786
 msgid "Control Heartbeat"
 msgstr "Kalp Atışı’nı denetle"
 
-#: inc/Engine/Admin/Settings/Page.php:1767
+#: inc/Engine/Admin/Settings/Page.php:1795
 msgid "Behavior in backend"
 msgstr "Arka uçtaki davranış"
 
-#: inc/Engine/Admin/Settings/Page.php:1774
+#: inc/Engine/Admin/Settings/Page.php:1802
 msgid "Behavior in post editor"
 msgstr "Yazı düzenleyicideki davranış"
 
-#: inc/Engine/Admin/Settings/Page.php:1780
+#: inc/Engine/Admin/Settings/Page.php:1808
 msgid "Behavior in frontend"
 msgstr "Ön uçtaki davranış"
 
-#: inc/Engine/Admin/Settings/Page.php:1804
+#: inc/Engine/Admin/Settings/Page.php:1832
 msgid "Page insights & recommendations"
 msgstr "Sayfa içgörüleri ve öneriler"
 
-#: inc/Engine/Admin/Settings/Page.php:1834
+#: inc/Engine/Admin/Settings/Page.php:1862
 msgid "Performance Monitoring"
 msgstr "Performans İzleme"
 
-#: inc/Engine/Admin/Settings/Page.php:1835
+#: inc/Engine/Admin/Settings/Page.php:1863
 msgid "Enable automatic performance testing for your pages."
 msgstr "Sayfalarınız için otomatik performans denemesini etkinleştirin."
 
-#: inc/Engine/Admin/Settings/Page.php:1846
+#: inc/Engine/Admin/Settings/Page.php:1874
 msgid "Upgrade your plan to get access to automatic performance tests"
 msgstr "Otomatik performans denemelerine erişmek için planınızı yükseltin"
 
-#: inc/Engine/Admin/Settings/Page.php:1885
-#: inc/Engine/Admin/Settings/Render.php:382
+#: inc/Engine/Admin/Settings/Page.php:1913
+#: inc/Engine/Admin/Settings/Render.php:418
 #: views/settings/page-sections/tutorials.php:38
 msgid "Add-ons"
 msgstr "Eklentiler"
 
-#: inc/Engine/Admin/Settings/Page.php:1886
+#: inc/Engine/Admin/Settings/Page.php:1914
 msgid "Add more features"
 msgstr "Daha fazla özellik ekleyin"
 
-#: inc/Engine/Admin/Settings/Page.php:1894
+#: inc/Engine/Admin/Settings/Page.php:1922
 msgid "One-click Rocket Add-ons"
 msgstr "Tek Tık Rocket Eklentileri"
 
-#: inc/Engine/Admin/Settings/Page.php:1895
+#: inc/Engine/Admin/Settings/Page.php:1923
 msgid ""
 "One-Click Add-ons are features extending available options without "
 "configuration needed. Switch the option \"on\" to enable from this screen."
@@ -3081,25 +3105,25 @@ msgstr ""
 "özelliklerdir. Etkinleştirmek için seçeneği bu ekrandan \"açık\" olarak "
 "değiştirin."
 
-#: inc/Engine/Admin/Settings/Page.php:1905
+#: inc/Engine/Admin/Settings/Page.php:1933
 msgid "Rocket Add-ons"
 msgstr "Rocket Eklentileri"
 
-#: inc/Engine/Admin/Settings/Page.php:1906
+#: inc/Engine/Admin/Settings/Page.php:1934
 msgid "Rocket Add-ons are complementary features extending available options."
 msgstr ""
 "Rocket Eklentileri mevcut seçenekleri genişleten tamamlayıcı özelliklerdir."
 
-#: inc/Engine/Admin/Settings/Page.php:1916
-#: inc/Engine/Admin/Settings/Page.php:2083
+#: inc/Engine/Admin/Settings/Page.php:1944
+#: inc/Engine/Admin/Settings/Page.php:2111
 msgid "Cloudflare"
 msgstr "Cloudflare"
 
-#: inc/Engine/Admin/Settings/Page.php:1922
+#: inc/Engine/Admin/Settings/Page.php:1950
 msgid "Integrate your Cloudflare account with this add-on."
 msgstr "Bu eklenti ile Cloudflare hesabınızı bütünleştirin."
 
-#: inc/Engine/Admin/Settings/Page.php:1923
+#: inc/Engine/Admin/Settings/Page.php:1951
 msgid ""
 "Provide your account email, global API key, and domain to use options such "
 "as clearing the Cloudflare cache and enabling optimal settings with WP "
@@ -3110,7 +3134,7 @@ msgstr ""
 "anahtarını ve etki alanını sağlar."
 
 #. translators: %1$s = opening span tag, %2$s = closing span tag.
-#: inc/Engine/Admin/Settings/Page.php:1926
+#: inc/Engine/Admin/Settings/Page.php:1954
 #, php-format
 msgid ""
 "%1$sPlanning on using Automatic Platform Optimization (APO)?%2$s Just "
@@ -3121,18 +3145,18 @@ msgstr ""
 "planlıyorsunuz?%2$s Sadece resmi Cloudflare eklentisini etkinleştirin ve "
 "yapılandırın. WP Rocket uyumluluğu otomatik olarak etkinleştirecektir."
 
-#: inc/Engine/Admin/Settings/Page.php:1974
+#: inc/Engine/Admin/Settings/Page.php:2002
 msgid "Varnish"
 msgstr "Varnish"
 
-#: inc/Engine/Admin/Settings/Page.php:1980
+#: inc/Engine/Admin/Settings/Page.php:2008
 msgid "If Varnish runs on your server, you must activate this add-on."
 msgstr ""
 "Eğer Varnish sunucunuzda çalışıyorsa, bu eklentiyi etkinleştirmek "
 "zorundasınız."
 
 #. translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:1982
+#: inc/Engine/Admin/Settings/Page.php:2010
 #, php-format
 msgid ""
 "Varnish cache will be purged each time WP Rocket clears its cache to ensure "
@@ -3142,16 +3166,16 @@ msgstr ""
 "zaman güncel olmasını sağlamak için temizlenecektir.<br>%1$sDaha fazla bilgi"
 " edinin%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:2015
+#: inc/Engine/Admin/Settings/Page.php:2043
 msgid "WebP Compatibility"
 msgstr "WebP Uyumluluğu"
 
-#: inc/Engine/Admin/Settings/Page.php:2021
+#: inc/Engine/Admin/Settings/Page.php:2049
 msgid "Improve browser compatibility for WebP images."
 msgstr "WebP resimleri için tarayıcı uyumluluğunu iyileştirin."
 
 #. translators: %1$s and %3$s = opening <a> tag, %2$s = closing </a> tag.
-#: inc/Engine/Admin/Settings/Page.php:2025
+#: inc/Engine/Admin/Settings/Page.php:2053
 #, php-format
 msgid ""
 "Enable this option if you would like WP Rocket to serve WebP images to "
@@ -3164,11 +3188,11 @@ msgstr ""
 "oluşturamayacağını lütfen unutmayın. WebP resimleri oluşturmak için "
 "%1$sImagify%2$s öneriyoruz. %3$sDaha fazla bilgi%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:2045
+#: inc/Engine/Admin/Settings/Page.php:2073
 msgid "Clear the Sucuri cache when WP Rocket’s cache is cleared."
 msgstr "WP Rocket’in önbelleği temizlendiğinde Sucuri önbelleğini temizler."
 
-#: inc/Engine/Admin/Settings/Page.php:2048
+#: inc/Engine/Admin/Settings/Page.php:2076
 msgid ""
 "Provide your API key to clear the Sucuri cache when WP Rocket’s cache is "
 "cleared."
@@ -3176,49 +3200,49 @@ msgstr ""
 "WP Rocket’in önbelleği temizlendiğinde Sucuri önbelleğini temizlemek için "
 "API anahtarınızı verin."
 
-#: inc/Engine/Admin/Settings/Page.php:2056
-#: inc/Engine/Admin/Settings/Page.php:2200
+#: inc/Engine/Admin/Settings/Page.php:2084
+#: inc/Engine/Admin/Settings/Page.php:2228
 msgid "Sucuri"
 msgstr "Sucuri"
 
-#: inc/Engine/Admin/Settings/Page.php:2062
+#: inc/Engine/Admin/Settings/Page.php:2090
 msgid "Synchronize Sucuri cache with this add-on."
 msgstr "Bu eklenti ile Sucuri önbelleğini eşitleyin."
 
-#: inc/Engine/Admin/Settings/Page.php:2100
+#: inc/Engine/Admin/Settings/Page.php:2128
 msgid "Cloudflare credentials"
 msgstr "Cloudflare kimlik bilgileri"
 
-#: inc/Engine/Admin/Settings/Page.php:2109
+#: inc/Engine/Admin/Settings/Page.php:2137
 msgid "Cloudflare settings"
 msgstr "Cloudflare ayarları"
 
-#: inc/Engine/Admin/Settings/Page.php:2123
+#: inc/Engine/Admin/Settings/Page.php:2151
 msgctxt "Cloudflare"
 msgid "Global API key:"
 msgstr "Genel API anahtarı"
 
-#: inc/Engine/Admin/Settings/Page.php:2124
+#: inc/Engine/Admin/Settings/Page.php:2152
 msgctxt "Cloudflare"
 msgid "Find your API key"
 msgstr "API anahtarınızı bulun"
 
-#: inc/Engine/Admin/Settings/Page.php:2136
+#: inc/Engine/Admin/Settings/Page.php:2164
 msgctxt "Cloudflare"
 msgid "Account email"
 msgstr "Hesap e-postası"
 
-#: inc/Engine/Admin/Settings/Page.php:2145
+#: inc/Engine/Admin/Settings/Page.php:2173
 msgctxt "Cloudflare"
 msgid "Zone ID"
 msgstr "Bölge Kimliği - Zone ID"
 
-#: inc/Engine/Admin/Settings/Page.php:2155
+#: inc/Engine/Admin/Settings/Page.php:2183
 msgid "Development mode"
 msgstr "Geliştirme kipi"
 
 #. translators: %1$s = link opening tag, %2$s = link closing tag.
-#: inc/Engine/Admin/Settings/Page.php:2157
+#: inc/Engine/Admin/Settings/Page.php:2185
 #, php-format
 msgid ""
 "Temporarily activate development mode on your website. This setting will "
@@ -3227,11 +3251,11 @@ msgstr ""
 "Web sitenizde geçici olarak geliştirme kipini etkinleştirin. Bu ayar "
 "otomatik olarak 3 saat sonra kapanacak. %1$sDaha fazla bilgi edinin%2$s"
 
-#: inc/Engine/Admin/Settings/Page.php:2165
+#: inc/Engine/Admin/Settings/Page.php:2193
 msgid "Optimal settings"
 msgstr "En uygun ayarlar"
 
-#: inc/Engine/Admin/Settings/Page.php:2166
+#: inc/Engine/Admin/Settings/Page.php:2194
 msgid ""
 "Automatically enhances your Cloudflare configuration for speed, performance "
 "grade and compatibility."
@@ -3239,11 +3263,11 @@ msgstr ""
 "Hız, performans puanı ve uyumluluk için Cloudflare yapılandırmanızı otomatik"
 " olarak iyileştirir."
 
-#: inc/Engine/Admin/Settings/Page.php:2174
+#: inc/Engine/Admin/Settings/Page.php:2202
 msgid "Relative protocol"
 msgstr "Göreli protokol"
 
-#: inc/Engine/Admin/Settings/Page.php:2175
+#: inc/Engine/Admin/Settings/Page.php:2203
 msgid ""
 "Should only be used with Cloudflare's flexible SSL feature. URLs of static "
 "files (CSS, JS, images) will be rewritten to use // instead of http:// or "
@@ -3253,11 +3277,11 @@ msgstr ""
 "dosyaların (CSS, JS, resimler) URL’leri, http:// veya https:// yerine // "
 "kullanmak için yeniden yazılacaktır."
 
-#: inc/Engine/Admin/Settings/Page.php:2213
+#: inc/Engine/Admin/Settings/Page.php:2241
 msgid "Sucuri credentials"
 msgstr "Sucuri kimlik bilgileri"
 
-#: inc/Engine/Admin/Settings/Page.php:2226
+#: inc/Engine/Admin/Settings/Page.php:2254
 msgctxt "Sucuri"
 msgid ""
 "Firewall API key (for plugin), must be in format {32 characters}/{32 "
@@ -3266,7 +3290,7 @@ msgstr ""
 "Güvenlik Duvarı API anahtarı (eklenti için), {32 karakter}/{32 karakter} "
 "biçiminde olmak zorundadır:"
 
-#: inc/Engine/Admin/Settings/Page.php:2227
+#: inc/Engine/Admin/Settings/Page.php:2255
 msgctxt "Sucuri"
 msgid "Find your API key"
 msgstr "API anahtarınızı bulun"
@@ -3307,15 +3331,19 @@ msgstr "Yardım"
 msgid "Support & resources"
 msgstr "Destek ve kaynaklar"
 
-#: inc/Engine/Admin/Settings/Render.php:381
+#: inc/Engine/Admin/Settings/Render.php:417
 msgid "Promos"
 msgstr "Tanıtımlar"
 
-#: inc/Engine/Admin/Settings/Render.php:459
+#: inc/Engine/Admin/Settings/Render.php:443
+msgid "Quick Actions"
+msgstr "Hızlı Eylemler"
+
+#: inc/Engine/Admin/Settings/Render.php:565
 msgid "Make images up to 80% lighter"
 msgstr "Resimleri %80’e kadar daha hafif hale getirin"
 
-#: inc/Engine/Admin/Settings/Render.php:462
+#: inc/Engine/Admin/Settings/Render.php:568
 #: views/settings/partials/imagify-banner.php:46
 msgid ""
 "Comparison between an unoptimized 1.4MB image and the same image optimized "
@@ -3324,38 +3352,38 @@ msgstr ""
 "İyileştirilmemiş 1,4 MB’lık bir resim ve Imagify ile 0,4 MB’ta "
 "iyileştirilmiş aynı resim arasındaki karşılaştırma"
 
-#: inc/Engine/Admin/Settings/Render.php:466
+#: inc/Engine/Admin/Settings/Render.php:572
 msgid "Give your website an extra speed boost."
 msgstr "Web sitenize fazladan hız artışı sağlayın."
 
-#: inc/Engine/Admin/Settings/Render.php:467
+#: inc/Engine/Admin/Settings/Render.php:573
 msgid "Optimize your images in one click with Imagify."
 msgstr "Imagify ile resimlerinizi tek tıklamayla iyileştirin."
 
-#: inc/Engine/Admin/Settings/Render.php:469
+#: inc/Engine/Admin/Settings/Render.php:575
 msgid "Install Imagify"
 msgstr "Imagify’ı Yükle"
 
 #. Translators: %1$s = <strong>, %2$s = </strong>.
-#: inc/Engine/Admin/Settings/Render.php:487
+#: inc/Engine/Admin/Settings/Render.php:593
 #, php-format
 msgid "%1$sCompress all your images%2$s in one click"
 msgstr "Tek tıklamayla %1$stüm resimlerinizi sıkıştırın%2$s"
 
 #. Translators: %1$s = <strong>, %2$s = </strong>.
-#: inc/Engine/Admin/Settings/Render.php:492
+#: inc/Engine/Admin/Settings/Render.php:598
 #, php-format
 msgid "%1$sConvert images%2$s to WebP and Avif"
 msgstr "WebP ve Avif’e %1$sresimleri dönüştürün%2$s"
 
 #. Translators: %1$s = <strong>, %2$s = </strong>.
-#: inc/Engine/Admin/Settings/Render.php:497
+#: inc/Engine/Admin/Settings/Render.php:603
 #, php-format
 msgid "%1$sResize your images%2$s on the fly"
 msgstr "Anında %1$sresimlerinizi yeniden boyutlandırın%2$s"
 
 #. Translators: %1$s = <strong>, %2$s = </strong>.
-#: inc/Engine/Admin/Settings/Render.php:502
+#: inc/Engine/Admin/Settings/Render.php:608
 #, php-format
 msgid "Free plan %1$sincludes 20MB/month%2$s (around 200 images)"
 msgstr "Ücretsiz plan %1$s20MB/ay içerir%2$s (yaklaşık 200 resim)"
@@ -3377,33 +3405,33 @@ msgstr ""
 "eklemek, sitenizdeki her sayfa için önbelleğe almayı ve iyileştirmeleri "
 "etkisizleştirdiğinden kaydedilmedi."
 
-#: inc/Engine/Admin/Settings/Subscriber.php:272
+#: inc/Engine/Admin/Settings/Subscriber.php:286
 msgid "Export, import, rollback, and set up MCP"
 msgstr "MCP’yi dışa aktarın, içe aktarın, geri alın ve ayarlayın"
 
-#: inc/Engine/Admin/Settings/Subscriber.php:295
+#: inc/Engine/Admin/Settings/Subscriber.php:309
 msgid "Get help from our team"
 msgstr "Ekibimizden yardım alın"
 
-#: inc/Engine/Admin/Settings/Subscriber.php:307
+#: inc/Engine/Admin/Settings/Subscriber.php:321
 msgid "Read the documentation"
 msgstr "Belgeleri okuyun"
 
-#: inc/Engine/Admin/Settings/Subscriber.php:355
+#: inc/Engine/Admin/Settings/Subscriber.php:369
 #: views/settings/page-sections/tutorials.php:47
 msgid "Tutorials"
 msgstr "Eğitimler"
 
-#: inc/Engine/Admin/Settings/Subscriber.php:356
+#: inc/Engine/Admin/Settings/Subscriber.php:370
 msgid "Getting started and how to videos"
 msgstr "Başlarken ve nasıl yapılır videoları"
 
-#: inc/Engine/Admin/Settings/Subscriber.php:423
+#: inc/Engine/Admin/Settings/Subscriber.php:437
 #: views/settings/page-sections/plugins.php:13
 msgid "Our plugins"
 msgstr "Eklentilerimiz"
 
-#: inc/Engine/Admin/Settings/Subscriber.php:424
+#: inc/Engine/Admin/Settings/Subscriber.php:438
 msgid "Build Better, Faster, Safer"
 msgstr "Daha İyi, Daha Hızlı, Daha Güvenli Oluşturun"
 
@@ -3592,18 +3620,18 @@ msgstr "Web siteniz için %s önbelleklenmiş kaynaklarını temizler."
 msgid "Manage %s Exclusions"
 msgstr "%s Hariç Tutmalarını Yönet"
 
-#: inc/Engine/CDN/Render/Controller.php:418
+#: inc/Engine/CDN/Render/Controller.php:416
 msgid "Exclude Pages from CDN"
 msgstr "CDN’den Sayfaları Hariç Tut"
 
-#: inc/Engine/CDN/Render/Controller.php:419
+#: inc/Engine/CDN/Render/Controller.php:417
 msgid ""
 "Specify URL(s) of pages that should not get served via CDN (one per line)."
 msgstr ""
 "CDN aracılığıyla sunulmaması gereken sayfaların URL(lerini)sini belirtin "
 "(her satıra bir tane)."
 
-#: inc/Engine/CDN/Render/Controller.php:420
+#: inc/Engine/CDN/Render/Controller.php:418
 msgid ""
 "Use (.*) wildcards to exclude all files of a given file type located at a "
 "specific path."
@@ -3611,18 +3639,18 @@ msgstr ""
 "Belirli bir yolda bulunan belirli bir dosya türündeki tüm dosyaları hariç "
 "tutmak için (.*) joker karakterlerini kullanın."
 
-#: inc/Engine/CDN/Render/Controller.php:436
+#: inc/Engine/CDN/Render/Controller.php:434
 msgid "Exclude Files from CDN"
 msgstr "CDN’den Dosyaları Hariç Tut"
 
-#: inc/Engine/CDN/Render/Controller.php:437
+#: inc/Engine/CDN/Render/Controller.php:435
 msgid ""
 "Specify URL(s) of files that should not get served via CDN (one per line)."
 msgstr ""
 "CDN aracılığıyla sunulmaması gereken dosyaların URL(lerini)sini belirtin "
 "(her satıra bir tane)."
 
-#: inc/Engine/CDN/Render/Controller.php:438
+#: inc/Engine/CDN/Render/Controller.php:436
 msgid ""
 "The domain part of the URL will be stripped automatically.<br>Use (.*) "
 "wildcards to exclude all files of a given file type located at a specific "
@@ -3632,12 +3660,12 @@ msgstr ""
 " yolda bulunan verilen bir dosya türünün tüm dosyalarını hariç tutmak için "
 "(.*) joker karakterlerini kullanın."
 
-#: inc/Engine/CDN/Render/Controller.php:879
+#: inc/Engine/CDN/Render/Controller.php:877
 msgid "This option is managed by your host and can’t be changed here."
 msgstr ""
 "Bu seçenek anamakineniz tarafından yönetilir ve burada değiştirilemez."
 
-#: inc/Engine/CDN/Render/Controller.php:897
+#: inc/Engine/CDN/Render/Controller.php:895
 msgid ""
 "RocketCDN is currently being activated. Please wait, this should only take a"
 " moment."
@@ -3645,26 +3673,26 @@ msgstr ""
 "RocketCDN şu anda etkinleştiriliyor. Lütfen bekleyin, bu sadece bir dakika "
 "sürmelidir."
 
-#: inc/Engine/CDN/Render/Controller.php:901
+#: inc/Engine/CDN/Render/Controller.php:899
 msgid "Renew to use RocketCDN Free."
 msgstr "RocketCDN Free’yi kullanmak için yenileyin."
 
-#: inc/Engine/CDN/Render/Controller.php:905
+#: inc/Engine/CDN/Render/Controller.php:903
 msgid "Contact support to find out how to restore access."
 msgstr ""
 "Erişimi nasıl geri yükleyeceğinizi öğrenmek için destek ekibiyle iletişime "
 "geçin."
 
-#: inc/Engine/CDN/Render/Controller.php:909
+#: inc/Engine/CDN/Render/Controller.php:907
 msgid "Cancelling your subscription."
 msgstr "Aboneliğiniz iptal ediliyor."
 
-#: inc/Engine/CDN/Render/Controller.php:913
+#: inc/Engine/CDN/Render/Controller.php:911
 msgid "Renew to use RocketCDN."
 msgstr "RocketCDN’yi kullanmak için yenileyin."
 
 #. translators: %1$s = opening <strong> tag, %2$s = closing </strong> tag.
-#: inc/Engine/CDN/Render/Controller.php:1027
+#: inc/Engine/CDN/Render/Controller.php:1025
 #, php-format
 msgid ""
 "%1$sStart with your homepage and add up to 2 more key pages.%2$s Includes "
@@ -3673,11 +3701,11 @@ msgstr ""
 "%1$sAna sayfanızla başlayın ve en fazla 2 önemli sayfa daha ekleyin.%2$s 10 "
 "uç konumda sınırsız trafik içerir."
 
-#: inc/Engine/CDN/Render/Controller.php:1040
+#: inc/Engine/CDN/Render/Controller.php:1038
 msgid "Renew now to keep using RocketCDN Free."
 msgstr "RocketCDN Free’yi kullanmaya devam etmek için şimdi yenileyin."
 
-#: inc/Engine/CDN/Render/Controller.php:1071
+#: inc/Engine/CDN/Render/Controller.php:1069
 msgid ""
 "RocketCDN delivers every page of your site from 100+ edge locations "
 "worldwide."
@@ -3685,13 +3713,13 @@ msgstr ""
 "RocketCDN, sitenizin her sayfasını dünya çapında 100’den fazla uç konumdan "
 "sunar."
 
-#: inc/Engine/CDN/Render/Controller.php:1168
+#: inc/Engine/CDN/Render/Controller.php:1166
 msgid "Remove page"
 msgstr "Sayfayı kaldır"
 
 #. translators: %1$s = opening <strong> tag, %2$s = closing </strong> tag,
 #. %3$s = line breaking <br /> tag.
-#: inc/Engine/CDN/Render/Controller.php:1283
+#: inc/Engine/CDN/Render/Controller.php:1281
 #, php-format
 msgid ""
 "%1$sOne more step to a faster website:%2$s add your most important page, and"
@@ -3701,11 +3729,11 @@ msgstr ""
 "ekleyin ve RocketCDN Free, her yerdeki ziyaretçileriniz için sayfayı "
 "hızlandırsın."
 
-#: inc/Engine/CDN/Render/Controller.php:1317
+#: inc/Engine/CDN/Render/Controller.php:1315
 msgid "Creating your subscription..."
 msgstr "Aboneliğiniz oluşturuluyor..."
 
-#: inc/Engine/CDN/Render/Controller.php:1318
+#: inc/Engine/CDN/Render/Controller.php:1316
 msgid ""
 "Please wait, RocketCDN will be ready and active shortly. This usually takes "
 "about 90 seconds."
@@ -4077,7 +4105,23 @@ msgstr "Gönderme işlerinde WP Rocket süreci"
 msgid "Clear Priority Elements"
 msgstr "Öncelikli Öğeleri Temizle"
 
-#: inc/Engine/Common/PerformanceHints/Admin/AdminBar.php:79
+#: inc/Engine/Common/PerformanceHints/Admin/AdminBar.php:73
+msgid "Priority elements"
+msgstr "Öncelikli öğeler"
+
+#: inc/Engine/Common/PerformanceHints/Admin/AdminBar.php:74
+msgid ""
+"Reset stored optimizations related to Automatic Lazy Rendering, Critical "
+"Images, Preconnect to External Domains, and Preload Fonts."
+msgstr ""
+"Otomatik Lazy İşleme, Önemli Resimler, Harici Etki Alanlarına Önbağlama ve "
+"Yazı Tiplerini Önyükleme ile ilgili saklanan iyileştirmeleri sıfırlayın."
+
+#: inc/Engine/Common/PerformanceHints/Admin/AdminBar.php:75
+msgid "Reset"
+msgstr "Sıfırla"
+
+#: inc/Engine/Common/PerformanceHints/Admin/AdminBar.php:121
 msgid "Clear Priority Elements of this URL"
 msgstr "Bu URL’nin Öncelikli Öğelerini Temizle"
 
@@ -4115,36 +4159,32 @@ msgstr "Her dakika"
 msgid "Regenerate Critical Path CSS"
 msgstr "Önemli Yol CSS’yi yeniden oluştur"
 
-#: inc/Engine/CriticalPath/Admin/Post.php:144
+#: inc/Engine/CriticalPath/Admin/Post.php:152
 #: views/cpcss/metabox/generate.php:47
 msgid "Generate Specific CPCSS"
 msgstr "Belirli ÖYCSS’yi Oluştur"
 
-#: inc/Engine/CriticalPath/Admin/Post.php:145
+#: inc/Engine/CriticalPath/Admin/Post.php:153
 #: views/cpcss/metabox/generate.php:45
 msgid "Regenerate specific CPCSS"
 msgstr "Belirli ÖYCSS’yi Yeniden Oluştur"
 
-#: inc/Engine/CriticalPath/Admin/Post.php:216
+#: inc/Engine/CriticalPath/Admin/Post.php:229
 msgid "This feature is not available for non-public post types."
 msgstr ""
 "Bu özellik ortak olmayan gönderi türleri için kullanılabilir değildir."
 
-#: inc/Engine/CriticalPath/Admin/Post.php:219
+#: inc/Engine/CriticalPath/Admin/Post.php:232
 msgid "%l to use this feature."
 msgstr "Bu özelliği kullanmak için %l."
 
 #. translators: %s = post type.
-#: inc/Engine/CriticalPath/Admin/Post.php:222
+#: inc/Engine/CriticalPath/Admin/Post.php:235
 #, php-format
 msgid "Publish the %s"
 msgstr "%s Yayınla"
 
-#: inc/Engine/CriticalPath/Admin/Post.php:223
-msgid "Enable Load CSS asynchronously in WP Rocket settings"
-msgstr "WP Rocket ayarlarında CSS’yi eşzamanlı olmadan yükle’yi etkinleştir"
-
-#: inc/Engine/CriticalPath/Admin/Post.php:224
+#: inc/Engine/CriticalPath/Admin/Post.php:236
 msgid "Enable Load CSS asynchronously in the options above"
 msgstr "Yukarıdaki seçeneklerde CSS’yi eşzamanlı olmadan yükle’yi etkinleştir"
 
@@ -4172,13 +4212,11 @@ msgid ""
 "response."
 msgstr "%1$s için Önemli CSS oluşturulmadı. Hata: API boş bir yanıt döndürdü."
 
-#. translators: %s = item URL.
 #: inc/Engine/CriticalPath/APIClient.php:187
 #, php-format
 msgid "Critical CSS for %1$s on mobile not generated."
 msgstr "Mobil üzerinde %1$s için Önemli CSS oluşturulmadı."
 
-#. translators: %s = item URL.
 #. translators: %1$s = item URL or item type.
 #: inc/Engine/CriticalPath/APIClient.php:189
 #: inc/Engine/CriticalPath/ProcessorService.php:171
@@ -4186,7 +4224,6 @@ msgstr "Mobil üzerinde %1$s için Önemli CSS oluşturulmadı."
 msgid "Critical CSS for %1$s not generated."
 msgstr "%1$s için Önemli CSS oluşturulmadı."
 
-#. translators: %s = URL.
 #: inc/Engine/CriticalPath/APIClient.php:197
 #, php-format
 msgid ""
@@ -4196,7 +4233,6 @@ msgstr ""
 "Mobil üzerinde %1$s için Önemli CSS oluşturulmadı. Hata: API geçersiz bir "
 "yanıt kodu döndürdü."
 
-#. translators: %s = URL.
 #: inc/Engine/CriticalPath/APIClient.php:199
 #, php-format
 msgid ""
@@ -4870,11 +4906,11 @@ msgstr ""
 msgid "~%s"
 msgstr "~%s"
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:52
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:54
 msgid "Get WP Rocket cache status"
 msgstr "WP Roket önbellek durumunu edinin"
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:53
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:55
 msgctxt "Ability description"
 msgid ""
 "Returns the Preload queue status for one URL, post, or term: tracked, status (pending, in-progress, completed, or failed), modified, and last_accessed.\n"
@@ -4885,11 +4921,11 @@ msgstr ""
 "Sınıflandırma ile birlikte tam olarak url, post_id veya term_id’den birini sağlayın. Bu, ham dosya sistemi denetimi değil, Önyükleme kuyruğu izlemeyi bildirir.\n"
 "Eğer tracked, false ise sayfanın önbelleğe alınmadığını ima etmek yerine kullanıcıya URL’nin şu anda Önyükleme tarafından izlenmediğini (izleme etkisizleştirilmiş olabilir veya URL hariç tutulmuş veya henüz taranmamış olabilir) söyler."
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:159
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:161
 msgid "Could not resolve a URL for the given identifier."
 msgstr "Belirtilen tanımlayıcı için URL çözümlenemedi."
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:174
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:176
 msgid ""
 "This URL is not currently tracked by Preload. It may be excluded from "
 "preloading, or it has not been crawled yet."
@@ -4897,7 +4933,7 @@ msgstr ""
 "Bu URL şu anda Önyükleme tarafından izlenmiyor. Önyüklemenin dışında "
 "bırakılabilir veya henüz taranmamış olabilir."
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:175
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:177
 msgid ""
 "Preload tracking is disabled. Enable \"Preload Cache\" in Settings > WP "
 "Rocket > Cache > Preload to track cache status."
@@ -4906,11 +4942,11 @@ msgstr ""
 " WP Rocket > Önbellek > Önyükleme bölümünde \"Önbelleği Önyükle\" seçeneğini"
 " etkinleştirin."
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:207
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:209
 msgid "The taxonomy parameter is required when term_id is provided."
 msgstr "term_id sağlandığında sınıflandırma parametresi gerekir."
 
-#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:213
+#: inc/Engine/Preload/Abilities/CheckCacheStatus.php:215
 msgid "Provide exactly one of url, post_id, or term_id+taxonomy."
 msgstr "Url, post_id veya term_id+taxonomy’den tam olarak birini sağlayın."
 
@@ -4934,7 +4970,24 @@ msgstr "WP Rocket Önyükleme bekleyen işler"
 msgid "WP Rocket Preload revert stuck failed jobs"
 msgstr "WP Rocket Önyükleme, sıkışmış başarısız işleri geri alır"
 
-#: inc/Engine/Saas/Admin/AdminBar.php:106
+#: inc/Engine/Saas/Admin/AdminBar.php:94
+msgid "Used CSS"
+msgstr "Kullanılan CSS"
+
+#: inc/Engine/Saas/Admin/AdminBar.php:95
+msgid "Clear the used CSS files."
+msgstr "Kullanılan CSS dosyalarını temizleyin."
+
+#: inc/Engine/Saas/Admin/AdminBar.php:96
+msgid "Clear used CSS"
+msgstr "Kullanılan CSS’yi temizle"
+
+#: inc/Engine/Saas/Admin/AdminBar.php:107
+msgid "Enable Remove Unused CSS to clear Used CSS"
+msgstr ""
+"Kullanılan CSS’yi temizlemek için Kullanılmayan CSS’yi Kaldır’ı etkinleştir"
+
+#: inc/Engine/Saas/Admin/AdminBar.php:151
 msgid "Clear Used CSS of this URL"
 msgstr "Bu URL’nin Kullanılan CSS’sini Temizle"
 
@@ -5016,7 +5069,7 @@ msgstr ""
 
 #. translators: Keep {contact}…{/contact} and {docs}…{/docs} as they are: they
 #. mark the words that become links.
-#: inc/Engine/Support/Subscriber.php:247
+#: inc/Engine/Support/Subscriber.php:326
 msgid ""
 "The AI assistant is temporarily unavailable. Please try again in a few "
 "minutes. You can alternatively {contact}contact the support team{/contact} "
@@ -5027,30 +5080,30 @@ msgstr ""
 "geçebilir{/contact} veya {docs}belgelere{/docs} erişebilirsiniz."
 
 #. translators: Text of the floating button that opens the support chat.
-#: inc/Engine/Support/Subscriber.php:257
+#: inc/Engine/Support/Subscriber.php:336
 #: views/settings/support-launcher.php:14
 msgid "Ask Support"
 msgstr "Destek İste"
 
 #. translators: Title of the support chat panel.
 #. translators: Name shown on the assistant's messages.
-#: inc/Engine/Support/Subscriber.php:259 inc/Engine/Support/Subscriber.php:261
+#: inc/Engine/Support/Subscriber.php:338 inc/Engine/Support/Subscriber.php:340
 msgid "AI Assistant"
 msgstr "YZ Yardımcı"
 
-#: inc/Engine/Support/Subscriber.php:263
+#: inc/Engine/Support/Subscriber.php:342
 msgid "Close"
 msgstr "Kapat"
 
-#: inc/Engine/Support/Subscriber.php:264
+#: inc/Engine/Support/Subscriber.php:343
 msgid "Open the AI assistant"
 msgstr "YZ yardımcıyı aç"
 
-#: inc/Engine/Support/Subscriber.php:265
+#: inc/Engine/Support/Subscriber.php:344
 msgid "Ask the AI assistant…"
 msgstr "YZ yardımcıya sor…"
 
-#: inc/Engine/Support/Subscriber.php:266
+#: inc/Engine/Support/Subscriber.php:345
 msgid ""
 "This will permanently delete all your conversation history with the AI "
 "assistant. This action cannot be undone."
@@ -5058,25 +5111,25 @@ msgstr ""
 "Bu, YZ yardımcıyla olan tüm konuşma geçmişinizi kalıcı olarak silecektir. Bu"
 " eylem geri alınamaz."
 
-#: inc/Engine/Support/Subscriber.php:267
+#: inc/Engine/Support/Subscriber.php:346
 msgid "Permanently delete your conversation history with the AI assistant."
 msgstr "YZ yardımcıyla konuşma geçmişinizi kalıcı olarak silin."
 
 #. translators: Keep {action} as it is: it is replaced by the name of the
 #. action the assistant wants to run.
-#: inc/Engine/Support/Subscriber.php:269
+#: inc/Engine/Support/Subscriber.php:348
 msgid "The AI assistant wants to run {action}. Allow it?"
 msgstr "YZ yardımcı {action} eylemini çalıştırmak istiyor. İzin verilsin mi?"
 
-#: inc/Engine/Support/Subscriber.php:270
+#: inc/Engine/Support/Subscriber.php:349
 msgid "The AI assistant wants to run these actions:"
 msgstr "YZ yardımcı şu eylemleri çalıştırmak istiyor:"
 
-#: inc/Engine/Support/Subscriber.php:271
+#: inc/Engine/Support/Subscriber.php:350
 msgid "Please review and accept the {terms} for the AI assistant."
 msgstr "Lütfen YZ yardımcı için {terms} şartını inceleyin ve kabul edin."
 
-#: inc/Engine/Support/Subscriber.php:272
+#: inc/Engine/Support/Subscriber.php:351
 msgid ""
 "The AI assistant uses a safe {link}WordPress Application Password{/link} "
 "with limited permissions, which you can remove at any time."
@@ -5086,7 +5139,7 @@ msgstr ""
 
 #. translators: Keep {contact}…{/contact} and {docs}…{/docs} as they are: they
 #. mark the words that become links.
-#: inc/Engine/Support/Subscriber.php:274
+#: inc/Engine/Support/Subscriber.php:353
 msgid ""
 "You need to accept the Terms & Conditions to use the AI assistant. You can "
 "alternatively {contact}contact the support team{/contact} or access "
@@ -5098,50 +5151,50 @@ msgstr ""
 
 #. translators: Label of the support chat setting deciding whether the
 #. assistant may read WP Rocket's settings.
-#: inc/Engine/Support/Subscriber.php:334
+#: inc/Engine/Support/Subscriber.php:411
 msgid "Read WP Rocket settings"
 msgstr "WP Rocket ayarlarını oku"
 
-#: inc/Engine/Support/Subscriber.php:338
+#: inc/Engine/Support/Subscriber.php:415
 msgctxt "support chat permission option"
 msgid "Allow"
 msgstr "İzin Ver"
 
-#: inc/Engine/Support/Subscriber.php:342
+#: inc/Engine/Support/Subscriber.php:419
 msgctxt "support chat permission option"
 msgid "Ask permission"
 msgstr "İzin iste"
 
-#: inc/Engine/Support/Subscriber.php:346 inc/Engine/Support/Subscriber.php:379
+#: inc/Engine/Support/Subscriber.php:423 inc/Engine/Support/Subscriber.php:456
 msgctxt "support chat permission option"
 msgid "Deny"
 msgstr "Reddet"
 
 #. translators: Label of the support chat setting deciding whether the
 #. assistant may change WP Rocket's settings.
-#: inc/Engine/Support/Subscriber.php:354
+#: inc/Engine/Support/Subscriber.php:431
 msgid "Change WP Rocket settings"
 msgstr "WP Rocket ayarlarını değiştir"
 
 #. translators: Label of the support chat setting deciding whether the
 #. assistant may read and change the rest of the WordPress site.
-#: inc/Engine/Support/Subscriber.php:359
+#: inc/Engine/Support/Subscriber.php:436
 msgid "Read & Write WordPress configuration"
 msgstr "WordPress yapılandırmasını oku ve yaz"
 
 #. translators: Badge on a support chat setting that cannot be changed yet.
-#: inc/Engine/Support/Subscriber.php:385
+#: inc/Engine/Support/Subscriber.php:462
 msgid "Coming soon"
 msgstr "Yakında gelecek"
 
-#: inc/Engine/Support/Subscriber.php:415
+#: inc/Engine/Support/Subscriber.php:492
 msgid ""
 "The AI assistant is not available when WP Rocket is used in a multisite "
 "network."
 msgstr ""
 "WP Rocket çok bölgeli bir ağda kullanıldığında YZ yardımcı kullanılamaz."
 
-#: inc/Engine/Support/Subscriber.php:418
+#: inc/Engine/Support/Subscriber.php:495
 msgid ""
 "The AI assistant requires HTTPS to use WordPress Application Passwords. It "
 "will be available once this site is served over HTTPS."
@@ -5149,7 +5202,7 @@ msgstr ""
 "YZ yardımcı, WordPress Uygulama Parolalarını kullanmak için HTTPS’yi "
 "gerektirir. Bu site HTTPS üzerinden sunulduğunda kullanılabilir olacaktır."
 
-#: inc/Engine/Support/Subscriber.php:421
+#: inc/Engine/Support/Subscriber.php:498
 msgid ""
 "The AI assistant is unavailable because WordPress Application Passwords have"
 " been disabled on this site, for example by a security plugin. Enable "
@@ -5159,7 +5212,17 @@ msgstr ""
 "tarafından etkisizleştirildiğinden YZ yardımcı kullanılamıyor. Kullanmak "
 "için Uygulama Parolalarını etkinleştirin."
 
-#: inc/functions/admin.php:21
+#: inc/functions/admin.php:16
+msgid "The provided license data are not valid."
+msgstr "Verilen lisans verileri geçerli değil."
+
+#. Translators: %1$s = opening link tag, %2$s = closing link tag.
+#: inc/functions/admin.php:19
+#, php-format
+msgid "To resolve, please %1$scontact support%2$s."
+msgstr "Çözmek için lütfen %1$sdestek ile iletişime geçin%2$s."
+
+#: inc/functions/admin.php:29
 msgid ""
 "There seems to be an issue validating your license. Please see the error "
 "message below."
@@ -5173,75 +5236,65 @@ msgstr[1] ""
 "Lisansınızı doğrularken bir sorun oldu gibi görünüyor. Aşağıda hata "
 "iletilerini görebilirsiniz."
 
-#: inc/functions/admin.php:361
+#: inc/functions/admin.php:369
 msgid "Server type:"
 msgstr "Sunucu türü:"
 
-#: inc/functions/admin.php:370
+#: inc/functions/admin.php:378
 msgid "PHP version number:"
 msgstr "PHP sürüm numarası:"
 
-#: inc/functions/admin.php:379
+#: inc/functions/admin.php:387
 msgid "WordPress version number:"
 msgstr "WordPress sürüm numarası:"
 
-#: inc/functions/admin.php:388
+#: inc/functions/admin.php:396
 msgid "WordPress multisite:"
 msgstr "WordPress çoklu site:"
 
-#: inc/functions/admin.php:397
+#: inc/functions/admin.php:405
 msgid "Current theme:"
 msgstr "Şu anki tema:"
 
-#: inc/functions/admin.php:406
+#: inc/functions/admin.php:414
 msgid "Current site language:"
 msgstr "Şu anki site dili:"
 
-#: inc/functions/admin.php:415
+#: inc/functions/admin.php:423
 msgid "Active plugins:"
 msgstr "Etkin eklentiler:"
 
-#: inc/functions/admin.php:418
+#: inc/functions/admin.php:426
 msgid "Plugin names of all active plugins"
 msgstr "Tüm etkin eklentilerin eklenti adları"
 
-#: inc/functions/admin.php:424
+#: inc/functions/admin.php:432
 msgid "Anonymized WP Rocket settings:"
 msgstr "İsimsizleştirilmiş WP Rocket ayarları:"
 
-#: inc/functions/admin.php:427
+#: inc/functions/admin.php:435
 msgid "Which WP Rocket settings are active"
 msgstr "Hangi WP Rocket ayarları etkin"
 
-#: inc/functions/admin.php:433
+#: inc/functions/admin.php:441
 msgid "Anonymized WP Rocket statistics:"
 msgstr "İsimsizleştirilmiş WP Rocket istatistikleri:"
 
-#: inc/functions/admin.php:436
+#: inc/functions/admin.php:444
 msgid "How WP Rocket features function and perform."
 msgstr "WP Rocket’ın özellikleri nasıl çalışır ve uygulanır."
 
-#: inc/functions/admin.php:442
+#: inc/functions/admin.php:450
 msgid "WP Rocket license type"
 msgstr "WP Rocket lisans türü"
 
-#: inc/functions/admin.php:576
+#: inc/functions/admin.php:584
 msgid "Revoked"
 msgstr "İptal edildi"
 
-#: inc/functions/options.php:442
-msgid "The provided license data are not valid."
-msgstr "Verilen lisans verileri geçerli değil."
-
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:445
-#, php-format
-msgid "To resolve, please %1$scontact support%2$s."
-msgstr "Çözmek için lütfen %1$sdestek ile iletişime geçin%2$s."
-
 #. Translators: %1$s = opening em tag, %2$s = closing em tag, %3$s = opening
 #. link tag, %4$s closing link tag.
-#: inc/functions/options.php:502 inc/functions/options.php:548
+#: inc/functions/options.php:495 inc/functions/options.php:541
 msgid ""
 "License validation failed. Our server could not resolve the request from "
 "your website."
@@ -5249,9 +5302,7 @@ msgstr ""
 "Lisans doğrulama başarısız oldu. Sunucumuz web sitenizden gelen isteği "
 "çözemedi."
 
-#. Translators: %1$s = opening em tag, %2$s = closing em tag, %3$s = opening
-#. link tag, %4$s closing link tag.
-#: inc/functions/options.php:502
+#: inc/functions/options.php:495
 #, php-format
 msgid ""
 "Try clicking %1$sValidate License%2$s below. If the error persists, follow "
@@ -5261,7 +5312,7 @@ msgstr ""
 " ederse, %3$sbu kılavuzu%4$s takip edin."
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:518
+#: inc/functions/options.php:511
 msgid ""
 "License validation failed. You may be using a nulled version of the plugin. "
 "Please do the following:"
@@ -5269,24 +5320,20 @@ msgstr ""
 "Lisans doğrulama başarısız oldu. Eklentinin nulled sürümünü kullanıyorsunuz."
 " Lütfen aşağıdakini yapın:"
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:518 inc/functions/options.php:567
+#: inc/functions/options.php:511 inc/functions/options.php:560
 #, php-format
 msgid "Login to your WP Rocket %1$saccount%2$s"
 msgstr "WP Rocket %1$shesabınıza%2$s oturum açın"
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:518 inc/functions/options.php:567
+#: inc/functions/options.php:511 inc/functions/options.php:560
 msgid "Download the zip file"
 msgstr "Zip dosyasını indir"
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:518 inc/functions/options.php:567
+#: inc/functions/options.php:511 inc/functions/options.php:560
 msgid "Reinstall"
 msgstr "Yeniden Yükle"
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:518
+#: inc/functions/options.php:511
 #, php-format
 msgid ""
 "If you do not have a WP Rocket account, please %1$spurchase a license%2$s."
@@ -5294,36 +5341,32 @@ msgstr ""
 "Eğer bir WP Rocket hesabınız yoksa, lütfen %1$sbir lisans satın alın%2$s."
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:526
+#: inc/functions/options.php:519
 msgid ""
 "License validation failed. This user account does not exist in our database."
 msgstr ""
 "Lisans doğrulama başarısız oldu. Bu kullanıcı veritabanımızda mevcut değil."
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:526
+#: inc/functions/options.php:519
 msgid "To resolve, please contact support."
 msgstr "Çözmek için lütfen destek ile iletişime geçin."
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:534
+#: inc/functions/options.php:527
 msgid "License validation failed. This user account is blocked."
 msgstr "Lisans doğrulama başarısız oldu. Bu kullanıcı hesabı engellendi."
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:534 inc/functions/options.php:542
+#: inc/functions/options.php:527 inc/functions/options.php:535
 #, php-format
 msgid "Please see %1$sthis guide%2$s for more info."
 msgstr "Daha fazla bilgi için lütfen %1$sbu kılavuza%2$s bakın."
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:542
+#: inc/functions/options.php:535
 msgid "License validation failed. This website is revoked."
 msgstr "Lisans doğrulama başarısız oldu. Bu web sitesi iptal edildi."
 
-#. Translators: %1$s = opening em tag, %2$s = closing em tag, %3$s = opening
-#. link tag, %4$s closing link tag.
-#: inc/functions/options.php:548
+#: inc/functions/options.php:541
 #, php-format
 msgid ""
 "Try clicking %1$sSave Changes%2$s below. If the error persists, follow "
@@ -5333,25 +5376,22 @@ msgstr ""
 " devam ederse, %3$sbu kılavuzu%4$s takip edin."
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:561
+#: inc/functions/options.php:554
 msgid "Your license is not valid."
 msgstr "Lisansınız geçerli değil."
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:561
+#: inc/functions/options.php:554
 #, php-format
 msgid "Make sure you have an active %1$sWP Rocket license%2$s."
 msgstr "Etkin bir %1$sWP Rocket lisansına%2$s sahip olduğunuzdan emin olun."
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag, %3$s =
 #. opening link tag.
-#: inc/functions/options.php:563
+#: inc/functions/options.php:556
 msgid "You have added as many sites as your current license allows."
 msgstr "Şu anki lisansınızın izin verdiği kadar çok site eklediniz."
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag, %3$s =
-#. opening link tag.
-#: inc/functions/options.php:563
+#: inc/functions/options.php:556
 #, php-format
 msgid ""
 "Upgrade your %1$saccount%2$s or %3$stransfer your license%2$s to this "
@@ -5361,29 +5401,27 @@ msgstr ""
 "aktarın%2$s."
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:565
+#: inc/functions/options.php:558
 msgid "This website is not allowed."
 msgstr "Bu web sitesine izin verilmedi."
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:565
+#: inc/functions/options.php:558
 #, php-format
 msgid "Please %1$scontact support%2$s."
 msgstr "Lütfen %1$sdestek ile iletişime geçin%2$s."
 
 #. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:567
+#: inc/functions/options.php:560
 msgid "This license key is not recognized."
 msgstr "Bu lisans anahtarı tanınmadı."
 
-#. Translators: %1$s = opening link tag, %2$s = closing link tag.
-#: inc/functions/options.php:567
+#: inc/functions/options.php:560
 #, php-format
 msgid "If the issue persists, please %1$scontact support%2$s."
 msgstr "Eğer sorun devam ederse, lütfen %1$sdestek ile iletişime geçin%2$s."
 
 #. Translators: %s = error message returned.
-#: inc/functions/options.php:573
+#: inc/functions/options.php:566
 #, php-format
 msgid "License validation failed: %s"
 msgstr "Lisans doğrulama başarısız oldu: %s"
