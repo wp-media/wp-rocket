@@ -67,6 +67,18 @@ return [
 		],
 		'expected' => 'content',
 	],
+	'ContentDirWithDotDotSegmentShouldUseFilesystem' => [
+		'config' => [
+			'path' => '/var/www/html/wp-content/themes/a/style.css',
+			'is_url' => false,
+			'content' => 'content',
+			'destination' => '/path/new',
+			'local_path' => '/var/www/html/wp-content/themes/a/style.css',
+			'wp_content_dir' => '/var/www/html/wp/../wp-content',
+			'abspath' => '/var/www/html/wp/',
+		],
+		'expected' => 'content',
+	],
 	'LoopbackUrlShouldReturnFalse' => [
 		'config' => [
 			'path' => 'http://127.0.0.1:8080/x.css',

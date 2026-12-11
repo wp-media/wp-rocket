@@ -88,7 +88,9 @@ class ContentFetcher {
 				continue;
 			}
 
-			if ( 0 === stripos( $normalized, trailingslashit( wp_normalize_path( $base ) ) ) ) {
+			$base = trailingslashit( wp_normalize_path( rocket_realpath( wp_normalize_path( $base ) ) ) );
+
+			if ( 0 === stripos( $normalized, $base ) ) {
 				return $normalized;
 			}
 		}
