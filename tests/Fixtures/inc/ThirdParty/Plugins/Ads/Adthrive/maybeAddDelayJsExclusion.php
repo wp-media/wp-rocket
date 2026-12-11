@@ -92,4 +92,37 @@ return [
 			],
 		],
 	],
+	'testShouldReturnSameWhenValueIsFalse' => [
+		'settings' => [
+			'plugin_active' => true,
+			'value'         => false,
+			'old_value'     => [
+				'delay_js'            => 0,
+				'delay_js_exclusions' => [],
+			],
+		],
+		'expected' => false,
+	],
+	'testShouldReturnSameWhenValueIsNull' => [
+		'settings' => [
+			'plugin_active' => true,
+			'value'         => null,
+			'old_value'     => [
+				'delay_js'            => 0,
+				'delay_js_exclusions' => [],
+			],
+		],
+		'expected' => null,
+	],
+	'testShouldReturnSameWhenValueIsString' => [
+		'settings' => [
+			'plugin_active' => true,
+			'value'         => 'abc',
+			'old_value'     => [
+				'delay_js'            => 0,
+				'delay_js_exclusions' => [],
+			],
+		],
+		'expected' => 'abc',
+	],
 ];

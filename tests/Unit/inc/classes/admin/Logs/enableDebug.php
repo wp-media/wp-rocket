@@ -18,19 +18,11 @@ class Test_EnableDebug extends TestCase {
 	}
 
 	/**
-	 * @dataProvider nonArrayValueProvider
+	 * @dataProvider configTestData
 	 */
-	public function testShouldReturnNonArrayValueUnchanged( $value ) {
+	public function testShouldReturnNonArrayValueUnchanged( $config, $expected ) {
 		$_POST = [ 'option_page' => 'wprocket' ];
 
-		$this->assertSame( $value, ( new Logs() )->enable_debug( $value, [] ) );
-	}
-
-	public function nonArrayValueProvider(): array {
-		return [
-			'false' => [ false ],
-			'null'   => [ null ],
-			'string' => [ 'abc' ],
-		];
+		$this->assertSame( $expected, ( new Logs() )->enable_debug( $config['value'], [] ) );
 	}
 }

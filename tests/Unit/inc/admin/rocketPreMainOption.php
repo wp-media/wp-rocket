@@ -91,19 +91,11 @@ class Test_RocketPreMainOption extends TestCase {
 	}
 
 	/**
-	 * @dataProvider nonArrayValueProvider
+	 * @dataProvider configTestData
 	 */
-	public function testShouldReturnNonArrayValueUnchanged( $value ) {
+	public function testShouldReturnNonArrayValueUnchanged( $config, $expected ) {
 		Functions\expect( 'get_transient' )->never();
 
-		$this->assertSame( $value, rocket_pre_main_option( $value, [ 'cdn' => 1 ] ) );
-	}
-
-	public function nonArrayValueProvider(): array {
-		return [
-			'false' => [ false ],
-			'null'   => [ null ],
-			'string' => [ 'abc' ],
-		];
+		$this->assertSame( $expected, rocket_pre_main_option( $config['value'], [ 'cdn' => 1 ] ) );
 	}
 }

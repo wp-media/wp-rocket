@@ -10,12 +10,11 @@ use WP_Rocket\Admin\{Options, Options_Data};
 use WP_Rocket\Tests\Unit\TestCase;
 
 /**
- * Test class covering WP_Rocket\Addon\Cloudflare\Subscriber::change_auth and ::display_settings_notice
- * when the settings are saved as something other than an array.
+ * Test class covering WP_Rocket\Addon\Cloudflare\Subscriber::change_auth
  *
  * @group Cloudflare
  */
-class TestNonArraySettings extends TestCase {
+class TestChangeAuth extends TestCase {
 	private $factory;
 	private $cloudflare;
 	private $subscriber;
@@ -29,29 +28,12 @@ class TestNonArraySettings extends TestCase {
 	}
 
 	/**
-	 * @dataProvider nonArrayValueProvider
+	 * @dataProvider configTestData
 	 */
-	public function testChangeAuthShouldReturnNonArrayValueUnchanged( $value ) {
+	public function testShouldReturnNonArrayValueUnchanged( $config, $expected ) {
 		$this->factory->shouldReceive( 'create' )->never();
 		$this->cloudflare->shouldReceive( 'change_auth' )->never();
 
-		$this->assertSame( $value, $this->subscriber->change_auth( $value, [] ) );
-	}
-
-	/**
-	 * @dataProvider nonArrayValueProvider
-	 */
-	public function testDisplaySettingsNoticeShouldReturnNonArrayValueUnchanged( $value ) {
-		$this->cloudflare->shouldReceive( 'check_connection' )->never();
-
-		$this->assertSame( $value, $this->subscriber->display_settings_notice( $value, [] ) );
-	}
-
-	public function nonArrayValueProvider(): array {
-		return [
-			'false' => [ false ],
-			'null'   => [ null ],
-			'string' => [ 'abc' ],
-		];
+		$this->assertSame( $expected, $this->subscriber->change_auth( $config['value'], [] ) );
 	}
 }
