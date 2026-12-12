@@ -43,7 +43,10 @@ class ConfigSubscriber implements Subscriber_Interface {
 	public static function get_subscribed_events() {
 		return [
 			'permalink_structure_changed' => 'regenerate_config_file',
-			'pre_update_option_' . rocket_get_constant( 'WP_ROCKET_SLUG', 'wp_rocket_settings' ) => [ 'change_cache_reject_uri_with_permalink', 10, 2 ],
+			'pre_update_option_' . rocket_get_constant( 'WP_ROCKET_SLUG', 'wp_rocket_settings' ) => [
+				[ 'reject_non_array_settings', 1, 2 ],
+				[ 'change_cache_reject_uri_with_permalink', 10, 2 ],
+			],
 		];
 	}
 
@@ -84,6 +87,20 @@ class ConfigSubscriber implements Subscriber_Interface {
 		$this->options_api->set( 'settings', $this->options->get_options() );
 
 		rocket_generate_config_file();
+	}
+
+	/**
+	 * Ignore an attempt to save the settings as something other than an array, e.g. through WP-CLI or update_option().
+	 *
+	 * Returning the old value makes WordPress see no change, so nothing is written.
+	 *
+	 * @param mixed $value     The new, unserialized option value.
+	 * @param mixed $old_value The old option value.
+	 *
+	 * @return mixed The new value if it is an array, the old value otherwise.
+	 */
+	public function reject_non_array_settings( $value, $old_value ) {
+		return is_array( $value ) ? $value : $old_value;
 	}
 
 	/**

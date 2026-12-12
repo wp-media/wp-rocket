@@ -89,4 +89,13 @@ class Test_RocketPreMainOption extends TestCase {
 
 		$this->assertSame( 0, $newvalue['cdn'] );
 	}
+
+	/**
+	 * @dataProvider configTestData
+	 */
+	public function testShouldReturnNonArrayValueUnchanged( $config, $expected ) {
+		Functions\expect( 'get_transient' )->never();
+
+		$this->assertSame( $expected, rocket_pre_main_option( $config['value'], [ 'cdn' => 1 ] ) );
+	}
 }

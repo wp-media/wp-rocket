@@ -178,11 +178,15 @@ class Settings {
 	 *
 	 * @since 3.0
 	 *
-	 * @param array $input Array of values submitted by the form.
-	 * @return array
+	 * @param mixed $input Array of values submitted by the form.
+	 * @return mixed
 	 */
 	public function sanitize_callback( $input ) {
 		global $wp_settings_errors;
+
+		if ( ! is_array( $input ) ) {
+			return $input;
+		}
 
 		$input['cache_logged_user'] = ! empty( $input['cache_logged_user'] ) ? 1 : 0;
 
