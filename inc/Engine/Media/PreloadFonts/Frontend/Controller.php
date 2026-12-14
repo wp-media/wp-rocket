@@ -5,6 +5,7 @@ namespace WP_Rocket\Engine\Media\PreloadFonts\Frontend;
 
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\Common\PerformanceHints\Frontend\ControllerInterface;
+use WP_Rocket\Engine\Common\PerformanceHints\Frontend\PageHosts;
 use WP_Rocket\Engine\Media\PreloadFonts\Database\Queries\PreloadFonts as PFQuery;
 use WP_Rocket\Engine\Media\PreloadFonts\Context\Context;
 use WP_Rocket\Engine\Media\PreloadFonts\Database\Rows\PreloadFonts;
@@ -46,16 +47,25 @@ class Controller implements ControllerInterface {
 	private $context; // @phpstan-ignore-line Use of this will come later.
 
 	/**
+	 * Hosts the current page loads resources from.
+	 *
+	 * @var PageHosts
+	 */
+	private $page_hosts;
+
+	/**
 	 * Constructor
 	 *
 	 * @param Options_Data $options Options instance.
 	 * @param PFQuery      $query Queries instance.
 	 * @param Context      $context Context instance.
+	 * @param PageHosts    $page_hosts Hosts the current page loads resources from.
 	 */
-	public function __construct( Options_Data $options, PFQuery $query, Context $context ) {
-		$this->options = $options;
-		$this->query   = $query;
-		$this->context = $context;
+	public function __construct( Options_Data $options, PFQuery $query, Context $context, PageHosts $page_hosts ) {
+		$this->options    = $options;
+		$this->query      = $query;
+		$this->context    = $context;
+		$this->page_hosts = $page_hosts;
 	}
 
 	/**
@@ -119,9 +129,12 @@ class Controller implements ControllerInterface {
 
 		$fonts = json_decode( $row->fonts, true );
 
-		if ( empty( $fonts ) ) {
+		if ( empty( $fonts ) || ! is_array( $fonts ) ) {
 			return $items;
 		}
+
+		// Fonts come from the beacon, an unauthenticated request: only preload those hosted where the page loads resources from.
+		$fonts = array_filter( $fonts, [ $this->page_hosts, 'is_allowed' ] );
 
 		foreach ( $fonts as $font ) {
 			$item_args = [

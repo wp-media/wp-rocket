@@ -49,6 +49,17 @@ class Test_AddData extends AjaxTestCase {
 
 		$result = $this->callAjaxAction();
 
+		if ( isset( $expected['error'] ) ) {
+			global $wpdb;
+
+			$this->assertFalse( $result->success );
+			$this->assertSame( $expected['error'], $result->data );
+			// No feature stored a row for that URL.
+			$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpr_above_the_fold WHERE url = %s", untrailingslashit( $config['url'] ) ) ) );
+
+			return;
+		}
+
 		if ( ! $expected['result'] ) {
 			$this->assertSame( $expected['message'], $result->data->lcp );
 		}
