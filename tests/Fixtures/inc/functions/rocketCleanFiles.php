@@ -232,5 +232,64 @@ return [
 				],
 			],
 		],
+		'shouldKeepNestedPagesWhenPreservingSubpages'      => [
+			'urls'     => [
+				'http://example.org/nec-ullamcorper/',
+			],
+			'configs'  => [
+				'post_id'           => 0,
+				'preserve_subpages' => true,
+				'create'            => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/#color=red/index.html',
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/2/index.html',
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/comment-page-2/index.html',
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/feed/index.html',
+				],
+			],
+			'expected' => [
+				// The page's own files and subdirectories.
+				'cleaned'   => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/index.html'                => null,
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/index.html_gzip'           => null,
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/#color=red'                => null,
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/2'                         => null,
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/comment-page-2'            => null,
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/feed'                      => null,
+					'vfs://public/wp-content/cache/wp-rocket/example.org-tester-987654/nec-ullamcorper/index.html'      => null,
+					'vfs://public/wp-content/cache/wp-rocket/example.org-tester-987654/nec-ullamcorper/index.html_gzip' => null,
+				],
+				// Per removed directory: the nested pages' directories it keeps.
+				'preserved' => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/'               => [
+						'vfs://public/wp-content/cache/wp-rocket/example.org/nec-ullamcorper/enim-nunc-faucibus',
+					],
+					'vfs://public/wp-content/cache/wp-rocket/example.org-tester-987654/nec-ullamcorper/' => [
+						'vfs://public/wp-content/cache/wp-rocket/example.org-tester-987654/nec-ullamcorper/enim-nunc-faucibus',
+					],
+				],
+			],
+		],
+		'shouldDeleteWholeDirWithoutNestedPagesWhenPreservingSubpages' => [
+			'urls'     => [
+				'http://example.org/lorem-ipsum/',
+			],
+			'configs'  => [
+				'post_id'           => 0,
+				'preserve_subpages' => true,
+				'create'            => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/lorem-ipsum/#color=red/index.html',
+				],
+			],
+			'expected' => [
+				'cleaned'   => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/lorem-ipsum/'                => null,
+					'vfs://public/wp-content/cache/wp-rocket/example.org-wpmedia-123456/lorem-ipsum/' => null,
+				],
+				'preserved' => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/lorem-ipsum/'                => [],
+					'vfs://public/wp-content/cache/wp-rocket/example.org-wpmedia-123456/lorem-ipsum/' => [],
+				],
+			],
+		],
 	],
 ];

@@ -77,7 +77,7 @@ class Test_RocketCleanFiles extends FilesystemTestCase {
 		}
 
 		// Run it.
-		rocket_clean_files( $urls );
+		rocket_clean_files( $urls, null, true, $config['preserve_subpages'] ?? false );
 	}
 
 	private function doBailOutTest() {
@@ -100,6 +100,27 @@ class Test_RocketCleanFiles extends FilesystemTestCase {
 			Actions\expectDone( 'before_rocket_clean_file' )->once()->with( $url );
 			$this->stubGetRocketParseUrl( $url );
 			Actions\expectDone( 'after_rocket_clean_file' )->once()->with( $url );
+		}
+
+		// Directories removed while preserving the nested pages' directories.
+		if ( isset( $expected['preserved'] ) ) {
+			foreach ( $expected['preserved'] as $dir => $preserved_dirs ) {
+				Functions\expect( 'rocket_rrmdir' )
+					->once()
+					->with(
+						$dir,
+						array_map(
+							function ( $preserved_dir ) {
+								return preg_quote( $preserved_dir, '#' );
+							},
+							$preserved_dirs
+						),
+						$this->filesystem
+					)
+					->andReturnNull();
+			}
+
+			return;
 		}
 
 		foreach ( array_keys( $expected['cleaned'] ) as $file ) {
