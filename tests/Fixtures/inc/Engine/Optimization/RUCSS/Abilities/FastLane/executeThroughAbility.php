@@ -193,6 +193,32 @@ return [
 				'hooks'    => 0,
 			],
 		],
+		'testShouldFailTheRowOnAPageFetchCode401InTheReturnValue' => [
+			'config'   => [
+				'urls' => [ $sample . '/' ],
+				'rows' => [],
+				'http' => [
+					$api => [
+						'response' => [ 'code' => 200, 'message' => 'OK' ],
+						'body'     => json_encode(
+							[
+								'returnvalue' => [
+									'code'    => 401,
+									'status'  => 'failed',
+									'message' => 'Unauthorized',
+								],
+							]
+						),
+					],
+				],
+			],
+			'expected' => [
+				'pages'    => [ 'failed saas_error 401' ],
+				'requests' => 1,
+				'rows'     => [ $sample => [ 'status' => 'failed' ] ],
+				'hooks'    => 0,
+			],
+		],
 		'testShouldNotCallWhilePaused' => [
 			'config'   => [
 				'urls'   => [ $sample . '/' ],

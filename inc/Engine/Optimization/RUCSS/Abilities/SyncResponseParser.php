@@ -11,11 +11,12 @@ use WP_Rocket\Engine\Common\JobManager\APIHandler\AbstractAPIClient;
  * APIClient::get_queue_job_status(), so the RUCSS Manager can store it.
  *
  * Checked in order: transport error (timeout or other), "Feature Disabled" pause, licence error (HTTP 401 or a
- * 401/403 code), unexpected answer (HTTP not 200 or no returnvalue), SaaS failure, missing used CSS, success.
+ * top-level 401/403 code), unexpected answer (HTTP not 200 or no returnvalue), SaaS failure, missing used CSS, success.
  */
 class SyncResponseParser {
 	/**
-	 * Codes of a licence error.
+	 * Top-level body codes of a licence error. A 401/403 in the returnvalue is the code of the page fetch (basic
+	 * auth, WAF), not of the licence: it is a SaaS failure, stored as the background lane does.
 	 */
 	const LICENCE_CODES = [ 401, 403 ];
 
@@ -39,7 +40,7 @@ class SyncResponseParser {
 			return $this->result( SyncClient::PAUSED, [], $http_code, AbstractAPIClient::FEATURE_DISABLED_ERROR );
 		}
 
-		if ( $this->is_licence_error( $http_code, $body, $returnvalue ) ) {
+		if ( $this->is_licence_error( $http_code, $body ) ) {
 			return $this->result( SyncClient::NO_LICENCE, [], 401, 'No licence' );
 		}
 
@@ -191,18 +192,18 @@ class SyncResponseParser {
 	}
 
 	/**
-	 * Whether the answer is a licence error: HTTP 401, or a 401/403 code at the top level or in the returnvalue.
+	 * Whether the answer is a licence error: HTTP 401, or a 401/403 code at the top level of the body.
 	 *
-	 * @param int   $http_code   HTTP code.
-	 * @param array $body        Decoded body.
-	 * @param array $returnvalue Returnvalue of the answer.
+	 * The code of the returnvalue is not checked: it is the code of the fetch of the page (a page behind basic auth
+	 * or a WAF answers 401/403), which the background lane treats as a failed job, not as a licence error.
+	 *
+	 * @param int   $http_code HTTP code.
+	 * @param array $body      Decoded body.
 	 *
 	 * @return bool
 	 */
-	private function is_licence_error( int $http_code, array $body, array $returnvalue ): bool {
-		$codes = [ (int) ( $body['code'] ?? 0 ), (int) ( $returnvalue['code'] ?? 0 ) ];
-
-		return 401 === $http_code || [] !== array_intersect( $codes, self::LICENCE_CODES );
+	private function is_licence_error( int $http_code, array $body ): bool {
+		return 401 === $http_code || in_array( (int) ( $body['code'] ?? 0 ), self::LICENCE_CODES, true );
 	}
 
 	/**

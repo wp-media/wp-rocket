@@ -43,12 +43,34 @@ return [
 		],
 		'expected' => [ 'outcome' => 'no_licence', 'code' => 401, 'job_details' => [] ],
 	],
-	'testShouldReturnNoLicenceOnAReturnValueCode401'      => [
+	'testShouldReturnNoLicenceOnABodyCode401'             => [
 		'config'   => [
 			'http_code' => 200,
-			'body'      => [ 'returnvalue' => [ 'code' => 401, 'status' => 'failed' ] ],
+			'body'      => [ 'code' => 401 ],
 		],
 		'expected' => [ 'outcome' => 'no_licence', 'code' => 401, 'job_details' => [] ],
+	],
+	'testShouldReturnASaasFailureOnAReturnValueCode401'   => [
+		'config'   => [
+			'http_code' => 200,
+			'body'      => [ 'returnvalue' => [ 'code' => 401, 'status' => 'failed', 'message' => 'Unauthorized' ] ],
+		],
+		'expected' => [
+			'outcome'     => 'saas_failed',
+			'code'        => 401,
+			'job_details' => [ 'code' => 401, 'status' => 'failed', 'message' => 'Unauthorized' ],
+		],
+	],
+	'testShouldReturnASaasFailureOnAReturnValueCode403'   => [
+		'config'   => [
+			'http_code' => 200,
+			'body'      => [ 'returnvalue' => [ 'code' => 403, 'status' => 'failed', 'message' => 'Forbidden' ] ],
+		],
+		'expected' => [
+			'outcome'     => 'saas_failed',
+			'code'        => 403,
+			'job_details' => [ 'code' => 403, 'status' => 'failed', 'message' => 'Forbidden' ],
+		],
 	],
 	'testShouldReturnUnknownOnHttp500'                    => [
 		'config'   => [

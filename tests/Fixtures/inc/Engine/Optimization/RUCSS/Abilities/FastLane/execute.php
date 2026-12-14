@@ -913,7 +913,7 @@ return [
 			'hooks'         => 0,
 		],
 	],
-	'testShouldCreateNoRowOnCode401' => [
+	'testShouldCreateAFailedRowOnCode401WithoutRow' => [
 		'config'   => [
 			'input'     => [ 'urls' => [ $page ] ],
 			'responses' => [ $saas_failed( 401 ) ],
@@ -921,12 +921,15 @@ return [
 		'expected' => [
 			'pages'         => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'saas_error', 'code' => 401 ] ],
 			'requests'      => [ $request ],
-			'rows'          => [],
-			'manager_calls' => [],
+			'rows'          => [ $key => 'failed' ],
+			'manager_calls' => [
+				[ 'create_new_job', $row_url, false, [] ],
+				[ 'validate_and_fail', $row_url, 'rucss' ],
+			],
 			'hooks'         => 0,
 		],
 	],
-	'testShouldLeaveAToSubmitRowOnCode401' => [
+	'testShouldFailAToSubmitRowOnCode401' => [
 		'config'   => [
 			'rows'      => [ $row( 'to-submit' ) ],
 			'input'     => [ 'urls' => [ $page ] ],
@@ -934,6 +937,20 @@ return [
 		],
 		'expected' => [
 			'pages'         => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'saas_error', 'code' => 401 ] ],
+			'requests'      => [ $request ],
+			'rows'          => [ $key => 'failed' ],
+			'manager_calls' => [ [ 'validate_and_fail', $row_url, 'rucss' ] ],
+			'hooks'         => 0,
+		],
+	],
+	'testShouldLeaveAToSubmitRowOnCode403' => [
+		'config'   => [
+			'rows'      => [ $row( 'to-submit' ) ],
+			'input'     => [ 'urls' => [ $page ] ],
+			'responses' => [ $saas_failed( 403 ) ],
+		],
+		'expected' => [
+			'pages'         => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'saas_error', 'code' => 403 ] ],
 			'requests'      => [ $request ],
 			'rows'          => [ $key => 'to-submit' ],
 			'manager_calls' => [],

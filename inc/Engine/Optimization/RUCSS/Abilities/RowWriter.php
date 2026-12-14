@@ -21,10 +21,11 @@ class RowWriter {
 	/**
 	 * SaaS codes the background lane keeps as failed instead of retrying (StrategyFactory to JobSetFail).
 	 *
-	 * 401 is left out on purpose: SyncResponseParser maps every 401 or 403 answer to no_licence first, which never
-	 * writes a row (a licence problem must not fail a page).
+	 * 401 is the code of the page fetch (basic auth, WAF) here: SyncResponseParser maps only an HTTP 401 or a
+	 * top-level 401/403 code to no_licence, which never writes a row. A 403 is retried by the background lane, so
+	 * it is left out.
 	 */
-	const FAIL_CODES = [ 500, 422, 404 ];
+	const FAIL_CODES = [ 500, 422, 404, 401 ];
 
 	/**
 	 * Default minimum size of a used CSS result, the one Manager::validate_and_fail() applies.
