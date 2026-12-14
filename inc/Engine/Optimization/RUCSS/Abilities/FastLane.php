@@ -393,6 +393,21 @@ class FastLane implements AbilitiesInterface {
 			return $this->page( $url, self::APPLIED, '' );
 		}
 
+		return $this->build_page( $url, $row_url, $manager, $run );
+	}
+
+	/**
+	 * Builds one page that is not applied yet: answers it without a request when the call halted or the time is
+	 * short, else asks the SaaS and remembers a paused or no_licence answer for the later pages.
+	 *
+	 * @param string  $url     Page URL as given.
+	 * @param string  $row_url Row URL of the page.
+	 * @param Manager $manager Fresh RUCSS Manager.
+	 * @param array   $run     State of the call: start, budget, viable, mobile, enabled, out_of_time, halt, answers.
+	 *
+	 * @return array
+	 */
+	private function build_page( string $url, string $row_url, Manager $manager, array &$run ): array {
 		if ( ! empty( $run['halt'] ) ) {
 			return $this->page( $url, self::FAILED, $run['halt']['reason'], $run['halt']['code'] );
 		}
@@ -409,9 +424,8 @@ class FastLane implements AbilitiesInterface {
 			return $this->page( $url, self::PENDING, 'not_attempted' );
 		}
 
-		$result = $this->client->request( $row_url, $mobile, $manager->set_request_param(), (int) floor( $remaining ) );
-
-		$page = $this->answer_outcome( $url, $manager, $row_url, $mobile, $result );
+		$result = $this->client->request( $row_url, $run['mobile'], $manager->set_request_param(), (int) floor( $remaining ) );
+		$page   = $this->answer_outcome( $url, $manager, $row_url, $run['mobile'], $result );
 
 		if ( in_array( $result['outcome'], [ SyncClient::PAUSED, SyncClient::NO_LICENCE ], true ) ) {
 			$run['halt'] = [
