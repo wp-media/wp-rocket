@@ -277,6 +277,32 @@ return [
 			'response'       => [
 				'body'     => json_encode(
 					[
+						'code'    => 401,
+						'message' => 'Bad credentials',
+					]
+				),
+				'response' => [ 'code' => 200, 'message' => 'OK' ],
+			],
+		],
+		'expected' => [
+			'outcome'     => 'no_licence',
+			'code'        => 401,
+			'job_details' => [],
+			'logged'      => true,
+		],
+	],
+	'testShouldReturnSaasFailedOnReturnvalueCode401' => [
+		'config'   => [
+			'settings'       => $settings,
+			'url'            => 'http://example.org/page',
+			'is_mobile'      => false,
+			'request_config' => $request_config,
+			'timeout'        => 20,
+			'constants'      => [],
+			'api_url'        => 'https://saas.wp-rocket.me/api/',
+			'response'       => [
+				'body'     => json_encode(
+					[
 						'returnvalue' => [
 							'code'    => 401,
 							'status'  => 'failed',
@@ -288,9 +314,13 @@ return [
 			],
 		],
 		'expected' => [
-			'outcome'     => 'no_licence',
+			'outcome'     => 'saas_failed',
 			'code'        => 401,
-			'job_details' => [],
+			'job_details' => [
+				'code'    => 401,
+				'status'  => 'failed',
+				'message' => 'Bad credentials',
+			],
 			'logged'      => true,
 		],
 	],
