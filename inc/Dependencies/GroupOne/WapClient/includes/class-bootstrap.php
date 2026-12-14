@@ -24,14 +24,14 @@ final class Bootstrap
      * The AJAX actions, each mapped to [handler class, handler method, ownership predicate].
      *
      * - wap_client_auth: server-side auth call to WAP (avoids browser CORS restrictions).
-     * - wap_client_delete_data: GDPR erasure, proxies DELETE /api/v1/me/data to WAP.
+     * - wap_client_delete_data: GDPR erasure of the local state of the product whose chat ran it.
      * - wap_client_consent: T&C consent read/record (backs the widget's default consent hook).
      * - wap_client_column_state: docked-column state, persisted per user.
      * - wap_client_permission_state: settings-sheet permission state, persisted per user and product.
      */
     private const AJAX = [
         'wap_client_auth'             => [ChatWidget::class, 'ajax_auth', 'owns_auth_request'],
-        'wap_client_delete_data'      => [GdprHandler::class, 'ajax_delete_data', null],
+        'wap_client_delete_data'      => [GdprHandler::class, 'ajax_delete_data', 'owns_delete_request'],
         'wap_client_consent'          => [ChatWidget::class, 'ajax_consent', 'owns_product_request'],
         'wap_client_column_state'     => [ChatColumn::class, 'ajax_state', 'owns_state_request'],
         'wap_client_permission_state' => [ChatWidget::class, 'ajax_permission_state', 'owns_product_request'],
@@ -106,6 +106,9 @@ final class Bootstrap
 
         // Multisite without the library on every site: revoke the WAP passwords nothing can fence.
         add_action('admin_init', [AppPasswordManager::class, 'revoke_unenforceable']);
+
+        // Hourly, per product: delete the passwords past their window, enforcer or not.
+        add_action(AppPasswordManager::EXPIRED_SWEEP_EVENT, [AppPasswordManager::class, 'run_expired_sweep']);
     }
 
     /**
@@ -123,9 +126,7 @@ final class Bootstrap
 
         [$class, $method, $owns] = $route;
 
-        // delete_data has no surface of its own: it is this copy's when the user may use one of its surfaces.
-        $owned = null === $owns ? ChatWidget::user_can_use_any_surface() : $class::$owns();
-        if (!$owned) {
+        if (!$class::$owns()) {
             return;
         }
 

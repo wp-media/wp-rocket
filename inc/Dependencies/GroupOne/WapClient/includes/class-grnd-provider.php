@@ -287,7 +287,15 @@ class LicenseGrndProvider implements GrndProviderInterface
         ]);
 
         if (is_wp_error($response)) {
-            return $response;
+            return new \WP_Error(
+                'wap_grnd_issuer_unreachable',
+                sprintf(
+                    /* translators: 1: underlying error message */
+                    __('The GRND issuer could not be reached: %s', 'wap-client'),
+                    $response->get_error_message()
+                ),
+                ['wap_failure' => GrndBackoff::KIND_OUTAGE]
+            );
         }
 
         $status = wp_remote_retrieve_response_code($response);
@@ -303,7 +311,7 @@ class LicenseGrndProvider implements GrndProviderInterface
                     __('The brand backend rejected the license (HTTP %d) — the customer is not entitled to a GRND.', 'wap-client'),
                     $status
                 ),
-                ['status' => $status]
+                ['status' => $status, 'wap_failure' => GrndBackoff::KIND_FLAT]
             );
         }
 
@@ -317,7 +325,10 @@ class LicenseGrndProvider implements GrndProviderInterface
                     __('GRND exchange failed (HTTP %d) — is the product license valid?', 'wap-client'),
                     $status
                 ),
-                ['status' => $status]
+                [
+                    'status'      => $status,
+                    'wap_failure' => $status >= 500 || 408 === $status || 429 === $status ? GrndBackoff::KIND_OUTAGE : GrndBackoff::KIND_FLAT,
+                ]
             );
         }
 

@@ -71,6 +71,21 @@ return [
 			$prefetch( 'https://cdn.example.org:8443' ),
 		],
 	],
+	'testShouldSkipOriginsFromHostsThePageDoesNotUse'      => [
+		'config'   => [
+			'is_allowed' => true,
+			'row'        => [
+				'status'  => 'completed',
+				'domains' => json_encode( [ 'https://fonts.gstatic.com', 'https://tracker.attacker.example' ] ),
+			],
+			'disallowed' => [ 'https://tracker.attacker.example' ],
+			'items'      => [ $existing_item ],
+		],
+		'expected' => [
+			$existing_item,
+			$prefetch( 'https://fonts.gstatic.com' ),
+		],
+	],
 	'testShouldSkipOldEntriesWithPathQueryOrFragment'      => [
 		'config'   => [
 			'is_allowed' => true,

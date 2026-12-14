@@ -50,7 +50,7 @@ class Test_CleanUsedCssAndCache extends TestCase {
 		 ) {
 			$this->assertCount( 0, $resultAfterTruncate );
 		} else {
-			$this->assertCount( count( $input['items'] ), $result );
+			$this->assertCount( count( $input['items'] ), $resultAfterTruncate );
 		}
 	}
 }
