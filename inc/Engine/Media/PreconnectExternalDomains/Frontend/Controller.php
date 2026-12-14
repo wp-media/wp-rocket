@@ -135,23 +135,8 @@ class Controller implements ControllerInterface {
 			return $items;
 		}
 
-		$domains = json_decode( $row->domains, true );
-		if ( ! is_array( $domains ) ) {
-			return $items;
-		}
-
-		$seen = [];
-
-		foreach ( $domains as $domain ) {
-			$origin = $this->get_origin( $domain );
-
-			// Domains come from the beacon, an unauthenticated request: only preconnect to hosts the page loads resources from.
-			if ( '' === $origin || isset( $seen[ $origin ] ) || ! $this->page_hosts->is_allowed( $origin ) ) {
-				continue;
-			}
-
-			$seen[ $origin ] = true;
-			$domain_item     = $this->get_domain_preconnect_item( $origin );
+		foreach ( $this->get_preconnect_origins( $row ) as $origin ) {
+			$domain_item = $this->get_domain_preconnect_item( $origin );
 			if ( empty( $domain_item ) ) {
 				continue;
 			}
@@ -229,9 +214,9 @@ class Controller implements ControllerInterface {
 			return $status;
 		}
 
-		// A row saved before stricter validation may only hold entries that no longer give an origin: it adds no
+		// A row saved before stricter validation may hold no entry that still gives an allowed origin: it adds no
 		// preconnect hint, so it must not stop the CDN from adding its own.
-		if ( ! $this->has_valid_origin( $row ) ) {
+		if ( empty( $this->get_preconnect_origins( $row ) ) ) {
 			return $status;
 		}
 
@@ -239,23 +224,30 @@ class Controller implements ControllerInterface {
 	}
 
 	/**
-	 * Whether at least one of the row's domains gives an origin to preconnect to.
+	 * Gets the origins of the row's domains to preconnect to, without duplicates.
 	 *
 	 * @param PreconnectExternalDomains $row Row of the current URL.
-	 * @return bool
+	 * @return string[]
 	 */
-	private function has_valid_origin( $row ): bool {
+	private function get_preconnect_origins( $row ): array {
 		$domains = json_decode( $row->domains, true );
 		if ( ! is_array( $domains ) ) {
-			return false;
+			return [];
 		}
+
+		$origins = [];
 
 		foreach ( $domains as $domain ) {
-			if ( '' !== $this->get_origin( $domain ) ) {
-				return true;
+			$origin = $this->get_origin( $domain );
+
+			// Domains come from the beacon, an unauthenticated request: only preconnect to hosts the page loads resources from.
+			if ( '' === $origin || isset( $origins[ $origin ] ) || ! $this->page_hosts->is_allowed( $origin ) ) {
+				continue;
 			}
+
+			$origins[ $origin ] = $origin;
 		}
 
-		return false;
+		return array_values( $origins );
 	}
 }

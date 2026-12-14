@@ -4,6 +4,7 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\Media\PreconnectExternalDomains\Fronte
 
 use Brain\Monkey\Functions;
 use Mockery;
+use WP_Rocket\Engine\Common\PerformanceHints\Frontend\PageHosts;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Context\Context;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Database\Queries\PreconnectExternalDomains as PreconnectQuery;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Database\Row\PreconnectExternalDomains as PreconnectRow;
@@ -32,9 +33,9 @@ class Test_CanCdnInsertResourceHints extends TestCase {
 	}
 
 	/**
-	 * @dataProvider rows
+	 * @dataProvider configTestData
 	 */
-	public function testShouldReturnExpected( $row, $expected ) {
+	public function testShouldReturnExpected( $config, $expected ) {
 		$query   = $this->createPartialMock( PreconnectQuery::class, [ 'get_row' ] );
 		$context = Mockery::mock( Context::class );
 
@@ -53,37 +54,18 @@ class Test_CanCdnInsertResourceHints extends TestCase {
 
 		$query->method( 'get_row' )
 			->with( 'http://example.org', false )
-			->willReturn( null === $row ? false : new PreconnectRow( (object) $row ) );
+			->willReturn( null === $config['row'] ? false : new PreconnectRow( (object) $config['row'] ) );
 
-		$controller = new Controller( $query, $context );
+		$page_hosts = Mockery::mock( PageHosts::class );
+		$page_hosts->shouldReceive( 'is_allowed' )
+			->andReturnUsing(
+				function ( $origin ) use ( $config ) {
+					return ! in_array( $origin, $config['disallowed'] ?? [], true );
+				}
+			);
+
+		$controller = new Controller( $query, $context, $page_hosts );
 
 		$this->assertSame( $expected, $controller->can_cdn_insert_resource_hints( true ) );
-	}
-
-	public function rows(): array {
-		return [
-			'no row'                           => [ null, true ],
-			'row with a valid origin'          => [
-				[
-					'status'  => 'completed',
-					'domains' => json_encode( [ 'https://fonts.example.com' ] ),
-				],
-				false,
-			],
-			'row with only invalid entries'    => [
-				[
-					'status'  => 'completed',
-					'domains' => json_encode( [ 'https://fonts.example.com/css?family=x', 'javascript:alert(1)', 'not a url' ] ),
-				],
-				true,
-			],
-			'row with an invalid and a valid'  => [
-				[
-					'status'  => 'completed',
-					'domains' => json_encode( [ 'not a url', 'https://cdn.example.net' ] ),
-				],
-				false,
-			],
-		];
 	}
 }
