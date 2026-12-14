@@ -274,7 +274,7 @@ return [
 			'return' => [ '' ],
 		],
 	],
-	'testShouldReturnExpectedWhenOneHopTrailingNewlineLabel' => [
+	'testShouldReturnExpectedWhenOneHopNewlineEndingLabel' => [
 		'config'   => [
 			'onecom_performance_plugin_enabled' => true,
 			'cname'                             => null,
@@ -282,6 +282,20 @@ return [
 			'cluster_id'                        => 'c1',
 			'domain'                            => 'mysite.com',
 			'host'                              => "www\n.mysite.com",
+			'multisite'                         => false,
+		],
+		'expected' => [
+			'return' => [ '' ],
+		],
+	],
+	'testShouldReturnExpectedWhenOneHopNewlineInsideLabel' => [
+		'config'   => [
+			'onecom_performance_plugin_enabled' => true,
+			'cname'                             => null,
+			'oc_cdn_enabled'                    => true,
+			'cluster_id'                        => 'c1',
+			'domain'                            => 'mysite.com',
+			'host'                              => "ww\nw.mysite.com",
 			'multisite'                         => false,
 		],
 		'expected' => [

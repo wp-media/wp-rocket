@@ -37,10 +37,6 @@ class Test_MaybeUpdateCDNCname extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
-		if ( ! empty( $config['multisite'] ) ) {
-			$this->markTestSkipped( 'Multisite is covered by the unit test; this suite runs single-site.' );
-		}
-
         $this->constants['vcaching'] = $config['onecom_performance_plugin_enabled'];
 
 		if ( $config['onecom_performance_plugin_enabled'] ) {
@@ -64,6 +60,8 @@ class Test_MaybeUpdateCDNCname extends TestCase {
 			$this->setServerVar( 'ONECOM_CLUSTER_ID', $config['cluster_id'] ?? null );
 			$this->setServerVar( 'ONECOM_DOMAIN_NAME', $domain );
 			$this->setServerVar( 'HTTP_HOST', $host );
+
+			Functions\when( 'is_multisite' )->justReturn( $config['multisite'] ?? false );
         }
 
         $this->assertSame( 
