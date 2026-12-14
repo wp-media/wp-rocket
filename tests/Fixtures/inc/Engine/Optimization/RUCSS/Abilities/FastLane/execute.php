@@ -99,6 +99,28 @@ $failed_408 = [
 
 $request = [ $row_url, false, 30 ];
 
+$five = [
+	$page,
+	'http://example.org/second/',
+	'http://example.org/third/',
+	'http://example.org/fourth/',
+	'http://example.org/fifth/',
+];
+
+$halted_page = static function ( $url, $reason, $code = 0 ) {
+	$expected = [
+		'url'    => $url,
+		'status' => 'failed',
+		'reason' => $reason,
+	];
+
+	if ( $code > 0 ) {
+		$expected['code'] = $code;
+	}
+
+	return $expected;
+};
+
 return [
 	'testShouldFailEveryPageWhenTheKillSwitchIsOff' => [
 		'config'   => [
@@ -1064,6 +1086,105 @@ return [
 				'http://example.org/second|0' => 'completed',
 			],
 			'managers' => 2,
+			'hooks'    => 1,
+		],
+	],
+	'testShouldStopCallingTheSaasAfterAPausedAnswer' => [
+		'config'   => [
+			'input'     => [ 'urls' => $five ],
+			'responses' => [ $success, [ 'outcome' => 'paused', 'code' => 200 ] ],
+		],
+		'expected' => [
+			'pages'    => [
+				[ 'url' => $five[0], 'status' => 'applied', 'reason' => '' ],
+				$halted_page( $five[1], 'paused' ),
+				$halted_page( $five[2], 'paused' ),
+				$halted_page( $five[3], 'paused' ),
+				$halted_page( $five[4], 'paused' ),
+			],
+			'requests' => [ $request, [ 'http://example.org/second', false, 25 ] ],
+			'rows'     => [ $key => 'completed' ],
+			'managers' => 5,
+			'hooks'    => 1,
+		],
+	],
+	'testShouldStopCallingTheSaasAfterANoLicenceAnswer' => [
+		'config'   => [
+			'input'     => [ 'urls' => $five ],
+			'responses' => [ $success, [ 'outcome' => 'no_licence', 'code' => 401 ] ],
+		],
+		'expected' => [
+			'pages'    => [
+				[ 'url' => $five[0], 'status' => 'applied', 'reason' => '' ],
+				$halted_page( $five[1], 'no_licence', 401 ),
+				$halted_page( $five[2], 'no_licence', 401 ),
+				$halted_page( $five[3], 'no_licence', 401 ),
+				$halted_page( $five[4], 'no_licence', 401 ),
+			],
+			'requests' => [ $request, [ 'http://example.org/second', false, 25 ] ],
+			'rows'     => [ $key => 'completed' ],
+			'managers' => 5,
+			'hooks'    => 1,
+		],
+	],
+	'testShouldStillAnswerAnAppliedPageAfterAPausedAnswer' => [
+		'config'   => [
+			'rows'      => [
+				[
+					'url'    => 'http://example.org/third',
+					'status' => 'completed',
+					'job_id' => '',
+					'hash'   => 'abc',
+				],
+			],
+			'files'     => [ 'abc' => $css ],
+			'input'     => [ 'urls' => [ $page, 'http://example.org/second/', 'http://example.org/third/', 'http://example.org/fourth/' ] ],
+			'responses' => [ [ 'outcome' => 'paused', 'code' => 200 ] ],
+		],
+		'expected' => [
+			'pages'    => [
+				$halted_page( $page, 'paused' ),
+				$halted_page( 'http://example.org/second/', 'paused' ),
+				[ 'url' => 'http://example.org/third/', 'status' => 'applied', 'reason' => '' ],
+				$halted_page( 'http://example.org/fourth/', 'paused' ),
+			],
+			'requests' => [ $request ],
+			'rows'     => [ 'http://example.org/third|0' => 'completed' ],
+			'hooks'    => 0,
+		],
+	],
+	'testShouldKeepTheFirstAnswerOfADuplicateAfterAPausedAnswer' => [
+		'config'   => [
+			'input'     => [ 'urls' => [ $page, 'http://example.org/second/', $page ] ],
+			'responses' => [ $success, [ 'outcome' => 'no_licence', 'code' => 401 ] ],
+		],
+		'expected' => [
+			'pages'    => [
+				[ 'url' => $page, 'status' => 'applied', 'reason' => '' ],
+				$halted_page( 'http://example.org/second/', 'no_licence', 401 ),
+				[ 'url' => $page, 'status' => 'applied', 'reason' => '' ],
+			],
+			'requests' => [ $request, [ 'http://example.org/second', false, 25 ] ],
+			'rows'     => [ $key => 'completed' ],
+			'hooks'    => 1,
+		],
+	],
+	'testShouldKeepCallingTheSaasAfterAnOrdinaryFailure' => [
+		'config'   => [
+			'input'     => [ 'urls' => [ $page, 'http://example.org/second/', 'http://example.org/third/' ] ],
+			'responses' => [ [ 'outcome' => 'transport_error', 'code' => 0 ], $saas_failed( 500 ), $success ],
+		],
+		'expected' => [
+			'pages'    => [
+				[ 'url' => $page, 'status' => 'failed', 'reason' => 'saas_error' ],
+				[ 'url' => 'http://example.org/second/', 'status' => 'failed', 'reason' => 'saas_error', 'code' => 500 ],
+				[ 'url' => 'http://example.org/third/', 'status' => 'applied', 'reason' => '' ],
+			],
+			'requests' => [ $request, [ 'http://example.org/second', false, 25 ], [ 'http://example.org/third', false, 20 ] ],
+			'rows'     => [
+				'http://example.org/second|0' => 'failed',
+				'http://example.org/third|0'  => 'completed',
+			],
 			'hooks'    => 1,
 		],
 	],

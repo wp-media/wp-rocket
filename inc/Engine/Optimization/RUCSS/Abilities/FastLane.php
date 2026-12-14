@@ -175,7 +175,7 @@ class FastLane implements AbilitiesInterface {
 			[
 				'label'               => __( 'Build used CSS now', 'rocket' ),
 				'description'         => _x(
-					'Builds the Remove Unused CSS result of 1 to 5 pages of this site now, one page after the other, instead of waiting for the background queue. Reserved to the WP Rocket AI auto-configuration. Batch 2 to 3 URLs per call: a call has a 38 s budget by default, starts no page once less than 12 s are left after an 8 s reserve, and answers pending / not_attempted for the pages it did not start (retrying those bills nothing). When the PHP max_execution_time caps the budget below 21 s, no build can start: every page needing one answers pending / budget_too_small without any SaaS call, while an already applied or refused page answers as usual. A URL given twice (same page) is built once and both get the same answer. The end state is idempotent, but every page sent bills one SaaS build against the licence quota, including a retry of a pending / timeout page: retry a timeout once later, or let the background flow finish it. Per page: applied (used CSS row completed and file stored; a page already applied is not rebuilt), pending (timeout, not_attempted) or failed, with a fixed reason. A built page without used CSS (no_css) or below the minimum size (css_too_small) is billed and marks a new or to-submit row failed, as the background queue does: do not retry it. applied does not mean every visitor gets the used CSS (logged-in visitors, for example).',
+					'Builds the Remove Unused CSS result of 1 to 5 pages of this site now, one page after the other, instead of waiting for the background queue. Reserved to the WP Rocket AI auto-configuration. Batch 2 to 3 URLs per call: a call has a 38 s budget by default, starts no page once less than 12 s are left after an 8 s reserve, and answers pending / not_attempted for the pages it did not start (retrying those bills nothing). When the PHP max_execution_time caps the budget below 21 s, no build can start: every page needing one answers pending / budget_too_small without any SaaS call, while an already applied or refused page answers as usual. A URL given twice (same page) is built once and both get the same answer. The end state is idempotent, but every page sent bills one SaaS build against the licence quota, including a retry of a pending / timeout page: retry a timeout once later, or let the background flow finish it. Per page: applied (used CSS row completed and file stored; a page already applied is not rebuilt), pending (timeout, not_attempted) or failed, with a fixed reason. A built page without used CSS (no_css) or below the minimum size (css_too_small) is billed and marks a new or to-submit row failed, as the background queue does: do not retry it. Once the service answers paused or no_licence, the pages of the call still needing a build answer the same without any further request: do not retry them before the cause is fixed. applied does not mean every visitor gets the used CSS (logged-in visitors, for example).',
 					'Ability description',
 					'rocket'
 				),
@@ -289,6 +289,7 @@ class FastLane implements AbilitiesInterface {
 			'mobile'      => ! empty( $input['mobile'] ),
 			'enabled'     => true,
 			'out_of_time' => false,
+			'halt'        => [],
 			'answers'     => [],
 		];
 
@@ -328,7 +329,7 @@ class FastLane implements AbilitiesInterface {
 	 *
 	 * @param string $url   Page URL as given.
 	 * @param int    $index Position of the URL in the call.
-	 * @param array  $run   State of the call: start, budget, viable, mobile, enabled, out_of_time, answers.
+	 * @param array  $run   State of the call: start, budget, viable, mobile, enabled, out_of_time, halt, answers.
 	 *
 	 * @return array
 	 */
@@ -359,11 +360,13 @@ class FastLane implements AbilitiesInterface {
 	 * Checks one valid page, then builds and stores its used CSS when time allows.
 	 *
 	 * A page needing a SaaS call is pending budget_too_small when the budget can start no page at all, and
-	 * not_attempted once the time left is too short; after the first not_attempted, no later page starts.
+	 * not_attempted once the time left is too short; after the first not_attempted, no later page starts. After the
+	 * first SaaS answer of paused or no_licence, every later page needing a SaaS call gets that same answer without
+	 * any request (run key halt: the reason and code of that first answer).
 	 *
 	 * @param string $url     Page URL as given.
 	 * @param string $row_url Row URL of the page.
-	 * @param array  $run     State of the call: start, budget, viable, mobile, enabled, out_of_time, answers.
+	 * @param array  $run     State of the call: start, budget, viable, mobile, enabled, out_of_time, halt, answers.
 	 *
 	 * @return array
 	 */
@@ -390,6 +393,10 @@ class FastLane implements AbilitiesInterface {
 			return $this->page( $url, self::APPLIED, '' );
 		}
 
+		if ( ! empty( $run['halt'] ) ) {
+			return $this->page( $url, self::FAILED, $run['halt']['reason'], $run['halt']['code'] );
+		}
+
 		if ( ! $run['viable'] ) {
 			return $this->page( $url, self::PENDING, 'budget_too_small' );
 		}
@@ -404,7 +411,16 @@ class FastLane implements AbilitiesInterface {
 
 		$result = $this->client->request( $row_url, $mobile, $manager->set_request_param(), (int) floor( $remaining ) );
 
-		return $this->answer_outcome( $url, $manager, $row_url, $mobile, $result );
+		$page = $this->answer_outcome( $url, $manager, $row_url, $mobile, $result );
+
+		if ( in_array( $result['outcome'], [ SyncClient::PAUSED, SyncClient::NO_LICENCE ], true ) ) {
+			$run['halt'] = [
+				'reason' => $page['reason'],
+				'code'   => $page['code'] ?? 0,
+			];
+		}
+
+		return $page;
 	}
 
 	/**
