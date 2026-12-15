@@ -175,6 +175,45 @@ class InputParser {
 	}
 
 	/**
+	 * Checks that an address belongs to this site and rebuilds it in a canonical form.
+	 *
+	 * The address must be an absolute http(s) one with the same scheme, host, port and subdirectory as the site and
+	 * no user name or password. The fragment is dropped, the host is lowercased, a default port is removed and the
+	 * query string is kept, because a site with plain permalinks addresses every page by its query string.
+	 *
+	 * @param string $url      Address to check.
+	 * @param string $home_url Site address, as home_url() returns it.
+	 *
+	 * @return string|null The canonical address, or null when it is not a page of this site.
+	 */
+	public function normalize_site_url( string $url, string $home_url ): ?string {
+		$url  = trim( $url );
+		$home = $this->normalize( $home_url );
+
+		if ( null === $home || '' === $url || $this->has_control_character( $url ) ) {
+			return null;
+		}
+
+		$parts = $this->normalize( $url );
+
+		if ( null === $parts || $parts['userinfo'] ) {
+			return null;
+		}
+
+		if ( $parts['scheme'] !== $home['scheme'] || $parts['host'] !== $home['host'] || $parts['port'] !== $home['port'] ) {
+			return null;
+		}
+
+		$base = rtrim( $home['path'], '/' );
+
+		if ( '' !== $base && $parts['path'] !== $base && 0 !== strpos( $parts['path'], $base . '/' ) ) {
+			return null;
+		}
+
+		return $parts['url'];
+	}
+
+	/**
 	 * Turns a line into an address, or null when it is neither a path nor an http(s) address.
 	 *
 	 * @param string $line Trimmed line.

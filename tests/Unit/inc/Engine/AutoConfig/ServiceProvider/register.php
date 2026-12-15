@@ -22,6 +22,7 @@ use WP_Rocket\Engine\AutoConfig\Rest;
 use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
 use WP_Rocket\Engine\AutoConfig\Subscriber;
+use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WP_Rocket\Tests\Unit\TestCase;
 
 /**
@@ -46,6 +47,7 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( Credentials::class, $container->get( 'auto_config_credentials' ) );
 		$this->assertInstanceOf( CredentialsSubscriber::class, $container->get( 'auto_config_credentials_subscriber' ) );
 		$this->assertInstanceOf( InputParser::class, $container->get( 'auto_config_input_parser' ) );
+		$this->assertInstanceOf( TargetSelector::class, $container->get( 'auto_config_target_selector' ) );
 		$this->assertInstanceOf( Actions::class, $container->get( 'auto_config_actions' ) );
 		$this->assertInstanceOf( LogAction::class, $container->get( 'auto_config_log_action' ) );
 		$this->assertInstanceOf( Subscriber::class, $container->get( 'auto_config_subscriber' ) );
