@@ -1,6 +1,32 @@
 <?php
 
+$targets = [
+	[
+		'id'  => 'home',
+		'url' => 'https://site.example.com/',
+	],
+	[
+		'id'  => 'post',
+		'url' => 'https://site.example.com/hello/',
+	],
+];
+
 return [
+	'testShouldPassTheTargetsThrough' => [
+		'config'   => [
+			'job' => [
+				'id'      => 'CONFIG--01HZX0000000000000000000AA',
+				'started' => 86400,
+				'state'   => 'running',
+				'targets' => $targets,
+			],
+		],
+		'expected' => [ 'targets' => $targets ],
+	],
+	'testAJobWithoutTargetsShouldHaveAnEmptyList' => [
+		'config'   => [ 'job' => [ 'id' => '', 'started' => 0, 'state' => 'starting' ] ],
+		'expected' => [ 'targets' => [] ],
+	],
 	'testShouldAddTheDisplayFields' => [
 		'config'   => [
 			'job' => [

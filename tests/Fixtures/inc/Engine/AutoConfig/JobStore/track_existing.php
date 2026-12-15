@@ -8,7 +8,44 @@ $tracked = [
 	'state'   => 'running',
 ];
 
+$targets = [
+	[
+		'id'  => 'home',
+		'url' => 'https://site.example.com/',
+	],
+	[
+		'id'  => 'post',
+		'url' => 'https://site.example.com/hello/',
+	],
+];
+
 return [
+	'testTrackExistingShouldForgetTheTargetsOfTheStartingRecord' => [
+		'config'   => [
+			'starting' => [ 'targets' => $targets ],
+			'id'       => $id_1,
+		],
+		'expected' => [
+			'result' => true,
+			'count'  => 1,
+			'first'  => array_merge( $tracked, [ 'targets' => [] ] ),
+		],
+	],
+	'testTrackExistingShouldKeepTheTargetsOfTheRecordThatAlreadyHasTheId' => [
+		'config'   => [
+			'job'      => [ 'targets' => $targets ],
+			'starting' => [
+				'started' => 2000,
+				'targets' => [ $targets[0] ],
+			],
+			'id'       => $id_1,
+		],
+		'expected' => [
+			'result' => true,
+			'count'  => 1,
+			'first'  => array_merge( $tracked, [ 'targets' => $targets ] ),
+		],
+	],
 	'testTrackExistingShouldTurnTheStartingRecordIntoTheServiceJob' => [
 		'config'   => [
 			'starting' => [],

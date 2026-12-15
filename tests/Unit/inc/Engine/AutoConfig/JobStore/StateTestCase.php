@@ -12,8 +12,8 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  *
  * A scenario 'config' can hold:
  * - 'saved': raw value of the jobs option.
- * - 'job': a running job ['started' (default 1000), 'finished' (apply a succeeded status), 'state' (state forced in the stored record)].
- * - 'starting': a starting job ['started' (default 1000)], saved after the running one.
+ * - 'job': a running job ['started' (default 1000), 'targets', 'finished' (apply a succeeded status), 'state' (state forced in the stored record)].
+ * - 'starting': a starting job ['started' (default 1000), 'targets'], saved after the running one.
  */
 abstract class StateTestCase extends UnitTestCase {
 	const ID_1 = 'CONFIG--01HZX0000000000000000000AA';
@@ -37,6 +37,7 @@ abstract class StateTestCase extends UnitTestCase {
 		$this->autoload = null;
 
 		Functions\when( 'wp_cache_delete' )->justReturn( true );
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
 		Functions\when( 'get_option' )->alias(
 			function ( $name, $default = false ) {
 				return array_key_exists( $name, $this->saved ) ? $this->saved[ $name ] : $default;
@@ -66,7 +67,7 @@ abstract class StateTestCase extends UnitTestCase {
 		}
 
 		if ( isset( $config['job'] ) ) {
-			$this->store->save_starting( 7, self::URL, $config['job']['started'] ?? 1000 );
+			$this->store->save_starting( 7, self::URL, $config['job']['started'] ?? 1000, $config['job']['targets'] ?? [] );
 			$this->store->set_running( self::ID_1 );
 
 			if ( ! empty( $config['job']['finished'] ) ) {
@@ -79,7 +80,7 @@ abstract class StateTestCase extends UnitTestCase {
 		}
 
 		if ( isset( $config['starting'] ) ) {
-			$this->store->save_starting( 7, self::URL, $config['starting']['started'] ?? 1000 );
+			$this->store->save_starting( 7, self::URL, $config['starting']['started'] ?? 1000, $config['starting']['targets'] ?? [] );
 		}
 
 		$this->writes = 0;

@@ -25,6 +25,10 @@ class Present extends TestCase {
 			}
 		}
 
+		if ( array_key_exists( 'targets', $expected ) ) {
+			$this->assertSame( $expected['targets'], $job['targets'] );
+		}
+
 		if ( isset( $expected['log_url_contains'] ) ) {
 			$this->assertStringContainsString( $expected['log_url_contains'], $job['log_url'] );
 		}
