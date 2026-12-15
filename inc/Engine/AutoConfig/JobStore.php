@@ -6,8 +6,8 @@ namespace WP_Rocket\Engine\AutoConfig;
 /**
  * The last jobs of the AI configurator test, their state machine and the lock that lets one request through.
  *
- * Only a short summary of a job's result and the final status of each tested option are kept, never the full result,
- * the Application Password, the license key or any request data: every record is rebuilt from a whitelist before it is saved.
+ * Only a short summary and each tested option's status are kept, never the full result, the Application Password,
+ * the license key or any request data: every record is rebuilt from a whitelist before it is saved.
  *
  * States: starting, running, cancel_requested, cancel_failed (the four active ones), then final or abandoned.
  */
@@ -91,7 +91,7 @@ class JobStore {
 	const SETTING_STATUSES = [ self::SETTING_ENABLED, self::SETTING_ENABLED_UNVERIFIED, self::SETTING_DISABLED, self::SETTING_COULD_NOT_VERIFY ];
 
 	/**
-	 * Number of tested options kept per job. The service's catalog has far fewer.
+	 * Tested options kept per job (the service's catalog has far fewer).
 	 *
 	 * @var int
 	 */
@@ -117,8 +117,8 @@ class JobStore {
 	}
 
 	/**
-	 * Keeps the rows of tested options that have a key-safe option name and a known status, once per option and at
-	 * most MAX_SETTINGS. A name that is not already a key is dropped, not rewritten, so it cannot turn into another option.
+	 * Keeps rows with a key-safe option and a known status, once per option, at most MAX_SETTINGS.
+	 * Invalid names are dropped, not rewritten, so they cannot become another option.
 	 *
 	 * @param mixed $rows Rows of [ 'option', 'status' ].
 	 *
@@ -154,7 +154,7 @@ class JobStore {
 	}
 
 	/**
-	 * Keeps the four UI step statuses, a missing or unknown one being pending.
+	 * Keeps the four UI step statuses; missing or unknown ones become pending.
 	 *
 	 * @param mixed $ui_steps UI step number => status.
 	 *
@@ -457,8 +457,7 @@ class JobStore {
 	 * Applies a status answer to a job.
 	 *
 	 * The service states queued and running keep the job active; succeeded, failed and cancelled make it final.
-	 * A final or abandoned job only gets its stored step, UI steps, service state, settings, error and summary
-	 * refreshed: its state never changes.
+	 * A final or abandoned job only gets its stored fields refreshed: its state never changes.
 	 *
 	 * @param string $job_id Job id.
 	 * @param array  $parsed Parsed status fields (ClientResult::data() of Client::status()).

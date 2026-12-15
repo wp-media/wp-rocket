@@ -50,13 +50,13 @@ class JobPresenter {
 	}
 
 	/**
-	 * Gives the state of the Beta screen for a kept job.
+	 * Gives the Beta screen state of a kept job.
 	 *
-	 * An abandoned job failed. A final job kept before the service state was stored falls back on its summary outcome.
+	 * Abandoned means failed. A final job saved without a service state falls back on its summary outcome.
 	 *
 	 * @param array $job Kept job.
 	 *
-	 * @return string running, finished, failed, cancelled or could_not_test.
+	 * @return string running|finished|failed|cancelled|could_not_test.
 	 */
 	public static function screen_state( array $job ): string {
 		$state = (string) ( $job['state'] ?? '' );
@@ -79,18 +79,17 @@ class JobPresenter {
 	}
 
 	/**
-	 * Gives the message shown on the Beta screen for a kept job.
+	 * Gives the Beta screen message of a kept job.
 	 *
 	 * @param array  $job          Kept job.
-	 * @param string $screen_state Its screen state, from screen_state().
+	 * @param string $screen_state Result of screen_state().
 	 *
 	 * @return string
 	 */
 	public static function screen_message( array $job, string $screen_state ): string {
 		switch ( $screen_state ) {
 			case StepMap::SCREEN_FINISHED:
-				// A test that kept or switched off nothing had nothing to try, such as every requested option already on.
-				// The summary counts cover jobs kept before the settings list was.
+				// Nothing kept or switched off: nothing to try. The summary covers jobs saved before `settings` existed.
 				return empty( $job['settings'] ) && empty( $job['summary']['enabled'] ) && empty( $job['summary']['disabled'] )
 					? __( 'There was nothing to test: no setting needed to be tried on your website.', 'rocket' )
 					: __( 'The test is finished.', 'rocket' );

@@ -507,12 +507,11 @@ class Client {
 	}
 
 	/**
-	 * Lists each tested option with its final status, from the job result: kept on (enabled or enabled_unverified),
-	 * switched off (disabled) or not checked (could_not_verify).
+	 * Lists each tested option with its final status from the job result.
 	 *
-	 * @param array $result The service's job result.
+	 * @param array $result Service job result.
 	 *
-	 * @return array[] Rows of [ 'option', 'status' ], already cleaned by JobStore::clean_settings().
+	 * @return array[] Rows of [ 'option', 'status' ], cleaned by JobStore::clean_settings().
 	 */
 	private function parse_settings( array $result ): array {
 		$rows    = [];

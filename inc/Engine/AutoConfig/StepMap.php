@@ -4,10 +4,10 @@ declare(strict_types=1);
 namespace WP_Rocket\Engine\AutoConfig;
 
 /**
- * Translates the steps of a service job into the four steps shown to the customer, and the way the job ended into a
- * screen state. It is the only place that knows the service's step names.
+ * Maps service job steps to the four UI steps and the job's end to a screen state.
+ * The only place that knows the service's step names.
  *
- * UI steps: 1 Analyze the website, 2 Enable and analyze settings, 3 Fine-tune settings, 4 Summary.
+ * UI steps: 1 Analyze, 2 Enable and analyze, 3 Fine-tune, 4 Summary.
  */
 class StepMap {
 	const PENDING = 'pending';
@@ -16,15 +16,14 @@ class StepMap {
 	const SKIPPED = 'skipped';
 
 	/**
-	 * Every value a UI step can have.
+	 * UI step statuses.
 	 *
 	 * @var string[]
 	 */
 	const UI_STATUSES = [ self::PENDING, self::RUNNING, self::DONE, self::SKIPPED ];
 
 	/**
-	 * UI step of each service step type. A `decide` whose decision is not `clean` moves to UI step 3, see ui_steps().
-	 * A type missing here is ignored.
+	 * UI step per service step type. Unknown types are ignored; a non-`clean` decide moves to step 3.
 	 *
 	 * @var array<string,int>
 	 */
@@ -42,7 +41,7 @@ class StepMap {
 	];
 
 	/**
-	 * Job error reasons that mean the site could not be tested at all, rather than the test failing.
+	 * Error reasons meaning the site could not be tested, not that the test failed.
 	 *
 	 * @var string[]
 	 */
@@ -67,17 +66,15 @@ class StepMap {
 	const SCREEN_COULD_NOT_TEST = 'could_not_test';
 
 	/**
-	 * Gives the status of each UI step from the service's step list.
+	 * Gives each UI step's status from the service steps.
 	 *
-	 * The furthest UI step reached is in progress, the ones before it are done and the ones after it pending. UI steps
-	 * never move back: once a `decide` was not `clean`, the retests that follow belong to UI step 3. Once `finalize` is
-	 * reached or the service state is final, steps 2 and 3 are done when the job reached them and skipped otherwise,
-	 * and step 4 runs until the service state is final.
+	 * Steps never move back, and retests after a non-`clean` decide count as step 3.
+	 * Once the job ends, steps 2 and 3 it never reached are skipped.
 	 *
-	 * @param mixed  $steps The service's `steps` list. Anything that is not a list of arrays is ignored.
-	 * @param string $state The service's job state.
+	 * @param mixed  $steps Service `steps` list; non-array items are ignored.
+	 * @param string $state Service job state.
 	 *
-	 * @return array<int,string> UI step number (1 to 4) => pending, running, done or skipped.
+	 * @return array<int,string> Step 1-4 => pending|running|done|skipped.
 	 */
 	public static function ui_steps( $steps, string $state ): array {
 		if ( ! is_array( $steps ) ) {
@@ -106,7 +103,7 @@ class StepMap {
 		$ui    = [];
 
 		if ( $ended || 4 === $current ) {
-			// Steps 2 and 3 the job never reached were skipped: nothing to plan (short-circuit, early failure), or no retest.
+			// Unreached steps 2 and 3 were skipped: nothing to plan, early failure or no retest.
 			return [
 				1 => self::DONE,
 				2 => isset( $reached[2] ) ? self::DONE : self::SKIPPED,
@@ -116,7 +113,7 @@ class StepMap {
 		}
 
 		if ( 'running' === $state ) {
-			// The service has started but reported no step this plugin knows yet.
+			// Started, but no known step reported yet.
 			$current = max( $current, 1 );
 		}
 
@@ -134,12 +131,12 @@ class StepMap {
 	}
 
 	/**
-	 * Gives the screen state of a job from the service's state and error reason.
+	 * Gives the screen state from the service state and error reason.
 	 *
-	 * @param string $service_state The service's job state, empty while the job has no status yet.
-	 * @param string $error         The service's error reason, set when the job failed.
+	 * @param string $service_state Service job state, empty before the first status.
+	 * @param string $error         Service error reason.
 	 *
-	 * @return string running, finished, failed, cancelled or could_not_test.
+	 * @return string running|finished|failed|cancelled|could_not_test.
 	 */
 	public static function screen_state( string $service_state, string $error ): string {
 		switch ( $service_state ) {
@@ -155,9 +152,7 @@ class StepMap {
 	}
 
 	/**
-	 * Gives the average duration shown next to UI steps 1 to 3.
-	 *
-	 * Placeholders until product provides the real averages (open question on #9399).
+	 * Average duration of UI steps 1 to 3. Placeholders until product provides them (#9399).
 	 *
 	 * @return array<int,string>
 	 */
@@ -170,8 +165,7 @@ class StepMap {
 	}
 
 	/**
-	 * Checks if a `decide` step started the fine-tuning: any decision other than `clean` (split, disable, a half).
-	 * A `decide` without a decision yet (not done) does not.
+	 * Checks if a done `decide` started fine-tuning: any decision but `clean`.
 	 *
 	 * @param array $step Service step.
 	 *
