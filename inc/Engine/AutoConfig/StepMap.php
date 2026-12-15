@@ -80,10 +80,14 @@ class StepMap {
 	 * @return array<int,string> UI step number (1 to 4) => pending, running, done or skipped.
 	 */
 	public static function ui_steps( $steps, string $state ): array {
+		if ( ! is_array( $steps ) ) {
+			$steps = [];
+		}
+
 		$reached = [];
 		$current = 0;
 
-		foreach ( is_array( $steps ) ? $steps : [] as $step ) {
+		foreach ( $steps as $step ) {
 			if ( ! is_array( $step ) || ! isset( $step['type'] ) || ! is_string( $step['type'] ) || ! isset( self::MAP[ $step['type'] ] ) ) {
 				continue;
 			}

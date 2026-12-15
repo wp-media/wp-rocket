@@ -515,9 +515,10 @@ class Client {
 	 * @return array[] Rows of [ 'option', 'status' ], already cleaned by JobStore::clean_settings().
 	 */
 	private function parse_settings( array $result ): array {
-		$rows = [];
+		$rows    = [];
+		$enabled = is_array( $result['enabled'] ?? null ) ? $result['enabled'] : [];
 
-		foreach ( isset( $result['enabled'] ) && is_array( $result['enabled'] ) ? $result['enabled'] : [] as $entry ) {
+		foreach ( $enabled as $entry ) {
 			if ( is_array( $entry ) ) {
 				$rows[] = [
 					'option' => $entry['option'] ?? '',
@@ -532,7 +533,9 @@ class Client {
 		];
 
 		foreach ( $groups as $field => $status ) {
-			foreach ( isset( $result[ $field ] ) && is_array( $result[ $field ] ) ? $result[ $field ] : [] as $entry ) {
+			$entries = is_array( $result[ $field ] ?? null ) ? $result[ $field ] : [];
+
+			foreach ( $entries as $entry ) {
 				if ( ! is_array( $entry ) || ! isset( $entry['options'] ) || ! is_array( $entry['options'] ) ) {
 					continue;
 				}

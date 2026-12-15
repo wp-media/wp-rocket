@@ -125,9 +125,13 @@ class JobStore {
 	 * @return array[]
 	 */
 	public static function clean_settings( $rows ): array {
+		if ( ! is_array( $rows ) ) {
+			return [];
+		}
+
 		$kept = [];
 
-		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+		foreach ( $rows as $row ) {
 			if ( ! is_array( $row ) || ! isset( $row['option'], $row['status'] ) || ! is_string( $row['option'] ) || ! is_string( $row['status'] ) ) {
 				continue;
 			}
