@@ -87,25 +87,27 @@ class JobPresenter {
 	 * @return string
 	 */
 	public static function screen_message( array $job, string $screen_state ): string {
-		switch ( $screen_state ) {
-			case StepMap::SCREEN_FINISHED:
-				// Nothing kept or switched off: nothing to try. The summary covers jobs saved before `settings` existed.
-				return empty( $job['settings'] ) && empty( $job['summary']['enabled'] ) && empty( $job['summary']['disabled'] )
-					? __( 'There was nothing to test: no setting needed to be tried on your website.', 'rocket' )
-					: __( 'The test is finished.', 'rocket' );
-			case StepMap::SCREEN_CANCELLED:
-				return __( 'The test was cancelled.', 'rocket' );
-			case StepMap::SCREEN_COULD_NOT_TEST:
-				return __( 'Your website could not be tested.', 'rocket' );
-			case StepMap::SCREEN_FAILED:
-				return StepMap::FINALIZE_FAILED === ( $job['error'] ?? '' )
-					? __( 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.', 'rocket' )
-					: __( 'The test could not be completed.', 'rocket' );
-			default:
-				return JobStore::CANCEL_REQUESTED === ( $job['state'] ?? '' )
-					? __( 'The test is being cancelled.', 'rocket' )
-					: __( 'The test is running.', 'rocket' );
+		// Nothing kept or switched off: nothing to try. The summary covers jobs saved before `settings` existed.
+		if ( StepMap::SCREEN_FINISHED === $screen_state && empty( $job['settings'] ) && empty( $job['summary']['enabled'] ) && empty( $job['summary']['disabled'] ) ) {
+			return __( 'There was nothing to test: no setting needed to be tried on your website.', 'rocket' );
 		}
+
+		if ( StepMap::SCREEN_FAILED === $screen_state && StepMap::FINALIZE_FAILED === ( $job['error'] ?? '' ) ) {
+			return __( 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.', 'rocket' );
+		}
+
+		if ( StepMap::SCREEN_RUNNING === $screen_state && JobStore::CANCEL_REQUESTED === ( $job['state'] ?? '' ) ) {
+			return __( 'The test is being cancelled.', 'rocket' );
+		}
+
+		$messages = [
+			StepMap::SCREEN_FINISHED       => __( 'The test is finished.', 'rocket' ),
+			StepMap::SCREEN_CANCELLED      => __( 'The test was cancelled.', 'rocket' ),
+			StepMap::SCREEN_COULD_NOT_TEST => __( 'Your website could not be tested.', 'rocket' ),
+			StepMap::SCREEN_FAILED         => __( 'The test could not be completed.', 'rocket' ),
+		];
+
+		return $messages[ $screen_state ] ?? __( 'The test is running.', 'rocket' );
 	}
 
 	/**

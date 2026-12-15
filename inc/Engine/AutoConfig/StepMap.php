@@ -89,30 +89,9 @@ class StepMap {
 	 * @return array<int,string> Step 1-4 => pending|running|done|skipped.
 	 */
 	public static function ui_steps( $steps, string $state ): array {
-		if ( ! is_array( $steps ) ) {
-			$steps = [];
-		}
-
-		$reached = [];
-		$current = 0;
-
-		foreach ( $steps as $step ) {
-			if ( ! is_array( $step ) || ! isset( $step['type'] ) || ! is_string( $step['type'] ) || ! isset( self::MAP[ $step['type'] ] ) ) {
-				continue;
-			}
-
-			$ui_step = self::MAP[ $step['type'] ];
-
-			if ( 'decide' === $step['type'] && self::is_fine_tuning( $step ) ) {
-				$ui_step = self::STEP_FINE_TUNE;
-			}
-
-			$reached[ $ui_step ] = true;
-			$current             = max( $current, $ui_step );
-		}
+		[ $reached, $current ] = self::reached_steps( is_array( $steps ) ? $steps : [] );
 
 		$ended = in_array( $state, JobStore::SERVICE_FINAL_STATES, true );
-		$ui    = [];
 
 		if ( $ended || self::STEP_SUMMARY === $current ) {
 			// Unreached steps 2 and 3 were skipped: nothing to plan, early failure or no retest.
@@ -129,14 +108,10 @@ class StepMap {
 			$current = max( $current, self::STEP_ANALYZE );
 		}
 
+		$ui = [];
+
 		for ( $number = self::STEP_ANALYZE; $number <= self::STEP_SUMMARY; $number++ ) {
-			if ( $number < $current ) {
-				$ui[ $number ] = self::DONE;
-			} elseif ( $number === $current ) {
-				$ui[ $number ] = self::RUNNING;
-			} else {
-				$ui[ $number ] = self::PENDING;
-			}
+			$ui[ $number ] = self::progress_status( $number, $current );
 		}
 
 		return $ui;
@@ -192,6 +167,62 @@ class StepMap {
 			2 => __( 'About 10 minutes', 'rocket' ),
 			3 => __( 'About 10 minutes', 'rocket' ),
 		];
+	}
+
+	/**
+	 * Gives the UI steps the service steps reached, and the furthest one.
+	 *
+	 * @param array $steps Service `steps` list; non-array items and unknown types are ignored.
+	 *
+	 * @return array{0: array<int,bool>, 1: int} Reached UI steps, furthest UI step (0 for none).
+	 */
+	private static function reached_steps( array $steps ): array {
+		$reached = [];
+		$current = 0;
+
+		foreach ( $steps as $step ) {
+			$ui_step = self::ui_step_of( $step );
+
+			if ( 0 === $ui_step ) {
+				continue;
+			}
+
+			$reached[ $ui_step ] = true;
+			$current             = max( $current, $ui_step );
+		}
+
+		return [ $reached, $current ];
+	}
+
+	/**
+	 * Gives the UI step of a service step, 0 for an unknown or malformed one.
+	 *
+	 * @param mixed $step Service step.
+	 *
+	 * @return int
+	 */
+	private static function ui_step_of( $step ): int {
+		if ( ! is_array( $step ) || ! is_string( $step['type'] ?? null ) || ! isset( self::MAP[ $step['type'] ] ) ) {
+			return 0;
+		}
+
+		return 'decide' === $step['type'] && self::is_fine_tuning( $step ) ? self::STEP_FINE_TUNE : self::MAP[ $step['type'] ];
+	}
+
+	/**
+	 * Gives a UI step's status while the job runs: done before the current step, pending after it.
+	 *
+	 * @param int $number  UI step.
+	 * @param int $current Current UI step.
+	 *
+	 * @return string
+	 */
+	private static function progress_status( int $number, int $current ): string {
+		if ( $number < $current ) {
+			return self::DONE;
+		}
+
+		return $number === $current ? self::RUNNING : self::PENDING;
 	}
 
 	/**

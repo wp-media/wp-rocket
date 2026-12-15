@@ -155,11 +155,7 @@ class JobStore {
 		$kept = [];
 
 		foreach ( $rows as $row ) {
-			if ( ! is_array( $row ) || ! isset( $row['option'], $row['status'] ) || ! is_string( $row['option'] ) || ! is_string( $row['status'] ) ) {
-				continue;
-			}
-
-			if ( 1 !== preg_match( '/^[a-z0-9_\-]{1,100}$/', $row['option'] ) || ! in_array( $row['status'], self::SETTING_STATUSES, true ) || isset( $kept[ $row['option'] ] ) ) {
+			if ( ! self::is_valid_setting_row( $row ) || isset( $kept[ $row['option'] ] ) ) {
 				continue;
 			}
 
@@ -174,6 +170,21 @@ class JobStore {
 		}
 
 		return array_values( $kept );
+	}
+
+	/**
+	 * Checks if a settings row has a key-safe option name and a known status.
+	 *
+	 * @param mixed $row Row of [ 'option', 'status' ].
+	 *
+	 * @return bool
+	 */
+	private static function is_valid_setting_row( $row ): bool {
+		if ( ! is_array( $row ) || ! is_string( $row['option'] ?? null ) || ! is_string( $row['status'] ?? null ) ) {
+			return false;
+		}
+
+		return 1 === preg_match( '/^[a-z0-9_\-]{1,100}$/', $row['option'] ) && in_array( $row['status'], self::SETTING_STATUSES, true );
 	}
 
 	/**
