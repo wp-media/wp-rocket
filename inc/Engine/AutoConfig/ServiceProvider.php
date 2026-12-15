@@ -69,6 +69,7 @@ class ServiceProvider extends AbstractServiceProvider {
 					'auto_config_client',
 					'auto_config_job_store',
 					'auto_config_input_parser',
+					'auto_config_target_selector',
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_log_action', LogAction::class )

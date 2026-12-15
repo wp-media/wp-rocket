@@ -12,6 +12,7 @@ use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WP_Rocket\Tests\Integration\CapTrait;
 use WPMedia\PHPUnit\Integration\HttpRequestTrait;
 use WPMedia\PHPUnit\Integration\TestCase;
@@ -98,7 +99,8 @@ class Test_MaybeAbandonStaleService extends TestCase {
 
 		$options = new Options_Data( [ 'consumer_email' => self::EMAIL ] );
 
-		$this->actions = new Actions( $config, $credentials, new Client( $config, $options ), new JobStore(), new InputParser() );
+		$parser        = new InputParser();
+		$this->actions = new Actions( $config, $credentials, new Client( $config, $options ), new JobStore(), $parser, new TargetSelector( $parser ) );
 	}
 
 	public function tear_down() {

@@ -20,7 +20,7 @@ use WPMedia\PHPUnit\Integration\TestCase;
  *
  * @group AutoConfig
  */
-class Test_Select extends TestCase {
+class Test_SelectOnRealContent extends TestCase {
 	private $ids   = [];
 	private $terms = [];
 

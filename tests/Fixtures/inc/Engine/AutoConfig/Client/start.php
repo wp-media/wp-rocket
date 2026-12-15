@@ -10,11 +10,20 @@ $leak     = 'Bad ' . $password . ' and ' . $key . ' <b>here</b>';
 return [
 	'testStartShouldSendTheBodyWithoutOptions' => [
 		'config'   => [
-			'answer' => [
+			'answer'  => [
 				'code' => 201,
 				'body' => [ 'jobId' => $job_id ],
 			],
-			'pages'  => [ 'https://site.example.com/about/' ],
+			'targets' => [
+				[
+					'id'  => 'home',
+					'url' => 'https://site.example.com/',
+				],
+				[
+					'id'  => 'post',
+					'url' => 'https://site.example.com/hello/',
+				],
+			],
 		],
 		'expected' => [
 			'ok'      => true,
@@ -34,12 +43,33 @@ return [
 							'url' => 'https://site.example.com/',
 						],
 						[
-							'id'  => 'page_1',
-							'url' => 'https://site.example.com/about/',
+							'id'  => 'post',
+							'url' => 'https://site.example.com/hello/',
 						],
 					],
 				],
 				'body_missing' => [ 'options' ],
+			],
+		],
+	],
+	'testStartShouldFallBackToTheHomepageWithoutTargets' => [
+		'config'   => [
+			'answer' => [
+				'code' => 201,
+				'body' => [ 'jobId' => $job_id ],
+			],
+		],
+		'expected' => [
+			'ok'      => true,
+			'request' => [
+				'body' => [
+					'targets' => [
+						[
+							'id'  => 'home',
+							'url' => 'https://site.example.com/',
+						],
+					],
+				],
 			],
 		],
 	],
