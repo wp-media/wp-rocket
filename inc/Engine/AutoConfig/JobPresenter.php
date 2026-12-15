@@ -98,7 +98,7 @@ class JobPresenter {
 			case StepMap::SCREEN_COULD_NOT_TEST:
 				return __( 'Your website could not be tested.', 'rocket' );
 			case StepMap::SCREEN_FAILED:
-				return 'finalize_failed' === ( $job['error'] ?? '' )
+				return StepMap::FINALIZE_FAILED === ( $job['error'] ?? '' )
 					? __( 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.', 'rocket' )
 					: __( 'The test could not be completed.', 'rocket' );
 			default:

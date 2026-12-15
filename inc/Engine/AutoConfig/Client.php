@@ -514,14 +514,13 @@ class Client {
 	 * @return array[] Rows of [ 'option', 'status' ], cleaned by JobStore::clean_settings().
 	 */
 	private function parse_settings( array $result ): array {
-		$rows    = [];
-		$enabled = is_array( $result['enabled'] ?? null ) ? $result['enabled'] : [];
+		$rows = [];
 
-		foreach ( $enabled as $entry ) {
+		foreach ( $this->list_of( $result, 'enabled' ) as $entry ) {
 			if ( is_array( $entry ) ) {
 				$rows[] = [
-					'option' => $entry['option'] ?? '',
-					'status' => $entry['status'] ?? '',
+					'option' => $entry['option'] ?? null,
+					'status' => $entry['status'] ?? null,
 				];
 			}
 		}
@@ -532,14 +531,12 @@ class Client {
 		];
 
 		foreach ( $groups as $field => $status ) {
-			$entries = is_array( $result[ $field ] ?? null ) ? $result[ $field ] : [];
-
-			foreach ( $entries as $entry ) {
-				if ( ! is_array( $entry ) || ! isset( $entry['options'] ) || ! is_array( $entry['options'] ) ) {
+			foreach ( $this->list_of( $result, $field ) as $entry ) {
+				if ( ! is_array( $entry ) ) {
 					continue;
 				}
 
-				foreach ( $entry['options'] as $option ) {
+				foreach ( $this->list_of( $entry, 'options' ) as $option ) {
 					$rows[] = [
 						'option' => $option,
 						'status' => $status,
@@ -549,6 +546,18 @@ class Client {
 		}
 
 		return JobStore::clean_settings( $rows );
+	}
+
+	/**
+	 * Gets a list field, or an empty list when it is missing or not a list.
+	 *
+	 * @param array  $data Decoded data.
+	 * @param string $key  Field name.
+	 *
+	 * @return array
+	 */
+	private function list_of( array $data, string $key ): array {
+		return is_array( $data[ $key ] ?? null ) ? $data[ $key ] : [];
 	}
 
 	/**

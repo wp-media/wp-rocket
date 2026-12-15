@@ -10,6 +10,11 @@ namespace WP_Rocket\Engine\AutoConfig;
  * UI steps: 1 Analyze, 2 Enable and analyze, 3 Fine-tune, 4 Summary.
  */
 class StepMap {
+	const STEP_ANALYZE   = 1;
+	const STEP_ENABLE    = 2;
+	const STEP_FINE_TUNE = 3;
+	const STEP_SUMMARY   = 4;
+
 	const PENDING = 'pending';
 	const RUNNING = 'running';
 	const DONE    = 'done';
@@ -28,16 +33,16 @@ class StepMap {
 	 * @var array<string,int>
 	 */
 	const MAP = [
-		'preflight' => 1,
-		'snapshot'  => 1,
-		'baseline'  => 1,
-		'stability' => 1,
-		'plan'      => 2,
-		'apply'     => 2,
-		'wait_cron' => 2,
-		'check'     => 2,
-		'decide'    => 2,
-		'finalize'  => 4,
+		'preflight' => self::STEP_ANALYZE,
+		'snapshot'  => self::STEP_ANALYZE,
+		'baseline'  => self::STEP_ANALYZE,
+		'stability' => self::STEP_ANALYZE,
+		'plan'      => self::STEP_ENABLE,
+		'apply'     => self::STEP_ENABLE,
+		'wait_cron' => self::STEP_ENABLE,
+		'check'     => self::STEP_ENABLE,
+		'decide'    => self::STEP_ENABLE,
+		'finalize'  => self::STEP_SUMMARY,
 	];
 
 	/**
@@ -58,6 +63,13 @@ class StepMap {
 		'target_unstable',
 		'target_failed',
 	];
+
+	/**
+	 * Error reason when the service could not restore the settings at the end.
+	 *
+	 * @var string
+	 */
+	const FINALIZE_FAILED = 'finalize_failed';
 
 	const SCREEN_RUNNING        = 'running';
 	const SCREEN_FINISHED       = 'finished';
@@ -92,7 +104,7 @@ class StepMap {
 			$ui_step = self::MAP[ $step['type'] ];
 
 			if ( 'decide' === $step['type'] && self::is_fine_tuning( $step ) ) {
-				$ui_step = 3;
+				$ui_step = self::STEP_FINE_TUNE;
 			}
 
 			$reached[ $ui_step ] = true;
@@ -102,22 +114,22 @@ class StepMap {
 		$ended = in_array( $state, JobStore::SERVICE_FINAL_STATES, true );
 		$ui    = [];
 
-		if ( $ended || 4 === $current ) {
+		if ( $ended || self::STEP_SUMMARY === $current ) {
 			// Unreached steps 2 and 3 were skipped: nothing to plan, early failure or no retest.
 			return [
-				1 => self::DONE,
-				2 => isset( $reached[2] ) ? self::DONE : self::SKIPPED,
-				3 => isset( $reached[3] ) ? self::DONE : self::SKIPPED,
-				4 => $ended ? self::DONE : self::RUNNING,
+				self::STEP_ANALYZE   => self::DONE,
+				self::STEP_ENABLE    => isset( $reached[ self::STEP_ENABLE ] ) ? self::DONE : self::SKIPPED,
+				self::STEP_FINE_TUNE => isset( $reached[ self::STEP_FINE_TUNE ] ) ? self::DONE : self::SKIPPED,
+				self::STEP_SUMMARY   => $ended ? self::DONE : self::RUNNING,
 			];
 		}
 
 		if ( 'running' === $state ) {
 			// Started, but no known step reported yet.
-			$current = max( $current, 1 );
+			$current = max( $current, self::STEP_ANALYZE );
 		}
 
-		for ( $number = 1; $number <= 4; $number++ ) {
+		for ( $number = self::STEP_ANALYZE; $number <= self::STEP_SUMMARY; $number++ ) {
 			if ( $number < $current ) {
 				$ui[ $number ] = self::DONE;
 			} elseif ( $number === $current ) {
@@ -128,6 +140,24 @@ class StepMap {
 		}
 
 		return $ui;
+	}
+
+	/**
+	 * Keeps the four UI step statuses; missing or unknown ones become pending.
+	 *
+	 * @param mixed $ui_steps UI step number => status.
+	 *
+	 * @return array<int,string>
+	 */
+	public static function clean_ui_steps( $ui_steps ): array {
+		$clean = [];
+
+		for ( $number = self::STEP_ANALYZE; $number <= self::STEP_SUMMARY; $number++ ) {
+			$status           = is_array( $ui_steps ) ? ( $ui_steps[ $number ] ?? null ) : null;
+			$clean[ $number ] = in_array( $status, self::UI_STATUSES, true ) ? $status : self::PENDING;
+		}
+
+		return $clean;
 	}
 
 	/**

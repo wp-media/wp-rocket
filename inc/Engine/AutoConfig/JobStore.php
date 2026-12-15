@@ -78,10 +78,33 @@ class JobStore {
 	 */
 	const SERVICE_ACTIVE_STATES = [ 'queued', 'running' ];
 
-	const SETTING_ENABLED            = 'enabled';
+	/**
+	 * Tested option kept on and verified.
+	 *
+	 * @var string
+	 */
+	const SETTING_ENABLED = 'enabled';
+
+	/**
+	 * Tested option kept on, but the service could not verify it.
+	 *
+	 * @var string
+	 */
 	const SETTING_ENABLED_UNVERIFIED = 'enabled_unverified';
-	const SETTING_DISABLED           = 'disabled';
-	const SETTING_COULD_NOT_VERIFY   = 'could_not_verify';
+
+	/**
+	 * Tested option switched off because it broke the site.
+	 *
+	 * @var string
+	 */
+	const SETTING_DISABLED = 'disabled';
+
+	/**
+	 * Tested option the service could not verify either way.
+	 *
+	 * @var string
+	 */
+	const SETTING_COULD_NOT_VERIFY = 'could_not_verify';
 
 	/**
 	 * Final statuses of a tested option.
@@ -151,24 +174,6 @@ class JobStore {
 		}
 
 		return array_values( $kept );
-	}
-
-	/**
-	 * Keeps the four UI step statuses; missing or unknown ones become pending.
-	 *
-	 * @param mixed $ui_steps UI step number => status.
-	 *
-	 * @return array<int,string>
-	 */
-	public static function clean_ui_steps( $ui_steps ): array {
-		$clean = [];
-
-		for ( $number = 1; $number <= 4; $number++ ) {
-			$status           = is_array( $ui_steps ) ? ( $ui_steps[ $number ] ?? null ) : null;
-			$clean[ $number ] = in_array( $status, StepMap::UI_STATUSES, true ) ? $status : StepMap::PENDING;
-		}
-
-		return $clean;
 	}
 
 	/**
@@ -693,7 +698,7 @@ class JobStore {
 			'state'         => $state,
 			'service_state' => $service_state,
 			'step'          => self::cut( (string) ( $job['step'] ?? '' ), 50 ),
-			'ui_steps'      => self::clean_ui_steps( $job['ui_steps'] ?? null ),
+			'ui_steps'      => StepMap::clean_ui_steps( $job['ui_steps'] ?? null ),
 			'error'         => self::cut( (string) ( $job['error'] ?? '' ), 100 ),
 			'summary'       => $summary,
 			'settings'      => self::clean_settings( $job['settings'] ?? null ),
