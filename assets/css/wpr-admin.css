@@ -7303,6 +7303,128 @@ div.wpr-tutorial-item {
   cursor: not-allowed;
 }
 
+.wpr-auto-config__cta-text {
+  font-size: 0.875rem;
+  line-height: 1.4285714286;
+  font-weight: 600;
+}
+.wpr-auto-config__steps {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: wpr-ac-step;
+  border: 1px solid #E2E5E9;
+  border-radius: 4px;
+  background: #fff;
+}
+.wpr-auto-config__step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 16px;
+  counter-increment: wpr-ac-step;
+  border-top: 1px solid #E2E5E9;
+}
+.wpr-auto-config__step:first-child {
+  border-top: 0;
+}
+.wpr-auto-config__step::before {
+  content: counter(wpr-ac-step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #F2F3F6;
+  color: #444444;
+  font-weight: 600;
+}
+.wpr-auto-config__step.is-running::before {
+  background: #F56640;
+  color: #fff;
+}
+.wpr-auto-config__step.is-done::before {
+  content: "✓";
+  background: #00A66B;
+  color: #fff;
+}
+.wpr-auto-config__step.is-skipped {
+  color: #738191;
+}
+.wpr-auto-config__step-title {
+  font-weight: 600;
+}
+.wpr-auto-config__step-status {
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: #F2F3F6;
+  font-size: 0.75rem;
+  line-height: 1.3333333333;
+}
+.is-running > .wpr-auto-config__step-status {
+  background: #FDE0D9;
+  color: #AC2B15;
+}
+.is-done > .wpr-auto-config__step-status {
+  background: #EBFAF5;
+  color: #00A66B;
+}
+.wpr-auto-config__step-status:empty {
+  display: none;
+}
+.wpr-auto-config__step-duration {
+  margin-left: auto;
+  color: #738191;
+  font-size: 0.75rem;
+  line-height: 1.3333333333;
+}
+.wpr-auto-config__settings {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wpr-auto-config__setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid #E8EBEE;
+}
+.wpr-auto-config__setting-status {
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: #F2F3F6;
+  font-size: 0.75rem;
+  line-height: 1.3333333333;
+  white-space: nowrap;
+}
+.wpr-auto-config__setting-status.is-enabled {
+  background: #EBFAF5;
+  color: #00A66B;
+}
+.wpr-auto-config__setting-status.is-enabled_unverified, .wpr-auto-config__setting-status.is-could_not_verify {
+  background: #FDE0D9;
+  color: #AC2B15;
+}
+.wpr-auto-config__setting-status.is-disabled {
+  background: #fbe4e4;
+  color: #D33F49;
+}
+.wpr-auto-config__message {
+  font-weight: 600;
+}
+.wpr-auto-config__reload {
+  padding: 8px 12px;
+  border-left: 4px solid #F56640;
+  background: #FDE0D9;
+}
+
 /*-----------------------------------------------*\
 
     Custom checkbox
