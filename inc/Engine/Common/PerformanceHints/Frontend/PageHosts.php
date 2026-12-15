@@ -457,6 +457,9 @@ class PageHosts {
 		$urls = [];
 
 		foreach ( $attributes as $attribute => $value ) {
+			// PHP turns integer-like attribute names into int array keys.
+			$attribute = (string) $attribute;
+
 			if ( 'href' === $attribute ) {
 				// href only loads a resource on <link>, with a resource rel.
 				if ( 'link' !== $name || ! array_intersect( $this->get_rels( $attributes ), self::RESOURCE_RELS ) ) {

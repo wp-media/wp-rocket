@@ -956,4 +956,40 @@ return [
 		],
 		'expected' => false,
 	],
+	'testShouldNotFatalOnNumericAttributeNameAndKeepLaterTags' => [
+		'config'   => [
+			'html' => '<html><body><div 1="x"></div><img src="https://images.example/a.jpg"></body></html>',
+			'url'  => 'https://images.example/a.jpg',
+		],
+		'expected' => true,
+	],
+	'testShouldCollectSrcOnTagWithNumericAttributeName'        => [
+		'config'   => [
+			'html' => '<html><body><img 0="x" src="https://numeric-same-tag.example/a.jpg"></body></html>',
+			'url'  => 'https://numeric-same-tag.example/a.jpg',
+		],
+		'expected' => true,
+	],
+	'testShouldRejectUnrelatedUrlWithNumericAttributeName'     => [
+		'config'   => [
+			'html' => '<html><body><div 1="x"></div></body></html>',
+			'url'  => 'https://not-on-page.example/x',
+		],
+		'expected' => false,
+	],
+	'testShouldNotFatalOnMalformedGtmNoscriptIframe'           => [
+		'config'   => [
+			// The broken closing quote of src leaves 0" to be parsed as an attribute named 0.
+			'html' => '<html><body><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXX&quot; height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><img src="https://after-gtm.example/a.jpg"></body></html>',
+			'url'  => 'https://after-gtm.example/a.jpg',
+		],
+		'expected' => true,
+	],
+	'testShouldCollectHrefOnStylesheetLinkWithNumericAttributeName' => [
+		'config'   => [
+			'html' => '<html><head><link 0="x" rel="stylesheet" href="https://numeric-link.example/s.css"></head></html>',
+			'url'  => 'https://numeric-link.example/s.css',
+		],
+		'expected' => true,
+	],
 ];
