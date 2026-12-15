@@ -492,6 +492,8 @@ class Client {
 		return [
 			'state'            => JobStore::cut( $decoded['state'], 50 ),
 			'step'             => JobStore::cut( $step, 50 ),
+			'ui_steps'         => StepMap::ui_steps( $decoded['steps'] ?? [], $decoded['state'] ),
+			'settings'         => null === $result ? [] : $this->parse_settings( $result ),
 			'error'            => JobStore::cut( $error, 100 ),
 			'cancel_requested' => ! empty( $decoded['cancelRequested'] ),
 			'summary'          => null === $result ? null : [
@@ -502,6 +504,49 @@ class Client {
 				'failure_reason'   => isset( $result['failure']['reason'] ) && is_scalar( $result['failure']['reason'] ) ? JobStore::cut( $this->clean( (string) $result['failure']['reason'], [ $this->license_key() ] ), 100 ) : '',
 			],
 		];
+	}
+
+	/**
+	 * Lists each tested option with its final status, from the job result: kept on (enabled or enabled_unverified),
+	 * switched off (disabled) or not checked (could_not_verify).
+	 *
+	 * @param array $result The service's job result.
+	 *
+	 * @return array[] Rows of [ 'option', 'status' ], already cleaned by JobStore::clean_settings().
+	 */
+	private function parse_settings( array $result ): array {
+		$rows = [];
+
+		foreach ( isset( $result['enabled'] ) && is_array( $result['enabled'] ) ? $result['enabled'] : [] as $entry ) {
+			if ( is_array( $entry ) ) {
+				$rows[] = [
+					'option' => $entry['option'] ?? '',
+					'status' => $entry['status'] ?? '',
+				];
+			}
+		}
+
+		$groups = [
+			'disabled'       => JobStore::SETTING_DISABLED,
+			'couldNotVerify' => JobStore::SETTING_COULD_NOT_VERIFY,
+		];
+
+		foreach ( $groups as $field => $status ) {
+			foreach ( isset( $result[ $field ] ) && is_array( $result[ $field ] ) ? $result[ $field ] : [] as $entry ) {
+				if ( ! is_array( $entry ) || ! isset( $entry['options'] ) || ! is_array( $entry['options'] ) ) {
+					continue;
+				}
+
+				foreach ( $entry['options'] as $option ) {
+					$rows[] = [
+						'option' => $option,
+						'status' => $status,
+					];
+				}
+			}
+		}
+
+		return JobStore::clean_settings( $rows );
 	}
 
 	/**

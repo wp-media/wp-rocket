@@ -38,15 +38,19 @@ class ApplyStatus extends StateTestCase {
 			$this->assertSame( $expected['writes'], $this->writes );
 		}
 
+		if ( isset( $expected['settings_count'] ) ) {
+			$this->assertCount( $expected['settings_count'], $this->store->get( self::ID_1 )['settings'] );
+		}
+
 		if ( isset( $expected['stored_keys'] ) ) {
 			$stored = $this->saved[ JobStore::OPTION ][0];
 
 			$this->assertSame( $expected['stored_keys'], array_keys( $stored ) );
 			$this->assertSame( $expected['stored_summary_keys'], array_keys( $stored['summary'] ) );
+		}
 
-			foreach ( $expected['saved_excludes'] as $text ) {
-				$this->assertStringNotContainsString( $text, serialize( $this->saved ) );
-			}
+		foreach ( $expected['saved_excludes'] ?? [] as $text ) {
+			$this->assertStringNotContainsString( $text, serialize( $this->saved ) );
 		}
 	}
 }
