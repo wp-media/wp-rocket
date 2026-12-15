@@ -659,6 +659,28 @@ return [
 			$target( 'archive', '/category/news/' ),
 		],
 	],
+	'testMenuLocationMaintenanceShouldNotBeTakenForTheMainMenu' => [
+		'config'   => array_replace(
+			$plain,
+			[
+				'locations' => [
+					'maintenance-menu' => 1,
+					'main_menu'        => 2,
+				],
+				'menus'     => [
+					1 => [ $menu_pages[1] ],
+					2 => [ $menu_pages[0] ],
+				],
+			]
+		),
+		'expected' => [
+			$target( 'home', '/' ),
+			$target( 'menu_1', '/about/' ),
+			$target( 'post', '/latest-post/' ),
+			$target( 'page', '/contact/' ),
+			$target( 'archive', '/category/news/' ),
+		],
+	],
 	'testMenuLocationMenu1ShouldBeUsedWhenNothingIsNamedMain'      => [
 		'config'   => array_replace(
 			$plain,
@@ -742,6 +764,10 @@ return [
 	'testFilterShouldNotDuplicateTheHomepageWhenItComesUnderAnotherId' => [
 		'config'   => array_merge( $plain, [ 'filter' => [ $target( 'start', '/' ), $target( 'special', '/special/' ) ] ] ),
 		'expected' => [ $target( 'home', '/' ), $target( 'special', '/special/' ) ],
+	],
+	'testFilterItemWithTheHomeIdButAnotherUrlShouldNotReplaceTheHomepage' => [
+		'config'   => array_merge( $plain, [ 'filter' => [ $target( 'home', '/special/' ), $target( 'other', '/about/' ) ] ] ),
+		'expected' => [ $target( 'home', '/' ), $target( 'other', '/about/' ) ],
 	],
 	'testFilterShouldDropABadIdADuplicateAndAnotherHost'           => [
 		'config'   => array_merge(

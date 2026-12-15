@@ -59,13 +59,6 @@ class TargetSelector {
 	const CANDIDATES = 10;
 
 	/**
-	 * Most pages of the menu used as extra slots.
-	 *
-	 * @var int
-	 */
-	const MENU_SLOTS = 3;
-
-	/**
 	 * Form plugins: the constant that tells the plugin is active, the shortcode and the block of its form.
 	 *
 	 * @var array<string, array{constant: string, shortcode: string, block: string}>
@@ -541,7 +534,7 @@ class TargetSelector {
 	 */
 	private function location_rank( string $location ): ?int {
 		foreach ( [ 'primary', 'main', 'header' ] as $rank => $word ) {
-			if ( 1 === preg_match( '/^' . $word . '|(^|[-_])' . $word . '([-_]|$)/i', $location ) ) {
+			if ( 1 === preg_match( '/(^|[-_])' . $word . '([-_]|$)/i', $location ) ) {
 				return $rank;
 			}
 		}
@@ -822,39 +815,27 @@ class TargetSelector {
 	}
 
 	/**
-	 * Puts the homepage first: moves it there when the list has it, adds it when it is missing.
+	 * Puts the homepage first: the entry for the homepage address, or with the id home, is replaced by the real homepage.
 	 *
 	 * @param array $targets Checked list.
 	 *
 	 * @return array<int, array{id: string, url: string}>
 	 */
 	private function home_first( array $targets ): array {
-		$home = null;
-		$rest = [];
-
-		foreach ( $targets as $target ) {
-			if ( null === $home && 'home' === $target['id'] ) {
-				$home = $target;
-			} else {
-				$rest[] = $target;
-			}
-		}
-
-		if ( null === $home ) {
-			$home_key = $this->key( (string) $this->usable( $this->home ) );
-			$rest     = array_values(
-				array_filter(
-					$rest,
-					function ( $target ) use ( $home_key ) {
-						return $this->key( $target['url'] ) !== $home_key;
-					}
-				)
-			);
-			$home     = [
-				'id'  => 'home',
-				'url' => (string) $this->usable( $this->home ),
-			];
-		}
+		$url      = (string) $this->usable( $this->home );
+		$home_key = $this->key( $url );
+		$rest     = array_values(
+			array_filter(
+				$targets,
+				function ( $target ) use ( $home_key ) {
+					return 'home' !== $target['id'] && $this->key( $target['url'] ) !== $home_key;
+				}
+			)
+		);
+		$home     = [
+			'id'  => 'home',
+			'url' => $url,
+		];
 
 		return array_merge( [ $home ], $rest );
 	}
