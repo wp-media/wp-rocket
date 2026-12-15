@@ -1,0 +1,142 @@
+// Auto-config Beta screen of the dashboard: the four steps and the tested settings.
+.wpr-auto-config {
+	&__cta-text {
+		@include font-size(14, 20);
+		font-weight: 600;
+	}
+
+	&__steps {
+		margin: 2 * $space 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: wpr-ac-step;
+		border: 1px solid $cGreyLighter1;
+		border-radius: 4px;
+		background: $cWhite;
+	}
+
+	&__step {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: $space 2 * $space;
+		margin: 0;
+		padding: 1.5 * $space 2 * $space;
+		counter-increment: wpr-ac-step;
+		border-top: 1px solid $cGreyLighter1;
+
+		&:first-child {
+			border-top: 0;
+		}
+
+		&::before {
+			content: counter(wpr-ac-step);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 24px;
+			height: 24px;
+			border-radius: 50%;
+			background: $cGreyLight2;
+			color: $cGreyDark1;
+			font-weight: 600;
+		}
+
+		&.is-running::before {
+			background: $cOrange;
+			color: $cWhite;
+		}
+
+		&.is-done::before {
+			content: "\2713";
+			background: $cGreenDark1;
+			color: $cWhite;
+		}
+
+		&.is-skipped {
+			color: $cGreyLighter3;
+		}
+	}
+
+	&__step-title {
+		font-weight: 600;
+	}
+
+	&__step-status {
+		padding: 2px $space;
+		border-radius: 2px;
+		background: $cGreyLight2;
+		@include font-size(12, 16);
+
+		.is-running > & {
+			background: $cOrangeLight4;
+			color: $cOrangeDark1;
+		}
+
+		.is-done > & {
+			background: $cGreenLight4;
+			color: $cGreenDark1;
+		}
+
+		&:empty {
+			display: none;
+		}
+	}
+
+	&__step-duration {
+		margin-left: auto;
+		color: $cGreyLighter3;
+		@include font-size(12, 16);
+	}
+
+	&__settings {
+		flex-basis: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__setting {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 2 * $space;
+		margin: 0;
+		padding: $space 0;
+		border-top: 1px solid $cGreyLight1;
+	}
+
+	&__setting-status {
+		padding: 2px $space;
+		border-radius: 2px;
+		background: $cGreyLight2;
+		@include font-size(12, 16);
+		white-space: nowrap;
+
+		&.is-enabled {
+			background: $cGreenLight4;
+			color: $cGreenDark1;
+		}
+
+		&.is-enabled_unverified,
+		&.is-could_not_verify {
+			background: $cOrangeLight4;
+			color: $cOrangeDark1;
+		}
+
+		&.is-disabled {
+			background: #fbe4e4;
+			color: $cRed;
+		}
+	}
+
+	&__message {
+		font-weight: 600;
+	}
+
+	&__reload {
+		padding: $space 1.5 * $space;
+		border-left: 4px solid $cOrange;
+		background: $cOrangeLight4;
+	}
+}

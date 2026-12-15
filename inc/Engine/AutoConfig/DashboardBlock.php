@@ -100,15 +100,18 @@ class DashboardBlock extends Abstract_Render {
 	public function get_data(): array {
 		$available = $this->config->is_available();
 		$active    = $this->store->active();
+		$jobs      = $this->store->all();
 
 		return [
 			'available'       => $available,
 			'unavailable'     => $available ? [] : $this->get_unavailable_messages(),
-			'max_pages'       => InputParser::MAX_PAGES,
 			'consent'         => $this->credentials->has_consent( get_current_user_id() ),
-			'options_text'    => implode( "\n", $this->get_prefill_options() ),
+			'options'         => $this->get_prefill_options(),
+			'labels'          => $this->get_option_labels(),
+			'durations'       => StepMap::durations(),
+			'active_job'      => $this->get_screen_job( $active, $jobs ),
 			'recommendations' => $this->get_recommendations_message(),
-			'jobs'            => array_reverse( JobPresenter::present_all( $this->store->all() ) ),
+			'jobs'            => array_reverse( JobPresenter::present_all( $jobs ) ),
 			'pending_start'   => $this->get_pending_start_message( $active ),
 		];
 	}
@@ -122,21 +125,22 @@ class DashboardBlock extends Abstract_Render {
 	 */
 	public function get_strings(): array {
 		return [
-			'working'              => __( 'Working...', 'rocket' ),
-			'open_log'             => __( 'Open log', 'rocket' ),
-			'service_not_accepted' => __( 'The service did not accept:', 'rocket' ),
-			// translators: %s = step of the job.
-			'step'                 => __( 'step: %s', 'rocket' ),
-			// translators: %s = id of the job.
-			'job_id'               => __( 'Job id: %s', 'rocket' ),
+			'working'                    => __( 'Working...', 'rocket' ),
+			'open_log'                   => __( 'Open log', 'rocket' ),
+			'service_not_accepted'       => __( 'The service did not accept:', 'rocket' ),
 			// translators: %d = number of seconds.
-			'retry_after'          => __( 'Try again in %d seconds.', 'rocket' ),
-			// translators: %d = number of pages.
-			'pages_homepage'       => __( 'Pages to test: %d (the homepage)', 'rocket' ),
-			// translators: %1$d = number of pages, %2$d = number of extra pages.
-			'pages_extra'          => __( 'Pages to test: %1$d (the homepage and %2$d extra)', 'rocket' ),
-			'unexpected_answer'    => __( 'The server gave an answer that cannot be read.', 'rocket' ),
-			'request_failed'       => __( 'The request failed. Check the connection and try again.', 'rocket' ),
+			'retry_after'                => __( 'Try again in %d seconds.', 'rocket' ),
+			'unexpected_answer'          => __( 'The server gave an answer that cannot be read.', 'rocket' ),
+			'request_failed'             => __( 'The request failed. Check the connection and try again.', 'rocket' ),
+			'step_pending'               => __( 'Waiting', 'rocket' ),
+			'step_running'               => __( 'In progress', 'rocket' ),
+			'step_done'                  => __( 'Done', 'rocket' ),
+			'step_skipped'               => __( 'Skipped', 'rocket' ),
+			'setting_enabled'            => __( 'Safe to use', 'rocket' ),
+			'setting_enabled_unverified' => __( 'Enabled, not fully verified', 'rocket' ),
+			'setting_disabled'           => __( 'Not safe to use', 'rocket' ),
+			'setting_could_not_verify'   => __( 'Could not be tested', 'rocket' ),
+			'reload_notice'              => __( 'The test changed your settings. Reload this page before saving any other setting.', 'rocket' ),
 		];
 	}
 
@@ -165,6 +169,32 @@ class DashboardBlock extends Abstract_Render {
 		}
 
 		return array_values( array_unique( $slugs ) );
+	}
+
+	/**
+	 * Maps each recommended option to its title, to name the tested settings.
+	 *
+	 * @return array<string, string>
+	 */
+	public function get_option_labels(): array {
+		$data = $this->data_manager->get_recommendations();
+
+		if ( ! is_array( $data ) ) {
+			return [];
+		}
+
+		$labels = [];
+
+		foreach ( (array) ( $data['recommendations'] ?? [] ) as $recommendation ) {
+			$slug  = (string) ( $recommendation['option_slug'] ?? '' );
+			$title = (string) ( $recommendation['title'] ?? '' );
+
+			if ( '' !== $slug && '' !== $title ) {
+				$labels[ $slug ] = $title;
+			}
+		}
+
+		return $labels;
 	}
 
 	/**
@@ -202,6 +232,39 @@ class DashboardBlock extends Abstract_Render {
 		}
 
 		return array_values( array_filter( $messages ) );
+	}
+
+	/**
+	 * Gives the job the Beta screen shows: the active job, or else the last job when it ended and was not saved.
+	 *
+	 * A job without a service job id is left out: it cannot be followed.
+	 *
+	 * @param array|null $active Active job.
+	 * @param array[]    $jobs   Kept jobs, oldest first.
+	 *
+	 * @return array|null The screen fields of the job, or null when there is none to show.
+	 */
+	private function get_screen_job( ?array $active, array $jobs ): ?array {
+		$job = $active;
+
+		if ( null === $job ) {
+			$last = end( $jobs );
+			$job  = is_array( $last ) && in_array( $last['state'] ?? '', [ JobStore::FINAL, JobStore::ABANDONED ], true ) && empty( $last['saved'] ) ? $last : null;
+		}
+
+		if ( null === $job || '' === (string) ( $job['id'] ?? '' ) ) {
+			return null;
+		}
+
+		$job = JobPresenter::present( $job );
+
+		return [
+			'id'             => $job['id'],
+			'screen_state'   => $job['screen_state'],
+			'screen_message' => $job['screen_message'],
+			'ui_steps'       => $job['ui_steps'] ?? [],
+			'settings'       => $job['settings'] ?? [],
+		];
 	}
 
 	/**

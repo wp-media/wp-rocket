@@ -72,6 +72,17 @@ class RenderTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Reads the JSON the view gives the script.
+	 *
+	 * @param string $html Rendered block.
+	 */
+	private function state( string $html ): array {
+		$this->assertSame( 1, preg_match( '#data-state="([^"]*)"#', $html, $matches ) );
+
+		return json_decode( html_entity_decode( $matches[1], ENT_QUOTES ), true );
+	}
+
 	private function html( DashboardBlock $block ): string {
 		ob_start();
 		$block->render();
@@ -91,23 +102,33 @@ class RenderTest extends TestCase {
 		$this->assertStringNotContainsString( '<textarea', $html );
 	}
 
-	public function testShouldShowTheFormAndTheWarningWhenAvailable() {
+	public function testShouldShowTheBetaScreenWhenAvailable() {
 		$html = $this->html( $this->block( true ) );
 
-		$this->assertStringContainsString( 'data-wpr-ac="start"', $html );
-		$this->assertStringContainsString( 'data-wpr-ac="refresh"', $html );
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"[^>]*disabled[^>]*>\s*Test all recommendations#', $html );
+		$this->assertStringContainsString( '>BETA</span>', $html );
+		$this->assertStringContainsString( 'Users increase their performance score by 30% on average.', $html );
+		$this->assertStringContainsString( 'data-wpr-ac="consent"', $html );
 		$this->assertStringContainsString( 'data-wpr-ac="cancel"', $html );
 		$this->assertStringContainsString( 'more than 1 hour', $html );
 		$this->assertStringContainsString( 'deactivate WP Rocket', $html );
-		$this->assertStringContainsString( 'Pages to test: 1', $html );
+		$this->assertStringNotContainsString( 'data-wpr-ac="refresh"', $html );
+		$this->assertStringNotContainsString( '<textarea', $html );
+
+		foreach ( [ 'Analyze the website', 'Enable and analyze settings', 'Fine-tune settings', 'Summary' ] as $number => $title ) {
+			$this->assertMatchesRegularExpression( '#data-wpr-ac="ui-step-' . ( $number + 1 ) . '">\s*<span[^>]*>' . $title . '</span>#', $html );
+		}
+
+		$this->assertSame( 3, substr_count( $html, 'Average duration:' ) );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="ui-step-4">(?:(?!</li>).)*data-wpr-ac="settings"#s', $html );
 	}
 
-	public function testOptionsFieldShouldBePrefilledWithoutTheExcludedOptions() {
+	public function testOptionsToTestShouldBeTheRecommendationsWithoutTheExcludedOptions() {
 		$html = $this->html(
 			$this->block(
 				true,
 				[
-					[ 'option_slug' => 'minify_css' ],
+					[ 'option_slug' => 'minify_css', 'title' => 'Minify CSS files' ],
 					[ 'option_slug' => 'optimize_css_delivery' ],
 					[ 'option_slug' => 'lazyload' ],
 					[ 'option_slug' => 'delay_js_execution_safe_mode' ],
@@ -120,11 +141,34 @@ class RenderTest extends TestCase {
 			)
 		);
 
-		$this->assertMatchesRegularExpression( '#<textarea[^>]*>[^<]*minify_css[^<]*lazyload[^<]*</textarea>#s', $html );
+		$state = $this->state( $html );
 
-		foreach ( DashboardBlock::REFUSED_OPTIONS as $option ) {
-			$this->assertStringNotContainsString( $option, $html );
-		}
+		$this->assertSame( [ 'minify_css', 'lazyload' ], $state['options'] );
+		$this->assertSame( [ 'minify_css' => 'Minify CSS files' ], $state['labels'] );
+		$this->assertNull( $state['job'] );
+	}
+
+	public function testShouldGiveTheRunningJobToTheScript() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'            => self::JOB_ID,
+					'started'       => time(),
+					'state'         => JobStore::RUNNING,
+					'service_state' => 'running',
+					'ui_steps'      => [ 1 => 'done', 2 => 'running', 3 => 'pending', 4 => 'pending' ],
+				],
+			],
+			false
+		);
+
+		$job = $this->state( $this->html( $this->block( true ) ) )['job'];
+
+		$this->assertSame( self::JOB_ID, $job['id'] );
+		$this->assertSame( 'running', $job['screen_state'] );
+		$this->assertSame( [ '1' => 'done', '2' => 'running', '3' => 'pending', '4' => 'pending' ], $job['ui_steps'] );
+		$this->assertArrayNotHasKey( 'service_url', $job );
 	}
 
 	public function testFieldsShouldHaveNoNameAndButtonsShouldNotSubmitTheForm() {

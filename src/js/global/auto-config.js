@@ -1,13 +1,16 @@
 /**
- * Auto-config test block of the dashboard.
+ * Auto-config test block of the dashboard: the Beta "Test all recommendations" screen.
  *
- * Calls the REST routes of the test and prints every answer as text. The block is inside the settings form, so it
- * never submits it: the buttons are type="button" and the fields have no name.
+ * Starts the test, shows its four steps and follows them by polling the status route while the test runs. The block
+ * is inside the settings form, so it never submits it: the buttons are type="button" and the fields have no name.
  */
 ( ( document ) => {
 	'use strict';
 
-	const ACTIVE_STATES = [ 'starting', 'running', 'cancel_requested', 'cancel_failed' ];
+	const POLL_INTERVAL = 20000;
+	const SCREEN_RUNNING = 'running';
+	const UI_STEPS = [ 1, 2, 3, 4 ];
+	const UI_STATUSES = [ 'pending', 'running', 'done', 'skipped' ];
 
 	/**
 	 * Calls the REST routes of the test.
@@ -93,18 +96,21 @@
 			this.root = root;
 			this.strings = strings;
 			this.els = {
+				cta: this.field( 'cta' ),
 				consent: this.field( 'consent' ),
-				options: this.field( 'options' ),
-				pages: this.field( 'pages' ),
+				start: this.field( 'start' ),
+				test: this.field( 'test' ),
+				message: this.field( 'message' ),
+				reload: this.field( 'reload' ),
+				cancel: this.field( 'cancel' ),
+				cancelWrap: this.field( 'cancel-wrap' ),
+				settings: this.field( 'settings' ),
 				status: this.field( 'status' ),
-				jobId: this.field( 'job-id' ),
 				serviceOptions: this.field( 'service-options' ),
-				pageCount: this.field( 'page-count' ),
 				jobs: this.field( 'jobs' ),
 				noJobs: this.field( 'no-jobs' ),
 				pendingStart: this.field( 'pending-start' ),
 			};
-			this.buttons = [ 'start', 'refresh', 'cancel' ].map( ( name ) => this.field( name ) ).filter( Boolean );
 		}
 
 		/**
@@ -116,6 +122,27 @@
 		 */
 		field( name ) {
 			return this.root.querySelector( '[data-wpr-ac="' + name + '"]' );
+		}
+
+		/**
+		 * Reads the data the page was rendered with: the options to test, their titles and the job to show.
+		 *
+		 * @return {{options: string[], labels: Object, job: (Object|null)}}
+		 */
+		readState() {
+			let state = {};
+
+			try {
+				state = JSON.parse( this.root.dataset.state || '{}' ) || {};
+			} catch ( error ) {
+				state = {};
+			}
+
+			return {
+				options: Array.isArray( state.options ) ? state.options.map( String ) : [],
+				labels: state.labels && typeof state.labels === 'object' ? state.labels : {},
+				job: state.job && typeof state.job === 'object' ? state.job : null,
+			};
 		}
 
 		/**
@@ -149,6 +176,18 @@
 		}
 
 		/**
+		 * Shows or hides an element, when it exists.
+		 *
+		 * @param {Element|null} element Element.
+		 * @param {boolean} visible Whether it is shown.
+		 */
+		toggle( element, visible ) {
+			if ( element ) {
+				element.hidden = ! visible;
+			}
+		}
+
+		/**
 		 * Empties an element.
 		 *
 		 * @param {Element} element Element.
@@ -173,45 +212,23 @@
 		}
 
 		/**
-		 * Reads the id and state of the jobs the page was rendered with, newest first.
+		 * Enables or disables the controls. Start also needs the consent.
 		 *
-		 * @return {Array<{id: string, state: string}>}
+		 * @param {boolean} busy Whether a call is in flight.
 		 */
-		readJobs() {
-			if ( ! this.els.jobs ) {
-				return [];
+		setBusy( busy ) {
+			const { consent, start, cancel } = this.els;
+
+			if ( consent ) {
+				consent.disabled = busy;
 			}
 
-			return Array.from( this.els.jobs.querySelectorAll( 'tr' ) ).map( ( row ) => ( {
-				id: row.dataset.jobId || '',
-				state: row.dataset.jobState || '',
-			} ) );
-		}
+			if ( start ) {
+				start.disabled = busy || ! ( consent && consent.checked );
+			}
 
-		/**
-		 * Reads the exact texts of the options and pages fields.
-		 *
-		 * @return {{options: string, pages: string}}
-		 */
-		readFields() {
-			return {
-				options: this.els.options ? this.els.options.value : '',
-				pages: this.els.pages ? this.els.pages.value : '',
-			};
-		}
-
-		/**
-		 * Enables or disables the buttons and the consent field.
-		 *
-		 * @param {boolean} disabled Whether they are disabled.
-		 */
-		setBusy( disabled ) {
-			this.buttons.forEach( ( button ) => {
-				button.disabled = disabled;
-			} );
-
-			if ( this.els.consent ) {
-				this.els.consent.disabled = disabled;
+			if ( cancel ) {
+				cancel.disabled = busy;
 			}
 		}
 
@@ -223,36 +240,101 @@
 		}
 
 		/**
-		 * Prints the id of a job.
+		 * Prints the status of each UI step.
 		 *
-		 * @param {string} id Job id.
+		 * @param {Object} uiSteps UI step number => pending|running|done|skipped.
 		 */
-		showJobId( id ) {
-			this.setText( this.els.jobId, this.format( this.strings.job_id, id ) );
+		renderSteps( uiSteps ) {
+			const steps = uiSteps && typeof uiSteps === 'object' ? uiSteps : {};
+
+			UI_STEPS.forEach( ( number ) => {
+				const item = this.field( 'ui-step-' + number );
+
+				if ( ! item ) {
+					return;
+				}
+
+				const status = UI_STATUSES.includes( steps[ number ] ) ? steps[ number ] : 'pending';
+
+				UI_STATUSES.forEach( ( name ) => item.classList.toggle( 'is-' + name, name === status ) );
+				this.setText( item.querySelector( '[data-wpr-ac="ui-step-status"]' ), this.strings[ 'step_' + status ] || '' );
+			} );
 		}
 
 		/**
-		 * Shows how many pages the test covers: the homepage and the distinct extra lines.
+		 * Shows the test screen in a state: the message, Cancel while it runs, and the Start area once it ended.
+		 *
+		 * @param {string} screenState running|finished|failed|cancelled|could_not_test.
+		 * @param {string} message Message of the state.
 		 */
-		updatePageCount() {
-			if ( ! this.els.pages || ! this.els.pageCount ) {
+		renderScreen( screenState, message ) {
+			const running = SCREEN_RUNNING === screenState;
+
+			this.toggle( this.els.test, true );
+			this.toggle( this.els.cta, ! running );
+			this.toggle( this.els.cancelWrap, running );
+			this.setText( this.els.message, String( message || '' ) );
+
+			if ( this.els.test ) {
+				this.els.test.dataset.screenState = screenState;
+			}
+		}
+
+		/**
+		 * Prints the tested settings in step 4 with their result, read only.
+		 *
+		 * @param {Array} settings Rows {option, status}.
+		 * @param {Object} labels Option name => title.
+		 * @param {boolean} visible Whether the list is shown: only once the test ended.
+		 */
+		renderSettings( settings, labels, visible ) {
+			const list = this.els.settings;
+
+			if ( ! list ) {
 				return;
 			}
 
-			const extra = new Set(
-				this.els.pages.value
-					.split( /\r\n|\r|\n/ )
-					.map( ( line ) => line.trim() )
-					.filter( Boolean )
-			).size;
+			this.clear( list );
 
-			this.els.pageCount.textContent = extra
-				? this.format( this.strings.pages_extra, extra + 1, extra )
-				: this.format( this.strings.pages_homepage, 1 );
+			const rows = Array.isArray( settings ) ? settings : [];
+
+			if ( ! visible || rows.length === 0 ) {
+				list.hidden = true;
+				return;
+			}
+
+			rows.forEach( ( row ) => {
+				const option = String( row && row.option ? row.option : '' );
+				const status = String( row && row.status ? row.status : '' );
+				const item = document.createElement( 'li' );
+				const name = document.createElement( 'span' );
+				const chip = document.createElement( 'span' );
+
+				name.className = 'wpr-auto-config__setting-name';
+				name.textContent = labels[ option ] ? String( labels[ option ] ) : option;
+
+				chip.className = 'wpr-auto-config__setting-status is-' + status.replace( /[^a-z_]/g, '' );
+				chip.textContent = this.strings[ 'setting_' + status ] || status;
+
+				item.className = 'wpr-auto-config__setting';
+				item.appendChild( name );
+				item.appendChild( chip );
+				list.appendChild( item );
+			} );
+
+			list.hidden = false;
 		}
 
 		/**
-		 * Prints the service's own list of options next to the field, after a wrong name.
+		 * Asks to reload the page: the test changed the options the settings form still holds.
+		 */
+		showReloadNotice() {
+			this.setText( this.els.reload, this.strings.reload_notice );
+			this.toggle( this.els.reload, true );
+		}
+
+		/**
+		 * Prints the service's own list of options, after a wrong name.
 		 *
 		 * @param {Array} options Option names the service accepts.
 		 */
@@ -319,12 +401,10 @@
 		 * Prints the job list, newest first.
 		 *
 		 * @param {Array} list Jobs, oldest first, as the server keeps them.
-		 *
-		 * @return {Array<{id: string, state: string}>|null} The jobs as printed, or null when nothing was printed.
 		 */
 		renderJobs( list ) {
 			if ( ! this.els.jobs || ! Array.isArray( list ) ) {
-				return null;
+				return;
 			}
 
 			const rows = list.slice().reverse();
@@ -355,40 +435,23 @@
 				this.els.jobs.appendChild( row );
 			} );
 
-			if ( this.els.noJobs ) {
-				this.els.noJobs.hidden = rows.length > 0;
-			}
-
-			return rows.map( ( job ) => ( { id: String( job.id || '' ), state: String( job.state || '' ) } ) );
+			this.toggle( this.els.noJobs, rows.length === 0 );
 		}
 
 		/**
-		 * Prints the answer of an action in the status area.
+		 * Prints the answer of an action: its message in the status area, and the job list.
 		 *
 		 * @param {Object} answer Answer of the action.
-		 *
-		 * @return {Array<{id: string, state: string}>|null} The jobs as printed when the answer has a list, else null.
+		 * @param {boolean} quiet Whether a successful answer prints no message (a poll).
 		 */
-		renderAnswer( answer ) {
+		renderAnswer( answer, quiet ) {
 			const status = this.els.status;
-			let jobs = null;
 
 			if ( status ) {
 				this.clear( status );
-				this.addLine( status, String( answer.message || '' ) );
 
-				const job = answer.job;
-
-				if ( job && typeof job === 'object' ) {
-					const details = [
-						job.state_label,
-						job.step ? this.format( this.strings.step, job.step ) : '',
-						job.summary_text,
-					].filter( Boolean );
-
-					if ( details.length ) {
-						this.addLine( status, details.join( ' - ' ) );
-					}
+				if ( ! ( quiet && answer.success ) ) {
+					this.addLine( status, String( answer.message || '' ) );
 				}
 
 				if ( Number( answer.retry_after ) > 0 ) {
@@ -397,21 +460,13 @@
 			}
 
 			this.renderServiceOptions( answer.service_options );
-
-			if ( Array.isArray( answer.jobs ) ) {
-				jobs = this.renderJobs( answer.jobs );
-			}
-
-			if ( this.els.pendingStart ) {
-				this.els.pendingStart.hidden = true;
-			}
-
-			return jobs;
+			this.renderJobs( answer.jobs );
+			this.toggle( this.els.pendingStart, false );
 		}
 	}
 
 	/**
-	 * Keeps the state of the test, runs its actions and wires the events of the block.
+	 * Keeps the state of the test, runs its actions, polls while it runs and wires the events of the block.
 	 */
 	class AutoConfigTest {
 		/**
@@ -422,24 +477,103 @@
 			this.root = root;
 			this.strings = strings;
 			this.view = new AutoConfigView( root, strings );
-			this.jobs = this.view.readJobs();
+
+			const state = this.view.readState();
+
+			this.options = state.options;
+			this.labels = state.labels;
+			this.job = null;
 			this.busy = false;
+			this.timer = null;
 
 			this.bind();
-			this.view.updatePageCount();
+			this.view.setBusy( false );
+
+			if ( state.job ) {
+				this.showJob( state.job, false );
+			}
 		}
 
 		/**
-		 * The job that is still running or starting.
+		 * Whether the shown job is still running.
 		 *
-		 * @return {{id: string, state: string}|undefined}
+		 * @return {boolean}
 		 */
-		get activeJob() {
-			return this.jobs.find( ( job ) => ACTIVE_STATES.includes( job.state ) );
+		get isRunning() {
+			return !! this.job && SCREEN_RUNNING === this.job.screen_state;
 		}
 
 		/**
-		 * Runs an action with the buttons disabled until the answer arrives.
+		 * Shows a job on the screen and polls again while it runs.
+		 *
+		 * @param {Object} job Presented job.
+		 * @param {boolean} live Whether it comes from an answer, not from the page: a test ending then needs a reload.
+		 */
+		showJob( job, live ) {
+			const wasRunning = this.isRunning && this.job.id === job.id;
+			const screenState = String( job.screen_state || '' );
+
+			this.job = job;
+			this.view.renderSteps( job.ui_steps );
+			this.view.renderScreen( screenState, job.screen_message );
+			this.view.renderSettings( job.settings, this.labels, SCREEN_RUNNING !== screenState );
+
+			if ( live && wasRunning && ! this.isRunning ) {
+				this.view.showReloadNotice();
+			}
+
+			this.schedulePoll();
+		}
+
+		/**
+		 * Plans the next poll while the job runs and the page is visible.
+		 */
+		schedulePoll() {
+			window.clearTimeout( this.timer );
+			this.timer = null;
+
+			if ( this.isRunning && ! document.hidden ) {
+				this.timer = window.setTimeout( () => this.poll(), POLL_INTERVAL );
+			}
+		}
+
+		/**
+		 * Gets the status of the shown job. A failed call keeps the last known state and polls again.
+		 */
+		poll() {
+			if ( ! this.isRunning ) {
+				return;
+			}
+
+			if ( this.busy ) {
+				this.schedulePoll();
+				return;
+			}
+
+			const jobId = this.job.id;
+
+			this.busy = true;
+
+			AutoConfigApi.request( 'status', { job_id: jobId }, this.strings )
+				.then( ( answer ) => {
+					this.view.renderAnswer( answer, true );
+
+					if ( answer.job && answer.job.id === jobId ) {
+						this.showJob( answer.job, true );
+						return;
+					}
+
+					if ( 'no_job' !== answer.code ) {
+						this.schedulePoll();
+					}
+				} )
+				.finally( () => {
+					this.busy = false;
+				} );
+		}
+
+		/**
+		 * Runs an action with the controls disabled until the answer arrives.
 		 *
 		 * @param {string} action Action name.
 		 * @param {Object} params Fields to post.
@@ -455,11 +589,7 @@
 
 			AutoConfigApi.request( action, params, this.strings )
 				.then( ( answer ) => {
-					const jobs = this.view.renderAnswer( answer );
-
-					if ( jobs ) {
-						this.jobs = jobs;
-					}
+					this.view.renderAnswer( answer, false );
 
 					if ( after ) {
 						after( answer );
@@ -479,46 +609,38 @@
 		}
 
 		/**
-		 * Starts a test with the exact texts of the two fields.
+		 * Starts a test of the recommended options, on the homepage.
 		 */
 		start() {
-			this.run( 'start', this.view.readFields(), ( answer ) => {
+			this.run( 'start', { options: this.options.join( '\n' ), pages: '' }, ( answer ) => {
 				if ( answer.success && answer.job && answer.job.id ) {
-					this.view.showJobId( answer.job.id );
+					this.showJob( answer.job, true );
 				}
 			} );
 		}
 
 		/**
-		 * Gets the status of the active job, or else of the newest one.
-		 */
-		refresh() {
-			const job = this.activeJob || this.jobs[ 0 ];
-
-			this.run( 'status', { job_id: job ? job.id : '' }, ( answer ) => {
-				if ( answer.job && answer.job.id ) {
-					this.view.showJobId( answer.job.id );
-				}
-			} );
-		}
-
-		/**
-		 * Cancels the active job.
+		 * Cancels the shown job.
 		 */
 		cancel() {
-			const job = this.activeJob;
+			if ( ! this.job ) {
+				return;
+			}
 
-			this.run( 'cancel', { job_id: job ? job.id : '' } );
+			this.run( 'cancel', { job_id: this.job.id }, ( answer ) => {
+				if ( answer.job && answer.job.id === this.job.id ) {
+					this.showJob( answer.job, true );
+				}
+			} );
 		}
 
 		/**
 		 * Wires the events of the block.
 		 */
 		bind() {
-			const { consent, pages } = this.view.els;
+			const { consent } = this.view.els;
 			const actions = {
 				start: () => this.start(),
-				refresh: () => this.refresh(),
 				cancel: () => this.cancel(),
 			};
 
@@ -557,9 +679,15 @@
 				} );
 			}
 
-			if ( pages ) {
-				pages.addEventListener( 'input', () => this.view.updatePageCount() );
-			}
+			// No poll while the tab is hidden; one right away when it shows again.
+			document.addEventListener( 'visibilitychange', () => {
+				if ( document.hidden ) {
+					window.clearTimeout( this.timer );
+					this.timer = null;
+				} else if ( this.isRunning ) {
+					this.poll();
+				}
+			} );
 		}
 
 		/**
