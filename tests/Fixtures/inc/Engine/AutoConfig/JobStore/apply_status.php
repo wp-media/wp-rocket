@@ -29,9 +29,148 @@ return [
 		],
 		'expected' => [
 			'results'             => [ true ],
-			'stored_keys'         => [ 'id', 'user_id', 'service_url', 'started', 'state', 'step', 'error', 'summary' ],
+			'stored_keys'         => [ 'id', 'user_id', 'service_url', 'started', 'state', 'service_state', 'step', 'ui_steps', 'error', 'summary', 'settings', 'saved' ],
 			'stored_summary_keys' => [ 'outcome', 'restore_verified', 'enabled', 'disabled', 'failure_reason' ],
 			'saved_excludes'      => [ 'SECRET', 'full result' ],
+		],
+	],
+	'testApplyStatusShouldKeepTheUiStepsSettingsAndServiceState' => [
+		'config'   => [
+			'job'     => [],
+			'updates' => [
+				[
+					'state' => 'succeeded',
+					'more'  => [
+						'ui_steps' => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'done' ],
+						'settings' => [
+							[
+								'option' => 'minify_css',
+								'status' => 'enabled',
+							],
+							[
+								'option' => 'delay_js',
+								'status' => 'disabled',
+							],
+						],
+					],
+				],
+			],
+		],
+		'expected' => [
+			'results' => [ true ],
+			'job'     => [
+				'state'         => 'final',
+				'service_state' => 'succeeded',
+				'ui_steps'      => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'done' ],
+				'settings'      => [
+					[
+						'option' => 'minify_css',
+						'status' => 'enabled',
+					],
+					[
+						'option' => 'delay_js',
+						'status' => 'disabled',
+					],
+				],
+				'saved'         => false,
+			],
+		],
+	],
+	'testApplyStatusShouldKeepTheLastUiStepsWhenTheStatusHasNone' => [
+		'config'   => [
+			'job'     => [],
+			'prime'   => [
+				[
+					'state' => 'running',
+					'more'  => [ 'ui_steps' => [ 1 => 'done', 2 => 'running', 3 => 'pending', 4 => 'pending' ] ],
+				],
+			],
+			'updates' => [ [ 'state' => 'running' ] ],
+		],
+		'expected' => [
+			'results' => [ false ],
+			'job'     => [
+				'service_state' => 'running',
+				'ui_steps'      => [ 1 => 'done', 2 => 'running', 3 => 'pending', 4 => 'pending' ],
+			],
+		],
+	],
+	'testApplyStatusShouldWhitelistTamperedUiStepsAndSettings' => [
+		'config'   => [
+			'job'     => [],
+			'updates' => [
+				[
+					'state' => 'succeeded',
+					'more'  => [
+						'ui_steps' => [ 1 => 'done', 2 => '<b>hacked</b>', 4 => [ 'done' ], 9 => 'done' ],
+						'settings' => array_merge(
+							[
+								[
+									'option' => 'Bad Option',
+									'status' => 'enabled',
+								],
+								[
+									'option' => 'minify_css',
+									'status' => 'on',
+								],
+								[
+									'option' => 'emoji',
+									'status' => 'enabled',
+									'secret' => 'SECRET',
+								],
+							],
+							array_map(
+								function ( $index ) {
+									return [
+										'option' => 'option_' . $index,
+										'status' => 'enabled',
+									];
+								},
+								range( 1, 150 )
+							)
+						),
+					],
+				],
+			],
+		],
+		'expected' => [
+			'results'        => [ true ],
+			'job'            => [
+				'ui_steps'          => [ 1 => 'done', 2 => 'pending', 3 => 'pending', 4 => 'pending' ],
+				'settings.0'        => [
+					'option' => 'emoji',
+					'status' => 'enabled',
+				],
+				'settings.99.option' => 'option_99',
+			],
+			'settings_count' => 100,
+			'saved_excludes' => [ 'SECRET', 'hacked', 'Bad Option' ],
+		],
+	],
+	'testApplyStatusShouldGiveDefaultsToAJobKeptBeforeTheNewFields' => [
+		'config'   => [
+			'saved'   => [
+				[
+					'id'          => $id_1,
+					'user_id'     => 7,
+					'service_url' => 'https://service.example.com',
+					'started'     => 1000,
+					'state'       => 'running',
+					'step'        => 'check',
+					'error'       => '',
+					'summary'     => null,
+				],
+			],
+			'updates' => [ [ 'state' => 'running' ] ],
+		],
+		'expected' => [
+			'results' => [ false ],
+			'job'     => [
+				'service_state' => 'running',
+				'ui_steps'      => [ 1 => 'pending', 2 => 'pending', 3 => 'pending', 4 => 'pending' ],
+				'settings'      => [],
+				'saved'         => false,
+			],
 		],
 	],
 	'testApplyStatusShouldReportOnlyTheMoveToFinal: queued' => [
