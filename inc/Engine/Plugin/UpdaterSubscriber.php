@@ -232,9 +232,16 @@ class UpdaterSubscriber implements Event_Manager_Aware_Subscriber_Interface {
 			$transient_value->checked = [];
 		}
 
-		// If a newer version is available, add the update.
+		if ( empty( $transient_value->no_update ) ) {
+			$transient_value->no_update = [];
+		}
+
+		// Core only shows the auto-update toggle for plugins listed in response or no_update.
 		if ( version_compare( $this->plugin_version, $remote_data->new_version, '<' ) ) {
 			$transient_value->response[ $remote_data->plugin ] = $remote_data;
+			unset( $transient_value->no_update[ $remote_data->plugin ] );
+		} else {
+			$transient_value->no_update[ $remote_data->plugin ] = $remote_data;
 		}
 
 		$transient_value->checked[ $remote_data->plugin ] = $this->plugin_version;
