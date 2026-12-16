@@ -3,7 +3,12 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\TargetSelector;
 
+use WP_Rocket\Engine\AutoConfig\ContentPages;
 use WP_Rocket\Engine\AutoConfig\InputParser;
+use WP_Rocket\Engine\AutoConfig\MenuPages;
+use WP_Rocket\Engine\AutoConfig\PageResolver;
+use WP_Rocket\Engine\AutoConfig\PlainLinks;
+use WP_Rocket\Engine\AutoConfig\PluginPages;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WPMedia\PHPUnit\Integration\TestCase;
 
@@ -90,7 +95,15 @@ class Test_SelectOnRealContent extends TestCase {
 			add_filter( 'rocket_auto_config_targets', [ $this, $config['filter'] ] );
 		}
 
-		$selector = new TargetSelector( new InputParser() );
+		$parser   = new InputParser();
+		$resolver = new PageResolver( $parser );
+		$plugins  = new PluginPages( $resolver );
+		$selector = new TargetSelector(
+			$resolver,
+			$plugins,
+			new ContentPages( $resolver, $plugins ),
+			new MenuPages( $resolver, new PlainLinks( $parser, $resolver ) )
+		);
 		$targets  = $selector->select();
 
 		$this->assertSame( $this->resolve( $expected ), $targets );

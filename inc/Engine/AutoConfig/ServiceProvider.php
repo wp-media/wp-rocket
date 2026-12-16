@@ -19,6 +19,11 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_client',
 		'auto_config_job_store',
 		'auto_config_input_parser',
+		'auto_config_page_resolver',
+		'auto_config_plugin_pages',
+		'auto_config_content_pages',
+		'auto_config_plain_links',
+		'auto_config_menu_pages',
 		'auto_config_target_selector',
 		'auto_config_actions',
 		'auto_config_log_action',
@@ -59,8 +64,40 @@ class ServiceProvider extends AbstractServiceProvider {
 		$this->getContainer()->addShared( 'auto_config_credentials_subscriber', CredentialsSubscriber::class )
 			->addArgument( 'auto_config_credentials' );
 		$this->getContainer()->addShared( 'auto_config_input_parser', InputParser::class );
-		$this->getContainer()->addShared( 'auto_config_target_selector', TargetSelector::class )
+		$this->getContainer()->addShared( 'auto_config_page_resolver', PageResolver::class )
 			->addArgument( 'auto_config_input_parser' );
+		$this->getContainer()->addShared( 'auto_config_plugin_pages', PluginPages::class )
+			->addArgument( 'auto_config_page_resolver' );
+		$this->getContainer()->addShared( 'auto_config_content_pages', ContentPages::class )
+			->addArguments(
+				[
+					'auto_config_page_resolver',
+					'auto_config_plugin_pages',
+				]
+			);
+		$this->getContainer()->addShared( 'auto_config_plain_links', PlainLinks::class )
+			->addArguments(
+				[
+					'auto_config_input_parser',
+					'auto_config_page_resolver',
+				]
+			);
+		$this->getContainer()->addShared( 'auto_config_menu_pages', MenuPages::class )
+			->addArguments(
+				[
+					'auto_config_page_resolver',
+					'auto_config_plain_links',
+				]
+			);
+		$this->getContainer()->addShared( 'auto_config_target_selector', TargetSelector::class )
+			->addArguments(
+				[
+					'auto_config_page_resolver',
+					'auto_config_plugin_pages',
+					'auto_config_content_pages',
+					'auto_config_menu_pages',
+				]
+			);
 		$this->getContainer()->addShared( 'auto_config_actions', Actions::class )
 			->addArguments(
 				[

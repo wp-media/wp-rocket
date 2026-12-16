@@ -763,7 +763,7 @@ class JobStore {
 		$parts = wp_parse_url( $target['url'] );
 
 		return 1 === preg_match( TargetSelector::ID_PATTERN, $target['id'] )
-			&& strlen( $target['url'] ) <= TargetSelector::MAX_URL_LENGTH
+			&& strlen( $target['url'] ) <= PageResolver::MAX_URL_LENGTH
 			&& is_array( $parts )
 			&& in_array( $parts['scheme'] ?? '', [ 'http', 'https' ], true )
 			&& ! empty( $parts['host'] );

@@ -5,7 +5,12 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\TargetSelector;
 
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
+use WP_Rocket\Engine\AutoConfig\ContentPages;
 use WP_Rocket\Engine\AutoConfig\InputParser;
+use WP_Rocket\Engine\AutoConfig\MenuPages;
+use WP_Rocket\Engine\AutoConfig\PageResolver;
+use WP_Rocket\Engine\AutoConfig\PlainLinks;
+use WP_Rocket\Engine\AutoConfig\PluginPages;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
@@ -42,7 +47,15 @@ abstract class TestCase extends UnitTestCase {
 			}
 		);
 
-		$this->selector = new TargetSelector( new InputParser() );
+		$parser   = new InputParser();
+		$resolver = new PageResolver( $parser );
+		$plugins  = new PluginPages( $resolver );
+		$this->selector = new TargetSelector(
+			$resolver,
+			$plugins,
+			new ContentPages( $resolver, $plugins ),
+			new MenuPages( $resolver, new PlainLinks( $parser, $resolver ) )
+		);
 	}
 
 	/**
