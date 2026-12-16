@@ -190,18 +190,12 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	 * Lists what is missing, to show instead of the Start button.
+	 * Lists why the feature is unavailable, to show instead of the Start button.
 	 *
 	 * @return string[]
 	 */
 	private function get_unavailable_messages(): array {
-		$messages = $this->config->missing();
-
-		if ( [] === $messages ) {
-			$messages = [ $this->config->unavailable_reason() ];
-		}
-
-		return array_values( array_filter( $messages ) );
+		return array_values( array_filter( [ $this->config->unavailable_reason() ] ) );
 	}
 
 	/**

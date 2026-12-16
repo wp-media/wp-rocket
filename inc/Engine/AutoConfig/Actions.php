@@ -475,17 +475,11 @@ class Actions {
 	}
 
 	/**
-	 * Gives the reason the feature cannot run.
+	 * Gives the reason the feature cannot run, empty when only the service address is unusable.
 	 *
 	 * @return string
 	 */
 	private function unavailable_message(): string {
-		$missing = $this->config->missing();
-
-		if ( [] !== $missing ) {
-			return implode( ' ', $missing );
-		}
-
 		return $this->config->unavailable_reason();
 	}
 
