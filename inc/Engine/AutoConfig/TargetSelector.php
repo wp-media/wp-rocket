@@ -12,14 +12,14 @@ namespace WP_Rocket\Engine\AutoConfig;
  * 1. home: the homepage, always.
  * 2. cart: the WooCommerce cart page, else the checkout page.
  * 3. product: the latest product, else the shop page.
- * 4. form: the first page holding a form of a supported form plugin.
+ * 4. form: the first page holding a form of a supported form plugin. Only the first 100 pages, by id, are searched.
  * 5. menu_1: the first page of the main menu.
  * 6. post: the latest post.
  * 7. page: the latest page.
  * 8. archive: the first term archive, else the posts page.
  * 9. menu_2, menu_3: the next pages of the main menu, only for the slots left.
  *
- * A page is public when it is published and has no password. Redirects are not detected: nothing is requested.
+ * A page is public when it is published, has no password and is of a viewable post type. Redirects are not detected: nothing is requested.
  * Only pages of the current site address are kept, and a query string is kept because plain permalinks need it.
  *
  * Multilingual sites (WPML, Polylang) are not supported yet: the content queries ignore language filters, so the
@@ -752,7 +752,7 @@ class TargetSelector {
 	}
 
 	/**
-	 * Tells whether a post is published and has no password.
+	 * Tells whether a post is a page of the site: published, no password, and of a post type that has a public address (attachments are not pages).
 	 *
 	 * @param int $id Post id.
 	 *
@@ -761,7 +761,11 @@ class TargetSelector {
 	private function is_public( int $id ): bool {
 		$post = get_post( $id );
 
-		return is_object( $post ) && 'publish' === $post->post_status && '' === (string) $post->post_password;
+		return is_object( $post )
+			&& 'publish' === $post->post_status
+			&& '' === (string) $post->post_password
+			&& 'attachment' !== $post->post_type
+			&& is_post_type_viewable( $post->post_type );
 	}
 
 	/**

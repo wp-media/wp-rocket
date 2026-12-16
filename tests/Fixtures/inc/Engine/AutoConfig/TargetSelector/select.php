@@ -121,6 +121,22 @@ $form_site = function ( $constants, $content ) use ( $page ) {
 	];
 };
 
+// A site with $count pages of ids 100 and more, the last one (the oldest by date) holding a Contact Form 7 form: the form page is the $count-th by id.
+$many_pages = function ( $count ) use ( $page ) {
+	$posts = [];
+
+	for ( $i = 1; $i < $count; $i++ ) {
+		$posts[ 99 + $i ] = $page( '2024-01-01', '/p/' . $i . '/' );
+	}
+
+	$posts[ 99 + $count ] = $page( '2023-12-31', '/p/form/', [ 'content' => '[contact-form-7 id="1"]' ] );
+
+	return [
+		'constants' => [ 'WPCF7_VERSION' => true ],
+		'posts'     => $posts,
+	];
+};
+
 $filter_expected = [ $target( 'home', '/' ), $target( 'post', '/latest-post/' ), $target( 'page', '/contact/' ), $target( 'archive', '/category/news/' ) ];
 
 return [
@@ -430,6 +446,47 @@ return [
 			$target( 'page', '/contact/' ),
 			$target( 'archive', '/category/news/' ),
 		],
+	],
+	'testMenuShouldSkipAnItemOfANonPublicPostTypeAndAnAttachment' => [
+		'config'   => array_replace_recursive(
+			$with_menu(
+				[
+					[
+						'type'      => 'post_type',
+						'object_id' => 15,
+						'object'    => 'internal',
+					],
+					[
+						'type'      => 'post_type',
+						'object_id' => 16,
+						'object'    => 'attachment',
+					],
+					$menu_pages[0],
+				]
+			),
+			[
+				'private_types' => [ 'internal' ],
+				'posts'         => [
+					15 => $post( '2023-01-01', '/internal/note/', [ 'type' => 'internal' ] ),
+					16 => $post( '2023-01-01', '/about/photo/', [ 'type' => 'attachment' ] ),
+				],
+			]
+		),
+		'expected' => [
+			$target( 'home', '/' ),
+			$target( 'menu_1', '/about/' ),
+			$target( 'post', '/latest-post/' ),
+			$target( 'page', '/contact/' ),
+			$target( 'archive', '/category/news/' ),
+		],
+	],
+	'testAFormPageAmongTheFirstHundredPagesShouldBeFound'          => [
+		'config'   => $many_pages( 100 ),
+		'expected' => [ $target( 'home', '/' ), $target( 'form', '/p/form/' ), $target( 'page', '/p/99/' ) ],
+	],
+	'testAFormPageBeyondTheFirstHundredPagesIsNotSearched'         => [
+		'config'   => $many_pages( 101 ),
+		'expected' => [ $target( 'home', '/' ), $target( 'page', '/p/100/' ) ],
 	],
 	'testMenuShouldSkipADraftAPasswordProtectedPageAndThePrivacyPolicy' => [
 		'config'   => array_replace_recursive(

@@ -16,6 +16,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * - home: site address (default https://example.com).
  * - constants: constants of the active plugins, set to true (WC_VERSION, WPCF7_VERSION...).
  * - wc_pages: WooCommerce page ids by name (cart, checkout, shop...).
+ * - private_types: post types that have no public address.
  * - posts: posts by id, each with type, status, password, date, content and url.
  * - taxonomies: public taxonomies, as name => query variable.
  * - terms: terms, each with id, taxonomy, count and link.
@@ -75,6 +76,11 @@ abstract class TestCase extends UnitTestCase {
 		Functions\when( 'get_post' )->alias(
 			function ( $id ) use ( $posts ) {
 				return $posts[ $id ] ?? null;
+			}
+		);
+		Functions\when( 'is_post_type_viewable' )->alias(
+			function ( $type ) use ( $config ) {
+				return ! in_array( $type, $config['private_types'] ?? [], true );
 			}
 		);
 		Functions\when( 'get_permalink' )->alias(

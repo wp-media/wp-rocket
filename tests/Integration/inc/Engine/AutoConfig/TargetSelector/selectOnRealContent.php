@@ -21,33 +21,56 @@ use WPMedia\PHPUnit\Integration\TestCase;
  * @group AutoConfig
  */
 class Test_SelectOnRealContent extends TestCase {
-	private $ids   = [];
-	private $terms = [];
+	private $ids      = [];
+	private $terms    = [];
+	private $original = [];
 
 	public function set_up() {
 		parent::set_up();
 
-		// The installation content is newer than the content of the scenarios: hide it without hooks, the transaction rolls it back.
 		global $wpdb;
 
+		// What the test changes in the rows it did not create, and where its own rows start.
+		$this->original = [
+			'max_post_id' => (int) $wpdb->get_var( "SELECT MAX(ID) FROM {$wpdb->posts}" ),
+			'max_term_id' => (int) $wpdb->get_var( "SELECT MAX(term_id) FROM {$wpdb->terms}" ),
+			'statuses'    => $wpdb->get_results( "SELECT ID, post_status FROM {$wpdb->posts}", OBJECT_K ),
+			'counts'      => $wpdb->get_results( "SELECT term_taxonomy_id, count FROM {$wpdb->term_taxonomy}", OBJECT_K ),
+		];
+
+		// The installation content is newer than the content of the scenarios: hide it without hooks, it is restored in tear_down().
 		$wpdb->query( "UPDATE {$wpdb->posts} SET post_status = 'draft'" );
 		$wpdb->query( "UPDATE {$wpdb->term_taxonomy} SET count = 0" );
 		register_nav_menu( 'primary', 'Primary' );
 	}
 
 	public function tear_down() {
-		// The cache purges triggered by the content can commit the transaction, so the content is removed by hand.
+		// The cache purges triggered by the content can commit the transaction, so the content is removed and the rows
+		// the test changed are restored by hand, to leave the next tests the installation they expect.
 		global $wpdb;
 
-		$wpdb->query( "DELETE FROM {$wpdb->posts} WHERE ID > 2" );
-		$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE post_id > 2" );
-		$wpdb->query( "DELETE FROM {$wpdb->term_relationships}" );
-		$wpdb->query( "DELETE FROM {$wpdb->term_taxonomy} WHERE term_id > 1" );
-		$wpdb->query( "DELETE FROM {$wpdb->terms} WHERE term_id > 1" );
+		$max_post_id = $this->original['max_post_id'];
+		$max_term_id = $this->original['max_term_id'];
+
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->posts} WHERE ID > %d", $max_post_id ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE post_id > %d", $max_post_id ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->term_relationships} WHERE object_id > %d", $max_post_id ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->term_taxonomy} WHERE term_id > %d", $max_term_id ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->terms} WHERE term_id > %d", $max_term_id ) );
+
+		foreach ( $this->original['statuses'] as $id => $row ) {
+			$wpdb->update( $wpdb->posts, [ 'post_status' => $row->post_status ], [ 'ID' => (int) $id ] );
+		}
+
+		foreach ( $this->original['counts'] as $id => $row ) {
+			$wpdb->update( $wpdb->term_taxonomy, [ 'count' => (int) $row->count ], [ 'term_taxonomy_id' => (int) $id ] );
+		}
+
 		wp_cache_flush();
 
-		$this->ids   = [];
-		$this->terms = [];
+		$this->ids      = [];
+		$this->terms    = [];
+		$this->original = [];
 
 		unregister_nav_menu( 'primary' );
 		remove_theme_mod( 'nav_menu_locations' );
