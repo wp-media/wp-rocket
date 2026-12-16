@@ -260,10 +260,11 @@
 		 */
 		renderHead( job ) {
 			const running = 'running' === job.screen_state;
+			const cancelling = running && 'cancel_requested' === job.state;
 			let title = running ? this.strings.title_running : this.strings.title_finished;
 
 			// The test is being cancelled: its own message says so.
-			if ( running && 'cancel_requested' === job.state && job.screen_message ) {
+			if ( cancelling && job.screen_message ) {
 				title = String( job.screen_message );
 			}
 
@@ -281,7 +282,8 @@
 				this.els.log.hidden = ! url;
 			}
 
-			this.toggle( this.els.cancelWrap, running );
+			// Once a cancel is asked, there is nothing more to cancel.
+			this.toggle( this.els.cancelWrap, running && ! cancelling );
 		}
 
 		/**
@@ -533,7 +535,7 @@
 
 			this.view.showScreen( true );
 			this.view.renderHead( job );
-			this.view.renderSteps( job.ui_steps, this.durations );
+			this.view.renderSteps( this.displayedSteps( job ), this.durations );
 			this.view.renderSettings( job.settings, this.labels, SCREEN_FINISHED === screenState );
 
 			if ( live && wasRunning && ! this.isRunning ) {
@@ -541,6 +543,25 @@
 			}
 
 			this.schedulePoll();
+		}
+
+		/**
+		 * Gives the UI steps to show. A running test that has no step started yet shows step 1 in progress: the
+		 * service reports its first step only at the first status.
+		 *
+		 * @param {Object} job Presented job.
+		 *
+		 * @return {Object} UI step number => pending|running|done|skipped.
+		 */
+		displayedSteps( job ) {
+			const steps = Object.assign( {}, job.ui_steps && typeof job.ui_steps === 'object' ? job.ui_steps : {} );
+			const started = UI_STEPS.some( ( number ) => [ 'running', 'done', 'skipped' ].includes( steps[ number ] ) );
+
+			if ( SCREEN_RUNNING === job.screen_state && 'cancel_requested' !== job.state && ! started ) {
+				steps[ UI_STEPS[ 0 ] ] = 'running';
+			}
+
+			return steps;
 		}
 
 		/**
