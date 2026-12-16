@@ -38,6 +38,13 @@ defined( 'ABSPATH' ) || exit;
 	</div>
 
 	<?php
+	/**
+	 * Fires between the header of the dashboard Recommendations section and its content.
+	 *
+	 * @since 3.25
+	 */
+	do_action( 'rocket_dashboard_recommendations_before_list' );
+
 	switch ( $data['state'] ) {
 		case 'loading':
 			?>

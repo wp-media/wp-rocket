@@ -1,14 +1,15 @@
 /**
- * Auto-config test block of the dashboard: the Beta "Test all recommendations" screen.
+ * Beta "Test all recommendations" block, in the dashboard Recommendations section.
  *
  * Starts the test, shows its four steps and follows them by polling the status route while the test runs. The block
- * is inside the settings form, so it never submits it: the buttons are type="button" and the fields have no name.
+ * is inside the settings form, so it never submits it: the buttons are type="button" and nothing has a name.
  */
 ( ( document ) => {
 	'use strict';
 
 	const POLL_INTERVAL = 20000;
 	const SCREEN_RUNNING = 'running';
+	const SCREEN_FINISHED = 'finished';
 	const UI_STEPS = [ 1, 2, 3, 4 ];
 	const UI_STATUSES = [ 'pending', 'running', 'done', 'skipped' ];
 
@@ -84,6 +85,7 @@
 		}
 	}
 
+
 	/**
 	 * Renders the block: holds the elements and prints texts in them. No request, no state.
 	 */
@@ -96,21 +98,21 @@
 			this.root = root;
 			this.strings = strings;
 			this.els = {
-				cta: this.field( 'cta' ),
-				consent: this.field( 'consent' ),
+				launcher: this.field( 'cta' ),
 				start: this.field( 'start' ),
-				test: this.field( 'test' ),
-				message: this.field( 'message' ),
+				card: this.field( 'test' ),
+				headIcon: this.field( 'head-icon' ),
+				headTitle: this.field( 'head-title' ),
+				log: this.field( 'log' ),
 				reload: this.field( 'reload' ),
 				cancel: this.field( 'cancel' ),
 				cancelWrap: this.field( 'cancel-wrap' ),
-				settings: this.field( 'settings' ),
+				settingsBody: this.field( 'settings-body' ),
 				status: this.field( 'status' ),
 				serviceOptions: this.field( 'service-options' ),
-				jobs: this.field( 'jobs' ),
-				noJobs: this.field( 'no-jobs' ),
 				pendingStart: this.field( 'pending-start' ),
 			};
+			this.settingsList = this.els.settingsBody ? this.els.settingsBody.querySelector( '.wpr-table-list' ) : null;
 		}
 
 		/**
@@ -125,9 +127,9 @@
 		}
 
 		/**
-		 * Reads the data the page was rendered with: the options to test, their titles and the job to show.
+		 * Reads the data the page was rendered with.
 		 *
-		 * @return {{options: string[], labels: Object, job: (Object|null)}}
+		 * @return {{available: boolean, consent: boolean, options: string[], labels: Object, durations: Object, job: (Object|null)}}
 		 */
 		readState() {
 			let state = {};
@@ -138,9 +140,14 @@
 				state = {};
 			}
 
+			const object = ( value ) => ( value && typeof value === 'object' && ! Array.isArray( value ) ? value : {} );
+
 			return {
+				available: !! state.available,
+				consent: !! state.consent,
 				options: Array.isArray( state.options ) ? state.options.map( String ) : [],
-				labels: state.labels && typeof state.labels === 'object' ? state.labels : {},
+				labels: object( state.labels ),
+				durations: object( state.durations ),
 				job: state.job && typeof state.job === 'object' ? state.job : null,
 			};
 		}
@@ -205,30 +212,26 @@
 		 * @param {string} text Text.
 		 */
 		addLine( parent, text ) {
-			const line = document.createElement( 'p' );
+			const line = document.createElement( 'span' );
 
+			line.className = 'wpr-ai-test__status-line';
 			line.textContent = text;
 			parent.appendChild( line );
 		}
 
 		/**
-		 * Enables or disables the controls. Start also needs the consent.
+		 * Enables or disables the buttons while a call is in flight.
 		 *
 		 * @param {boolean} busy Whether a call is in flight.
+		 * @param {boolean} available Whether the test can run on this site.
 		 */
-		setBusy( busy ) {
-			const { consent, start, cancel } = this.els;
-
-			if ( consent ) {
-				consent.disabled = busy;
+		setBusy( busy, available ) {
+			if ( this.els.start ) {
+				this.els.start.disabled = busy || ! available;
 			}
 
-			if ( start ) {
-				start.disabled = busy || ! ( consent && consent.checked );
-			}
-
-			if ( cancel ) {
-				cancel.disabled = busy;
+			if ( this.els.cancel ) {
+				this.els.cancel.disabled = busy;
 			}
 		}
 
@@ -240,11 +243,71 @@
 		}
 
 		/**
+		 * Shows the launcher, or the test card of a job.
+		 *
+		 * @param {boolean} test Whether the test card is shown.
+		 */
+		showScreen( test ) {
+			this.root.dataset.screen = test ? 'test' : 'launcher';
+			this.toggle( this.els.launcher, ! test );
+			this.toggle( this.els.card, test );
+		}
+
+		/**
+		 * Prints the header of the test card: its icon, its title and the link to the log.
+		 *
+		 * @param {Object} job Presented job.
+		 */
+		renderHead( job ) {
+			const running = 'running' === job.screen_state;
+			let title = running ? this.strings.title_running : this.strings.title_finished;
+
+			// The test is being cancelled: its own message says so.
+			if ( running && 'cancel_requested' === job.state && job.screen_message ) {
+				title = String( job.screen_message );
+			}
+
+			if ( this.els.headIcon ) {
+				this.els.headIcon.classList.toggle( 'is-running', running );
+				this.els.headIcon.classList.toggle( 'is-done', ! running );
+			}
+
+			this.setText( this.els.headTitle, title );
+
+			const url = job.log_url ? this.safeUrl( String( job.log_url ) ) : '';
+
+			if ( this.els.log ) {
+				this.els.log.href = url || '#';
+				this.els.log.hidden = ! url;
+			}
+
+			this.toggle( this.els.cancelWrap, running );
+		}
+
+		/**
+		 * Gives an http(s) address as is, or an empty string for any other address.
+		 *
+		 * @param {string} address Address given by the server.
+		 *
+		 * @return {string}
+		 */
+		safeUrl( address ) {
+			try {
+				const url = new URL( address, window.location.href );
+
+				return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+			} catch ( error ) {
+				return '';
+			}
+		}
+
+		/**
 		 * Prints the status of each UI step.
 		 *
 		 * @param {Object} uiSteps UI step number => pending|running|done|skipped.
+		 * @param {Object} durations UI step number => average duration.
 		 */
-		renderSteps( uiSteps ) {
+		renderSteps( uiSteps, durations ) {
 			const steps = uiSteps && typeof uiSteps === 'object' ? uiSteps : {};
 
 			UI_STEPS.forEach( ( number ) => {
@@ -255,74 +318,79 @@
 				}
 
 				const status = UI_STATUSES.includes( steps[ number ] ) ? steps[ number ] : 'pending';
+				let text = '';
+
+				if ( 'running' === status ) {
+					text = durations[ number ]
+						? this.format( this.strings.step_in_progress, durations[ number ] )
+						: this.strings.step_in_progress_short;
+				} else if ( 'skipped' === status ) {
+					text = this.strings.step_skipped;
+				}
 
 				UI_STATUSES.forEach( ( name ) => item.classList.toggle( 'is-' + name, name === status ) );
-				this.setText( item.querySelector( '[data-wpr-ac="ui-step-status"]' ), this.strings[ 'step_' + status ] || '' );
+				this.setText( item.querySelector( '[data-wpr-ac="ui-step-status"]' ), text || '' );
 			} );
 		}
 
 		/**
-		 * Shows the test screen in a state: the message, Cancel while it runs, and the Start area once it ended.
-		 *
-		 * @param {string} screenState running|finished|failed|cancelled|could_not_test.
-		 * @param {string} message Message of the state.
-		 */
-		renderScreen( screenState, message ) {
-			const running = SCREEN_RUNNING === screenState;
-
-			this.toggle( this.els.test, true );
-			this.toggle( this.els.cta, ! running );
-			this.toggle( this.els.cancelWrap, running );
-			this.setText( this.els.message, String( message || '' ) );
-
-			if ( this.els.test ) {
-				this.els.test.dataset.screenState = screenState;
-			}
-		}
-
-		/**
-		 * Prints the tested settings in step 4 with their result, read only.
+		 * Prints the tested settings in step 4 with their result, read only, before the "coming soon" rows.
 		 *
 		 * @param {Array} settings Rows {option, status}.
 		 * @param {Object} labels Option name => title.
 		 * @param {boolean} visible Whether the list is shown: only once the test ended.
 		 */
 		renderSettings( settings, labels, visible ) {
-			const list = this.els.settings;
+			const list = this.settingsList;
 
 			if ( ! list ) {
 				return;
 			}
 
-			this.clear( list );
+			list.querySelectorAll( '.wpr-ai-test__setting:not(.is-coming-soon)' ).forEach( ( row ) => row.remove() );
 
 			const rows = Array.isArray( settings ) ? settings : [];
+			const before = list.querySelector( '.is-coming-soon' );
 
-			if ( ! visible || rows.length === 0 ) {
-				list.hidden = true;
-				return;
-			}
+			rows.forEach( ( entry ) => {
+				const option = String( entry && entry.option ? entry.option : '' );
+				const status = String( entry && entry.status ? entry.status : '' ).replace( /[^a-z_]/g, '' );
 
-			rows.forEach( ( row ) => {
-				const option = String( row && row.option ? row.option : '' );
-				const status = String( row && row.status ? row.status : '' );
-				const item = document.createElement( 'li' );
-				const name = document.createElement( 'span' );
-				const chip = document.createElement( 'span' );
-
-				name.className = 'wpr-auto-config__setting-name';
-				name.textContent = labels[ option ] ? String( labels[ option ] ) : option;
-
-				chip.className = 'wpr-auto-config__setting-status is-' + status.replace( /[^a-z_]/g, '' );
-				chip.textContent = this.strings[ 'setting_' + status ] || status;
-
-				item.className = 'wpr-auto-config__setting';
-				item.appendChild( name );
-				item.appendChild( chip );
-				list.appendChild( item );
+				list.insertBefore( this.settingRow( labels[ option ] ? String( labels[ option ] ) : option, status ), before );
 			} );
 
-			list.hidden = false;
+			this.toggle( this.els.settingsBody, visible );
+		}
+
+		/**
+		 * Builds a row of the settings list, with the markup of the table list component.
+		 *
+		 * @param {string} name Name of the setting.
+		 * @param {string} status enabled|enabled_unverified|disabled|could_not_verify.
+		 *
+		 * @return {HTMLDivElement}
+		 */
+		settingRow( name, status ) {
+			const row = document.createElement( 'div' );
+			const cell = document.createElement( 'div' );
+			const actions = document.createElement( 'div' );
+			const label = document.createElement( 'span' );
+			const chip = document.createElement( 'span' );
+
+			row.className = 'wpr-table-list__row wpr-ai-test__setting';
+			cell.className = 'wpr-table-list__cell';
+			actions.className = 'wpr-table-list__actions';
+			label.className = 'wpr-ai-test__setting-name';
+			label.textContent = name;
+			chip.className = 'wpr-ai-test__setting-status is-' + status;
+			chip.textContent = this.strings[ 'setting_' + status ] || status;
+
+			cell.appendChild( label );
+			actions.appendChild( chip );
+			row.appendChild( cell );
+			row.appendChild( actions );
+
+			return row;
 		}
 
 		/**
@@ -368,99 +436,34 @@
 		}
 
 		/**
-		 * Builds the link that opens the log of a job, or nothing when the address is not an http(s) one.
+		 * Prints a message in the status line.
 		 *
-		 * @param {string} address Address given by the server.
-		 *
-		 * @return {HTMLAnchorElement|null}
+		 * @param {string} message Message, or an empty string to clear the line.
 		 */
-		logLink( address ) {
-			let url;
+		showMessage( message ) {
+			if ( this.els.status ) {
+				this.clear( this.els.status );
 
-			try {
-				url = new URL( address, window.location.href );
-			} catch ( error ) {
-				return null;
-			}
-
-			if ( url.protocol !== 'https:' && url.protocol !== 'http:' ) {
-				return null;
-			}
-
-			const link = document.createElement( 'a' );
-
-			link.href = url.href;
-			link.target = '_blank';
-			link.rel = 'noopener noreferrer';
-			link.textContent = this.strings.open_log;
-
-			return link;
-		}
-
-		/**
-		 * Prints the job list, newest first.
-		 *
-		 * @param {Array} list Jobs, oldest first, as the server keeps them.
-		 */
-		renderJobs( list ) {
-			if ( ! this.els.jobs || ! Array.isArray( list ) ) {
-				return;
-			}
-
-			const rows = list.slice().reverse();
-
-			this.clear( this.els.jobs );
-
-			rows.forEach( ( job ) => {
-				const row = document.createElement( 'tr' );
-
-				row.dataset.jobId = String( job.id || '' );
-				row.dataset.jobState = String( job.state || '' );
-
-				[ job.id, job.started_label, job.state_label, job.step, job.summary_text ].forEach( ( value ) => {
-					const cell = document.createElement( 'td' );
-
-					cell.textContent = value ? String( value ) : '';
-					row.appendChild( cell );
-				} );
-
-				const logCell = document.createElement( 'td' );
-				const link = job.log_url ? this.logLink( String( job.log_url ) ) : null;
-
-				if ( link ) {
-					logCell.appendChild( link );
+				if ( message ) {
+					this.addLine( this.els.status, message );
 				}
-
-				row.appendChild( logCell );
-				this.els.jobs.appendChild( row );
-			} );
-
-			this.toggle( this.els.noJobs, rows.length === 0 );
+			}
 		}
 
 		/**
-		 * Prints the answer of an action: its message in the status area, and the job list.
+		 * Prints the answer of an action in the status line.
 		 *
 		 * @param {Object} answer Answer of the action.
-		 * @param {boolean} quiet Whether a successful answer prints no message (a poll).
+		 * @param {boolean} quiet Whether a successful answer prints no message (a poll, or a start that shows its job).
 		 */
 		renderAnswer( answer, quiet ) {
-			const status = this.els.status;
+			this.showMessage( quiet && answer.success ? '' : String( answer.message || '' ) );
 
-			if ( status ) {
-				this.clear( status );
-
-				if ( ! ( quiet && answer.success ) ) {
-					this.addLine( status, String( answer.message || '' ) );
-				}
-
-				if ( Number( answer.retry_after ) > 0 ) {
-					this.addLine( status, this.format( this.strings.retry_after, Number( answer.retry_after ) ) );
-				}
+			if ( this.els.status && Number( answer.retry_after ) > 0 ) {
+				this.addLine( this.els.status, this.format( this.strings.retry_after, Number( answer.retry_after ) ) );
 			}
 
 			this.renderServiceOptions( answer.service_options );
-			this.renderJobs( answer.jobs );
 			this.toggle( this.els.pendingStart, false );
 		}
 	}
@@ -480,14 +483,17 @@
 
 			const state = this.view.readState();
 
+			this.available = state.available;
+			this.consent = state.consent;
 			this.options = state.options;
 			this.labels = state.labels;
+			this.durations = state.durations;
 			this.job = null;
 			this.busy = false;
 			this.timer = null;
 
 			this.bind();
-			this.view.setBusy( false );
+			this.view.setBusy( false, this.available );
 
 			if ( state.job ) {
 				this.showJob( state.job, false );
@@ -504,7 +510,10 @@
 		}
 
 		/**
-		 * Shows a job on the screen and polls again while it runs.
+		 * Shows a job and polls again while it runs.
+		 *
+		 * A finished job stays on the test card; a failed, cancelled or untestable one gives the launcher back, with
+		 * its message.
 		 *
 		 * @param {Object} job Presented job.
 		 * @param {boolean} live Whether it comes from an answer, not from the page: a test ending then needs a reload.
@@ -514,9 +523,18 @@
 			const screenState = String( job.screen_state || '' );
 
 			this.job = job;
-			this.view.renderSteps( job.ui_steps );
-			this.view.renderScreen( screenState, job.screen_message );
-			this.view.renderSettings( job.settings, this.labels, SCREEN_RUNNING !== screenState );
+
+			if ( SCREEN_RUNNING !== screenState && SCREEN_FINISHED !== screenState ) {
+				this.view.showScreen( false );
+				this.view.showMessage( String( job.screen_message || '' ) );
+				this.schedulePoll();
+				return;
+			}
+
+			this.view.showScreen( true );
+			this.view.renderHead( job );
+			this.view.renderSteps( job.ui_steps, this.durations );
+			this.view.renderSettings( job.settings, this.labels, SCREEN_FINISHED === screenState );
 
 			if ( live && wasRunning && ! this.isRunning ) {
 				this.view.showReloadNotice();
@@ -573,27 +591,27 @@
 		}
 
 		/**
-		 * Runs an action with the controls disabled until the answer arrives.
+		 * Runs an action with the buttons disabled until the answer arrives.
 		 *
 		 * @param {string} action Action name.
 		 * @param {Object} params Fields to post.
-		 * @param {Function} [after] Called with the answer.
+		 * @param {boolean} quiet Whether a successful answer prints no message.
+		 *
+		 * @return {Promise<Object|null>} The answer, or null when another call is in flight.
 		 */
-		run( action, params, after ) {
+		run( action, params, quiet ) {
 			if ( this.busy ) {
-				return;
+				return Promise.resolve( null );
 			}
 
 			this.setBusy( true );
 			this.view.showWorking();
 
-			AutoConfigApi.request( action, params, this.strings )
+			return AutoConfigApi.request( action, params, this.strings )
 				.then( ( answer ) => {
-					this.view.renderAnswer( answer, false );
+					this.view.renderAnswer( answer, quiet );
 
-					if ( after ) {
-						after( answer );
-					}
+					return answer;
 				} )
 				.finally( () => this.setBusy( false ) );
 		}
@@ -605,17 +623,31 @@
 		 */
 		setBusy( busy ) {
 			this.busy = busy;
-			this.view.setBusy( busy );
+			this.view.setBusy( busy, this.available );
 		}
 
 		/**
-		 * Starts a test of the recommended options, on the homepage.
+		 * Starts a test of the recommended options, on the homepage. Clicking the button is the consent, recorded first.
 		 */
 		start() {
-			this.run( 'start', { options: this.options.join( '\n' ), pages: '' }, ( answer ) => {
-				if ( answer.success && answer.job && answer.job.id ) {
-					this.showJob( answer.job, true );
+			const consent = this.consent
+				? Promise.resolve( true )
+				: this.run( 'consent', { consent: '1' }, true ).then( ( answer ) => {
+					this.consent = !! ( answer && answer.success );
+
+					return this.consent;
+				} );
+
+			consent.then( ( given ) => {
+				if ( ! given ) {
+					return null;
 				}
+
+				return this.run( 'start', { options: this.options.join( '\n' ), pages: '' }, true ).then( ( answer ) => {
+					if ( answer && answer.success && answer.job && answer.job.id ) {
+						this.showJob( answer.job, true );
+					}
+				} );
 			} );
 		}
 
@@ -627,8 +659,10 @@
 				return;
 			}
 
-			this.run( 'cancel', { job_id: this.job.id }, ( answer ) => {
-				if ( answer.job && answer.job.id === this.job.id ) {
+			const jobId = this.job.id;
+
+			this.run( 'cancel', { job_id: jobId }, true ).then( ( answer ) => {
+				if ( answer && answer.job && answer.job.id === jobId ) {
 					this.showJob( answer.job, true );
 				}
 			} );
@@ -638,7 +672,6 @@
 		 * Wires the events of the block.
 		 */
 		bind() {
-			const { consent } = this.view.els;
 			const actions = {
 				start: () => this.start(),
 				cancel: () => this.cancel(),
@@ -659,25 +692,6 @@
 					handler();
 				}
 			} );
-
-			// Enter in a field would submit the settings form through its first button.
-			this.root.addEventListener( 'keydown', ( event ) => {
-				if ( event.key === 'Enter' && event.target.tagName === 'INPUT' ) {
-					event.preventDefault();
-				}
-			} );
-
-			if ( consent ) {
-				consent.addEventListener( 'change', () => {
-					const wanted = consent.checked;
-
-					this.run( 'consent', { consent: wanted ? '1' : '0' }, ( answer ) => {
-						if ( ! answer.success ) {
-							consent.checked = ! wanted;
-						}
-					} );
-				} );
-			}
 
 			// No poll while the tab is hidden; one right away when it shows again.
 			document.addEventListener( 'visibilitychange', () => {

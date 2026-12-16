@@ -1,142 +1,486 @@
-// Auto-config Beta screen of the dashboard: the four steps and the tested settings.
-.wpr-auto-config {
-	&__cta-text {
-		@include font-size(14, 20);
-		font-weight: 600;
+// main: ../main.scss
+
+/**
+ * Beta "Test all recommendations" block, in the dashboard Recommendations section (Figma "Test Launcher",
+ * "Test card", "Test Step" and "Check Row").
+ */
+
+// While the test card shows, it replaces the content of the Recommendations section below its header.
+.wpr-dash-recs:has(> .wpr-ai-test[data-screen="test"]) > :not(.wpr-dash-section-header):not(.wpr-ai-test) {
+	display: none;
+}
+
+.wpr-ai-test {
+	margin-bottom: $space * 2;
+
+	// The parts below set a display, which would win over the hidden attribute.
+	[hidden] {
+		display: none;
 	}
 
-	&__steps {
-		margin: 2 * $space 0;
-		padding: 0;
-		list-style: none;
-		counter-reset: wpr-ac-step;
+	// Printed after the Recommendations section when that section is not there.
+	.wpr-dash-recs ~ & {
+		margin-bottom: $space * 4;
+	}
+
+	&[data-screen="test"] {
+		// The test card sits 8px under the section header, the launcher 16px.
+		margin-top: -$space;
+	}
+
+	// Buttons ("Button" Call to action / Neutral).
+	&__button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		box-sizing: border-box;
+		height: $space * 5;
+		padding: 6px 12px;
+		border: 0;
+		border-radius: 4px;
+		@include font-size(14, 21);
+		font-weight: 600;
+		white-space: nowrap;
+		text-decoration: none;
+		cursor: pointer;
+		@include transition(filter, 200ms);
+
+		&:hover {
+			filter: brightness(0.95);
+		}
+
+		&:focus-visible {
+			outline: 2px solid $cSurfacePrimary;
+			outline-offset: 2px;
+		}
+
+		&:disabled {
+			opacity: 0.5;
+			filter: none;
+			cursor: not-allowed;
+		}
+
+		&--brand {
+			background: $cOrange;
+			color: $cWhite;
+
+			&:hover,
+			&:focus {
+				color: $cWhite;
+			}
+		}
+
+		&--neutral {
+			border: 1px solid $cGreyLighter2;
+			background: $cWhite;
+			color: $cTextPrimary;
+
+			&:hover,
+			&:focus {
+				color: $cTextPrimary;
+			}
+		}
+
+		&--small {
+			height: $space * 4;
+		}
+	}
+
+	// Launcher.
+	&__launcher {
+		display: flex;
+		align-items: center;
+		gap: $space * 3;
+		padding: $space * 2;
+		border: 1px solid $cGreyLighter1;
+		border-radius: 4px;
+		background: $cGreyLight3;
+
+		@include respond-to('xs') {
+			flex-direction: column;
+			align-items: stretch;
+			gap: $space * 2;
+		}
+	}
+
+	&__launcher-icon {
+		flex-shrink: 0;
+		align-self: center;
+		width: $space * 4;
+		height: $space * 4;
+		margin-inline-end: -$space; // 16px to the text, inside the 24px row gap.
+
+		@include respond-to('xs') {
+			align-self: flex-start;
+			margin-inline-end: 0;
+		}
+	}
+
+	&__launcher-text {
+		flex: 1;
+		min-width: 0;
+	}
+
+	&__launcher-title {
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: $space;
+		@include font-size(14, 21);
+		font-weight: 600;
+		color: $cTextPrimary;
+	}
+
+	&__badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 2px calc($space / 2);
+		border-radius: 2px;
+		background: $cSurfacePrimary;
+		@include font-size(9, 12);
+		font-weight: 600;
+		color: $cWhite;
+	}
+
+	&__launcher-description {
+		margin: 0;
+		@include font-size(13, 20);
+		color: $cTextSecondary;
+	}
+
+	&__note {
+		margin: calc($space / 2) 0 0;
+		@include font-size(12, 16);
+		color: $cGreyLighter3;
+	}
+
+	// Test card.
+	&__card {
+		overflow: hidden;
 		border: 1px solid $cGreyLighter1;
 		border-radius: 4px;
 		background: $cWhite;
 	}
 
-	&__step {
+	&__head {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: $space 2 * $space;
-		margin: 0;
-		padding: 1.5 * $space 2 * $space;
-		counter-increment: wpr-ac-step;
-		border-top: 1px solid $cGreyLighter1;
+		gap: $space * 2;
+		padding: $space * 2;
+		border-bottom: 1px solid $cGreyLighter1;
+		background: $cGreyLight3;
 
-		&:first-child {
-			border-top: 0;
+		.wpr-ai-test__button {
+			margin-inline-start: $space;
+		}
+	}
+
+	&__head-icon {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: $space * 4;
+		height: $space * 4;
+
+		&.is-done {
+			height: 41px;
 		}
 
 		&::before {
-			content: counter(wpr-ac-step);
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			width: 24px;
-			height: 24px;
-			border-radius: 50%;
-			background: $cGreyLight2;
-			color: $cGreyDark1;
-			font-weight: 600;
+			content: "";
+			display: block;
+			background-color: currentColor;
+			-webkit-mask-size: contain;
+			mask-size: contain;
+			-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+			-webkit-mask-position: center;
+			mask-position: center;
 		}
 
-		&.is-running::before {
-			background: $cOrange;
-			color: $cWhite;
+		&.is-running {
+			color: $cOrange;
+
+			&::before {
+				width: $space * 3;
+				height: $space * 3;
+				-webkit-mask-image: url("../img/wpr-ai-test-loader-lg.svg");
+				mask-image: url("../img/wpr-ai-test-loader-lg.svg");
+				animation: wpr-ai-test-spin 1.2s linear infinite;
+			}
 		}
 
-		&.is-done::before {
-			content: "\2713";
-			background: $cGreenDark1;
-			color: $cWhite;
-		}
+		&.is-done {
+			color: $cGreenDark2;
 
-		&.is-skipped {
-			color: $cGreyLighter3;
-		}
-	}
-
-	&__step-title {
-		font-weight: 600;
-	}
-
-	&__step-status {
-		padding: 2px $space;
-		border-radius: 2px;
-		background: $cGreyLight2;
-		@include font-size(12, 16);
-
-		.is-running > & {
-			background: $cOrangeLight4;
-			color: $cOrangeDark1;
-		}
-
-		.is-done > & {
-			background: $cGreenLight4;
-			color: $cGreenDark1;
-		}
-
-		&:empty {
-			display: none;
+			&::before {
+				width: $space * 4;
+				height: $space * 4;
+				-webkit-mask-image: url("../img/wpr-ai-test-check-lg.svg");
+				mask-image: url("../img/wpr-ai-test-check-lg.svg");
+			}
 		}
 	}
 
-	&__step-duration {
-		margin-left: auto;
-		color: $cGreyLighter3;
-		@include font-size(12, 16);
-	}
-
-	&__settings {
-		flex-basis: 100%;
+	&__head-title {
 		margin: 0;
-		padding: 0;
+		flex: 1;
+		min-width: 0;
+		@include font-size(14, 21);
+		font-weight: 600;
+		color: $cTextPrimary;
+	}
+
+	&__reload {
+		margin: 0;
+		padding: $space $space * 2;
+		border-bottom: 1px solid $cGreyLighter1;
+		background: $cOrangeLight4;
+		@include font-size(13, 20);
+		color: $cTextPrimary;
+	}
+
+	// Steps.
+	&__steps {
+		margin: 0;
+		padding: $space 0;
 		list-style: none;
 	}
 
-	&__setting {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 2 * $space;
+	&__step {
 		margin: 0;
 		padding: $space 0;
-		border-top: 1px solid $cGreyLight1;
+	}
+
+	&__step-head {
+		display: flex;
+		align-items: flex-start;
+		gap: $space;
+		padding: 0 $space * 2;
+
+		@include respond-to('xs') {
+			flex-wrap: wrap;
+		}
+	}
+
+	&__step-icon {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: $space * 4;
+		height: 21px;
+
+		.is-running > .wpr-ai-test__step-head > &,
+		.is-done > .wpr-ai-test__step-head > & {
+			&::before {
+				content: "";
+				display: block;
+				width: 20px;
+				height: 20px;
+				background-color: currentColor;
+				-webkit-mask-size: contain;
+				mask-size: contain;
+				-webkit-mask-repeat: no-repeat;
+				mask-repeat: no-repeat;
+				-webkit-mask-position: center;
+				mask-position: center;
+			}
+		}
+
+		.is-running > .wpr-ai-test__step-head > & {
+			color: $cOrange;
+
+			&::before {
+				-webkit-mask-image: url("../img/wpr-ai-test-loader.svg");
+				mask-image: url("../img/wpr-ai-test-loader.svg");
+				animation: wpr-ai-test-spin 1.2s linear infinite;
+			}
+		}
+
+		.is-done > .wpr-ai-test__step-head > & {
+			color: $cGreenDark2;
+
+			&::before {
+				-webkit-mask-image: url("../img/wpr-ai-test-check.svg");
+				mask-image: url("../img/wpr-ai-test-check.svg");
+			}
+		}
+	}
+
+	&__step-text {
+		flex: 1;
+		min-width: 0;
+		padding-inline-end: $space;
+		overflow-wrap: break-word;
+	}
+
+	&__step-title {
+		margin: 0;
+		display: flex;
+		gap: calc($space / 2);
+		@include font-size(14, 21);
+		font-weight: 600;
+		color: $cTextPrimary;
+	}
+
+	&__step-number {
+		flex-shrink: 0;
+		min-width: 12px;
+		white-space: nowrap;
+	}
+
+	&__step-description {
+		margin: 0;
+		@include font-size(13, 20);
+		color: $cTextSecondary;
+	}
+
+	&__step-status {
+		flex-shrink: 0;
+		@include font-size(13, 20);
+		color: $cGreyLighter3;
+		white-space: nowrap;
+
+		@include respond-to('xs') {
+			flex-basis: 100%;
+			padding-inline-start: $space * 5;
+		}
+	}
+
+	// Step 4 settings ("Check Row"), built on the table list component.
+	&__step-body {
+		padding: $space $space * 2 $space $space * 7;
+
+		@include respond-to('xs') {
+			padding-inline-start: $space * 2;
+		}
+	}
+
+	&__settings {
+		overflow: hidden;
+		border: 1px solid $cGreyLighter1;
+		border-radius: 2px;
+		background: $cWhite;
+
+		.wpr-table-list__row {
+			gap: 12px;
+			box-sizing: border-box;
+			min-height: 46px;
+			padding: $space 14px;
+			border: 0;
+			border-radius: 0;
+			background: $cWhite;
+			@include font-size(13, 20);
+			color: $cTextPrimary;
+
+			+ .wpr-table-list__row {
+				border-top: 1px solid $cGreyLighter1;
+			}
+
+			@include respond-to('xs') {
+				flex-wrap: wrap;
+				gap: calc($space / 2) 12px;
+
+				.wpr-table-list__cell {
+					flex-basis: 100%;
+				}
+			}
+		}
+	}
+
+	&__setting-name {
+		font-weight: 500;
+		overflow-wrap: break-word;
+
+		.is-coming-soon & {
+			opacity: 0.5;
+		}
 	}
 
 	&__setting-status {
-		padding: 2px $space;
-		border-radius: 2px;
-		background: $cGreyLight2;
-		@include font-size(12, 16);
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		@include font-size(11, 16);
+		font-weight: 600;
 		white-space: nowrap;
 
+		&::before {
+			content: "";
+			flex-shrink: 0;
+			width: $space;
+			height: $space;
+			border-radius: 4px;
+			background: currentColor;
+		}
+
 		&.is-enabled {
-			background: $cGreenLight4;
-			color: $cGreenDark1;
+			color: $cGreenDark2;
 		}
 
 		&.is-enabled_unverified,
 		&.is-could_not_verify {
-			background: $cOrangeLight4;
-			color: $cOrangeDark1;
+			color: $cOrange;
 		}
 
 		&.is-disabled {
-			background: #fbe4e4;
 			color: $cRed;
+		}
+
+		&.is-coming-soon {
+			color: $cTextSecondary;
+
+			&::before {
+				background: $cTextDisabled;
+			}
 		}
 	}
 
-	&__message {
-		font-weight: 600;
+	// Footer.
+	&__footer {
+		display: flex;
+		justify-content: flex-end;
+		gap: $space;
+		padding: 12px $space * 2;
+		border-top: 1px solid $cGreyLighter1;
+		background: $cGreyLight3;
 	}
 
-	&__reload {
-		padding: $space 1.5 * $space;
-		border-left: 4px solid $cOrange;
-		background: $cOrangeLight4;
+	// Messages of the actions.
+	&__status {
+		margin: 0;
+		@include font-size(13, 20);
+		color: $cTextSecondary;
+
+		&:not(:empty) {
+			margin-top: $space;
+		}
+	}
+
+	&__status-line {
+		display: block;
+	}
+
+	&__service-options {
+		margin: $space 0 0;
+		@include font-size(13, 20);
+		color: $cTextSecondary;
+	}
+}
+
+@keyframes wpr-ai-test-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wpr-ai-test__head-icon.is-running::before,
+	.wpr-ai-test .is-running > .wpr-ai-test__step-head > .wpr-ai-test__step-icon::before {
+		animation: none;
 	}
 }

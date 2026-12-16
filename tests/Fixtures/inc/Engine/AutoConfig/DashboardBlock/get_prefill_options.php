@@ -1,5 +1,16 @@
 <?php
 
+$default_options = [
+	'lazyload',
+	'lazyload_iframes',
+	'lazyload_youtube',
+	'lazyload_css_bg_img',
+	'image_dimensions',
+	'host_fonts_locally',
+	'auto_preload_fonts',
+	'defer_all_js',
+];
+
 return [
 	'testPrefillShouldKeepTheVisibleRecommendationsWithoutTheExcludedOnes' => [
 		'config'   => [
@@ -23,8 +34,43 @@ return [
 		],
 		'expected' => [ 'minify_css', 'lazyload' ],
 	],
-	'testPrefillShouldBeEmptyWithoutCachedRecommendations' => [
+	'testPrefillShouldGiveTheDefaultOptionsWithoutCachedRecommendations' => [
 		'config'   => [ 'recommendations' => false ],
-		'expected' => [],
+		'expected' => $default_options,
+	],
+	'testPrefillShouldKeepTheComingSoonOptionsTheFilterRemoves' => [
+		'config'   => [
+			'coming_soon'     => [ 'remove_unused_css' ],
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'delay_js' ],
+					[ 'option_slug' => 'remove_unused_css' ],
+					[ 'option_slug' => 'plugin_imagify' ],
+					[ 'option_slug' => 'lazyload' ],
+				],
+			],
+		],
+		'expected' => [ 'delay_js', 'lazyload' ],
+	],
+	'testDefaultOptionsShouldIncludeTheComingSoonOptionsWhenTheFilterRemovesThem' => [
+		'config'   => [
+			'coming_soon'     => [],
+			'recommendations' => false,
+		],
+		'expected' => array_merge( $default_options, [ 'delay_js', 'remove_unused_css' ] ),
+	],
+	'testPrefillShouldGiveTheDefaultOptionsWhenOnlyExcludedOptionsAreRecommended' => [
+		'config'   => [
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'delay_js' ],
+					[ 'option_slug' => 'remove_unused_css' ],
+					[ 'option_slug' => 'lazyload', 'hidden' => true ],
+				],
+			],
+		],
+		'expected' => $default_options,
 	],
 ];

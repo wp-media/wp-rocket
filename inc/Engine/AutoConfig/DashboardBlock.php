@@ -14,18 +14,42 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
  */
 class DashboardBlock extends Abstract_Render {
 	/**
-	 * Options left out of the prefilled list: the ones the service refuses, and the ones not offered for now.
+	 * Options never tested: the ones the service refuses, and the plugins the recommendations suggest installing.
 	 */
 	const REFUSED_OPTIONS = [
 		// Refused by the service.
 		'optimize_css_delivery',
 		'delay_js_execution_safe_mode',
 		'minify_concatenate_js',
-		// Not offered for now.
-		'delay_js',
-		'remove_unused_css',
+		// Plugins, not options.
 		'plugin_imagify',
 		'plugin_rocketcdn',
+	];
+
+	/**
+	 * Options shown as "Coming soon" and not tested, unless the rocket_auto_config_coming_soon_options filter removes them.
+	 */
+	const COMING_SOON_OPTIONS = [
+		'delay_js',
+		'remove_unused_css',
+	];
+
+	/**
+	 * Options tested when no recommended option is left, without the "Coming soon" ones.
+	 *
+	 * An empty list would make the service test every option it knows, the "Coming soon" ones included.
+	 */
+	const DEFAULT_OPTIONS = [
+		'lazyload',
+		'lazyload_iframes',
+		'lazyload_youtube',
+		'lazyload_css_bg_img',
+		'image_dimensions',
+		'host_fonts_locally',
+		'auto_preload_fonts',
+		'defer_all_js',
+		'delay_js',
+		'remove_unused_css',
 	];
 
 	/**
@@ -100,19 +124,17 @@ class DashboardBlock extends Abstract_Render {
 	public function get_data(): array {
 		$available = $this->config->is_available();
 		$active    = $this->store->active();
-		$jobs      = $this->store->all();
 
 		return [
-			'available'       => $available,
-			'unavailable'     => $available ? [] : $this->get_unavailable_messages(),
-			'consent'         => $this->credentials->has_consent( get_current_user_id() ),
-			'options'         => $this->get_prefill_options(),
-			'labels'          => $this->get_option_labels(),
-			'durations'       => StepMap::durations(),
-			'active_job'      => $this->get_screen_job( $active, $jobs ),
-			'recommendations' => $this->get_recommendations_message(),
-			'jobs'            => array_reverse( JobPresenter::present_all( $jobs ) ),
-			'pending_start'   => $this->get_pending_start_message( $active ),
+			'available'     => $available,
+			'unavailable'   => $available ? [] : $this->get_unavailable_messages(),
+			'consent'       => $this->credentials->has_consent( get_current_user_id() ),
+			'options'       => $this->get_prefill_options(),
+			'labels'        => $this->get_option_labels(),
+			'coming_soon'   => $this->get_coming_soon_options(),
+			'durations'     => StepMap::durations(),
+			'active_job'    => $this->get_screen_job( $active, $this->store->all() ),
+			'pending_start' => $this->get_pending_start_message( $active ),
 		];
 	}
 
@@ -126,18 +148,19 @@ class DashboardBlock extends Abstract_Render {
 	public function get_strings(): array {
 		return [
 			'working'                    => __( 'Working...', 'rocket' ),
-			'open_log'                   => __( 'Open log', 'rocket' ),
 			'service_not_accepted'       => __( 'The service did not accept:', 'rocket' ),
 			// translators: %d = number of seconds.
 			'retry_after'                => __( 'Try again in %d seconds.', 'rocket' ),
 			'unexpected_answer'          => __( 'The server gave an answer that cannot be read.', 'rocket' ),
 			'request_failed'             => __( 'The request failed. Check the connection and try again.', 'rocket' ),
-			'step_pending'               => __( 'Waiting', 'rocket' ),
-			'step_running'               => __( 'In progress', 'rocket' ),
-			'step_done'                  => __( 'Done', 'rocket' ),
+			'title_running'              => __( 'Testing all recommendations', 'rocket' ),
+			'title_finished'             => __( 'All recommendations have been tested', 'rocket' ),
+			// translators: %s = average duration of the step, such as "~5 min".
+			'step_in_progress'           => __( 'In progress (%s)', 'rocket' ),
+			'step_in_progress_short'     => __( 'In progress', 'rocket' ),
 			'step_skipped'               => __( 'Skipped', 'rocket' ),
 			'setting_enabled'            => __( 'Safe to use', 'rocket' ),
-			'setting_enabled_unverified' => __( 'Enabled, not fully verified', 'rocket' ),
+			'setting_enabled_unverified' => __( 'Safe to use (not fully verified)', 'rocket' ),
 			'setting_disabled'           => __( 'Not safe to use', 'rocket' ),
 			'setting_could_not_verify'   => __( 'Could not be tested', 'rocket' ),
 			'reload_notice'              => __( 'The test changed your settings. Reload this page before saving any other setting.', 'rocket' ),
@@ -145,15 +168,18 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	 * Lists the recommended options to prefill: the visible recommendations, without the options in REFUSED_OPTIONS.
+	 * Lists the options to test: the visible recommendations, or else DEFAULT_OPTIONS, without the refused and the
+	 * "Coming soon" options.
 	 *
 	 * @return string[]
 	 */
 	public function get_prefill_options(): array {
-		$data = $this->data_manager->get_recommendations();
+		$excluded = array_merge( self::REFUSED_OPTIONS, $this->get_coming_soon_options() );
+		$defaults = array_values( array_diff( self::DEFAULT_OPTIONS, $excluded ) );
+		$data     = $this->data_manager->get_recommendations();
 
 		if ( ! is_array( $data ) ) {
-			return [];
+			return $defaults;
 		}
 
 		$slugs = [];
@@ -161,29 +187,48 @@ class DashboardBlock extends Abstract_Render {
 		foreach ( $this->overrides->remove_hidden( (array) ( $data['recommendations'] ?? [] ) ) as $recommendation ) {
 			$slug = (string) ( $recommendation['option_slug'] ?? '' );
 
-			if ( '' === $slug || in_array( $slug, self::REFUSED_OPTIONS, true ) ) {
+			if ( '' === $slug || in_array( $slug, $excluded, true ) ) {
 				continue;
 			}
 
 			$slugs[] = $slug;
 		}
 
-		return array_values( array_unique( $slugs ) );
+		return [] === $slugs ? $defaults : array_values( array_unique( $slugs ) );
 	}
 
 	/**
-	 * Maps each recommended option to its title, to name the tested settings.
+	 * Lists the options shown as "Coming soon": they are not tested.
+	 *
+	 * @return string[]
+	 */
+	public function get_coming_soon_options(): array {
+		/**
+		 * Filters the options shown as "Coming soon" in the AI auto-configuration test, which the test leaves out.
+		 * Remove an option to test it, for example to try Delay JavaScript internally.
+		 *
+		 * @since 3.25
+		 *
+		 * @param string[] $options Option names. Default: delay_js and remove_unused_css.
+		 * @return string[]
+		 */
+		$options = wpm_apply_filters_typed( 'array', 'rocket_auto_config_coming_soon_options', self::COMING_SOON_OPTIONS );
+
+		return array_values( array_unique( array_filter( $options, 'is_string' ) ) );
+	}
+
+	/**
+	 * Maps each option to its name, to name the tested settings: the title of its recommendation, or else its default name.
 	 *
 	 * @return array<string, string>
 	 */
 	public function get_option_labels(): array {
-		$data = $this->data_manager->get_recommendations();
+		$labels = $this->get_default_labels();
+		$data   = $this->data_manager->get_recommendations();
 
 		if ( ! is_array( $data ) ) {
-			return [];
+			return $labels;
 		}
-
-		$labels = [];
 
 		foreach ( (array) ( $data['recommendations'] ?? [] ) as $recommendation ) {
 			$slug  = (string) ( $recommendation['option_slug'] ?? '' );
@@ -198,25 +243,25 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	 * Says in plain text why the prefilled list may be empty, or gives an empty string when the recommendations are ready.
+	 * Names the options the service tests, for when Rocket Insights has no recommendation to take the title from.
 	 *
-	 * @return string
+	 * @return array<string, string>
 	 */
-	public function get_recommendations_message(): string {
-		if ( ! $this->data_manager->has_tracked_pages() ) {
-			return __( 'The recommendations are not available: no page is tracked by Rocket Insights yet.', 'rocket' );
-		}
-
-		switch ( $this->data_manager->get_status() ) {
-			case 'completed':
-				return '';
-			case 'expired':
-				return __( 'The recommendations are not available: they were not generated for the language of this user, or they expired.', 'rocket' );
-			case 'failed':
-				return __( 'The recommendations failed to load, so the options field is empty.', 'rocket' );
-			default:
-				return __( 'The recommendations are still loading, so the options field may be empty.', 'rocket' );
-		}
+	private function get_default_labels(): array {
+		return [
+			'lazyload'            => __( 'LazyLoad for images', 'rocket' ),
+			'lazyload_iframes'    => __( 'LazyLoad for iframes and videos', 'rocket' ),
+			'lazyload_youtube'    => __( 'Replace YouTube iframe with preview image', 'rocket' ),
+			'lazyload_css_bg_img' => __( 'LazyLoad for CSS background images', 'rocket' ),
+			'image_dimensions'    => __( 'Add missing image dimensions', 'rocket' ),
+			'host_fonts_locally'  => __( 'Self-host Google Fonts', 'rocket' ),
+			'auto_preload_fonts'  => __( 'Preload fonts', 'rocket' ),
+			'defer_all_js'        => __( 'Load JavaScript deferred', 'rocket' ),
+			'delay_js'            => __( 'Delay JavaScript execution', 'rocket' ),
+			'remove_unused_css'   => __( 'Remove unused CSS', 'rocket' ),
+			'minify_css'          => __( 'Minify CSS files', 'rocket' ),
+			'minify_js'           => __( 'Minify JavaScript files', 'rocket' ),
+		];
 	}
 
 	/**
@@ -235,9 +280,10 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	 * Gives the job the Beta screen shows: the active job, or else the last job when it ended and was not saved.
+	 * Gives the job the Beta screen shows: the active job, or else the last job when it finished and was not saved.
 	 *
-	 * A job without a service job id is left out: it cannot be followed.
+	 * A job without a service job id is left out: it cannot be followed. A failed or cancelled job is left out too, so
+	 * the Start button is back.
 	 *
 	 * @param array|null $active Active job.
 	 * @param array[]    $jobs   Kept jobs, oldest first.
@@ -249,7 +295,7 @@ class DashboardBlock extends Abstract_Render {
 
 		if ( null === $job ) {
 			$last = end( $jobs );
-			$job  = is_array( $last ) && in_array( $last['state'] ?? '', [ JobStore::FINAL, JobStore::ABANDONED ], true ) && empty( $last['saved'] ) ? $last : null;
+			$job  = is_array( $last ) && JobStore::FINAL === ( $last['state'] ?? '' ) && empty( $last['saved'] ) ? $last : null;
 		}
 
 		if ( null === $job || '' === (string) ( $job['id'] ?? '' ) ) {
@@ -258,12 +304,18 @@ class DashboardBlock extends Abstract_Render {
 
 		$job = JobPresenter::present( $job );
 
+		if ( null === $active && StepMap::SCREEN_FINISHED !== $job['screen_state'] ) {
+			return null;
+		}
+
 		return [
 			'id'             => $job['id'],
+			'state'          => $job['state'],
 			'screen_state'   => $job['screen_state'],
 			'screen_message' => $job['screen_message'],
 			'ui_steps'       => $job['ui_steps'] ?? [],
 			'settings'       => $job['settings'] ?? [],
+			'log_url'        => $job['log_url'],
 		];
 	}
 

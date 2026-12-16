@@ -1,5 +1,22 @@
 <?php
 
+$default_labels = [
+	'lazyload'            => 'LazyLoad for images',
+	'lazyload_iframes'    => 'LazyLoad for iframes and videos',
+	'lazyload_youtube'    => 'Replace YouTube iframe with preview image',
+	'lazyload_css_bg_img' => 'LazyLoad for CSS background images',
+	'image_dimensions'    => 'Add missing image dimensions',
+	'host_fonts_locally'  => 'Self-host Google Fonts',
+	'auto_preload_fonts'  => 'Preload fonts',
+	'defer_all_js'        => 'Load JavaScript deferred',
+	'delay_js'            => 'Delay JavaScript execution',
+	'remove_unused_css'   => 'Remove unused CSS',
+	'minify_css'          => 'Minify CSS files',
+	'minify_js'           => 'Minify JavaScript files',
+];
+
+$log_url = 'wp-rocket/v1/auto-config/jobs/CONFIG--01HZX0000000000000000000AA/log?_wpnonce=nonce';
+
 return [
 	'testUnavailableShouldListWhatIsMissing' => [
 		'config'   => [
@@ -19,7 +36,7 @@ return [
 		],
 		'expected' => [ 'unavailable' => [ 'Needs HTTPS.' ] ],
 	],
-	'testAvailableShouldGiveThePrefillConsentAndJobs' => [
+	'testAvailableShouldGiveTheOptionsTheirTitlesTheConsentAndTheDurations' => [
 		'config'   => [
 			'available'       => true,
 			'consent'         => true,
@@ -28,41 +45,44 @@ return [
 				'recommendations' => [
 					[
 						'option_slug' => 'minify_css',
-						'title'       => 'Minify CSS files',
+						'title'       => 'Minify CSS',
 					],
 					[ 'option_slug' => 'lazyload' ],
 				],
 			],
-			'jobs'            => [
-				[
-					'id'      => 'CONFIG--01HZX0000000000000000000BB',
-					'started' => 1800,
-					'state'   => 'FINAL',
-					'step'    => 'done',
-					'summary' => null,
-				],
-				[
-					'id'      => 'CONFIG--01HZX0000000000000000000AA',
-					'started' => 3600,
-					'state'   => 'RUNNING',
-					'step'    => 'measuring',
-					'summary' => null,
-				],
-			],
 		],
 		'expected' => [
-			'available'    => true,
-			'unavailable'  => [],
-			'consent'      => true,
-			'options'      => [ 'minify_css', 'lazyload' ],
-			'labels'       => [ 'minify_css' => 'Minify CSS files' ],
-			'durations'    => [
-				1 => 'About 5 minutes',
-				2 => 'About 10 minutes',
-				3 => 'About 10 minutes',
+			'available'   => true,
+			'unavailable' => [],
+			'consent'     => true,
+			'options'     => [ 'minify_css', 'lazyload' ],
+			'labels'      => array_merge( $default_labels, [ 'minify_css' => 'Minify CSS' ] ),
+			'coming_soon' => [ 'delay_js', 'remove_unused_css' ],
+			'durations'   => [
+				1 => '~2 min',
+				2 => '~6 min',
+				3 => '~4 min',
 			],
-			'job_ids'      => [ 'CONFIG--01HZX0000000000000000000AA', 'CONFIG--01HZX0000000000000000000BB' ],
-			'state_label'  => 'Running',
+			'active_job'  => null,
+		],
+	],
+	'testWithoutRecommendationsShouldGiveTheDefaultOptionsAndNames' => [
+		'config'   => [
+			'available'       => true,
+			'recommendations' => false,
+		],
+		'expected' => [
+			'options' => [
+				'lazyload',
+				'lazyload_iframes',
+				'lazyload_youtube',
+				'lazyload_css_bg_img',
+				'image_dimensions',
+				'host_fonts_locally',
+				'auto_preload_fonts',
+				'defer_all_js',
+			],
+			'labels'  => $default_labels,
 		],
 	],
 	'testShouldSayWhenStartIsAvailableAgainAfterATimedOutStart' => [
@@ -70,18 +90,21 @@ return [
 			'available' => true,
 			'active'    => [ 'id' => '', 'started' => 3600 ],
 		],
-		'expected' => [ 'pending_start_contains' => 'Start is available again at 02:00' ],
+		'expected' => [
+			'pending_start_contains' => 'Start is available again at 02:00',
+			'active_job'             => null,
+		],
 	],
 	'testShouldNotAnnounceATimedOutStartForAJobWithAServiceId' => [
 		'config'   => [
 			'available' => true,
-			'active'    => [ 'id' => 'CONFIG--01HZX0000000000000000000AA', 'started' => 3600 ],
+			'active'    => [
+				'id'      => 'CONFIG--01HZX0000000000000000000AA',
+				'started' => 3600,
+				'state'   => 'running',
+			],
 		],
 		'expected' => [ 'pending_start' => '' ],
-	],
-	'testShouldShowNoJobWhenThereIsNone' => [
-		'config'   => [ 'available' => true ],
-		'expected' => [ 'active_job' => null ],
 	],
 	'testShouldShowTheRunningJob' => [
 		'config'   => [
@@ -101,21 +124,16 @@ return [
 		'expected' => [
 			'active_job' => [
 				'id'             => 'CONFIG--01HZX0000000000000000000AA',
+				'state'          => 'running',
 				'screen_state'   => 'running',
 				'screen_message' => 'The test is running.',
 				'ui_steps'       => [ 1 => 'done', 2 => 'running', 3 => 'pending', 4 => 'pending' ],
 				'settings'       => [],
+				'log_url'        => $log_url,
 			],
 		],
 	],
-	'testShouldNotShowAStartWithoutServiceJobId' => [
-		'config'   => [
-			'available' => true,
-			'active'    => [ 'id' => '', 'started' => 3600, 'state' => 'starting' ],
-		],
-		'expected' => [ 'active_job' => null ],
-	],
-	'testShouldShowTheLastJobWhenItEndedAndWasNotSaved' => [
+	'testShouldShowTheLastJobWhenItFinishedAndWasNotSaved' => [
 		'config'   => [
 			'available' => true,
 			'jobs'      => [
@@ -135,10 +153,12 @@ return [
 		'expected' => [
 			'active_job' => [
 				'id'             => 'CONFIG--01HZX0000000000000000000AA',
+				'state'          => 'final',
 				'screen_state'   => 'finished',
 				'screen_message' => 'The test is finished.',
 				'ui_steps'       => [ 1 => 'done', 2 => 'done', 3 => 'skipped', 4 => 'done' ],
 				'settings'       => [ [ 'option' => 'minify_css', 'status' => 'enabled' ] ],
+				'log_url'        => $log_url,
 			],
 		],
 	],
@@ -158,7 +178,24 @@ return [
 		],
 		'expected' => [ 'active_job' => null ],
 	],
-	'testShouldShowAnAbandonedLastJobAsFailed' => [
+	'testShouldNotShowACancelledLastJob' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'cancelled',
+					'error'         => '',
+					'saved'         => false,
+					'summary'       => null,
+				],
+			],
+		],
+		'expected' => [ 'active_job' => null ],
+	],
+	'testShouldNotShowAnAbandonedLastJob' => [
 		'config'   => [
 			'available' => true,
 			'jobs'      => [
@@ -172,14 +209,6 @@ return [
 				],
 			],
 		],
-		'expected' => [
-			'active_job' => [
-				'id'             => 'CONFIG--01HZX0000000000000000000AA',
-				'screen_state'   => 'failed',
-				'screen_message' => 'The test could not be completed.',
-				'ui_steps'       => [],
-				'settings'       => [],
-			],
-		],
+		'expected' => [ 'active_job' => null ],
 	],
 ];
