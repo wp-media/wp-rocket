@@ -263,18 +263,32 @@ class UpdaterSubscriber implements Event_Manager_Aware_Subscriber_Interface {
 	}
 
 	/**
-	 * Disable auto-updates for WP Rocket
+	 * Disables auto-updates for WP Rocket unless the site owner opts in.
 	 *
-	 * @param bool|null $update Whether to update. The value of null is internally used to detect whether nothing has hooked into this filter.
-	 * @param object    $item The update offer.
+	 * @param bool|null $update Whether to update. Null means nothing has hooked into this filter yet.
+	 * @param object    $item   The update offer.
 	 * @return bool|null
 	 */
 	public function disable_auto_updates( $update, $item ) {
-		if ( isset( $item->plugin ) && ( 'wp-rocket/wp-rocket.php' === $item->plugin ) ) {
-			return false;
+		if ( ! isset( $item->plugin ) || 'wp-rocket/wp-rocket.php' !== $item->plugin ) {
+			return $update;
 		}
 
-		return $update;
+		/**
+		 * Filters whether WP Rocket can be updated automatically.
+		 *
+		 * After an automatic update, WP Rocket's upgrade routine runs on the next admin page load.
+		 *
+		 * @since 3.25
+		 *
+		 * @param bool $enable True to let WordPress auto-update WP Rocket, false to disable it.
+		 * @return bool
+		 */
+		if ( wpm_apply_filters_typed( 'boolean', 'rocket_enable_auto_updates', false ) ) {
+			return $update;
+		}
+
+		return false;
 	}
 
 	/**
