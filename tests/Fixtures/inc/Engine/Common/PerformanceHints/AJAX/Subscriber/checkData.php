@@ -67,4 +67,21 @@ return [
 			'result'  => false,
 		],
 	],
+	'testShouldRejectPageOnAnotherHost' => [
+		'config'   => [
+			'filter'    => true,
+			'url'       => 'https://attacker.example/page',
+			'is_mobile' => false,
+			'post'      => [
+				'rocket_beacon_nonce' => wp_create_nonce( 'rocket_beacon' ),
+				'action'              => 'rocket_check_beacon',
+				'url'                 => 'https://attacker.example/page',
+				'is_mobile'           => false,
+			],
+			'row'       => [],
+		],
+		'expected' => [
+			'error' => 'not allowed',
+		],
+	],
 ];

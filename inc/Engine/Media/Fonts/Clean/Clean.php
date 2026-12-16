@@ -53,6 +53,24 @@ class Clean {
 	}
 
 	/**
+	 * Clean the whole locally stored fonts cache of the current site when updating from a version before 3.24.5
+	 *
+	 * @param string $new_version New plugin version.
+	 * @param string $old_version Previous plugin version.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings("PHPMD.UnusedFormalParameter")
+	 */
+	public function clean_on_update( $new_version, $old_version ) {
+		if ( empty( $old_version ) || version_compare( $old_version, '3.24.5', '>=' ) ) {
+			return;
+		}
+
+		$this->filesystem->delete_all_files_from_directory( $this->base_path );
+	}
+
+	/**
 	 * Clean CSS & fonts files stored locally on option change
 	 *
 	 * @param mixed $old_value Old option value.

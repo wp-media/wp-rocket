@@ -104,11 +104,11 @@ return [
 		'config'   => [
 			'has_permission' => true,
 			'input'          => [
-				'url' => 'https://example.org/',
+				'url' => 'http://example.org/',
 			],
 			'existing_items' => [],
 			'http'           => [
-				'https://example.org/' => $ok,
+				'http://example.org/' => $ok,
 				$saas_url              => $ok,
 			],
 			'url_limit'      => 10,
@@ -156,6 +156,106 @@ return [
 			'is_error'   => false,
 			'success'    => true,
 			'hook_fired' => true,
+		],
+	],
+
+	'testShouldStoreHttpsUrlWhenUrlHasNoSchemeOnHttpsHome' => [
+		'config'   => [
+			'has_permission' => true,
+			'home'           => 'https://example.org',
+			'input'          => [ 'url' => 'example.org/page' ],
+			'existing_items' => [],
+			'http'           => [
+				'https://example.org/page' => $ok,
+				$saas_url                  => $ok,
+			],
+			'url_limit'      => 10,
+		],
+		'expected' => [
+			'is_error'   => false,
+			'success'    => true,
+			'hook_fired' => true,
+			'stored_url' => 'https://example.org/page',
+		],
+	],
+
+	'testShouldStoreHttpsUrlWhenUrlIsHttpOnHttpsHome' => [
+		'config'   => [
+			'has_permission' => true,
+			'home'           => 'https://example.org',
+			'input'          => [ 'url' => 'http://example.org/page' ],
+			'existing_items' => [],
+			'http'           => [
+				'https://example.org/page' => $ok,
+				$saas_url                  => $ok,
+			],
+			'url_limit'      => 10,
+		],
+		'expected' => [
+			'is_error'   => false,
+			'success'    => true,
+			'hook_fired' => true,
+			'stored_url' => 'https://example.org/page',
+		],
+	],
+
+	'testShouldStoreHttpsUrlWhenUrlIsHttpsOnHttpsHome' => [
+		'config'   => [
+			'has_permission' => true,
+			'home'           => 'https://example.org',
+			'input'          => [ 'url' => 'https://example.org/page' ],
+			'existing_items' => [],
+			'http'           => [
+				'https://example.org/page' => $ok,
+				$saas_url                  => $ok,
+			],
+			'url_limit'      => 10,
+		],
+		'expected' => [
+			'is_error'   => false,
+			'success'    => true,
+			'hook_fired' => true,
+			'stored_url' => 'https://example.org/page',
+		],
+	],
+
+	'testShouldStoreHttpUrlWhenUrlIsHttpOnHttpHome' => [
+		'config'   => [
+			'has_permission' => true,
+			'home'           => 'http://example.org',
+			'input'          => [ 'url' => 'http://example.org/page' ],
+			'existing_items' => [],
+			'http'           => [
+				'http://example.org/page' => $ok,
+				$saas_url                 => $ok,
+			],
+			'url_limit'      => 10,
+		],
+		'expected' => [
+			'is_error'   => false,
+			'success'    => true,
+			'hook_fired' => true,
+			'stored_url' => 'http://example.org/page',
+		],
+	],
+
+	'testShouldLeaveOtherHostSchemeUntouchedOnHttpsHome' => [
+		'config'   => [
+			'has_permission' => true,
+			'home'           => 'https://example.org',
+			'input'          => [ 'url' => 'http://other.test/page' ],
+			'existing_items' => [],
+			'http'           => [
+				'http://other.test/page' => $ok,
+				$saas_url                => $ok,
+			],
+			'url_limit'      => 10,
+		],
+		'expected' => [
+			'is_error'   => false,
+			'success'    => true,
+			'hook_fired' => true,
+			'stored_url' => 'http://other.test/page',
 		],
 	],
 ];

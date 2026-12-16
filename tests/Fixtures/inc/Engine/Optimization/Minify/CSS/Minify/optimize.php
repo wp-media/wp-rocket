@@ -14,6 +14,32 @@ $original_html = <<<ORIGINAL_HTML
 </html>
 ORIGINAL_HTML;
 
+$unchanged_style = function ( $href, array $not_files ) {
+	$html = <<<HTML
+<html>
+	<head>
+		<title>Sample Page</title>
+		<link rel="stylesheet" href="{$href}" type="text/css" media="all">
+	</head>
+	<body>
+	</body>
+</html>
+HTML;
+
+	return [
+		'original'     => $html,
+		'expected'     => [
+			'html'      => $html,
+			'files'     => [],
+			'not_files' => $not_files,
+		],
+		'cdn_host'     => [],
+		'cdn_url'      => 'http://example.org',
+		'site_url'     => 'http://example.org',
+		'external_url' => $href,
+	];
+};
+
 return [
 	'vfs_dir' => 'wp-content/',
 
@@ -387,5 +413,148 @@ EXPECTED_HTML
 				],
 			],
 		],
+		'minifyCssFileWithDotSegmentsInsideMinifyBase' => [
+			'original' => <<<ORIGINAL_HTML
+<html>
+	<head>
+		<title>Sample Page</title>
+		<link rel="stylesheet" href="http://external-domain.org/path/../path/to/./style.css" type="text/css" media="all">
+	</head>
+	<body>
+	</body>
+</html>
+ORIGINAL_HTML
+			,
+			'expected' => [
+				'html'  => <<<EXPECTED_HTML
+<html>
+	<head>
+		<title>Sample Page</title>
+		<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/path/to/style.css?ver={{mtime}}" type="text/css" media="all">
+	</head>
+	<body>
+	</body>
+</html>
+EXPECTED_HTML
+				,
+				'files' => [
+					'wp-content/cache/min/1/path/to/style.css',
+					'wp-content/cache/min/1/path/to/style.css.gz',
+				],
+			],
+
+			'cdn_host'     => [],
+			'cdn_url'      => 'http://example.org',
+			'site_url'     => 'http://example.org',
+			'external_url' => 'http://external-domain.org/path/../path/to/./style.css',
+		],
+
+		'minifyCssFileWithEncodedSpaceInName' => [
+			'original' => <<<ORIGINAL_HTML
+<html>
+	<head>
+		<title>Sample Page</title>
+		<link rel="stylesheet" href="http://external-domain.org/path/to/my%20style.css" type="text/css" media="all">
+	</head>
+	<body>
+	</body>
+</html>
+ORIGINAL_HTML
+			,
+			'expected' => [
+				'html'  => <<<EXPECTED_HTML
+<html>
+	<head>
+		<title>Sample Page</title>
+		<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/path/to/my%20style.css?ver={{mtime}}" type="text/css" media="all">
+	</head>
+	<body>
+	</body>
+</html>
+EXPECTED_HTML
+				,
+				'files' => [
+					'wp-content/cache/min/1/path/to/my style.css',
+					'wp-content/cache/min/1/path/to/my style.css.gz',
+				],
+			],
+
+			'cdn_host'     => [],
+			'cdn_url'      => 'http://example.org',
+			'site_url'     => 'http://example.org',
+			'external_url' => 'http://external-domain.org/path/to/my%20style.css',
+		],
+
+		'minifyCssFileWithEncodedUtf8InName' => [
+			'original' => <<<ORIGINAL_HTML
+<html>
+	<head>
+		<title>Sample Page</title>
+		<link rel="stylesheet" href="http://external-domain.org/path/to/caf%C3%A9.css" type="text/css" media="all">
+	</head>
+	<body>
+	</body>
+</html>
+ORIGINAL_HTML
+			,
+			'expected' => [
+				'html'  => <<<EXPECTED_HTML
+<html>
+	<head>
+		<title>Sample Page</title>
+		<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/path/to/caf%C3%A9.css?ver={{mtime}}" type="text/css" media="all">
+	</head>
+	<body>
+	</body>
+</html>
+EXPECTED_HTML
+				,
+				'files' => [
+					'wp-content/cache/min/1/path/to/café.css',
+					'wp-content/cache/min/1/path/to/café.css.gz',
+				],
+			],
+
+			'cdn_host'     => [],
+			'cdn_url'      => 'http://example.org',
+			'site_url'     => 'http://example.org',
+			'external_url' => 'http://external-domain.org/path/to/caf%C3%A9.css',
+		],
+
+		'skipCssFileWithEncodedSlashes' => $unchanged_style(
+			'http://external-domain.org/..%2f..%2f..%2fother-dir%2fstyle.css',
+			[ 'wp-content/other-dir/style.css' ]
+		),
+
+		'skipCssFileWithMixedCaseEncodedSlashes' => $unchanged_style(
+			'http://external-domain.org/..%2F..%2f..%2Fother-dir%2Fstyle.css',
+			[ 'wp-content/other-dir/style.css' ]
+		),
+
+		'skipCssFileWithEncodedDots' => $unchanged_style(
+			'http://external-domain.org/%2e%2e/%2E%2E/%2e%2e/other-dir/style.css',
+			[ 'wp-content/other-dir/style.css' ]
+		),
+
+		'skipCssFileWithDoubleEncodedSlashes' => $unchanged_style(
+			'http://external-domain.org/..%252f..%252f..%252fother-dir%252fstyle.css',
+			[
+				'wp-content/other-dir/style.css',
+				'wp-content/cache/min/1/..%2f..%2f..%2fother-dir%2fstyle.css',
+			]
+		),
+
+		'skipCssFileWithEncodedBackslashes' => $unchanged_style(
+			'http://external-domain.org/..%5c..%5c..%5cother-dir%5cstyle.css',
+			[
+				'wp-content/other-dir/style.css',
+				'wp-content/cache/min/1/..\\..\\..\\other-dir\\style.css',
+			]
+		),
+
+		'skipCssFileWithEncodedSlashesIntoSiblingDirectory' => $unchanged_style(
+			'http://external-domain.org/..%2f1-sibling%2fstyle.css',
+			[ 'wp-content/cache/min/1-sibling/style.css' ]
+		),
 	],
 ];
