@@ -21,6 +21,9 @@ namespace WP_Rocket\Engine\AutoConfig;
  *
  * A page is public when it is published and has no password. Redirects are not detected: nothing is requested.
  * Only pages of the current site address are kept, and a query string is kept because plain permalinks need it.
+ *
+ * Multilingual sites (WPML, Polylang) are not supported yet: the content queries ignore language filters, so the
+ * latest post and page can be in any language. The `rocket_auto_config_targets` filter can set the pages instead.
  */
 class TargetSelector {
 	/**
@@ -214,7 +217,8 @@ class TargetSelector {
 		 * The list is checked after the filter: an item needs a string `id` of letters, digits, `_` or `-` (64 at most)
 		 * and a `url` on this site (same scheme, host, port and subdirectory, at most 300 characters). Other items
 		 * and duplicates are dropped, the homepage is put first, and only the first 10 items are kept. An empty or
-		 * unusable result gives back the list chosen by the plugin.
+		 * unusable result gives back the list chosen by the plugin. Multilingual sites can use this filter to
+		 * choose pages in the language of the homepage.
 		 *
 		 * @since 3.25
 		 *
@@ -736,6 +740,8 @@ class TargetSelector {
 			'no_found_rows'          => true,
 			'update_post_meta_cache' => false,
 			'update_post_term_cache' => false,
+			// Explicit, because get_posts() already ignores query filters by default.
+			'suppress_filters'       => true,
 		];
 
 		if ( $ids ) {

@@ -240,7 +240,7 @@ abstract class TestCase extends UnitTestCase {
 	 */
 	private function queryPosts( array $posts, array $args ): array {
 		$this->assertFalse( $args['has_password'], 'Password protected posts must be excluded.' );
-		$this->assertArrayNotHasKey( 'suppress_filters', $args, 'Query filters (WPML, Polylang) must apply.' );
+		$this->assertTrue( $args['suppress_filters'], 'The query must not depend on third party filters: get_posts() ignores them only when this is set to true.' );
 
 		$found = array_filter(
 			$posts,
