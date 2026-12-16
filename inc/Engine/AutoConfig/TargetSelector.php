@@ -181,15 +181,33 @@ class TargetSelector {
 		$this->take( 'home', [ $this->home ] );
 
 		$slots = [
-			'cart'    => 'cart_urls',
-			'product' => 'product_urls',
-			'form'    => 'form_urls',
-			'menu_1'  => 'menu_urls',
-			'post'    => 'post_urls',
-			'page'    => 'page_urls',
-			'archive' => 'archive_urls',
-			'menu_2'  => 'menu_urls',
-			'menu_3'  => 'menu_urls',
+			'cart'    => function () {
+				return $this->cart_urls();
+			},
+			'product' => function () {
+				return $this->product_urls();
+			},
+			'form'    => function () {
+				return $this->form_urls();
+			},
+			'menu_1'  => function () {
+				return $this->menu_urls();
+			},
+			'post'    => function () {
+				return $this->post_urls();
+			},
+			'page'    => function () {
+				return $this->page_urls();
+			},
+			'archive' => function () {
+				return $this->archive_urls();
+			},
+			'menu_2'  => function () {
+				return $this->menu_urls();
+			},
+			'menu_3'  => function () {
+				return $this->menu_urls();
+			},
 		];
 
 		foreach ( $slots as $id => $finder ) {
@@ -197,7 +215,7 @@ class TargetSelector {
 				break;
 			}
 
-			$this->take( $id, $this->$finder() );
+			$this->take( $id, $finder() );
 		}
 
 		if ( [] === $this->targets ) {
@@ -502,9 +520,11 @@ class TargetSelector {
 
 			if ( null === $rank ) {
 				$others[] = $menu_id;
-			} else {
-				$ranked[] = [ $rank, $order, $menu_id ];
+
+				continue;
 			}
+
+			$ranked[] = [ $rank, $order, $menu_id ];
 		}
 
 		usort(
@@ -795,17 +815,9 @@ class TargetSelector {
 		$keys    = [];
 
 		foreach ( $filtered as $item ) {
-			if ( ! is_array( $item ) || ! isset( $item['id'], $item['url'] ) || ! is_string( $item['id'] ) || ! is_string( $item['url'] ) ) {
-				continue;
-			}
+			$url = $this->valid_item( $item );
 
-			$url = $this->usable( $item['url'] );
-
-			if ( null === $url || 1 !== preg_match( self::ID_PATTERN, $item['id'] ) ) {
-				continue;
-			}
-
-			if ( isset( $ids[ $item['id'] ] ) || isset( $keys[ $this->key( $url ) ] ) ) {
+			if ( null === $url || isset( $ids[ $item['id'] ] ) || isset( $keys[ $this->key( $url ) ] ) ) {
 				continue;
 			}
 
@@ -824,6 +836,23 @@ class TargetSelector {
 		$targets = $this->home_first( $targets );
 
 		return array_slice( $targets, 0, self::HARD_LIMIT );
+	}
+
+	/**
+	 * Checks an item of the list returned by the filter: an id of the expected shape and a page of this site.
+	 *
+	 * @param mixed $item Item.
+	 *
+	 * @return string|null The address to use, or null when the item is not valid.
+	 */
+	private function valid_item( $item ): ?string {
+		if ( ! is_array( $item ) || ! isset( $item['id'], $item['url'] ) || ! is_string( $item['id'] ) || ! is_string( $item['url'] ) ) {
+			return null;
+		}
+
+		$url = $this->usable( $item['url'] );
+
+		return null !== $url && 1 === preg_match( self::ID_PATTERN, $item['id'] ) ? $url : null;
 	}
 
 	/**

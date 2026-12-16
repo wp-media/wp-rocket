@@ -735,19 +735,7 @@ class JobStore {
 		$clean = [];
 
 		foreach ( is_array( $targets ) ? $targets : [] as $target ) {
-			if ( ! is_array( $target ) || ! isset( $target['id'], $target['url'] ) || ! is_string( $target['id'] ) || ! is_string( $target['url'] ) ) {
-				continue;
-			}
-
-			$parts = wp_parse_url( $target['url'] );
-
-			if (
-				1 !== preg_match( TargetSelector::ID_PATTERN, $target['id'] )
-				|| strlen( $target['url'] ) > TargetSelector::MAX_URL_LENGTH
-				|| ! is_array( $parts )
-				|| ! in_array( $parts['scheme'] ?? '', [ 'http', 'https' ], true )
-				|| empty( $parts['host'] )
-			) {
+			if ( ! $this->is_clean_target( $target ) ) {
 				continue;
 			}
 
@@ -758,6 +746,27 @@ class JobStore {
 		}
 
 		return array_slice( $clean, 0, TargetSelector::HARD_LIMIT );
+	}
+
+	/**
+	 * Tells whether a stored page is well formed: an id of the expected shape and an http(s) address of at most 300 characters.
+	 *
+	 * @param mixed $target Stored page.
+	 *
+	 * @return bool
+	 */
+	private function is_clean_target( $target ): bool {
+		if ( ! is_array( $target ) || ! isset( $target['id'], $target['url'] ) || ! is_string( $target['id'] ) || ! is_string( $target['url'] ) ) {
+			return false;
+		}
+
+		$parts = wp_parse_url( $target['url'] );
+
+		return 1 === preg_match( TargetSelector::ID_PATTERN, $target['id'] )
+			&& strlen( $target['url'] ) <= TargetSelector::MAX_URL_LENGTH
+			&& is_array( $parts )
+			&& in_array( $parts['scheme'] ?? '', [ 'http', 'https' ], true )
+			&& ! empty( $parts['host'] );
 	}
 
 	/**

@@ -94,17 +94,29 @@ class InputParser {
 			return null;
 		}
 
-		if ( $parts['scheme'] !== $home['scheme'] || $parts['host'] !== $home['host'] || $parts['port'] !== $home['port'] ) {
-			return null;
-		}
-
-		$base = rtrim( $home['path'], '/' );
-
-		if ( '' !== $base && $parts['path'] !== $base && 0 !== strpos( $parts['path'], $base . '/' ) ) {
+		if ( ! $this->is_in_site( $parts, $home ) ) {
 			return null;
 		}
 
 		return $parts['url'];
+	}
+
+	/**
+	 * Tells whether an address has the scheme, host and port of the site and sits under its subdirectory.
+	 *
+	 * @param array $parts Address, as normalize() returns it.
+	 * @param array $home  Site address, as normalize() returns it.
+	 *
+	 * @return bool
+	 */
+	private function is_in_site( array $parts, array $home ): bool {
+		if ( $parts['scheme'] !== $home['scheme'] || $parts['host'] !== $home['host'] || $parts['port'] !== $home['port'] ) {
+			return false;
+		}
+
+		$base = rtrim( $home['path'], '/' );
+
+		return '' === $base || $parts['path'] === $base || 0 === strpos( $parts['path'], $base . '/' );
 	}
 
 	/**

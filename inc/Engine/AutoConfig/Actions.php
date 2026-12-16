@@ -327,8 +327,17 @@ class Actions {
 			);
 		}
 
-		$result = $this->client->start( $user_login, (string) $password, $targets, $options );
+		return $this->finish_start( $this->client->start( $user_login, (string) $password, $targets, $options ) );
+	}
 
+	/**
+	 * Turns the answer of the service to Start into the answer of the action, and cleans up after a refusal.
+	 *
+	 * @param ClientResult $result Answer of the service.
+	 *
+	 * @return array
+	 */
+	private function finish_start( ClientResult $result ): array {
 		if ( $result->is_ok() ) {
 			if ( ! $this->store->set_running( $result->job_id() ) ) {
 				// The service started a job whose id cannot be tracked: the password stays and the stale rule revokes it.
