@@ -36,16 +36,79 @@ class JobPresenter {
 	 *
 	 * @param array $job Kept job.
 	 *
-	 * @return array The job with targets (the pages it covers, empty when unknown), log_url, started_label, state_label and summary_text.
+	 * @return array The job with targets (the pages it covers, empty when unknown), log_url, started_label, state_label, summary_text, screen_state and screen_message.
 	 */
 	public static function present( array $job ): array {
-		$job['targets']       = isset( $job['targets'] ) && is_array( $job['targets'] ) ? array_values( $job['targets'] ) : [];
-		$job['log_url']       = self::log_url( (string) ( $job['id'] ?? '' ) );
-		$job['started_label'] = empty( $job['started'] ) ? '' : wp_date( 'Y-m-d H:i', (int) $job['started'] );
-		$job['state_label']   = self::state_label( (string) ( $job['state'] ?? '' ) );
-		$job['summary_text']  = self::summary_text( $job['summary'] ?? null );
+		$job['targets']        = isset( $job['targets'] ) && is_array( $job['targets'] ) ? array_values( $job['targets'] ) : [];
+		$job['log_url']        = self::log_url( (string) ( $job['id'] ?? '' ) );
+		$job['started_label']  = empty( $job['started'] ) ? '' : wp_date( 'Y-m-d H:i', (int) $job['started'] );
+		$job['state_label']    = self::state_label( (string) ( $job['state'] ?? '' ) );
+		$job['summary_text']   = self::summary_text( $job['summary'] ?? null );
+		$job['screen_state']   = self::screen_state( $job );
+		$job['screen_message'] = self::screen_message( $job, $job['screen_state'] );
 
 		return $job;
+	}
+
+	/**
+	 * Gives the Beta screen state of a kept job.
+	 *
+	 * Abandoned means failed. A final job saved without a service state falls back on its summary outcome.
+	 *
+	 * @param array $job Kept job.
+	 *
+	 * @return string running|finished|failed|cancelled|could_not_test.
+	 */
+	public static function screen_state( array $job ): string {
+		$state = (string) ( $job['state'] ?? '' );
+
+		if ( JobStore::ABANDONED === $state ) {
+			return StepMap::SCREEN_FAILED;
+		}
+
+		$service_state = (string) ( $job['service_state'] ?? '' );
+
+		if ( JobStore::FINAL === $state && ! in_array( $service_state, JobStore::SERVICE_FINAL_STATES, true ) ) {
+			$service_state = (string) ( $job['summary']['outcome'] ?? '' );
+
+			if ( ! in_array( $service_state, JobStore::SERVICE_FINAL_STATES, true ) ) {
+				return StepMap::SCREEN_FAILED;
+			}
+		}
+
+		return StepMap::screen_state( $service_state, (string) ( $job['error'] ?? '' ) );
+	}
+
+	/**
+	 * Gives the Beta screen message of a kept job.
+	 *
+	 * @param array  $job          Kept job.
+	 * @param string $screen_state Result of screen_state().
+	 *
+	 * @return string
+	 */
+	public static function screen_message( array $job, string $screen_state ): string {
+		// Nothing kept or switched off: nothing to try. The summary covers jobs saved before `settings` existed.
+		if ( StepMap::SCREEN_FINISHED === $screen_state && empty( $job['settings'] ) && empty( $job['summary']['enabled'] ) && empty( $job['summary']['disabled'] ) ) {
+			return __( 'There was nothing to test: no setting needed to be tried on your website.', 'rocket' );
+		}
+
+		if ( StepMap::SCREEN_FAILED === $screen_state && StepMap::FINALIZE_FAILED === ( $job['error'] ?? '' ) ) {
+			return __( 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.', 'rocket' );
+		}
+
+		if ( StepMap::SCREEN_RUNNING === $screen_state && JobStore::CANCEL_REQUESTED === ( $job['state'] ?? '' ) ) {
+			return __( 'The test is being cancelled.', 'rocket' );
+		}
+
+		$messages = [
+			StepMap::SCREEN_FINISHED       => __( 'The test is finished.', 'rocket' ),
+			StepMap::SCREEN_CANCELLED      => __( 'The test was cancelled.', 'rocket' ),
+			StepMap::SCREEN_COULD_NOT_TEST => __( 'Your website could not be tested.', 'rocket' ),
+			StepMap::SCREEN_FAILED         => __( 'The test could not be completed.', 'rocket' ),
+		];
+
+		return $messages[ $screen_state ] ?? __( 'The test is running.', 'rocket' );
 	}
 
 	/**

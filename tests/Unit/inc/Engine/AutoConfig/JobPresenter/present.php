@@ -19,7 +19,7 @@ class Present extends TestCase {
 	public function testShouldReturnExpected( $config, $expected ) {
 		$job = JobPresenter::present( $config['job'] );
 
-		foreach ( [ 'started_label', 'state_label', 'summary_text', 'log_url' ] as $field ) {
+		foreach ( [ 'started_label', 'state_label', 'summary_text', 'log_url', 'screen_state', 'screen_message' ] as $field ) {
 			if ( array_key_exists( $field, $expected ) ) {
 				$this->assertSame( $expected[ $field ], $job[ $field ] );
 			}

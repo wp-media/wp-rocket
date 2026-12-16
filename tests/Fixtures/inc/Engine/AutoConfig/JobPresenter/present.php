@@ -11,6 +11,29 @@ $targets = [
 	],
 ];
 
+// A kept job with the given fields.
+$job = function ( array $fields ): array {
+	return array_merge(
+		[
+			'id'            => 'CONFIG--01HZX0000000000000000000AA',
+			'started'       => 86400,
+			'state'         => 'running',
+			'service_state' => 'running',
+			'error'         => '',
+			'summary'       => null,
+			'settings'      => [],
+		],
+		$fields
+	);
+};
+
+$settings = [
+	[
+		'option' => 'minify_css',
+		'status' => 'enabled',
+	],
+];
+
 return [
 	'testShouldPassTheTargetsThrough' => [
 		'config'   => [
@@ -26,6 +49,155 @@ return [
 	'testAJobWithoutTargetsShouldHaveAnEmptyList' => [
 		'config'   => [ 'job' => [ 'id' => '', 'started' => 0, 'state' => 'starting' ] ],
 		'expected' => [ 'targets' => [] ],
+	],
+	'testARunningJobShouldBeRunning' => [
+		'config'   => [ 'job' => $job( [] ) ],
+		'expected' => [
+			'screen_state'   => 'running',
+			'screen_message' => 'The test is running.',
+		],
+	],
+	'testAStartingJobWithoutStatusShouldBeRunning' => [
+		'config'   => [ 'job' => $job( [ 'state' => 'starting', 'service_state' => '' ] ) ],
+		'expected' => [ 'screen_state' => 'running' ],
+	],
+	'testAJobBeingCancelledShouldBeRunningWithTheCancelMessage' => [
+		'config'   => [ 'job' => $job( [ 'state' => 'cancel_requested' ] ) ],
+		'expected' => [
+			'screen_state'   => 'running',
+			'screen_message' => 'The test is being cancelled.',
+		],
+	],
+	'testAFinishedJobShouldBeFinished' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'succeeded',
+					'settings'      => $settings,
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'   => 'finished',
+			'screen_message' => 'The test is finished.',
+		],
+	],
+	'testAFinishedJobThatTestedNothingShouldSayThereWasNothingToTest' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'succeeded',
+					'summary'       => [
+						'outcome'  => 'succeeded',
+						'enabled'  => 0,
+						'disabled' => 0,
+					],
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'   => 'finished',
+			'screen_message' => 'There was nothing to test: no setting needed to be tried on your website.',
+		],
+	],
+	'testAFinishedJobKeptBeforeTheSettingsListShouldNotSayThereWasNothingToTest' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => '',
+					'settings'      => [],
+					'summary'       => [
+						'outcome'  => 'succeeded',
+						'enabled'  => 3,
+						'disabled' => 0,
+					],
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'   => 'finished',
+			'screen_message' => 'The test is finished.',
+		],
+	],
+	'testACancelledJobShouldBeCancelled' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'cancelled',
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'   => 'cancelled',
+			'screen_message' => 'The test was cancelled.',
+		],
+	],
+	'testASiteThatCannotBeTestedShouldBeCouldNotTest' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'failed',
+					'error'         => 'site_unreachable',
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'   => 'could_not_test',
+			'screen_message' => 'Your website could not be tested.',
+		],
+	],
+	'testAFailedJobShouldBeFailed' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'failed',
+					'error'         => 'job_timeout',
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'   => 'failed',
+			'screen_message' => 'The test could not be completed.',
+		],
+	],
+	'testASiteNotRestoredShouldSaySoAndBeFailed' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'failed',
+					'error'         => 'finalize_failed',
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'   => 'failed',
+			'screen_message' => 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.',
+		],
+	],
+	'testAnAbandonedJobShouldBeFailed' => [
+		'config'   => [ 'job' => $job( [ 'state' => 'abandoned' ] ) ],
+		'expected' => [
+			'screen_state'   => 'failed',
+			'screen_message' => 'The test could not be completed.',
+		],
+	],
+	'testAFinalJobWithoutServiceStateOrOutcomeShouldBeFailed' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => '',
+				]
+			),
+		],
+		'expected' => [ 'screen_state' => 'failed' ],
 	],
 	'testShouldAddTheDisplayFields' => [
 		'config'   => [

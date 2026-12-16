@@ -17,6 +17,24 @@ $status_body = [
 	'secret_field'    => 'must not be returned',
 	'result'          => null,
 ];
+// Builds a service steps list: each item is a type, or [ type, decision ] for a done `decide`.
+$steps       = function ( array $items ): array {
+	return array_map(
+		function ( $item ) {
+			return is_array( $item )
+				? [
+					'type'   => $item[0],
+					'status' => 'done',
+					'result' => [ 'decision' => $item[1] ],
+				]
+				: [
+					'type'   => $item,
+					'status' => 'done',
+				];
+		},
+		$items
+	);
+};
 $ok_answer   = [
 	'code' => 200,
 	'body' => $status_body,
@@ -38,6 +56,8 @@ return [
 			'data'          => [
 				'state'            => 'running',
 				'step'             => 'check',
+				'ui_steps'         => [ 1 => 'running', 2 => 'pending', 3 => 'pending', 4 => 'pending' ],
+				'settings'         => [],
 				'error'            => '',
 				'cancel_requested' => false,
 				'summary'          => null,
@@ -76,6 +96,227 @@ return [
 				'disabled'         => 1,
 				'failure_reason'   => 'finalize_failed',
 			],
+		],
+	],
+	'testStatusShouldKeepTheStepsAndSettingsOfTheAllGoodOutcome' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => array_merge(
+					$status_body,
+					[
+						'state'  => 'succeeded',
+						'steps'  => $steps( [ 'preflight', 'snapshot', 'baseline', 'stability', 'plan', 'apply', 'check', [ 'decide', 'clean' ], 'finalize' ] ),
+						'result' => [
+							'outcome'        => 'succeeded',
+							'enabled'        => [
+								[
+									'option' => 'minify_css',
+									'tier'   => '2-minification',
+									'status' => 'enabled',
+								],
+								[
+									'option' => 'lazyload',
+									'tier'   => '3-media',
+									'status' => 'enabled_unverified',
+								],
+							],
+							'disabled'       => [],
+							'couldNotVerify' => [],
+							'restore'        => [ 'verified' => true ],
+						],
+					]
+				),
+			],
+		],
+		'expected' => [
+			'ui_steps' => [ 1 => 'done', 2 => 'done', 3 => 'skipped', 4 => 'done' ],
+			'settings' => [
+				[
+					'option' => 'minify_css',
+					'status' => 'enabled',
+				],
+				[
+					'option' => 'lazyload',
+					'status' => 'enabled_unverified',
+				],
+			],
+		],
+	],
+	'testStatusShouldKeepTheStepsAndSettingsOfTheBisectionOutcome' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => array_merge(
+					$status_body,
+					[
+						'state'  => 'succeeded',
+						'steps'  => $steps( [ 'preflight', 'snapshot', 'baseline', 'stability', 'plan', 'apply', 'check', [ 'decide', 'split' ], 'apply', 'check', [ 'decide', 'halfA_clean' ], 'apply', 'wait_cron', 'check', [ 'decide', 'clean' ], 'finalize' ] ),
+						'result' => [
+							'outcome'        => 'succeeded',
+							'enabled'        => [
+								[
+									'option' => 'minify_js',
+									'status' => 'enabled',
+								],
+							],
+							'disabled'       => [],
+							'couldNotVerify' => [
+								[
+									'options'     => [ 'remove_unused_css' ],
+									'batchTierId' => '5-rucss',
+									'reason'      => 'marker_not_found',
+								],
+							],
+							'restore'        => [ 'verified' => true ],
+						],
+					]
+				),
+			],
+		],
+		'expected' => [
+			'ui_steps' => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'done' ],
+			'settings' => [
+				[
+					'option' => 'minify_js',
+					'status' => 'enabled',
+				],
+				[
+					'option' => 'remove_unused_css',
+					'status' => 'could_not_verify',
+				],
+			],
+		],
+	],
+	'testStatusShouldKeepTheStepsAndSettingsOfTheOneSettingFailsOutcome' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => array_merge(
+					$status_body,
+					[
+						'state'  => 'succeeded',
+						'steps'  => $steps( [ 'preflight', 'snapshot', 'baseline', 'stability', 'plan', 'apply', 'check', [ 'decide', 'disable' ], 'finalize' ] ),
+						'result' => [
+							'outcome'        => 'succeeded',
+							'enabled'        => [
+								[
+									'option' => 'minify_css',
+									'status' => 'enabled',
+								],
+							],
+							'disabled'       => [
+								[
+									'options'  => [ 'delay_js' ],
+									'tier'     => '6-delay-js',
+									'reason'   => 'regression',
+									'evidence' => [ 'big' => 'evidence must not be kept' ],
+								],
+							],
+							'couldNotVerify' => [],
+							'restore'        => [ 'verified' => true ],
+						],
+					]
+				),
+			],
+		],
+		'expected' => [
+			'ui_steps'      => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'done' ],
+			'settings'      => [
+				[
+					'option' => 'minify_css',
+					'status' => 'enabled',
+				],
+				[
+					'option' => 'delay_js',
+					'status' => 'disabled',
+				],
+			],
+			'data_excludes' => [ 'evidence must not be kept' ],
+		],
+	],
+	'testStatusShouldDropSettingsThatAreNotKeySafeUnknownOrRepeated' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => array_merge(
+					$status_body,
+					[
+						'state'  => 'succeeded',
+						'result' => [
+							'enabled'        => [
+								[
+									'option' => 'minify_css',
+									'status' => 'enabled',
+								],
+								[
+									'option' => 'Minify_CSS',
+									'status' => 'enabled',
+								],
+								[
+									'option' => '<script>x</script>',
+									'status' => 'enabled',
+								],
+								[
+									'option' => 'lazyload',
+									'status' => 'kept',
+								],
+								[ 'option' => 'emoji' ],
+								[
+									'option' => [ 'nested' ],
+									'status' => 'enabled',
+								],
+								'not a row',
+							],
+							'disabled'       => [
+								[ 'options' => [ 'minify_css', 'delay_js', 42 ] ],
+								[ 'options' => 'cdn' ],
+								[ 'no_options' => true ],
+							],
+							'couldNotVerify' => 'not a list',
+						],
+					]
+				),
+			],
+		],
+		'expected' => [
+			'settings' => [
+				[
+					'option' => 'minify_css',
+					'status' => 'enabled',
+				],
+				[
+					'option' => 'delay_js',
+					'status' => 'disabled',
+				],
+			],
+		],
+	],
+	'testStatusShouldKeepAtMostOneHundredSettings' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => array_merge(
+					$status_body,
+					[
+						'state'  => 'succeeded',
+						'result' => [
+							'enabled' => array_map(
+								function ( $index ) {
+									return [
+										'option' => 'option_' . $index,
+										'status' => 'enabled',
+									];
+								},
+								range( 1, 150 )
+							),
+						],
+					]
+				),
+			],
+		],
+		'expected' => [
+			'settings_count' => 100,
 		],
 	],
 	'testErrorAndFailureReasonShouldBeCleanedBeforeBeingKept' => [

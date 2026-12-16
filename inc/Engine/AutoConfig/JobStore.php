@@ -6,7 +6,7 @@ namespace WP_Rocket\Engine\AutoConfig;
 /**
  * The last jobs of the AI configurator test, their state machine and the lock that lets one request through.
  *
- * Only a short summary of a job's result is kept, never the full result, the Application Password,
+ * Only a short summary and each tested option's status are kept, never the full result, the Application Password,
  * the license key or any request data: every record is rebuilt from a whitelist before it is saved.
  *
  * States: starting, running, cancel_requested, cancel_failed (the four active ones), then final or abandoned.
@@ -79,6 +79,48 @@ class JobStore {
 	const SERVICE_ACTIVE_STATES = [ 'queued', 'running' ];
 
 	/**
+	 * Tested option kept on and verified.
+	 *
+	 * @var string
+	 */
+	const SETTING_ENABLED = 'enabled';
+
+	/**
+	 * Tested option kept on, but the service could not verify it.
+	 *
+	 * @var string
+	 */
+	const SETTING_ENABLED_UNVERIFIED = 'enabled_unverified';
+
+	/**
+	 * Tested option switched off because it broke the site.
+	 *
+	 * @var string
+	 */
+	const SETTING_DISABLED = 'disabled';
+
+	/**
+	 * Tested option the service could not verify either way.
+	 *
+	 * @var string
+	 */
+	const SETTING_COULD_NOT_VERIFY = 'could_not_verify';
+
+	/**
+	 * Final statuses of a tested option.
+	 *
+	 * @var string[]
+	 */
+	const SETTING_STATUSES = [ self::SETTING_ENABLED, self::SETTING_ENABLED_UNVERIFIED, self::SETTING_DISABLED, self::SETTING_COULD_NOT_VERIFY ];
+
+	/**
+	 * Tested options kept per job (the service's catalog has far fewer).
+	 *
+	 * @var int
+	 */
+	const MAX_SETTINGS = 100;
+
+	/**
 	 * Value of the lock this instance took, null when it holds none.
 	 *
 	 * @var string|null
@@ -95,6 +137,54 @@ class JobStore {
 	 */
 	public static function cut( string $text, int $length ): string {
 		return function_exists( 'mb_strcut' ) ? mb_strcut( $text, 0, $length, 'UTF-8' ) : substr( $text, 0, $length );
+	}
+
+	/**
+	 * Keeps rows with a key-safe option and a known status, once per option, at most MAX_SETTINGS.
+	 * Invalid names are dropped, not rewritten, so they cannot become another option.
+	 *
+	 * @param mixed $rows Rows of [ 'option', 'status' ].
+	 *
+	 * @return array[]
+	 */
+	public static function clean_settings( $rows ): array {
+		if ( ! is_array( $rows ) ) {
+			return [];
+		}
+
+		$kept = [];
+
+		foreach ( $rows as $row ) {
+			if ( ! self::is_valid_setting_row( $row ) || isset( $kept[ $row['option'] ] ) ) {
+				continue;
+			}
+
+			$kept[ $row['option'] ] = [
+				'option' => $row['option'],
+				'status' => $row['status'],
+			];
+
+			if ( count( $kept ) >= self::MAX_SETTINGS ) {
+				break;
+			}
+		}
+
+		return array_values( $kept );
+	}
+
+	/**
+	 * Checks if a settings row has a key-safe option name and a known status.
+	 *
+	 * @param mixed $row Row of [ 'option', 'status' ].
+	 *
+	 * @return bool
+	 */
+	private static function is_valid_setting_row( $row ): bool {
+		if ( ! is_array( $row ) || ! is_string( $row['option'] ?? null ) || ! is_string( $row['status'] ?? null ) ) {
+			return false;
+		}
+
+		return 1 === preg_match( '/^[a-z0-9_\-]{1,100}$/', $row['option'] ) && in_array( $row['status'], self::SETTING_STATUSES, true );
 	}
 
 	/**
@@ -387,7 +477,7 @@ class JobStore {
 	 * Applies a status answer to a job.
 	 *
 	 * The service states queued and running keep the job active; succeeded, failed and cancelled make it final.
-	 * A final or abandoned job only gets its stored step, error and summary refreshed: its state never changes.
+	 * A final or abandoned job only gets its stored fields refreshed: its state never changes.
 	 *
 	 * @param string $job_id Job id.
 	 * @param array  $parsed Parsed status fields (ClientResult::data() of Client::status()).
@@ -415,9 +505,12 @@ class JobStore {
 		$was_on  = in_array( $before, self::ACTIVE_STATES, true );
 		$to_over = in_array( $state, self::SERVICE_FINAL_STATES, true );
 
-		$job['step']    = isset( $parsed['step'] ) ? (string) $parsed['step'] : $job['step'];
-		$job['error']   = isset( $parsed['error'] ) ? (string) $parsed['error'] : '';
-		$job['summary'] = isset( $parsed['summary'] ) && is_array( $parsed['summary'] ) ? $parsed['summary'] : $job['summary'];
+		$job['step']          = isset( $parsed['step'] ) ? (string) $parsed['step'] : $job['step'];
+		$job['ui_steps']      = isset( $parsed['ui_steps'] ) && is_array( $parsed['ui_steps'] ) ? $parsed['ui_steps'] : $job['ui_steps'];
+		$job['settings']      = isset( $parsed['settings'] ) && is_array( $parsed['settings'] ) ? $parsed['settings'] : $job['settings'];
+		$job['service_state'] = $state;
+		$job['error']         = isset( $parsed['error'] ) ? (string) $parsed['error'] : '';
+		$job['summary']       = isset( $parsed['summary'] ) && is_array( $parsed['summary'] ) ? $parsed['summary'] : $job['summary'];
 
 		if ( $was_on ) {
 			if ( $to_over ) {
@@ -606,16 +699,26 @@ class JobStore {
 			$state = self::ABANDONED;
 		}
 
+		$service_state = (string) ( $job['service_state'] ?? '' );
+
+		if ( ! in_array( $service_state, array_merge( self::SERVICE_FINAL_STATES, self::SERVICE_ACTIVE_STATES ), true ) ) {
+			$service_state = '';
+		}
+
 		return [
-			'id'          => (string) ( $job['id'] ?? '' ),
-			'user_id'     => (int) ( $job['user_id'] ?? 0 ),
-			'service_url' => self::cut( (string) ( $job['service_url'] ?? '' ), 300 ),
-			'started'     => (int) ( $job['started'] ?? 0 ),
-			'state'       => $state,
-			'step'        => self::cut( (string) ( $job['step'] ?? '' ), 50 ),
-			'error'       => self::cut( (string) ( $job['error'] ?? '' ), 100 ),
-			'summary'     => $summary,
-			'targets'     => $this->clean_targets( $job['targets'] ?? [] ),
+			'id'            => (string) ( $job['id'] ?? '' ),
+			'user_id'       => (int) ( $job['user_id'] ?? 0 ),
+			'service_url'   => self::cut( (string) ( $job['service_url'] ?? '' ), 300 ),
+			'started'       => (int) ( $job['started'] ?? 0 ),
+			'state'         => $state,
+			'service_state' => $service_state,
+			'step'          => self::cut( (string) ( $job['step'] ?? '' ), 50 ),
+			'ui_steps'      => StepMap::clean_ui_steps( $job['ui_steps'] ?? null ),
+			'error'         => self::cut( (string) ( $job['error'] ?? '' ), 100 ),
+			'summary'       => $summary,
+			'settings'      => self::clean_settings( $job['settings'] ?? null ),
+			'targets'       => $this->clean_targets( $job['targets'] ?? [] ),
+			'saved'         => ! empty( $job['saved'] ),
 		];
 	}
 

@@ -487,6 +487,8 @@ class Client {
 		return [
 			'state'            => JobStore::cut( $decoded['state'], 50 ),
 			'step'             => JobStore::cut( $step, 50 ),
+			'ui_steps'         => StepMap::ui_steps( $decoded['steps'] ?? [], $decoded['state'] ),
+			'settings'         => null === $result ? [] : $this->parse_settings( $result ),
 			'error'            => JobStore::cut( $error, 100 ),
 			'cancel_requested' => ! empty( $decoded['cancelRequested'] ),
 			'summary'          => null === $result ? null : [
@@ -497,6 +499,60 @@ class Client {
 				'failure_reason'   => isset( $result['failure']['reason'] ) && is_scalar( $result['failure']['reason'] ) ? JobStore::cut( $this->clean( (string) $result['failure']['reason'], [ $this->license_key() ] ), 100 ) : '',
 			],
 		];
+	}
+
+	/**
+	 * Lists each tested option with its final status from the job result.
+	 *
+	 * @param array $result Service job result.
+	 *
+	 * @return array[] Rows of [ 'option', 'status' ], cleaned by JobStore::clean_settings().
+	 */
+	private function parse_settings( array $result ): array {
+		$rows = [];
+
+		foreach ( $this->list_of( $result, 'enabled' ) as $entry ) {
+			if ( is_array( $entry ) ) {
+				$rows[] = [
+					'option' => $entry['option'] ?? null,
+					'status' => $entry['status'] ?? null,
+				];
+			}
+		}
+
+		$groups = [
+			'disabled'       => JobStore::SETTING_DISABLED,
+			'couldNotVerify' => JobStore::SETTING_COULD_NOT_VERIFY,
+		];
+
+		foreach ( $groups as $field => $status ) {
+			foreach ( $this->list_of( $result, $field ) as $entry ) {
+				if ( ! is_array( $entry ) ) {
+					continue;
+				}
+
+				foreach ( $this->list_of( $entry, 'options' ) as $option ) {
+					$rows[] = [
+						'option' => $option,
+						'status' => $status,
+					];
+				}
+			}
+		}
+
+		return JobStore::clean_settings( $rows );
+	}
+
+	/**
+	 * Gets a list field, or an empty list when it is missing or not a list.
+	 *
+	 * @param array  $data Decoded data.
+	 * @param string $key  Field name.
+	 *
+	 * @return array
+	 */
+	private function list_of( array $data, string $key ): array {
+		return is_array( $data[ $key ] ?? null ) ? $data[ $key ] : [];
 	}
 
 	/**

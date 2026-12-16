@@ -173,8 +173,14 @@ abstract class TestCase extends UnitTestCase {
 			}
 		}
 
-		if ( isset( $expected['summary'] ) ) {
-			$this->assertSame( $expected['summary'], $result->data()['summary'] );
+		foreach ( [ 'summary', 'ui_steps', 'settings' ] as $field ) {
+			if ( isset( $expected[ $field ] ) ) {
+				$this->assertSame( $expected[ $field ], $result->data()[ $field ], $field );
+			}
+		}
+
+		if ( isset( $expected['settings_count'] ) ) {
+			$this->assertCount( $expected['settings_count'], $result->data()['settings'] );
 		}
 
 		if ( ! empty( $expected['has_message'] ) ) {
