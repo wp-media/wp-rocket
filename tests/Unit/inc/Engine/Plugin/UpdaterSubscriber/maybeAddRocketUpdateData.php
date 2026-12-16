@@ -37,13 +37,6 @@ class Test_MaybeAddRocketUpdateData extends TestCase {
 	public function testShouldReturnExpected( $config, $expected ) {
 		$this->subscriber->shouldReceive( 'get_cached_latest_version_data' )->once()->andReturn( $config['remote'] );
 
-		$result = $this->subscriber->maybe_add_rocket_update_data( $config['transient'] );
-
-		if ( is_object( $expected ) ) {
-			$this->assertEquals( $expected, $result );
-			return;
-		}
-
-		$this->assertEquals( $expected, (array) $result );
+		$this->assertEquals( $expected, $this->subscriber->maybe_add_rocket_update_data( $config['transient'] ) );
 	}
 }

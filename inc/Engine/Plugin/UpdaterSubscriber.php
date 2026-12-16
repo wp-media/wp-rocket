@@ -241,7 +241,11 @@ class UpdaterSubscriber implements Event_Manager_Aware_Subscriber_Interface {
 			$transient_value->response[ $remote_data->plugin ] = $remote_data;
 			unset( $transient_value->no_update[ $remote_data->plugin ] );
 		} else {
-			$transient_value->no_update[ $remote_data->plugin ] = $remote_data;
+			// The package URL embeds the licence key and core doesn't need it in no_update.
+			$no_update = clone $remote_data;
+			unset( $no_update->package );
+
+			$transient_value->no_update[ $remote_data->plugin ] = $no_update;
 		}
 
 		$transient_value->checked[ $remote_data->plugin ] = $this->plugin_version;

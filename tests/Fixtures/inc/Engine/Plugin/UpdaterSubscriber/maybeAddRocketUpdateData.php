@@ -2,14 +2,19 @@
 
 $plugin = 'wp-rocket/wp-rocket.php';
 
-$remote = static function ( $version ) use ( $plugin ) {
-	return (object) [
+$remote = static function ( $version, $with_package = true ) use ( $plugin ) {
+	$data = (object) [
 		'slug'        => 'wp-rocket',
 		'plugin'      => $plugin,
 		'new_version' => $version,
 		'url'         => 'https://wp-rocket.me',
-		'package'     => 'https://wp-rocket.me/wp-rocket.zip',
 	];
+
+	if ( $with_package ) {
+		$data->package = 'https://wp-rocket.me/wp-rocket.zip';
+	}
+
+	return $data;
 };
 
 return [
@@ -22,7 +27,7 @@ return [
 				'checked'   => [],
 			],
 		],
-		'expected' => [
+		'expected' => (object) [
 			'response'  => [ $plugin => $remote( '3.1' ) ],
 			'no_update' => [],
 			'checked'   => [ $plugin => '3.0' ],
@@ -36,9 +41,9 @@ return [
 				'checked'  => [],
 			],
 		],
-		'expected' => [
+		'expected' => (object) [
 			'response'  => [],
-			'no_update' => [ $plugin => $remote( '3.0' ) ],
+			'no_update' => [ $plugin => $remote( '3.0', false ) ],
 			'checked'   => [ $plugin => '3.0' ],
 		],
 	],
@@ -51,9 +56,9 @@ return [
 				'checked'   => [],
 			],
 		],
-		'expected' => [
+		'expected' => (object) [
 			'response'  => [],
-			'no_update' => [ $plugin => $remote( '2.9' ) ],
+			'no_update' => [ $plugin => $remote( '2.9', false ) ],
 			'checked'   => [ $plugin => '3.0' ],
 		],
 	],
@@ -62,9 +67,9 @@ return [
 			'remote'    => $remote( '3.0' ),
 			'transient' => false,
 		],
-		'expected' => [
+		'expected' => (object) [
 			'response'  => [],
-			'no_update' => [ $plugin => $remote( '3.0' ) ],
+			'no_update' => [ $plugin => $remote( '3.0', false ) ],
 			'checked'   => [ $plugin => '3.0' ],
 		],
 	],
