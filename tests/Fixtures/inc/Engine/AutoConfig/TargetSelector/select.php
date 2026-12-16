@@ -479,6 +479,7 @@ return [
 				[ 'type' => 'custom', 'url' => $u( '/wp-login.php?action=logout' ) ],
 				[ 'type' => 'custom', 'url' => $u( '/wp-admin/options.php' ) ],
 				[ 'type' => 'custom', 'url' => $u( '/wp-json/wp/v2/posts' ) ],
+				[ 'type' => 'custom', 'url' => $u( '/wp-admin' ) ],
 				[ 'type' => 'custom', 'url' => $u( '/?rest_route=/wp/v2/posts' ) ],
 				[ 'type' => 'custom', 'url' => $u( '/cart/?add-to-cart=7' ) ],
 				[ 'type' => 'custom', 'url' => $u( '/?add-to-cart=7' ) ],
@@ -488,6 +489,16 @@ return [
 		'expected' => [
 			$target( 'home', '/' ),
 			$target( 'menu_1', '/offers/' ),
+			$target( 'post', '/latest-post/' ),
+			$target( 'page', '/contact/' ),
+			$target( 'archive', '/category/news/' ),
+		],
+	],
+	'testMenuCustomLinkShouldAcceptAPathThatOnlyStartsLikeAnExcludedOne' => [
+		'config'   => $with_menu( [ [ 'type' => 'custom', 'url' => $u( '/wp-admin-tips/' ) ] ] ),
+		'expected' => [
+			$target( 'home', '/' ),
+			$target( 'menu_1', '/wp-admin-tips/' ),
 			$target( 'post', '/latest-post/' ),
 			$target( 'page', '/contact/' ),
 			$target( 'archive', '/category/news/' ),

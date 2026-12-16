@@ -77,7 +77,7 @@ class Client {
 	 *
 	 * @param string   $user_login Login of the WordPress user the service will use.
 	 * @param string   $password   Application Password of that user. Never stored or returned.
-	 * @param array    $targets    Pages to test, each one `array{id: string, url: string}`, already checked. Empty: the homepage only.
+	 * @param array    $targets    Pages to test, each one `array{id: string, url: string}`. Not checked again here: they must come from `TargetSelector::select()`, which validates them. Empty: the homepage only.
 	 * @param string[] $options    Option names to configure. Empty: the service configures everything.
 	 *
 	 * @return ClientResult

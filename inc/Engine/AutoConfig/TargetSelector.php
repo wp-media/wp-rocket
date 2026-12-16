@@ -582,8 +582,11 @@ class TargetSelector {
 
 		$path = strtolower( (string) wp_parse_url( $url, PHP_URL_PATH ) );
 
+		// Compare whole path segments, so `/wp-admin-tips/` is a page but `/blog/wp-admin/` is not.
+		$path = rtrim( $path, '/' ) . '/';
+
 		foreach ( self::EXCLUDED_PATHS as $excluded ) {
-			if ( false !== strpos( $path, $excluded ) ) {
+			if ( false !== strpos( $path, $excluded . '/' ) ) {
 				return false;
 			}
 		}
@@ -733,7 +736,6 @@ class TargetSelector {
 			'no_found_rows'          => true,
 			'update_post_meta_cache' => false,
 			'update_post_term_cache' => false,
-			'suppress_filters'       => true,
 		];
 
 		if ( $ids ) {
