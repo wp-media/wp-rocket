@@ -42,14 +42,27 @@ class Test_process extends TestCase {
 	public function testShouldDoAsExpected( $config, $expected ) {
 		Filters\expectApplied( 'rocket_min_rucss_size' )->andReturn( $config['min_size'] );
 
-		$this->query->expects( $this->exactly( $expected['failed'] ) )->method( 'make_status_failed' );
-		$this->query->expects( $this->exactly( $expected['completed'] ) )->method( 'make_status_completed' );
-		$this->filesystem->shouldReceive( 'write_used_css' )->times( $expected['completed'] )->andReturn( true );
+		$failed    = [];
+		$completed = [];
+
+		$this->query->method( 'make_status_failed' )->willReturnCallback(
+			function ( $url, $is_mobile ) use ( &$failed ) {
+				$failed[] = [ $url, $is_mobile ];
+				return true;
+			}
+		);
+		$this->query->method( 'make_status_completed' )->willReturnCallback(
+			function ( $url, $is_mobile ) use ( &$completed ) {
+				$completed[] = [ $url, $is_mobile ];
+				return true;
+			}
+		);
+		$this->filesystem->shouldReceive( 'write_used_css' )->times( count( $expected['completed'] ) )->andReturn( true );
 
 		foreach ( $config['jobs'] as $job_details ) {
 			$row_details = new UsedCSS_Row(
 				[
-					'url'       => 'http://example.com',
+					'url'       => $job_details['url'],
 					'is_mobile' => false,
 					'status'    => 'in-progress',
 				]
@@ -58,5 +71,14 @@ class Test_process extends TestCase {
 			$this->manager->validate_and_fail( $job_details, $row_details, 'all' );
 			$this->manager->process( $job_details, $row_details, 'all' );
 		}
+
+		$this->assertSame(
+			array_map( fn( $url ) => [ $url, false ], $expected['failed'] ),
+			$failed
+		);
+		$this->assertSame(
+			array_map( fn( $url ) => [ $url, false ], $expected['completed'] ),
+			$completed
+		);
 	}
 }

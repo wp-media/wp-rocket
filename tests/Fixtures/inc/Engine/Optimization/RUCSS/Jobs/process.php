@@ -1,6 +1,7 @@
 <?php
 
 $small_job = [
+	'url'      => 'http://example.org/small',
 	'code'     => 200,
 	'status'   => 'completed',
 	'message'  => 'Treeshaked successfully!',
@@ -11,6 +12,7 @@ $small_job = [
 ];
 
 $valid_job = [
+	'url'      => 'http://example.org/valid',
 	'code'     => 200,
 	'status'   => 'completed',
 	'message'  => 'Treeshaked successfully!',
@@ -27,8 +29,8 @@ return [
 			'jobs'     => [ $small_job, $valid_job ],
 		],
 		'expected' => [
-			'failed'    => 1,
-			'completed' => 1,
+			'failed'    => [ 'http://example.org/small' ],
+			'completed' => [ 'http://example.org/valid' ],
 		],
 	],
 	'smallCssJobOnly'          => [
@@ -37,8 +39,8 @@ return [
 			'jobs'     => [ $small_job ],
 		],
 		'expected' => [
-			'failed'    => 1,
-			'completed' => 0,
+			'failed'    => [ 'http://example.org/small' ],
+			'completed' => [],
 		],
 	],
 	'validJobOnly'             => [
@@ -47,8 +49,8 @@ return [
 			'jobs'     => [ $valid_job ],
 		],
 		'expected' => [
-			'failed'    => 0,
-			'completed' => 1,
+			'failed'    => [],
+			'completed' => [ 'http://example.org/valid' ],
 		],
 	],
 ];
