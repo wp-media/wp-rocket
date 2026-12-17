@@ -7448,7 +7448,7 @@ div.wpr-tutorial-item {
   top: 100%;
   width: 280px;
   white-space: normal;
-  text-align: left;
+  text-align: start;
 }
 .wpr-ai-test__start .wpr-tooltip::before {
   left: auto;
