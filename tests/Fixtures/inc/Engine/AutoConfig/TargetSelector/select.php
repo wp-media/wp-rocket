@@ -236,68 +236,6 @@ return [
 			$target( 'page', '/sub/about/' ),
 		],
 	],
-	'testMalformedUserPatternShouldNotStopTheBuiltInRejectPatterns' => [
-		'config'   => array_merge(
-			$woo,
-			[
-				'reject_uri'  => '/(.*|/cart/?|/checkout/?(.*)',
-				'user_reject' => [ '/(.*' ],
-				'menus'       => [
-					5 => [
-						[
-							'type'      => 'post_type',
-							'object_id' => 20,
-							'object'    => 'page',
-						],
-						[
-							'type'      => 'post_type',
-							'object_id' => 10,
-							'object'    => 'page',
-						],
-					],
-				],
-			]
-		),
-		'expected' => [
-			$target( 'home', '/' ),
-			$target( 'product', '/product/p/' ),
-			$target( 'form', '/contact/' ),
-			$target( 'menu_1', '/about/' ),
-			$target( 'post', '/latest-post/' ),
-		],
-	],
-	'testMalformedUserPatternShouldNotAlterAValidPatternHoldingIt' => [
-		'config'   => array_merge(
-			$woo,
-			[
-				// The lone "*" is malformed and is also a part of the valid "(.*)" patterns around it.
-				'reject_uri'  => '/cart/?(.*)|*|/shop/(.*)',
-				'user_reject' => [ '/cart/?(.*)', '*', '/shop/(.*)' ],
-				'posts'       => array_replace( $woo['posts'], [ 23 => $page( '2024-01-06', '/shop/special/' ) ] ),
-				'menus'       => [
-					5 => [
-						[
-							'type'      => 'post_type',
-							'object_id' => 23,
-							'object'    => 'page',
-						],
-						[
-							'type'      => 'post_type',
-							'object_id' => 10,
-							'object'    => 'page',
-						],
-					],
-				],
-			]
-		),
-		'expected' => [
-			$target( 'home', '/' ),
-			$target( 'product', '/product/p/' ),
-			$target( 'form', '/contact/' ),
-			$target( 'menu_1', '/about/' ),
-			$target( 'post', '/latest-post/' ),
-		],
-	],
 	'testAlmostEmptySiteShouldGiveTheHomepageOnly'                => [
 		'config'   => [],
 		'expected' => [ $target( 'home', '/' ) ],

@@ -18,9 +18,8 @@ namespace WP_Rocket\Engine\AutoConfig;
  * 7. archive: the first term archive, else the posts page.
  * 8. menu_2, menu_3: the next pages of the main menu, only for the slots left.
  *
- * A page is skipped, by every slot but the homepage, when its address is on the cache-reject list (the WooCommerce cart,
- * checkout and account pages, and the addresses the user never caches): WP Rocket does not optimize those pages, so testing
- * them shows nothing, and the used CSS the service builds for them would never show on the page.
+ * Every slot but the homepage skips a page on the cache-reject list (cart, checkout, account, the user's never-cached
+ * addresses): WP Rocket does not optimize those pages.
  *
  * A page is public when it is published, has no password and is of a viewable post type. Redirects are not detected: nothing is requested.
  * Only pages of the current site address are kept, and a query string is kept because plain permalinks need it.
