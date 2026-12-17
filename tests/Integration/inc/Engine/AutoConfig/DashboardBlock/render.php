@@ -256,6 +256,34 @@ class RenderTest extends TestCase {
 		$this->assertNull( $this->state( $html )['job'] );
 	}
 
+	public function testShouldExplainWhyStartIsDisabledOnlyOnceSaved() {
+		$tip = "The remaining recommendations can't be activated automatically yet";
+
+		$this->assertStringNotContainsString( 'wpr-ai-test__saved-tip', $this->html( $this->block( true ) ) );
+		$this->assertStringNotContainsString( 'automatically yet', $this->html( $this->block( true ) ) );
+
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'            => self::JOB_ID,
+					'started'       => time(),
+					'state'         => JobStore::FINAL,
+					'service_state' => 'succeeded',
+					'saved'         => true,
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true ) );
+
+		$this->assertStringContainsString( esc_html( $tip ), $html );
+		$this->assertStringContainsString( 'role="tooltip"', $html );
+		$this->assertMatchesRegularExpression( '#<span class="wpr-ai-test__start[^"]*" tabindex="0" aria-describedby="wpr-ai-test-saved"#', $html );
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"[^>]*disabled#', $html );
+	}
+
 	public function testFieldsShouldHaveNoNameAndButtonsShouldNotSubmitTheForm() {
 		foreach ( [ true, false ] as $available ) {
 			$html = $this->html( $this->block( $available ) );

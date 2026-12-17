@@ -92,12 +92,19 @@ $rocket_ac_state = [
 				<?php endif; ?>
 			<?php endif; ?>
 		</div>
-		<span class="wpr-ai-test__start wpr-btn-with-tool-tip">
-			<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="start" aria-describedby="wpr-ai-test-waiting" <?php disabled( ! $data['available'] || $rocket_ac_saved ); ?>><?php esc_html_e( 'Unlock full performance', 'rocket' ); ?></button>
-			<?php // Shown on hover while the recommendations load: Start waits for them. ?>
-			<span class="wpr-tooltip" id="wpr-ai-test-waiting" role="tooltip" data-wpr-ac="waiting" hidden>
-				<span class="wpr-tooltip-content"><?php esc_html_e( 'We are analyzing your site to find its recommendations. You can start the test once they are ready.', 'rocket' ); ?></span>
-			</span>
+		<?php // After a save the wrapper takes the focus, since a disabled button cannot: the tooltip shows on hover and focus. ?>
+		<span class="wpr-ai-test__start wpr-btn-with-tool-tip" <?php echo $rocket_ac_saved ? 'tabindex="0" aria-describedby="wpr-ai-test-saved"' : ''; ?>>
+			<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="start" <?php echo $rocket_ac_saved ? '' : 'aria-describedby="wpr-ai-test-waiting"'; ?> <?php disabled( ! $data['available'] || $rocket_ac_saved ); ?>><?php esc_html_e( 'Unlock full performance', 'rocket' ); ?></button>
+			<?php if ( $rocket_ac_saved ) : ?>
+				<span class="wpr-tooltip wpr-ai-test__saved-tip" id="wpr-ai-test-saved" role="tooltip">
+					<span class="wpr-tooltip-content"><?php esc_html_e( "The remaining recommendations can't be activated automatically yet", 'rocket' ); ?></span>
+				</span>
+			<?php else : ?>
+				<?php // Shown on hover while the recommendations load: Start waits for them. ?>
+				<span class="wpr-tooltip" id="wpr-ai-test-waiting" role="tooltip" data-wpr-ac="waiting" hidden>
+					<span class="wpr-tooltip-content"><?php esc_html_e( 'We are analyzing your site to find its recommendations. You can start the test once they are ready.', 'rocket' ); ?></span>
+				</span>
+			<?php endif; ?>
 		</span>
 	</div>
 
