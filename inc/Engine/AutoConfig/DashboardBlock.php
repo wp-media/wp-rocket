@@ -103,7 +103,7 @@ class DashboardBlock extends Abstract_Render {
 
 		return [
 			'available'       => $available,
-			'unavailable'     => $available ? [] : $this->get_unavailable_messages(),
+			'unavailable'     => $available ? [] : array_values( array_filter( [ $this->config->unavailable_reason() ] ) ),
 			'max_pages'       => InputParser::MAX_PAGES,
 			'consent'         => $this->credentials->has_consent( get_current_user_id() ),
 			'options_text'    => implode( "\n", $this->get_prefill_options() ),
@@ -187,15 +187,6 @@ class DashboardBlock extends Abstract_Render {
 			default:
 				return __( 'The recommendations are still loading, so the options field may be empty.', 'rocket' );
 		}
-	}
-
-	/**
-	 * Lists why the feature is unavailable, to show instead of the Start button.
-	 *
-	 * @return string[]
-	 */
-	private function get_unavailable_messages(): array {
-		return array_values( array_filter( [ $this->config->unavailable_reason() ] ) );
 	}
 
 	/**

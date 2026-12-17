@@ -9,8 +9,8 @@ use WP_Rocket\Logger\Logger;
 /**
  * Where the AI configurator service lives and whether the feature can run on this site.
  *
- * The address is built in (DEFAULT_URL). The WP_ROCKET_AUTOCONFIG_URL constant overrides it. There is no
- * secret constant: the service runs with its secret check off, so nothing here (or in the client) sends a service secret.
+ * The address is built in (DEFAULT_URL). The WP_ROCKET_AUTOCONFIG_URL constant overrides it. There is no secret
+ * constant: the service runs with its secret check off, so nothing here (or in the client) sends a service secret.
  */
 class Config {
 	/**
