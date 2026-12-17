@@ -190,6 +190,82 @@ return [
 			$target( 'archive', '/category/news/' ),
 		],
 	],
+	'testCacheRejectedCartShouldBeSkippedWhenTheMenuLinksToItWithACustomLink' => [
+		'config'   => array_merge(
+			$woo,
+			[
+				'menus' => [
+					5 => [
+						[
+							'type' => 'custom',
+							'url'  => $u( '/cart/' ),
+						],
+						[
+							'type'      => 'post_type',
+							'object_id' => 10,
+							'object'    => 'page',
+						],
+					],
+				],
+			]
+		),
+		'expected' => [
+			$target( 'home', '/' ),
+			$target( 'product', '/product/p/' ),
+			$target( 'form', '/contact/' ),
+			$target( 'menu_1', '/about/' ),
+			$target( 'post', '/latest-post/' ),
+		],
+	],
+	'testCacheRejectedPagesShouldBeSkippedOnASubdirectoryInstall' => [
+		'config'   => [
+			'home'       => 'https://example.com/sub',
+			'reject_uri' => '/sub(/cart/?|/checkout/?(.*))',
+			'posts'      => [
+				3 => $post( '2024-04-01', '/sub/latest-post/' ),
+				4 => $page( '2024-02-01', '/sub/cart/' ),
+				5 => $page( '2024-01-01', '/sub/about/' ),
+			],
+		],
+		'expected' => [
+			[
+				'id'  => 'home',
+				'url' => 'https://example.com/sub/',
+			],
+			$target( 'post', '/sub/latest-post/' ),
+			$target( 'page', '/sub/about/' ),
+		],
+	],
+	'testMalformedUserPatternShouldNotStopTheBuiltInRejectPatterns' => [
+		'config'   => array_merge(
+			$woo,
+			[
+				'reject_uri'  => '/(.*|/cart/?|/checkout/?(.*)',
+				'user_reject' => [ '/(.*' ],
+				'menus'       => [
+					5 => [
+						[
+							'type'      => 'post_type',
+							'object_id' => 20,
+							'object'    => 'page',
+						],
+						[
+							'type'      => 'post_type',
+							'object_id' => 10,
+							'object'    => 'page',
+						],
+					],
+				],
+			]
+		),
+		'expected' => [
+			$target( 'home', '/' ),
+			$target( 'product', '/product/p/' ),
+			$target( 'form', '/contact/' ),
+			$target( 'menu_1', '/about/' ),
+			$target( 'post', '/latest-post/' ),
+		],
+	],
 	'testAlmostEmptySiteShouldGiveTheHomepageOnly'                => [
 		'config'   => [],
 		'expected' => [ $target( 'home', '/' ) ],

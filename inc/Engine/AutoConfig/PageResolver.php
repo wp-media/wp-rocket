@@ -75,15 +75,69 @@ class PageResolver {
 	 */
 	public function is_cache_rejected( string $url ): bool {
 		if ( null === $this->reject ) {
-			$this->reject = (string) get_rocket_cache_reject_uri();
+			$this->reject = $this->read_reject_pattern();
 		}
 
 		if ( '' === $this->reject ) {
 			return false;
 		}
 
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a pattern the user typed wrongly must not break the selector.
-		return 1 === @preg_match( '#^(' . $this->reject . ')$#i', (string) wp_parse_url( $url, PHP_URL_PATH ) );
+		return 1 === preg_match( $this->reject_regex( $this->reject ), (string) wp_parse_url( $url, PHP_URL_PATH ) );
+	}
+
+	/**
+	 * Reads the cache-reject pattern, without the patterns the user typed wrongly.
+	 *
+	 * The patterns are joined in one expression, so a single malformed one makes the whole expression invalid and the
+	 * built-in ones (WooCommerce cart and checkout) stop applying. Then the malformed user entries are cut out of the
+	 * expression. When that does not give a valid expression, nothing is rejected.
+	 *
+	 * @return string
+	 */
+	private function read_reject_pattern(): string {
+		$pattern = (string) get_rocket_cache_reject_uri();
+
+		if ( '' === $pattern || $this->is_valid_pattern( $pattern ) ) {
+			return $pattern;
+		}
+
+		foreach ( (array) get_rocket_option( 'cache_reject_uri', [] ) as $entry ) {
+			// The entry is stored sanitized in the expression, as get_rocket_cache_reject_uri() sanitizes it.
+			$entry = is_string( $entry ) ? str_replace( "'", '', esc_url_raw( $entry ) ) : '';
+
+			if ( '' !== $entry && ! $this->is_valid_pattern( $entry ) ) {
+				$pattern = str_replace( $entry, '', $pattern );
+			}
+		}
+
+		// Cutting an entry leaves its separator behind.
+		$pattern = str_replace( [ '(|', '|)' ], [ '(', ')' ], (string) preg_replace( '/\|{2,}/', '|', $pattern ) );
+		$pattern = trim( $pattern, '|' );
+
+		return $this->is_valid_pattern( $pattern ) ? $pattern : '';
+	}
+
+	/**
+	 * Tells whether a reject pattern compiles.
+	 *
+	 * @param string $pattern Pattern.
+	 *
+	 * @return bool
+	 */
+	private function is_valid_pattern( string $pattern ): bool {
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- testing a pattern the user typed must not raise a warning.
+		return false !== @preg_match( $this->reject_regex( $pattern ), '' );
+	}
+
+	/**
+	 * Builds the expression the optimization gate uses to match a path against the reject pattern.
+	 *
+	 * @param string $pattern Reject pattern.
+	 *
+	 * @return string
+	 */
+	private function reject_regex( string $pattern ): string {
+		return '#^(' . $pattern . ')$#i';
 	}
 
 	/**
