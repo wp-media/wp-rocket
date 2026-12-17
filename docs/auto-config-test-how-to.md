@@ -11,7 +11,7 @@ For perf, QA, product and support. This is an internal test screen on a feature 
    ```
 
    It must be an `https://` address, without a user name or password. The plugin has a built-in address, but it is empty until the service is published, so the constant is required for now. Without a usable address the Auto-config test block is hidden, unless another reason (HTTPS, Application Passwords, MCP Adapter, multisite) applies, in which case that reason shows. An invalid value (not `https://`, or containing a user name or password) is ignored and logged once in the WP Rocket debug log (with `WP_ROCKET_DEBUG` on), by constant name only.
-2. The site needs a WP Rocket license (email and key), HTTPS, WordPress Application Passwords enabled, and the MCP Adapter plugin active.
+2. The site needs a WP Rocket license (email and key) that includes the AI auto-configuration, HTTPS, WordPress Application Passwords enabled, and the MCP Adapter plugin active. The license right comes from wp-rocket.me (`can_use_ai_configurator`); an expired license or a reseller license does not have it. On a test site whose license data does not carry it yet, add `define( 'WP_ROCKET_AUTOCONFIG_FORCE_ENTITLED', true );` to `wp-config.php`: it only shows the block, wp-rocket.me still refuses a license without the right. Never use it in production.
 3. For local testing without HTTPS, add `define( 'WAP_CLIENT_DEV_MODE', true );` to `wp-config.php`. It skips only the HTTPS check. Never use it in production.
 4. On a multisite network, WP Rocket must be network-activated, and the test runs as the AI support agent.
 
@@ -57,7 +57,7 @@ The answer is plain text (`Content-Type: text/plain; charset=utf-8`, `X-Content-
 - A test that lasts more than 1 hour cannot restore the site. When the settings page is opened (or Start is pressed) the plugin asks the service first: a test the service finished keeps its result, and only the others are marked as abandoned. The library refuses the password after 1 hour.
 - If a start does not get an answer in time, Start stays locked for 1 hour (the block shows the time it is available again), because the service may have started the job.
 - A job started elsewhere (for example with Postman) for this site loses its password when you click **Start**, because only one job can run per site.
-- The temporary password is listed in **Users > Profile > Application Passwords** (named `wpr-ai-auto-config`). You can remove it there. Without a visit to the settings page, the password of a finished or stale job stays listed until the next settings page load.
+- The temporary password is listed in **Users > Profile > Application Passwords** (named `wprocket-ai-config`). You can remove it there. Without a visit to the settings page, the password of a finished or stale job stays listed until the next settings page load.
 - Deactivating WP Rocket during a test revokes the password, so the options are not restored.
 - On a network, jobs saved on the other sites are not removed when WP Rocket is uninstalled.
-- On a multisite network, removing the password removes the `wpr-ai-auto-config` passwords on every site, so every job on the other sites must be finished or abandoned first.
+- On a multisite network, removing the password removes the `wprocket-ai-config` passwords on every site, so every job on the other sites must be finished or abandoned first.

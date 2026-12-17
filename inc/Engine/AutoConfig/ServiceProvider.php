@@ -52,7 +52,8 @@ class ServiceProvider extends AbstractServiceProvider {
 	 * @return void
 	 */
 	public function register(): void {
-		$this->getContainer()->addShared( 'auto_config_config', Config::class );
+		$this->getContainer()->addShared( 'auto_config_config', Config::class )
+			->addArgument( 'user' );
 		$this->getContainer()->addShared( 'auto_config_credentials', Credentials::class );
 		$this->getContainer()->addShared( 'auto_config_client', Client::class )
 			->addArguments(

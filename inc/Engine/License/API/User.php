@@ -89,6 +89,24 @@ class User {
 	}
 
 	/**
+	 * Checks if the AI auto-configuration is allowed for this licence.
+	 *
+	 * Unlike can_use_ai(), it fails closed: only boolean true turns it on, so a missing field (user data cached
+	 * before the field existed, or an older user API) keeps it off. wp-rocket.me refuses the configurator token
+	 * to the same licences, so showing the feature to them would only lead to an error. A licence the licence
+	 * server rejected turns it off too.
+	 *
+	 * @return bool
+	 */
+	public function can_use_ai_configurator(): bool {
+		if ( get_transient( UserClient::LICENCE_REJECTED_TRANSIENT ) ) {
+			return false;
+		}
+
+		return isset( $this->user->can_use_ai_configurator ) && true === $this->user->can_use_ai_configurator;
+	}
+
+	/**
 	 * Checks if the user license is expired
 	 *
 	 * @return boolean

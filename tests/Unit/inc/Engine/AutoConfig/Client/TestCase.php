@@ -9,6 +9,7 @@ use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\AutoConfig\Client;
 use WP_Rocket\Engine\AutoConfig\ClientResult;
 use WP_Rocket\Engine\AutoConfig\Config;
+use WP_Rocket\Engine\License\API\User;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
 /**
@@ -103,7 +104,7 @@ abstract class TestCase extends UnitTestCase {
 		Functions\when( 'wp_safe_remote_post' )->alias( $recorder( 'POST' ) );
 		Functions\when( 'wp_safe_remote_get' )->alias( $recorder( 'GET' ) );
 
-		$this->client = new Client( new Config(), $this->options );
+		$this->client = new Client( new Config( $this->entitledUser() ), $this->options );
 	}
 
 	/**
@@ -278,5 +279,17 @@ abstract class TestCase extends UnitTestCase {
 		foreach ( $expected['body_missing'] ?? [] as $name ) {
 			$this->assertArrayNotHasKey( $name, $body );
 		}
+	}
+
+	/**
+	 * A licence allowed to use the feature: the client never asks, but Config needs one.
+	 *
+	 * @return User
+	 */
+	protected function entitledUser(): User {
+		$user = Mockery::mock( User::class );
+		$user->shouldReceive( 'can_use_ai_configurator' )->andReturn( true )->byDefault();
+
+		return $user;
 	}
 }

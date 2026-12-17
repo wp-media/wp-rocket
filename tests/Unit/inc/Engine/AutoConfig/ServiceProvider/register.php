@@ -28,6 +28,7 @@ use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
 use WP_Rocket\Engine\AutoConfig\Subscriber;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
+use WP_Rocket\Engine\License\API\User;
 use WP_Rocket\Tests\Unit\TestCase;
 
 /**
@@ -39,6 +40,7 @@ class Test_Register extends TestCase {
 	public function testShouldRegisterTheServices() {
 		$container = new Container();
 		$container->add( 'options', Mockery::mock( Options_Data::class ) );
+		$container->add( 'user', Mockery::mock( User::class ) );
 		$container->add( 'template_path', '/templates' );
 		$container->add( 'ri_recommendations_data_manager', Mockery::mock( DataManager::class ) );
 		$container->add( 'ri_recommendation_overrides', Mockery::mock( Overrides::class ) );

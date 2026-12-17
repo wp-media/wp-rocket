@@ -5,7 +5,7 @@ return [
 		'config'   => [
 			'uuid'          => null,
 			'user_id'       => 1,
-			'product'       => 'wpr-ai-auto-config',
+			'product'       => 'wprocket-ai-config',
 			'looks_up_uuid' => false,
 		],
 		'expected' => false,
@@ -14,7 +14,7 @@ return [
 		'config'   => [
 			'uuid'          => 'a1b2c3d4-0000-4000-8000-000000000001',
 			'user_id'       => 0,
-			'product'       => 'wpr-ai-auto-config',
+			'product'       => 'wprocket-ai-config',
 			'looks_up_uuid' => false,
 		],
 		'expected' => false,
@@ -41,7 +41,7 @@ return [
 		'config'   => [
 			'uuid'          => 'a1b2c3d4-0000-4000-8000-000000000004',
 			'user_id'       => 7,
-			'product'       => 'wpr-ai-auto-config',
+			'product'       => 'wprocket-ai-config',
 			'looks_up_uuid' => true,
 		],
 		'expected' => true,

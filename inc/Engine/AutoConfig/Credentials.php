@@ -13,12 +13,12 @@ use WP_Rocket\Dependencies\GroupOne\WapClient\WapClient;
  */
 class Credentials {
 	/**
-	 * Product name of the password. The library keeps one password per user and product,
-	 * so this feature never shares the support agent's one.
+	 * Product name. The library keys the password, the consent and the cached token on it, so this feature never
+	 * shares the support agent's. wp-rocket.me's configurator token route accepts only this name.
 	 *
 	 * @var string
 	 */
-	const PRODUCT = 'wpr-ai-auto-config';
+	const PRODUCT = 'wprocket-ai-config';
 
 	/**
 	 * User meta holding the consent.

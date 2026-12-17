@@ -28,7 +28,7 @@ class Mint extends TestCase {
 			$manager = Mockery::mock( 'overload:WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager' );
 		}
 
-		$manager->shouldReceive( 'provision' )->once()->with( 7, 'wpr-ai-auto-config', $expected['label'] )->andReturn( $provisioned );
+		$manager->shouldReceive( 'provision' )->once()->with( 7, 'wprocket-ai-config', $expected['label'] )->andReturn( $provisioned );
 
 		$this->assertSame( $provisioned, $credentials->mint( 7, $config['label'] ) );
 	}
