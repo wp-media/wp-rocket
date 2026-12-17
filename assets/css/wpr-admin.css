@@ -7439,6 +7439,27 @@ div.wpr-tutorial-item {
   line-height: 1.3333333333;
   color: #738191;
 }
+.wpr-ai-test__start {
+  flex-shrink: 0;
+}
+.wpr-ai-test__start .wpr-tooltip {
+  left: auto;
+  inset-inline-end: 0;
+  top: 100%;
+  width: 280px;
+  white-space: normal;
+  text-align: left;
+}
+.wpr-ai-test__start .wpr-tooltip::before {
+  left: auto;
+  inset-inline-end: 16px;
+}
+@media (max-width: 783px) {
+  .wpr-ai-test__start {
+    display: flex;
+    flex-direction: column;
+  }
+}
 .wpr-ai-test__card {
   overflow: hidden;
   border: 1px solid #E2E5E9;
