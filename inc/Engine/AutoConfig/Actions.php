@@ -59,6 +59,13 @@ class Actions {
 	private $parser;
 
 	/**
+	 * Target selector.
+	 *
+	 * @var TargetSelector
+	 */
+	private $selector;
+
+	/**
 	 * Context builder.
 	 *
 	 * @var ContextBuilder
@@ -73,14 +80,16 @@ class Actions {
 	 * @param Client         $client          Service client.
 	 * @param JobStore       $store           Job store.
 	 * @param InputParser    $parser          Input parser.
+	 * @param TargetSelector $selector        Target selector.
 	 * @param ContextBuilder $context_builder Context builder.
 	 */
-	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, InputParser $parser, ContextBuilder $context_builder ) {
+	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, InputParser $parser, TargetSelector $selector, ContextBuilder $context_builder ) {
 		$this->config          = $config;
 		$this->credentials     = $credentials;
 		$this->client          = $client;
 		$this->store           = $store;
 		$this->parser          = $parser;
+		$this->selector        = $selector;
 		$this->context_builder = $context_builder;
 	}
 
@@ -113,11 +122,10 @@ class Actions {
 	 * @param int    $user_id      Id of the user the service will use.
 	 * @param string $user_login   Login of that user.
 	 * @param string $options_text Text of the options field.
-	 * @param string $pages_text   Text of the pages field.
 	 *
 	 * @return array
 	 */
-	public function start( int $user_id, string $user_login, string $options_text, string $pages_text ): array {
+	public function start( int $user_id, string $user_login, string $options_text ): array {
 		// Nothing is locked, saved or minted for a feature that cannot run or for input that is refused.
 		if ( ! $this->config->is_available() ) {
 			return $this->failure( 'unavailable', $this->unavailable_message() );
@@ -129,19 +137,13 @@ class Actions {
 			return $this->failure( 'invalid_options', $options['error'] );
 		}
 
-		$pages = $this->parser->parse_pages( $pages_text, home_url() );
-
-		if ( '' !== $pages['error'] ) {
-			return $this->failure( 'invalid_pages', $pages['error'] );
-		}
-
 		// A test that ended while nobody looked is settled first, so its result is kept.
 		if ( ! $this->settle_stale() || ! $this->store->lock() ) {
 			return $this->failure( 'busy', __( 'Another request is working on this test. Wait a moment and try again.', 'rocket' ) );
 		}
 
 		try {
-			return $this->start_locked( $user_id, $user_login, $pages['values'], $options['values'] );
+			return $this->start_locked( $user_id, $user_login, $options['values'] );
 		} finally {
 			$this->store->unlock();
 		}
@@ -304,12 +306,11 @@ class Actions {
 	 *
 	 * @param int      $user_id    User id.
 	 * @param string   $user_login User login.
-	 * @param string[] $pages      Extra pages.
 	 * @param string[] $options    Option names.
 	 *
 	 * @return array
 	 */
-	private function start_locked( int $user_id, string $user_login, array $pages, array $options ): array {
+	private function start_locked( int $user_id, string $user_login, array $options ): array {
 		$this->revoke_if_moved( $this->store->abandon_stale() );
 
 		$active = $this->store->active();
@@ -321,7 +322,10 @@ class Actions {
 		// Built first: a failure here leaves no password and no starting job behind.
 		$context = $this->context_builder->build( $user_id );
 
-		$this->store->save_starting( $user_id, $this->config->get_url() );
+		// The pages are chosen once, here, so the list saved with the job is the one sent to the service.
+		$targets = $this->selector->select();
+
+		$this->store->save_starting( $user_id, $this->config->get_url(), null, $targets );
 
 		$password = $this->credentials->mint( $user_id );
 
@@ -337,15 +341,26 @@ class Actions {
 			);
 		}
 
-		$result = $this->client->start( $user_login, (string) $password, $pages, $options, $context );
+		$result = $this->client->start( $user_login, (string) $password, $targets, $options, $context );
 
 		// A 400 creates no job, so the same credentials are used again. The job is never lost to the context: only a refusal of the context itself is retried.
 		if ( [] !== $context && $this->is_context_refused( $result ) ) {
 			Logger::debug( 'The service refused the context of the test, the start is sent again without it.', [ 'AutoConfig' ] );
 
-			$result = $this->client->start( $user_login, (string) $password, $pages, $options );
+			$result = $this->client->start( $user_login, (string) $password, $targets, $options );
 		}
 
+		return $this->finish_start( $result );
+	}
+
+	/**
+	 * Turns the answer of the service to Start into the answer of the action, and cleans up after a refusal.
+	 *
+	 * @param ClientResult $result Answer of the service.
+	 *
+	 * @return array
+	 */
+	private function finish_start( ClientResult $result ): array {
 		if ( $result->is_ok() ) {
 			if ( ! $this->store->set_running( $result->job_id() ) ) {
 				// The service started a job whose id cannot be tracked: the password stays and the stale rule revokes it.

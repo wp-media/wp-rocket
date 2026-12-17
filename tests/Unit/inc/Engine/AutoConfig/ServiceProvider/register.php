@@ -16,7 +16,12 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
 use WP_Rocket\Engine\AutoConfig\CredentialsSubscriber;
 use WP_Rocket\Engine\AutoConfig\DashboardBlock;
 use WP_Rocket\Engine\AutoConfig\DashboardSubscriber;
+use WP_Rocket\Engine\AutoConfig\ContentPages;
 use WP_Rocket\Engine\AutoConfig\InputParser;
+use WP_Rocket\Engine\AutoConfig\MenuPages;
+use WP_Rocket\Engine\AutoConfig\PageResolver;
+use WP_Rocket\Engine\AutoConfig\PlainLinks;
+use WP_Rocket\Engine\AutoConfig\PluginPages;
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\LogAction;
 use WP_Rocket\Engine\AutoConfig\LogsPage;
@@ -25,6 +30,7 @@ use WP_Rocket\Engine\AutoConfig\Rest;
 use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
 use WP_Rocket\Engine\AutoConfig\Subscriber;
+use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WP_Rocket\Tests\Unit\TestCase;
 
 /**
@@ -49,6 +55,12 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( Credentials::class, $container->get( 'auto_config_credentials' ) );
 		$this->assertInstanceOf( CredentialsSubscriber::class, $container->get( 'auto_config_credentials_subscriber' ) );
 		$this->assertInstanceOf( InputParser::class, $container->get( 'auto_config_input_parser' ) );
+		$this->assertInstanceOf( PageResolver::class, $container->get( 'auto_config_page_resolver' ) );
+		$this->assertInstanceOf( PluginPages::class, $container->get( 'auto_config_plugin_pages' ) );
+		$this->assertInstanceOf( ContentPages::class, $container->get( 'auto_config_content_pages' ) );
+		$this->assertInstanceOf( PlainLinks::class, $container->get( 'auto_config_plain_links' ) );
+		$this->assertInstanceOf( MenuPages::class, $container->get( 'auto_config_menu_pages' ) );
+		$this->assertInstanceOf( TargetSelector::class, $container->get( 'auto_config_target_selector' ) );
 		$this->assertInstanceOf( ContextBuilder::class, $container->get( 'auto_config_context_builder' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_context_builder' ) );
 		$this->assertInstanceOf( Actions::class, $container->get( 'auto_config_actions' ) );

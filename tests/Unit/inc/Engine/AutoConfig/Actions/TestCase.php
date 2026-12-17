@@ -13,13 +13,14 @@ use WP_Rocket\Engine\AutoConfig\ContextBuilder;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
 /**
  * Shared setup of the tests covering \WP_Rocket\Engine\AutoConfig\Actions.
  *
  * A scenario 'config' holds 'mocks', keyed 'collaborator.method' with the collaborator being
- * config, credentials, client or store. Each mock can hold:
+ * config, credentials, client, selector or store. Each mock can hold:
  * - 'with': the arguments the call must receive.
  * - 'record': true to keep the arguments of each call in $this->recorded instead of checking them.
  * - 'times': how many calls are expected, 0 for never.
@@ -32,11 +33,22 @@ abstract class TestCase extends UnitTestCase {
 	const JOB_ID  = 'CONFIG--01HZX0000000000000000000AA';
 	const OTHER   = 'CONFIG--01HZX0000000000000000000BB';
 	const SERVICE = 'https://service.example.com';
+	const TARGETS = [
+		[
+			'id'  => 'home',
+			'url' => 'https://site.example.com/',
+		],
+		[
+			'id'  => 'post',
+			'url' => 'https://site.example.com/hello/',
+		],
+	];
 
 	protected $service_config;
 	protected $credentials;
 	protected $client;
 	protected $store;
+	protected $selector;
 	protected $context_builder;
 	protected $actions;
 
@@ -72,13 +84,15 @@ abstract class TestCase extends UnitTestCase {
 		$this->credentials     = Mockery::mock( Credentials::class );
 		$this->client          = Mockery::mock( Client::class );
 		$this->store           = Mockery::mock( JobStore::class );
+		$this->selector        = Mockery::mock( TargetSelector::class );
 		$this->context_builder = Mockery::mock( ContextBuilder::class );
-		$this->actions         = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, new InputParser(), $this->context_builder );
+		$this->actions         = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, new InputParser(), $this->selector, $this->context_builder );
 
 		$this->context_builder->shouldReceive( 'build' )->andReturn( [] )->byDefault();
 
 		$this->service_config->shouldReceive( 'is_available' )->andReturn( true )->byDefault();
 		$this->service_config->shouldReceive( 'get_url' )->andReturn( self::SERVICE )->byDefault();
+		$this->selector->shouldReceive( 'select' )->andReturn( self::TARGETS )->byDefault();
 		$this->store->shouldReceive( 'all' )->andReturn( [] )->byDefault();
 		$this->store->shouldReceive( 'stale_jobs' )->andReturn( [] )->byDefault();
 	}
@@ -94,6 +108,7 @@ abstract class TestCase extends UnitTestCase {
 			'credentials' => $this->credentials,
 			'client'      => $this->client,
 			'store'       => $this->store,
+			'selector'    => $this->selector,
 			'context'     => $this->context_builder,
 		];
 

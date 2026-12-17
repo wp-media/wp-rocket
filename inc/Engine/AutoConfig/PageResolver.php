@@ -1,0 +1,203 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Engine\AutoConfig;
+
+/**
+ * Helpers shared by the page finders: the site address, the canonical form of an address, and the public pages and terms of the site.
+ *
+ * A page is public when it is published, has no password and is of a viewable post type.
+ */
+class PageResolver {
+	/**
+	 * Candidates read per slot, so that a duplicate can fall forward to the next one.
+	 *
+	 * @var int
+	 */
+	const CANDIDATES = 10;
+
+	/**
+	 * Longest address kept, in characters. A longer one is skipped, never cut.
+	 *
+	 * @var int
+	 */
+	const MAX_URL_LENGTH = 300;
+
+	/**
+	 * Input parser.
+	 *
+	 * @var InputParser
+	 */
+	private $parser;
+
+	/**
+	 * Site address.
+	 *
+	 * @var string
+	 */
+	private $home = '';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param InputParser $parser Input parser.
+	 */
+	public function __construct( InputParser $parser ) {
+		$this->parser = $parser;
+	}
+
+	/**
+	 * Starts a selection: reads the site address.
+	 *
+	 * @return string The site address, with a trailing slash.
+	 */
+	public function begin(): string {
+		$this->home = trailingslashit( home_url() );
+
+		return $this->home;
+	}
+
+	/**
+	 * Gives the site address read by begin().
+	 *
+	 * @return string
+	 */
+	public function home(): string {
+		return $this->home;
+	}
+
+	/**
+	 * Gives the canonical form of an address of this site, or null when it cannot be a target.
+	 *
+	 * @param string $url Address.
+	 *
+	 * @return string|null
+	 */
+	public function usable( string $url ): ?string {
+		$url = $this->parser->normalize_site_url( $url, $this->home );
+
+		if ( null === $url || strlen( $url ) > self::MAX_URL_LENGTH ) {
+			return null;
+		}
+
+		return $url;
+	}
+
+	/**
+	 * Builds the key used to compare two addresses: scheme://host[:port]/path?query, without the trailing slash of the path.
+	 *
+	 * @param string $url Canonical address.
+	 *
+	 * @return string
+	 */
+	public function key( string $url ): string {
+		$pos = strpos( $url, '?' );
+
+		if ( false === $pos ) {
+			return rtrim( $url, '/' );
+		}
+
+		return rtrim( substr( $url, 0, $pos ), '/' ) . substr( $url, $pos );
+	}
+
+	/**
+	 * Gives the permalink of a post, or an empty string.
+	 *
+	 * @param int $id Post id.
+	 *
+	 * @return string
+	 */
+	public function permalink( int $id ): string {
+		$url = get_permalink( $id );
+
+		return is_string( $url ) ? $url : '';
+	}
+
+	/**
+	 * Tells whether a post is a page of the site: published, no password, and of a post type that has a public address (attachments are not pages).
+	 *
+	 * @param int $id Post id.
+	 *
+	 * @return bool
+	 */
+	public function is_public( int $id ): bool {
+		$post = get_post( $id );
+
+		return is_object( $post )
+			&& 'publish' === $post->post_status
+			&& '' === (string) $post->post_password
+			&& 'attachment' !== $post->post_type
+			&& is_post_type_viewable( $post->post_type );
+	}
+
+	/**
+	 * Gives the archive address of a term that has posts, or an empty string.
+	 *
+	 * @param mixed $term Term.
+	 *
+	 * @return string
+	 */
+	public function term_url( $term ): string {
+		if ( ! is_object( $term ) || (int) ( $term->count ?? 0 ) < 1 ) {
+			return '';
+		}
+
+		$link = get_term_link( $term );
+
+		return is_string( $link ) ? $link : '';
+	}
+
+	/**
+	 * Lists the addresses of the latest public posts of a type.
+	 *
+	 * @param string $type Post type.
+	 *
+	 * @return string[]
+	 */
+	public function latest_urls( string $type ): array {
+		$ids = get_posts(
+			$this->query_args(
+				$type,
+				[
+					'date' => 'DESC',
+					'ID'   => 'DESC',
+				],
+				self::CANDIDATES,
+				true
+			)
+		);
+
+		return array_map( [ $this, 'permalink' ], array_map( 'intval', $ids ) );
+	}
+
+	/**
+	 * Builds the arguments of a query that only reads public content, in an order that does not depend on the database.
+	 *
+	 * @param string $type    Post type.
+	 * @param array  $orderby Order.
+	 * @param int    $limit   Number of posts.
+	 * @param bool   $ids     True to read the ids only.
+	 *
+	 * @return array
+	 */
+	public function query_args( string $type, array $orderby, int $limit, bool $ids ): array {
+		$args = [
+			'post_type'              => $type,
+			'post_status'            => 'publish',
+			'has_password'           => false,
+			'orderby'                => $orderby,
+			'posts_per_page'         => $limit,
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			// Explicit, because get_posts() already ignores query filters by default.
+			'suppress_filters'       => true,
+		];
+
+		if ( $ids ) {
+			$args['fields'] = 'ids';
+		}
+
+		return $args;
+	}
+}

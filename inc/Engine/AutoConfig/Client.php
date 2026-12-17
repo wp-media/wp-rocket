@@ -77,13 +77,13 @@ class Client {
 	 *
 	 * @param string   $user_login Login of the WordPress user the service will use.
 	 * @param string   $password   Application Password of that user. Never stored or returned.
-	 * @param string[] $pages      Full URLs of the extra pages, already checked, next to the homepage.
+	 * @param array    $targets    Pages to test, each one `array{id: string, url: string}`. Not checked again here: they must come from `TargetSelector::select()`, which validates them. Empty: the homepage only.
 	 * @param string[] $options    Option names to configure. Empty: the service configures everything.
 	 * @param array    $context    Context of the test (who started it, versions, plugins), already clean. Empty: none is sent.
 	 *
 	 * @return ClientResult
 	 */
-	public function start( string $user_login, string $password, array $pages = [], array $options = [], array $context = [] ): ClientResult {
+	public function start( string $user_login, string $password, array $targets = [], array $options = [], array $context = [] ): ClientResult {
 		$service_url = $this->config->get_url();
 
 		if ( '' === $service_url ) {
@@ -97,17 +97,12 @@ class Client {
 			return $this->refused( __( 'The WP Rocket license email and key are needed to start a test.', 'rocket' ) );
 		}
 
-		$targets = [
-			[
-				'id'  => 'home',
-				'url' => trailingslashit( home_url() ),
-			],
-		];
-
-		foreach ( array_values( $pages ) as $index => $page ) {
-			$targets[] = [
-				'id'  => 'page_' . ( $index + 1 ),
-				'url' => (string) $page,
+		if ( [] === $targets ) {
+			$targets = [
+				[
+					'id'  => 'home',
+					'url' => trailingslashit( home_url() ),
+				],
 			];
 		}
 
@@ -117,7 +112,7 @@ class Client {
 			'applicationPassword' => $password,
 			'licenseEmail'        => $email,
 			'licenseKey'          => $key,
-			'targets'             => $targets,
+			'targets'             => array_values( $targets ),
 		];
 
 		if ( [] !== $options ) {

@@ -13,6 +13,12 @@ use WP_Rocket\Engine\AutoConfig\ContextBuilder;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\ContentPages;
+use WP_Rocket\Engine\AutoConfig\MenuPages;
+use WP_Rocket\Engine\AutoConfig\PageResolver;
+use WP_Rocket\Engine\AutoConfig\PlainLinks;
+use WP_Rocket\Engine\AutoConfig\PluginPages;
+use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WP_Rocket\Tests\Integration\CapTrait;
 use WPMedia\PHPUnit\Integration\HttpRequestTrait;
 use WPMedia\PHPUnit\Integration\TestCase;
@@ -99,7 +105,27 @@ class Test_MaybeAbandonStaleService extends TestCase {
 
 		$options = new Options_Data( [ 'consumer_email' => self::EMAIL ] );
 
-		$this->actions = new Actions( $config, $credentials, new Client( $config, $options ), new JobStore(), new InputParser(), new ContextBuilder() );
+		$parser        = new InputParser();
+		$this->actions = new Actions( $config, $credentials, new Client( $config, $options ), new JobStore(), $parser, $this->make_selector( $parser ), new ContextBuilder() );
+	}
+
+	/**
+	 * Builds a target selector with its collaborators.
+	 *
+	 * @param InputParser $parser Input parser.
+	 *
+	 * @return TargetSelector
+	 */
+	private function make_selector( InputParser $parser ): TargetSelector {
+		$resolver = new PageResolver( $parser );
+		$plugins  = new PluginPages( $resolver );
+
+		return new TargetSelector(
+			$resolver,
+			$plugins,
+			new ContentPages( $resolver, $plugins ),
+			new MenuPages( $resolver, new PlainLinks( $parser, $resolver ) )
+		);
 	}
 
 	public function tear_down() {

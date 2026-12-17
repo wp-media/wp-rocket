@@ -24,7 +24,6 @@ class Rest extends WP_REST_Controller {
 	 */
 	const FAILURE_STATUS = [
 		'invalid_options'             => 400,
-		'invalid_pages'               => 400,
 		'invalid'                     => 400,
 		'wap_client_consent_required' => 400,
 		'unauthorized'                => 502,
@@ -123,6 +122,7 @@ class Rest extends WP_REST_Controller {
 				'permission_callback' => [ $this, 'check_permission' ],
 				'args'                => [
 					'options' => $this->text_arg(),
+					// Accepted and ignored: the pages are chosen by the plugin, and older scripts still send this field.
 					'pages'   => $this->text_arg(),
 				],
 			]
@@ -199,8 +199,7 @@ class Rest extends WP_REST_Controller {
 			$this->actions->start(
 				get_current_user_id(),
 				(string) wp_get_current_user()->user_login,
-				$this->text( $request->get_param( 'options' ) ),
-				$this->text( $request->get_param( 'pages' ) )
+				$this->text( $request->get_param( 'options' ) )
 			),
 			201
 		);
