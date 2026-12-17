@@ -19,7 +19,7 @@ class GetData extends TestCase {
 
 		$data = $this->block->get_data();
 
-		foreach ( [ 'available', 'unavailable', 'consent', 'options_text', 'max_pages' ] as $key ) {
+		foreach ( [ 'available', 'unavailable', 'consent', 'options_text', 'max_targets' ] as $key ) {
 			if ( array_key_exists( $key, $expected ) ) {
 				$this->assertSame( $expected[ $key ], $data[ $key ] );
 			}

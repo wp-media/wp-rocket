@@ -99,7 +99,10 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'data-wpr-ac="cancel"', $html );
 		$this->assertStringContainsString( 'more than 1 hour', $html );
 		$this->assertStringContainsString( 'deactivate WP Rocket', $html );
-		$this->assertStringContainsString( 'Pages to test: 1', $html );
+		$this->assertStringContainsString( 'Pages to test: up to 5', $html );
+		$this->assertStringNotContainsString( 'Extra pages', $html );
+		$this->assertSame( 1, substr_count( $html, '<textarea' ), 'Only the options field is left.' );
+		$this->assertStringContainsString( '>Pages</th>', $html );
 	}
 
 	public function testOptionsFieldShouldBePrefilledWithoutTheExcludedOptions() {
@@ -145,6 +148,16 @@ class RenderTest extends TestCase {
 					'started' => time(),
 					'state'   => JobStore::FINAL,
 					'step'    => '<script>alert(1)</script>',
+					'targets' => [
+						[
+							'id'  => 'home',
+							'url' => 'https://example.org/',
+						],
+						[
+							'id'  => 'post',
+							'url' => 'https://example.org/a/?x=<b>y</b>&z=1',
+						],
+					],
 					'summary' => [
 						'outcome'          => '<b>x</b>',
 						'restore_verified' => true,
@@ -165,6 +178,9 @@ class RenderTest extends TestCase {
 		$this->assertStringNotContainsString( '<script>alert(1)</script>', $html );
 		$this->assertStringContainsString( '&lt;script&gt;alert(1)&lt;/script&gt;', $html );
 		$this->assertStringNotContainsString( '<b>x</b>', $html );
+		$this->assertStringContainsString( '<div>https://example.org/</div>', $html );
+		$this->assertStringContainsString( '<div>https://example.org/a/?x=&lt;b&gt;y&lt;/b&gt;&amp;z=1</div>', $html );
+		$this->assertStringNotContainsString( '<b>y</b>', $html );
 		$this->assertSame( 1, substr_count( $html, 'Open log' ) );
 		$this->assertStringContainsString( 'rel="noopener noreferrer"', $html );
 		// The address of the route is a path or, with plain permalinks, the rest_route argument.
