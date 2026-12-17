@@ -75,4 +75,34 @@ return [
 			'body'   => 'bad',
 		],
 	],
+	'testTheTextFormatShouldBeAskedToTheLogAction' => [
+		'config'   => [ 'params' => [ 'job_id' => $id, 'format' => 'text' ] ],
+		'expected' => [
+			'id'     => $id,
+			'format' => 'text',
+			'answer' => [ 'status' => 200, 'body' => 'readable' ],
+			'status' => 200,
+			'body'   => 'readable',
+		],
+	],
+	'testTheJsonFormatShouldBeAskedAsJson' => [
+		'config'   => [ 'params' => [ 'job_id' => $id, 'format' => 'json' ] ],
+		'expected' => [
+			'id'     => $id,
+			'format' => 'json',
+			'answer' => [ 'status' => 200, 'body' => "Job: $id" ],
+			'status' => 200,
+			'body'   => "Job: $id",
+		],
+	],
+	'testAnyOtherFormatShouldFallBackToJson' => [
+		'config'   => [ 'params' => [ 'job_id' => $id, 'format' => [ 'text' ] ] ],
+		'expected' => [
+			'id'     => $id,
+			'format' => 'json',
+			'answer' => [ 'status' => 200, 'body' => "Job: $id" ],
+			'status' => 200,
+			'body'   => "Job: $id",
+		],
+	],
 ];

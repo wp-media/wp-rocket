@@ -23,7 +23,7 @@ abstract class TestCase extends UnitTestCase {
 		Functions\when( 'esc_url_raw' )->returnArg();
 		Functions\when( 'add_query_arg' )->alias(
 			function ( $name, $value, $url ) {
-				return $url . '?' . $name . '=' . $value;
+				return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . $name . '=' . $value;
 			}
 		);
 		Functions\when( 'wp_date' )->alias(

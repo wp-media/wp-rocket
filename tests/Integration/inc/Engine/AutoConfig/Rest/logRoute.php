@@ -27,7 +27,9 @@ use WPMedia\PHPUnit\Integration\HttpRequestTrait;
  *
  * A scenario 'config' can hold: 'job' (the id in the path, the test job by default), 'stored' (false when no job is
  * kept), 'query' (query arguments), 'http' (the 'status' and 'body' (a text or an array to encode) of the service answer, or an 'error' message) and
- * 'headers' (false when the plain text headers cannot be sent). Its 'expected' holds the 'status' and either the
+ * 'headers' (false when the plain text headers cannot be sent). With the text format in 'query', the service log route is
+ * the one mocked, and its 'http' can hold the 'content_type' of the answer. The plain text headers are asked once per
+ * answer, whatever its status. Its 'expected' holds the 'status' and either the
  * exact 'body', its 'contains' and 'not_contains' parts, or the 'code' of a routing error. '{started}' and '{key}' are
  * replaced by the start time of the job and by the license key.
  *
@@ -60,6 +62,13 @@ class Test_LogRoute extends TestCase {
 	 * @var bool
 	 */
 	private $headers_sent_ok = true;
+
+	/**
+	 * Number of times the plain text headers were asked.
+	 *
+	 * @var int
+	 */
+	private $text_headers_asked = 0;
 
 	public function set_up() {
 		parent::set_up();
@@ -102,6 +111,8 @@ class Test_LogRoute extends TestCase {
 		)->makePartial()->shouldAllowMockingProtectedMethods();
 		$this->rest->shouldReceive( 'send_text_headers' )->andReturnUsing(
 			function () {
+				++$this->text_headers_asked;
+
 				return $this->headers_sent_ok;
 			}
 		);
@@ -129,13 +140,15 @@ class Test_LogRoute extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
-		$this->headers_sent_ok = $config['headers'] ?? true;
+		$this->headers_sent_ok    = $config['headers'] ?? true;
+		$this->text_headers_asked = 0;
+		$url                      = ( 'text' === ( $config['query']['format'] ?? '' ) ) ? self::URL . '/log?format=text' : self::URL;
 
 		if ( $config['stored'] ?? true ) {
 			$this->store_jobs( [ array_merge( $this->job( JobStore::FINAL ), [ 'service_url' => self::SERVICE, 'started' => 1000 ] ) ] );
 		}
 
-		$this->config = [ 'http' => $this->mocked_http( $config['http'] ?? null ) ];
+		$this->config = [ 'http' => $this->mocked_http( $config['http'] ?? null, $url ) ];
 
 		$request = new WP_REST_Request( 'GET', self::BASE . '/jobs/' . ( $config['job'] ?? self::JOB_ID ) . '/log' );
 		$request->set_query_params( array_merge( [ '_wpnonce' => wp_create_nonce( 'wp_rest' ) ], $config['query'] ?? [] ) );
@@ -163,6 +176,7 @@ class Test_LogRoute extends TestCase {
 		$output = (string) ob_get_clean();
 
 		$this->assertTrue( $served );
+		$this->assertSame( 1, $this->text_headers_asked );
 		$this->assertSame( $this->headers_sent_ok ? $text : esc_html( $text ), $output );
 
 		foreach ( $expected['contains'] ?? [] as $part ) {
@@ -178,7 +192,11 @@ class Test_LogRoute extends TestCase {
 		}
 
 		if ( ! empty( $expected['license_email'] ) ) {
-			$this->assertSame( self::EMAIL, $this->get_http_requests( self::URL )[0]['args']['headers']['x-license-email'] );
+			$this->assertSame( self::EMAIL, $this->get_http_requests( $url )[0]['args']['headers']['x-license-email'] );
+		}
+
+		if ( isset( $expected['accept'] ) ) {
+			$this->assertSame( $expected['accept'], $this->get_http_requests( $url )[0]['args']['headers']['Accept'] );
 		}
 	}
 
@@ -186,22 +204,23 @@ class Test_LogRoute extends TestCase {
 	 * Builds the mocked answer of the service for the job of the test.
 	 *
 	 * @param array|null $http 'status' and 'body' of the answer, or an 'error' message. Null when no call is expected.
+	 * @param string     $url  Address of the call.
 	 *
 	 * @return array
 	 */
-	private function mocked_http( $http ): array {
+	private function mocked_http( $http, string $url ): array {
 		if ( null === $http ) {
 			return [];
 		}
 
 		if ( isset( $http['error'] ) ) {
-			return [ self::URL => new WP_Error( 'http_request_failed', $http['error'] ) ];
+			return [ $url => new WP_Error( 'http_request_failed', $http['error'] ) ];
 		}
 
 		return [
-			self::URL => [
-				'headers'  => [],
-				'body'     => is_array( $http['body'] ) ? wp_json_encode( $this->replace_deep( $http['body'] ) ) : $http['body'],
+			$url => [
+				'headers'  => isset( $http['content_type'] ) ? [ 'content-type' => $http['content_type'] ] : [],
+				'body'     => is_array( $http['body'] ) ? wp_json_encode( $this->replace_deep( $http['body'] ) ) : $this->placeholders( $http['body'] ),
 				'response' => [
 					'code'    => $http['status'],
 					'message' => '',

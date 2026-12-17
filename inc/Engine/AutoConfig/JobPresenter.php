@@ -32,6 +32,19 @@ class JobPresenter {
 	}
 
 	/**
+	 * Builds the address of the readable text of the log of a job: the address of log_url() with the text format.
+	 *
+	 * @param string $job_id Id of the service job.
+	 *
+	 * @return string The raw address (the view escapes it), or an empty string when the job has no service job id.
+	 */
+	public static function log_url_text( string $job_id ): string {
+		$url = self::log_url( $job_id );
+
+		return '' === $url ? '' : esc_url_raw( add_query_arg( 'format', LogAction::FORMAT_TEXT, $url ) );
+	}
+
+	/**
 	 * Adds the display fields to a kept job.
 	 *
 	 * @param array $job Kept job.
