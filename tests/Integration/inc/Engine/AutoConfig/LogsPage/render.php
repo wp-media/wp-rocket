@@ -228,6 +228,9 @@ class RenderTest extends TestCase {
 
 		$this->assertMatchesRegularExpression( '#<a class="wpr-Logs-open" href="[^"]*auto-config(?:/|%2F)jobs(?:/|%2F)' . self::JOB_B . '(?:/|%2F)log[^"]*format=text[^"]*"[^>]*target="_blank" rel="noopener noreferrer"#', $html );
 		$this->assertStringContainsString( '_wpnonce=', $html );
+		$this->assertSame( 2, substr_count( $html, '<span class="screen-reader-text">' ) );
+		$this->assertMatchesRegularExpression( '#Open log\s*<span class="screen-reader-text">\s*of Nov 14, 2023, 23:13 \(opens in a new tab\)\s*</span>#', $html );
+		$this->assertMatchesRegularExpression( '#of Nov 14, 2023, 22:13 \(opens in a new tab\)#', $html );
 		$this->assertSame( 2, substr_count( $html, 'wpr-icon-report wpr-Logs-icon' ) );
 		$this->assertSame( 2, substr_count( $html, '<strong class="wpr-Logs-date">' ) );
 		$this->assertStringNotContainsString( 'wpr-button', $html );

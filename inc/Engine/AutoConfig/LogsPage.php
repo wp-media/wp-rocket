@@ -68,7 +68,7 @@ class LogsPage extends Abstract_Render {
 			}
 		);
 
-		// Short month, day, year and 24-hour time in the site timezone, as in the design.
+		// Short month, day, year and a 24-hour clock (H:i, unless a translation changes it), in the site timezone.
 		$format = _x( 'M j, Y, H:i', 'date and time of a test in the Logs list', 'rocket' );
 		$rows   = [];
 
