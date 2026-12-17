@@ -181,6 +181,21 @@ return [
 			'screen_message' => 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.',
 		],
 	],
+	'testAJobStoppedAtItsCredentialDeadlineShouldSaySoAndBeFailed' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'failed',
+					'error'         => 'credential_deadline',
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'   => 'failed',
+			'screen_message' => 'The test took too long and was stopped before its access to your website expired. Your settings were restored.',
+		],
+	],
 	'testAnAbandonedJobShouldBeFailed' => [
 		'config'   => [ 'job' => $job( [ 'state' => 'abandoned' ] ) ],
 		'expected' => [

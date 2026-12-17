@@ -71,6 +71,13 @@ class StepMap {
 	 */
 	const FINALIZE_FAILED = 'finalize_failed';
 
+	/**
+	 * Error reason when the service stopped the test before its Application Password expired, then restored the site.
+	 *
+	 * @var string
+	 */
+	const CREDENTIAL_DEADLINE = 'credential_deadline';
+
 	const SCREEN_RUNNING        = 'running';
 	const SCREEN_FINISHED       = 'finished';
 	const SCREEN_FAILED         = 'failed';

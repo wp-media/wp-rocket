@@ -84,7 +84,11 @@ $failed = function ( $kind, $fields, $options = [], $retry_after = 0 ) use ( $un
 							'fields' => $fields,
 						],
 					],
-					'credentials.revoke'  => [ 'times' => 1 ],
+					'credentials.revoke_user' => [
+						'times' => 1,
+						'with'  => [ 7 ],
+					],
+					'credentials.revoke'      => [ 'times' => 0 ],
 					'store.drop_starting' => [ 'times' => 1 ],
 					'store.set_running'   => [ 'times' => 0 ],
 				]
@@ -117,7 +121,11 @@ $conflict_without_usable_id = function ( $id ) use ( $until_the_call ) {
 							],
 						],
 					],
-					'credentials.revoke'    => [ 'times' => 1 ],
+					'credentials.revoke_user' => [
+						'times' => 1,
+						'with'  => [ 7 ],
+					],
+					'credentials.revoke'      => [ 'times' => 0 ],
 					'store.track_existing'  => [
 						'times'  => 1,
 						'with'   => [ $id ],
@@ -388,7 +396,11 @@ return [
 							],
 						],
 					],
-					'credentials.revoke'  => [ 'times' => 1 ],
+					'credentials.revoke_user' => [
+						'times' => 1,
+						'with'  => [ 7 ],
+					],
+					'credentials.revoke'      => [ 'times' => 0 ],
 					'store.drop_starting' => [ 'times' => 1 ],
 					'client.start'        => [ 'times' => 0 ],
 				]
@@ -408,7 +420,11 @@ return [
 					'store.active'        => [ 'return' => null ],
 					'store.save_starting' => [ 'times' => 1 ],
 					'token.for_start'    => [ 'return' => [ 'wp_error' => [ 'code' => 'wap_client_consent_required' ] ] ],
-					'credentials.revoke'  => [ 'times' => 1 ],
+					'credentials.revoke_user' => [
+						'times' => 1,
+						'with'  => [ 7 ],
+					],
+					'credentials.revoke'      => [ 'times' => 0 ],
 					'store.drop_starting' => [ 'times' => 1 ],
 				]
 			),
@@ -439,7 +455,11 @@ return [
 							],
 						],
 					],
-					'credentials.revoke'   => [ 'times' => 1 ],
+					'credentials.revoke_user' => [
+						'times' => 1,
+						'with'  => [ 7 ],
+					],
+					'credentials.revoke'      => [ 'times' => 0 ],
 					'store.track_existing' => [
 						'times'  => 1,
 						'with'   => [ $other ],
@@ -542,5 +562,193 @@ return [
 			),
 		],
 		'expected' => [ 'success' => true ],
+	],
+	'testStartAgainAfterATimeoutShouldResendTheCachedTokenAndKeepTheJob'  => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => array_merge( $starting, [ 'targets' => $targets ] ) ],
+					'selector.select'         => [ 'times' => 0 ],
+					'store.save_starting'     => [ 'times' => 0 ],
+					'token.forget'            => [ 'times' => 0 ],
+					'token.for_start'         => [
+						'times'  => 1,
+						'with'   => [ 7 ],
+						'return' => 'the cached token',
+					],
+					'client.start'            => [
+						'times'  => 1,
+						'with'   => [ 'admin', 'the cached token', $targets, [] ],
+						'return' => $ok( $job_id ),
+					],
+					'store.set_running'       => [
+						'times'  => 1,
+						'with'   => [ $job_id ],
+						'return' => true,
+					],
+					'store.get'               => [ 'return' => $job ],
+					'credentials.revoke_user' => [ 'times' => 0 ],
+					'credentials.revoke'      => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success' => true,
+			'code'    => 'started',
+			'job.id'  => $job_id,
+		],
+	],
+	'testStartAgainWhenTheFirstStartNeverArrivedShouldDropItAndRevoke'    => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => array_merge( $starting, [ 'targets' => $targets ] ) ],
+					'token.for_start'         => [ 'return' => 'the cached token' ],
+					'client.start'            => [
+						'times'  => 1,
+						'return' => [
+							'result' => ClientResult::UNAUTHORIZED,
+							'fields' => [
+								'http_status' => 401,
+								'message'     => 'Refused.',
+							],
+						],
+					],
+					'credentials.revoke_user' => [
+						'times' => 1,
+						'with'  => [ 7 ],
+					],
+					'token.forget'            => [
+						'times' => 1,
+						'with'  => [ 7 ],
+					],
+					'store.drop_starting'     => [ 'times' => 1 ],
+					'store.set_running'       => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success' => false,
+			'code'    => 'start_lost',
+		],
+	],
+	'testStartAgainWithoutATokenShouldKeepThePendingStart'                => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => array_merge( $starting, [ 'targets' => $targets ] ) ],
+					'token.for_start'         => [
+						'return' => [
+							'wp_error' => [
+								'code'    => 'wap_grnd_issuer_unreachable',
+								'message' => 'Unreachable.',
+							],
+						],
+					],
+					'client.start'            => [ 'times' => 0 ],
+					'store.drop_starting'     => [ 'times' => 0 ],
+					'credentials.revoke_user' => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'          => false,
+			'message_contains' => 'could not be reached',
+		],
+	],
+	'testAPendingStartOfAnotherUserShouldStillBlockTheStart'              => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale' => [ 'return' => [] ],
+					'store.active'        => [ 'return' => array_merge( $starting, [ 'user_id' => 8 ] ) ],
+					'token.for_start'     => [ 'times' => 0 ],
+					'client.start'        => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [ 'code' => 'active' ],
+	],
+	'testASiteBusyWithAnotherLicenseShouldRevokeThisUserAndDropTheJob'    => [
+		'config'   => [
+			'mocks' => array_merge(
+				$until_the_call(),
+				[
+					'client.start'            => [
+						'return' => [
+							'result' => ClientResult::SITE_BUSY,
+							'fields' => [
+								'http_status' => 409,
+								'message'     => 'Another license.',
+							],
+						],
+					],
+					'credentials.revoke_user' => [
+						'times' => 1,
+						'with'  => [ 7 ],
+					],
+					'credentials.revoke'      => [ 'times' => 0 ],
+					'store.track_existing'    => [ 'times' => 0 ],
+					'store.drop_starting'     => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [
+			'success' => false,
+			'code'    => ClientResult::SITE_BUSY,
+			'message' => 'Another license.',
+		],
+	],
+	'testABackedOffIssuerShouldSayWhenToTryAgain'                         => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => null ],
+					'selector.select'         => [ 'return' => $targets ],
+					'store.save_starting'     => [ 'times' => 1 ],
+					'token.for_start'         => [
+						'return' => [
+							'wp_error' => [
+								'code'    => 'wap_grnd_backoff',
+								'message' => 'Backed off.',
+								'data'    => [ 'retry_after' => 42 ],
+							],
+						],
+					],
+					'credentials.revoke_user' => [ 'times' => 1 ],
+					'store.drop_starting'     => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [
+			'code'             => 'wap_grnd_backoff',
+			'message_contains' => 'Try again in 42 seconds',
+		],
+	],
+	'testANotEntitledLicenseShouldGetItsOwnMessage'                       => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => null ],
+					'selector.select'         => [ 'return' => $targets ],
+					'store.save_starting'     => [ 'times' => 1 ],
+					'token.for_start'         => [ 'return' => [ 'wp_error' => [ 'code' => 'wap_grnd_not_entitled' ] ] ],
+					'credentials.revoke_user' => [ 'times' => 1 ],
+					'store.drop_starting'     => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [ 'message_contains' => 'include AI features' ],
 	],
 ];

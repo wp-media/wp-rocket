@@ -55,8 +55,8 @@ The answer is plain text (`Content-Type: text/plain; charset=utf-8`, `X-Content-
 ## Limits and good to know
 
 - A test that lasts more than 1 hour cannot restore the site. When the settings page is opened (or Start is pressed) the plugin asks the service first: a test the service finished keeps its result, and only the others are marked as abandoned. The library refuses the password after 1 hour.
-- If a start does not get an answer in time, Start stays locked for 1 hour (the block shows the time it is available again), because the service may have started the job.
-- A job started elsewhere (for example with Postman) for this site loses its password when you click **Start**, because only one job can run per site.
+- If a start does not get an answer in time, press **Start** again: the same request is sent again, so you get the test if it started, and it starts now if the first request never arrived. It never starts a second test. For other users, Start stays locked for 1 hour (the block shows the time it is available again), because the service may have started the job.
+- Only one job can run per site. If one started elsewhere (for example with Postman) with the same license is running, **Start** shows that job instead of starting a new one. If it was started with another license, Start says the site is busy. A refused start removes only the password created for it.
 - The temporary password is listed in **Users > Profile > Application Passwords** (named `wprocket-ai-config`). You can remove it there. Without a visit to the settings page, the password of a finished or stale job stays listed until the next settings page load.
 - Deactivating WP Rocket during a test revokes the password, so the options are not restored.
 - On a network, jobs saved on the other sites are not removed when WP Rocket is uninstalled.

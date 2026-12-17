@@ -279,7 +279,7 @@ return [
 						'return' => [
 							'wp_error' => [
 								'code'    => 'wap_grnd_issuer_unreachable',
-								'message' => 'wp-rocket.me cannot be reached.',
+								'message' => 'wp-rocket.me could not be reached. Try again in a few minutes.',
 							],
 						],
 					],
@@ -293,7 +293,7 @@ return [
 		'expected' => [
 			'success' => false,
 			'code'    => ClientResult::REFUSED,
-			'message' => 'wp-rocket.me cannot be reached.',
+			'message' => 'wp-rocket.me could not be reached. Try again in a few minutes.',
 		],
 	],
 ];

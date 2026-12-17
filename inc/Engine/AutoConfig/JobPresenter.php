@@ -97,6 +97,10 @@ class JobPresenter {
 			return __( 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.', 'rocket' );
 		}
 
+		if ( StepMap::SCREEN_FAILED === $screen_state && StepMap::CREDENTIAL_DEADLINE === ( $job['error'] ?? '' ) ) {
+			return __( 'The test took too long and was stopped before its access to your website expired. Your settings were restored.', 'rocket' );
+		}
+
 		if ( StepMap::SCREEN_RUNNING === $screen_state && JobStore::CANCEL_REQUESTED === ( $job['state'] ?? '' ) ) {
 			return __( 'The test is being cancelled.', 'rocket' );
 		}

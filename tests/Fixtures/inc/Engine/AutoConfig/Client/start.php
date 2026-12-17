@@ -365,4 +365,50 @@ return [
 			'message_excludes' => [ $token ],
 		],
 	],
+	'testAStartAnsweredWith200IsTheJobThisTokenAlreadyStarted' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => [ 'jobId' => $job_id ],
+			],
+		],
+		'expected' => [
+			'ok'     => true,
+			'job_id' => $job_id,
+		],
+	],
+	'testA409SiteBusyHasNoJobAndItsOwnKind' => [
+		'config'   => [
+			'answer' => [
+				'code' => 409,
+				'body' => [
+					'code'    => 409,
+					'error'   => 'site_busy',
+					'message' => 'the site is busy with another job',
+				],
+			],
+		],
+		'expected' => [
+			'kind'             => ClientResult::SITE_BUSY,
+			'job_id'           => '',
+			'message_contains' => 'another WP Rocket license',
+		],
+	],
+	'testA409JobAlreadyRunningIsAConflictWithTheJob' => [
+		'config'   => [
+			'answer' => [
+				'code' => 409,
+				'body' => [
+					'code'    => 409,
+					'error'   => 'job_already_running',
+					'message' => 'a job is already running for this site',
+					'jobId'   => $job_id,
+				],
+			],
+		],
+		'expected' => [
+			'kind'   => ClientResult::CONFLICT,
+			'job_id' => $job_id,
+		],
+	],
 ];

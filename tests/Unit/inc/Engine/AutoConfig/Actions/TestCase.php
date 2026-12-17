@@ -25,7 +25,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * - 'with': the arguments the call must receive.
  * - 'times': how many calls are expected, 0 for never.
  * - 'return': the value returned; 'returns': the values returned by successive calls; 'throw': message of the exception thrown.
- * A returned ['result' => kind, 'fields' => [...]] becomes a ClientResult, a ['wp_error' => ['code', 'message']] a WP_Error.
+ * A returned ['result' => kind, 'fields' => [...]] becomes a ClientResult, a ['wp_error' => ['code', 'message', 'data']] a WP_Error.
  *
  * A scenario 'expected' holds response fields, a dotted key reaching a nested field, or 'message_contains'.
  */
@@ -66,6 +66,11 @@ abstract class TestCase extends UnitTestCase {
 		}
 
 		Functions\when( '__' )->returnArg();
+		Functions\when( '_n' )->alias(
+			function ( $single, $plural, $number ) {
+				return 1 === $number ? $single : $plural;
+			}
+		);
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
 		Functions\when( 'home_url' )->justReturn( 'https://site.example.com' );
 		Functions\when( 'wp_date' )->alias(
@@ -182,6 +187,8 @@ abstract class TestCase extends UnitTestCase {
 			if ( isset( $value['wp_error']['message'] ) ) {
 				$error->shouldReceive( 'get_error_message' )->andReturn( $value['wp_error']['message'] );
 			}
+
+			$error->shouldReceive( 'get_error_data' )->andReturn( $value['wp_error']['data'] ?? null );
 
 			return $error;
 		}

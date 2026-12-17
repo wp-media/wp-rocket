@@ -305,7 +305,8 @@ class Client {
 			'cancel' => 202,
 		];
 
-		if ( $expected[ $action ] === $code ) {
+		// A 200 to a start means the same token already started a job (a retry after a timeout): that job is returned.
+		if ( $expected[ $action ] === $code || ( 'start' === $action && 200 === $code ) ) {
 			return $this->read_success( $action, $code, $decoded );
 		}
 
@@ -416,6 +417,17 @@ class Client {
 						[
 							'http_status' => $code,
 							'message'     => __( 'The job already ended, there is nothing to cancel (409).', 'rocket' ),
+						]
+					);
+				}
+
+				// The job belongs to another license (another site owner): its id is not given.
+				if ( null !== $decoded && 'site_busy' === ( $decoded['error'] ?? '' ) ) {
+					return new ClientResult(
+						ClientResult::SITE_BUSY,
+						[
+							'http_status' => $code,
+							'message'     => __( 'A test started with another WP Rocket license is running on this site (409). Wait for it to end.', 'rocket' ),
 						]
 					);
 				}
