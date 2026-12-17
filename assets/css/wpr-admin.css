@@ -7527,15 +7527,6 @@ div.wpr-tutorial-item {
   font-weight: 600;
   color: #0C0F1F;
 }
-.wpr-ai-test__reload {
-  margin: 0;
-  padding: 8px 16px;
-  border-bottom: 1px solid #E2E5E9;
-  background: #FDE0D9;
-  font-size: 0.8125rem;
-  line-height: 1.5384615385;
-  color: #0C0F1F;
-}
 .wpr-ai-test__steps {
   margin: 0;
   padding: 8px 0;
