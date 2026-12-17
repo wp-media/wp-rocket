@@ -29,7 +29,7 @@ return [
 		],
 		'expected' => [
 			'results'             => [ true ],
-			'stored_keys'         => [ 'id', 'user_id', 'service_url', 'started', 'state', 'service_state', 'step', 'ui_steps', 'error', 'summary', 'settings', 'saved' ],
+			'stored_keys'         => [ 'id', 'user_id', 'service_url', 'started', 'state', 'service_state', 'step', 'ui_steps', 'error', 'summary', 'settings', 'targets', 'saved' ],
 			'stored_summary_keys' => [ 'outcome', 'restore_verified', 'enabled', 'disabled', 'failure_reason' ],
 			'saved_excludes'      => [ 'SECRET', 'full result' ],
 		],

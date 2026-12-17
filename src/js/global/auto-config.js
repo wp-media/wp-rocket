@@ -648,7 +648,7 @@
 		}
 
 		/**
-		 * Starts a test of the recommended options, on the homepage. Clicking the button is the consent, recorded first.
+		 * Starts a test of the recommended options, on the pages the plugin chooses. Clicking the button is the consent, recorded first.
 		 */
 		start() {
 			const consent = this.consent
@@ -664,7 +664,7 @@
 					return null;
 				}
 
-				return this.run( 'start', { options: this.options.join( '\n' ), pages: '' }, true ).then( ( answer ) => {
+				return this.run( 'start', { options: this.options.join( '\n' ) }, true ).then( ( answer ) => {
 					if ( answer && answer.success && answer.job && answer.job.id ) {
 						this.showJob( answer.job, true );
 					}
