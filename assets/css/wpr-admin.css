@@ -6908,7 +6908,7 @@ div.wpr-tutorial-item {
   align-items: center;
   gap: 16px;
   margin: 0;
-  padding: 16px 0;
+  padding: 15px 0;
 }
 .wpr-Logs-item + .wpr-Logs-item {
   border-top: 1px solid #E2E5E9;
@@ -6916,11 +6916,6 @@ div.wpr-tutorial-item {
 .wpr-Logs-icon {
   flex: 0 0 auto;
   color: #F56640;
-}
-.wpr-Logs-icon:before {
-  display: block;
-  font-size: 1.5rem;
-  line-height: 1;
 }
 .wpr-Logs-date {
   flex: 1 1 auto;
@@ -6931,8 +6926,8 @@ div.wpr-tutorial-item {
 .wpr-Logs-open {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 4px;
+  padding: 8px 12px;
   font-size: 0.875rem;
   line-height: 1.2857142857;
   font-weight: 600;

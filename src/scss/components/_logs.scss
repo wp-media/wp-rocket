@@ -21,7 +21,7 @@
         align-items: center;
         gap: $space*2;
         margin: 0;
-        padding: $space*2 0;
+        padding: $space*2 - 1px 0;
 
         & + &{
             border-top: 1px solid $cGreyLighter1;
@@ -31,11 +31,6 @@
     &-icon{
         flex: 0 0 auto;
         color: $cOrange;
-
-        &:before{
-            display: block;
-            @include font-size(24,24);
-        }
     }
 
     &-date{
@@ -47,8 +42,8 @@
     &-open{
         display: inline-flex;
         align-items: center;
-        gap: $space;
-        padding: $space $space*2;
+        gap: 4px;
+        padding: $space 12px;
         @include font-size(14,18);
         font-weight: 600;
         color: $cBlack;

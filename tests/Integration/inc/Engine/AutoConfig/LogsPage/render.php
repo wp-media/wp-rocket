@@ -233,7 +233,8 @@ class RenderTest extends TestCase {
 		$this->assertSame( 2, substr_count( $html, '<span class="screen-reader-text">' ) );
 		$this->assertMatchesRegularExpression( '#Open log\s*<span class="screen-reader-text">\s*of Nov 14, 2023, 23:13 \(opens in a new tab\)\s*</span>#', $html );
 		$this->assertMatchesRegularExpression( '#of Nov 14, 2023, 22:13 \(opens in a new tab\)#', $html );
-		$this->assertSame( 2, substr_count( $html, 'wpr-icon-report wpr-Logs-icon' ) );
+		$this->assertSame( 2, substr_count( $html, '<svg class="wpr-Logs-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">' ) );
+		$this->assertStringNotContainsString( 'wpr-icon-report', $html );
 		$this->assertSame( 2, substr_count( $html, '<strong class="wpr-Logs-date">' ) );
 		$this->assertStringNotContainsString( 'wpr-button', $html );
 		$this->assertStringContainsString( '<svg', $html );

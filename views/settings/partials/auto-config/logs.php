@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 		<ul class="wpr-Logs-list">
 			<?php foreach ( $data['jobs'] as $rocket_log_job ) : ?>
 				<li class="wpr-Logs-item">
-					<span class="wpr-icon-report wpr-Logs-icon" aria-hidden="true"></span>
+					<svg class="wpr-Logs-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="M14 2V6C14 6.53043 14.2107 7.03914 14.5858 7.41421C14.9609 7.78929 15.4696 8 16 8H20M10 9H8M16 13H8M16 17H8M15 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V7L15 2Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 					<strong class="wpr-Logs-date"><?php echo esc_html( $rocket_log_job['started_label'] ); ?></strong>
 					<?php if ( '' !== $rocket_log_job['log_url'] ) : ?>
 						<a class="wpr-Logs-open" href="<?php echo esc_url( $rocket_log_job['log_url'] ); ?>" target="_blank" rel="noopener noreferrer">
