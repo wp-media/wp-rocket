@@ -43,9 +43,9 @@ class RenderTest extends TestCase {
 	 * Builds the block with mocked collaborators that sit outside this feature (the service address constant, which
 	 * cannot be defined per test, and the Rocket Insights recommendations), so the test depends on neither.
 	 *
-	 * @param bool  $available       Whether the feature is available on the site.
-	 * @param array $recommendations Recommendations the data manager returns.
-	 * @param string $reason         Unavailable reason the config gives.
+	 * @param bool   $available       Whether the feature is available on the site.
+	 * @param array  $recommendations Recommendations the data manager returns.
+	 * @param string $reason          Unavailable reason the config gives.
 	 */
 	private function block( bool $available, array $recommendations = [], string $reason = '' ): DashboardBlock {
 		$container = apply_filters( 'rocket_container', null );

@@ -128,12 +128,12 @@ return [
 	'testStartShouldBeRefusedWithTheReasonAndTouchNothingWhenUnavailable' => [
 		'config'   => [
 			'mocks' => [
-				'config.is_available'  => [ 'return' => false ],
+				'config.is_available'       => [ 'return' => false ],
 				'config.unavailable_reason' => [ 'return' => 'Needs HTTPS.' ],
-				'store.lock'           => [ 'times' => 0 ],
-				'store.save_starting'  => [ 'times' => 0 ],
-				'credentials.mint'     => [ 'times' => 0 ],
-				'client.start'         => [ 'times' => 0 ],
+				'store.lock'                => [ 'times' => 0 ],
+				'store.save_starting'       => [ 'times' => 0 ],
+				'credentials.mint'          => [ 'times' => 0 ],
+				'client.start'              => [ 'times' => 0 ],
 			],
 		],
 		'expected' => [
