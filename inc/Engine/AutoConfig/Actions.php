@@ -586,8 +586,26 @@ class Actions {
 			case 'wap_grnd_not_entitled':
 				return __( 'wp-rocket.me refused access: the license must be active and include AI features.', 'rocket' );
 			case 'wap_grnd_backoff':
+				// The library waits before asking wp-rocket.me again; its data says why the last request failed.
 				$data = $error->get_error_data();
-				$wait = is_array( $data ) && isset( $data['retry_after'] ) ? max( 1, (int) $data['retry_after'] ) : 60;
+				$data = is_array( $data ) ? $data : [];
+				$wait = isset( $data['retry_after'] ) ? max( 1, (int) $data['retry_after'] ) : 60;
+
+				if ( 'wap_grnd_not_entitled' === ( $data['wap_error_code'] ?? '' ) ) {
+					return sprintf(
+						// translators: %d = number of seconds.
+						_n( 'wp-rocket.me refused access a moment ago: the license must be active and include AI features. Try again in %d second.', 'wp-rocket.me refused access a moment ago: the license must be active and include AI features. Try again in %d seconds.', $wait, 'rocket' ),
+						$wait
+					);
+				}
+
+				if ( 'outage' !== ( $data['kind'] ?? 'outage' ) ) {
+					return sprintf(
+						// translators: %d = number of seconds.
+						_n( 'wp-rocket.me refused the request a moment ago. Try again in %d second.', 'wp-rocket.me refused the request a moment ago. Try again in %d seconds.', $wait, 'rocket' ),
+						$wait
+					);
+				}
 
 				return sprintf(
 					// translators: %d = number of seconds.

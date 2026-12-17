@@ -720,7 +720,11 @@ return [
 							'wp_error' => [
 								'code'    => 'wap_grnd_backoff',
 								'message' => 'Backed off.',
-								'data'    => [ 'retry_after' => 42 ],
+								'data'    => [
+									'retry_after'    => 42,
+									'kind'           => 'outage',
+									'wap_error_code' => 'wap_grnd_issuer_unreachable',
+								],
 							],
 						],
 					],
@@ -731,7 +735,7 @@ return [
 		],
 		'expected' => [
 			'code'             => 'wap_grnd_backoff',
-			'message_contains' => 'Try again in 42 seconds',
+			'message_contains' => 'could not be reached a moment ago. Try again in 42 seconds',
 		],
 	],
 	'testANotEntitledLicenseShouldGetItsOwnMessage'                       => [
@@ -750,5 +754,63 @@ return [
 			),
 		],
 		'expected' => [ 'message_contains' => 'include AI features' ],
+	],
+	'testABackOffAfterARefusedLicenseShouldSayItWasRefused'                => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => null ],
+					'selector.select'         => [ 'return' => $targets ],
+					'store.save_starting'     => [ 'times' => 1 ],
+					'token.for_start'         => [
+						'return' => [
+							'wp_error' => [
+								'code'    => 'wap_grnd_backoff',
+								'message' => 'Backed off.',
+								'data'    => [
+									'retry_after'    => 17,
+									'kind'           => 'flat',
+									'wap_error_code' => 'wap_grnd_not_entitled',
+								],
+							],
+						],
+					],
+					'credentials.revoke_user' => [ 'times' => 1 ],
+					'store.drop_starting'     => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [ 'message_contains' => 'refused access a moment ago: the license must be active and include AI features. Try again in 17 seconds' ],
+	],
+	'testABackOffAfterAnotherRefusalShouldNotSayUnreachable'              => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => null ],
+					'selector.select'         => [ 'return' => $targets ],
+					'store.save_starting'     => [ 'times' => 1 ],
+					'token.for_start'         => [
+						'return' => [
+							'wp_error' => [
+								'code'    => 'wap_grnd_backoff',
+								'message' => 'Backed off.',
+								'data'    => [
+									'retry_after'    => 1,
+									'kind'           => 'flat',
+									'wap_error_code' => 'wap_grnd_exchange_failed',
+								],
+							],
+						],
+					],
+					'credentials.revoke_user' => [ 'times' => 1 ],
+					'store.drop_starting'     => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [ 'message_contains' => 'refused the request a moment ago. Try again in 1 second.' ],
 	],
 ];
