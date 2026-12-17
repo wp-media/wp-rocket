@@ -51,6 +51,8 @@ class RenderTest extends TestCase {
 
 		self::setAdminCap();
 		update_option( JobStore::OPTION, [], false ); // @phpstan-ignore custom.rules.discourageOptionUsage
+		// The labels of the list depend on the site timezone: fix it.
+		update_option( 'timezone_string', 'UTC', false ); // @phpstan-ignore custom.rules.discourageOptionUsage
 		wp_set_current_user( $this->factory()->user->create( [ 'role' => 'administrator' ] ) );
 	}
 

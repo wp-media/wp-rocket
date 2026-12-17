@@ -23,20 +23,37 @@ class Test_Build extends TestCase {
 
 	public function tear_down() {
 		remove_all_filters( 'option_active_plugins' );
+
+		if ( file_exists( $this->plugin_file() ) ) {
+			unlink( $this->plugin_file() );
+		}
+
 		wp_set_current_user( 0 );
 
 		parent::tear_down();
 	}
 
+	/**
+	 * Path of the plugin file the tests write, so that the active plugins do not depend on the site.
+	 */
+	private function plugin_file(): string {
+		return WP_PLUGIN_DIR . '/wpr-context-test-plugin.php';
+	}
+
+	private function activate_only( array $files ): void {
+		add_filter(
+			'option_active_plugins',
+			function () use ( $files ) {
+				return $files;
+			}
+		);
+	}
+
 	public function testShouldBuildAContextTheServiceAccepts() {
 		$user_id = $this->factory()->user->create( [ 'role' => 'administrator' ] );
 
-		add_filter(
-			'option_active_plugins',
-			function () {
-				return [ 'wp-rocket/wp-rocket.php' ];
-			}
-		);
+		file_put_contents( $this->plugin_file(), "<?php\n/**\n * Plugin Name: Context Test Plugin\n * Version: 1.2.3\n */\n" );
+		$this->activate_only( [ 'wpr-context-test-plugin.php' ] );
 
 		$context = ( new ContextBuilder() )->build( $user_id );
 
@@ -51,8 +68,25 @@ class Test_Build extends TestCase {
 		$this->assertSame( PHP_VERSION, $context['versions']['php'] );
 		$this->assertSame( '3.99.1', $context['versions']['wpRocket'] );
 		$this->assertNotEmpty( $context['versions']['wordpress'] );
-		$this->assertContains( 'WP Rocket', array_column( $context['plugins'], 'name' ) );
+		$this->assertSame(
+			[
+				[
+					'name'    => 'Context Test Plugin',
+					'version' => '1.2.3',
+				],
+			],
+			$context['plugins']
+		);
 		$this->assertArrayNotHasKey( 'safeMode', $context );
+	}
+
+	public function testASiteWithoutActivePluginsShouldSendNoPluginsKey() {
+		$this->activate_only( [] );
+
+		$context = ( new ContextBuilder() )->build( $this->factory()->user->create( [ 'role' => 'administrator' ] ) );
+
+		$this->assertArrayNotHasKey( 'plugins', $context );
+		$this->assertSame( [], ServiceRules::problems( $context ) );
 	}
 
 	public function testAUserWithSeveralRolesShouldBeSentWithTheFirstRole() {
