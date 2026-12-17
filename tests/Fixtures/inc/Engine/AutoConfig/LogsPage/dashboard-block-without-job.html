@@ -1,0 +1,52 @@
+<section class="wpr-auto-config" id="wpr-auto-config" data-wpr-ac="root">
+	<h3>Auto-config test</h3>
+
+			<p class="wpr-auto-config__warning">
+			<strong>Warning:</strong>
+			a test really changes the WP Rocket options of this site and affects visitors until it ends. A test that lasts more than 1 hour cannot restore the site. If you deactivate WP Rocket during a test, the options are not restored.		</p>
+
+		<p>
+			<label>
+				<input type="checkbox" data-wpr-ac="consent" >
+				I agree that the service uses my account, through a temporary application password, to change the options during the test.			</label>
+		</p>
+
+		
+		<p>
+			<label for="wpr-auto-config-options"><strong>Options to test</strong></label><br>
+			<textarea id="wpr-auto-config-options" data-wpr-ac="options" rows="8" cols="60" spellcheck="false">minify_css</textarea><br>
+			<span class="description">One option per line, or separated by commas. Leave it empty to test everything the service recommends.</span>
+		</p>
+		<ul data-wpr-ac="service-options" hidden></ul>
+
+		<p>
+			Pages to test: up to 5, chosen when the test starts: the homepage, the shop and contact-form pages the site has, the first menu page, then one post, one page and one archive. The exact list is shown with the job.		</p>
+
+		
+		<p>
+			<button type="button" class="wpr-button" data-wpr-ac="start">Start the test</button>
+			<button type="button" class="wpr-button" data-wpr-ac="refresh">Refresh</button>
+			<button type="button" class="wpr-button" data-wpr-ac="cancel">Cancel the test</button>
+		</p>
+
+		<div data-wpr-ac="status" role="status" aria-live="polite"></div>
+		<p data-wpr-ac="job-id"></p>
+
+		<h4>Last tests</h4>
+		<table class="widefat striped">
+			<thead>
+				<tr>
+					<th scope="col">Job</th>
+					<th scope="col">Started</th>
+					<th scope="col">State</th>
+					<th scope="col">Pages</th>
+					<th scope="col">Step</th>
+					<th scope="col">Summary</th>
+					<th scope="col">Log</th>
+				</tr>
+			</thead>
+			<tbody data-wpr-ac="jobs">
+							</tbody>
+		</table>
+		<p data-wpr-ac="no-jobs" >No test yet.</p>
+	</section>

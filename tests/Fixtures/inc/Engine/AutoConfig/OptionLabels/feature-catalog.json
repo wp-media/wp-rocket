@@ -1,0 +1,76 @@
+{
+	"tiers": [
+		{
+			"id": "1-preload-basics",
+			"options": [
+				"manual_preload",
+				"preload_links",
+				"emoji"
+			]
+		},
+		{
+			"id": "2-minification",
+			"options": [
+				"minify_css",
+				"minify_js",
+				"minify_google_fonts"
+			]
+		},
+		{
+			"id": "3-media",
+			"options": [
+				"lazyload",
+				"lazyload_iframes",
+				"lazyload_youtube",
+				"image_dimensions",
+				"host_fonts_locally",
+				"auto_preload_fonts",
+				"control_heartbeat"
+			]
+		},
+		{
+			"id": "3b-css-bg-lazyload",
+			"options": [
+				"lazyload_css_bg_img"
+			]
+		},
+		{
+			"id": "4-css-delivery",
+			"options": [
+				"remove_unused_css"
+			]
+		},
+		{
+			"id": "5-javascript",
+			"options": [
+				"defer_all_js",
+				"delay_js"
+			]
+		},
+		{
+			"id": "6-database-cleanup",
+			"options": [
+				"database_revisions",
+				"database_auto_drafts",
+				"database_trashed_posts",
+				"database_spam_comments",
+				"database_trashed_comments",
+				"database_all_transients",
+				"database_optimize_tables",
+				"schedule_automatic_cleanup"
+			]
+		},
+		{
+			"id": "7-cdn",
+			"options": [
+				"cdn"
+			]
+		},
+		{
+			"id": "7b-cloudflare",
+			"options": [
+				"do_cloudflare"
+			]
+		}
+	]
+}

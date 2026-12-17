@@ -6892,6 +6892,67 @@ div.wpr-tutorial-item {
 
 /*-----------------------------------------------*\
 
+    Logs page (Tools > Logs): the tests run on the site
+
+\*-----------------------------------------------*/
+.wpr-Logs-list {
+  margin: 24px 0 0;
+  padding: 0 16px;
+  list-style: none;
+  background: #F9FAFB;
+  border: 1px solid #E2E5E9;
+  border-radius: 4px;
+}
+.wpr-Logs-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 15px 0;
+}
+.wpr-Logs-item + .wpr-Logs-item {
+  border-top: 1px solid #E2E5E9;
+}
+.wpr-Logs-icon {
+  flex: 0 0 auto;
+  color: #F56640;
+}
+.wpr-Logs-date {
+  flex: 1 1 auto;
+  font-size: 0.875rem;
+  line-height: 1.4285714286;
+  color: #0C0F1F;
+}
+.wpr-Logs-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  line-height: 1.2857142857;
+  font-weight: 600;
+  color: #121116;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #D4D9DD;
+  border-radius: 4px;
+  transition: all 200ms ease-out;
+  -webkit-transition: all 200ms ease-out;
+}
+.wpr-Logs-open:hover, .wpr-Logs-open:focus {
+  color: #121116;
+  background: #F9FAFB;
+  border-color: #738191;
+}
+.wpr-Logs-note {
+  margin: 16px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.3846153846;
+  color: #464F59;
+}
+
+/*-----------------------------------------------*\
+
     Dashboard sidebar: license and promo banners
 
     The banner templates keep their horizontal markup and layout (_Renewals.scss, _Promotion.scss).

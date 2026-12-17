@@ -242,6 +242,7 @@ class Plugin {
 			'ri_settings_subscriber',
 			'auto_config_subscriber',
 			'auto_config_dashboard_subscriber',
+			'auto_config_logs_subscriber',
 		];
 
 		return $subscribers;
