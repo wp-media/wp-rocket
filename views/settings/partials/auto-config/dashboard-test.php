@@ -8,7 +8,7 @@
  *
  * @param array $data {
  *     @type bool       $available     Whether the test can run on this site.
- *     @type string[]   $unavailable   What is missing, when it cannot run.
+ *     @type string[]   $unavailable   Why it cannot run. Empty when the block is hidden.
  *     @type bool       $consent       Whether the current user already gave the consent.
  *     @type string[]   $options       Options to test.
  *     @type string[]   $excluded      Options never tested, to rebuild $options when the recommendations refresh.
@@ -22,6 +22,11 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// Nothing to say when the test cannot run without a reason to give.
+if ( ! $data['available'] && [] === $data['unavailable'] ) {
+	return;
+}
 
 $rocket_ac_img  = rocket_get_constant( 'WP_ROCKET_ASSETS_IMG_URL', '' );
 $rocket_ac_job  = $data['active_job'] ?? null;

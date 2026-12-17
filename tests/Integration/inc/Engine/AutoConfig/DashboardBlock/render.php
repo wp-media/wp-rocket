@@ -43,16 +43,16 @@ class RenderTest extends TestCase {
 	 * Builds the block with mocked collaborators that sit outside this feature (the service address constant, which
 	 * cannot be defined per test, and the Rocket Insights recommendations), so the test depends on neither.
 	 *
-	 * @param bool  $available       Whether the feature is available on the site.
-	 * @param array $recommendations Recommendations the data manager returns.
+	 * @param bool   $available       Whether the feature is available on the site.
+	 * @param array  $recommendations Recommendations the data manager returns.
+	 * @param string $reason          Unavailable reason the config gives.
 	 */
-	private function block( bool $available, array $recommendations = [] ): DashboardBlock {
+	private function block( bool $available, array $recommendations = [], string $reason = '' ): DashboardBlock {
 		$container = apply_filters( 'rocket_container', null );
 
 		$config = Mockery::mock( Config::class );
 		$config->shouldReceive( 'is_available' )->andReturn( $available );
-		$config->shouldReceive( 'missing' )->andReturn( $available ? [] : [ 'The constant WP_ROCKET_AUTOCONFIG_URL is not defined in wp-config.php.' ] );
-		$config->shouldReceive( 'unavailable_reason' )->andReturn( '' );
+		$config->shouldReceive( 'unavailable_reason' )->andReturn( $reason );
 
 		$data_manager = Mockery::mock( DataManager::class );
 		$data_manager->shouldReceive( 'get_recommendations' )->andReturn( [ 'recommendations' => $recommendations ] );
@@ -98,12 +98,16 @@ class RenderTest extends TestCase {
 		$this->assertSame( 10, has_action( 'rocket_dashboard_recommendations_before_list', [ apply_filters( 'rocket_container', null )->get( 'auto_config_dashboard_subscriber' ), 'render_block' ] ) );
 	}
 
-	public function testShouldShowWhatIsMissingAndADisabledButtonWhenUnavailable() {
-		$html = $this->html( $this->block( false ) );
+	public function testShouldShowTheReasonAndADisabledButtonWhenUnavailable() {
+		$html = $this->html( $this->block( false, [], 'The auto-config test requires HTTPS to use WordPress Application Passwords.' ) );
 
-		$this->assertStringContainsString( 'WP_ROCKET_AUTOCONFIG_URL', $html );
+		$this->assertStringContainsString( 'requires HTTPS', $html );
 		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"[^>]*disabled#', $html );
 		$this->assertStringNotContainsString( 'data-wpr-ac="test"', $html );
+	}
+
+	public function testShouldPrintNothingWhenUnavailableWithoutAReason() {
+		$this->assertSame( '', trim( $this->html( $this->block( false ) ) ) );
 	}
 
 	public function testShouldShowTheLauncherWhenAvailable() {

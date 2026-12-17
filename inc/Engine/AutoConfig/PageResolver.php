@@ -38,6 +38,13 @@ class PageResolver {
 	private $home = '';
 
 	/**
+	 * Pattern of the cache-reject list, read once per run; null until read.
+	 *
+	 * @var string|null
+	 */
+	private $reject = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param InputParser $parser Input parser.
@@ -52,9 +59,64 @@ class PageResolver {
 	 * @return string The site address, with a trailing slash.
 	 */
 	public function begin(): string {
-		$this->home = trailingslashit( home_url() );
+		$this->home   = trailingslashit( home_url() );
+		$this->reject = null;
 
 		return $this->home;
+	}
+
+	/**
+	 * Tells whether the address is on the cache-reject list, matched the way the optimization gate matches it: WP Rocket
+	 * does not process those pages (the WooCommerce cart, checkout and account pages, the addresses the user never caches).
+	 *
+	 * @param string $url Page address.
+	 *
+	 * @return bool
+	 */
+	public function is_cache_rejected( string $url ): bool {
+		if ( null === $this->reject ) {
+			$this->reject = $this->read_reject_pattern();
+		}
+
+		if ( '' === $this->reject ) {
+			return false;
+		}
+
+		return 1 === preg_match( $this->reject_regex( $this->reject ), (string) wp_parse_url( $url, PHP_URL_PATH ) );
+	}
+
+	/**
+	 * Reads the cache-reject pattern, fresh once per run; empty when it does not compile, as the gate then rejects nothing.
+	 *
+	 * @return string
+	 */
+	private function read_reject_pattern(): string {
+		$pattern = (string) get_rocket_cache_reject_uri( true );
+
+		return $this->is_valid_pattern( $pattern ) ? $pattern : '';
+	}
+
+	/**
+	 * Tells whether a reject pattern compiles.
+	 *
+	 * @param string $pattern Pattern.
+	 *
+	 * @return bool
+	 */
+	private function is_valid_pattern( string $pattern ): bool {
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a pattern the user typed wrongly must not raise a warning.
+		return false !== @preg_match( $this->reject_regex( $pattern ), '' );
+	}
+
+	/**
+	 * Builds the expression the optimization gate uses to match a path against the reject pattern.
+	 *
+	 * @param string $pattern Reject pattern.
+	 *
+	 * @return string
+	 */
+	private function reject_regex( string $pattern ): string {
+		return '#^(' . $pattern . ')$#i';
 	}
 
 	/**

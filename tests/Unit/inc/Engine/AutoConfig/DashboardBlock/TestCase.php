@@ -23,7 +23,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * - 'coming_soon': what the rocket_auto_config_coming_soon_options filter returns.
  * - 'tracked' and 'status': what the data manager says about the tracked pages and the recommendations.
  * - 'available': whether the service is available.
- * - 'missing' and 'reason': what the config lists as missing, and its unavailable reason.
+ * - 'reason': the config's unavailable reason.
  * - 'consent': whether the current user gave consent.
  * - 'jobs': the kept jobs, whose 'state' is the name of a JobStore constant.
  * - 'active': the active job, null when none.
@@ -110,10 +110,6 @@ abstract class TestCase extends UnitTestCase {
 
 		if ( array_key_exists( 'available', $config ) ) {
 			$this->service_config->shouldReceive( 'is_available' )->andReturn( $config['available'] );
-		}
-
-		if ( array_key_exists( 'missing', $config ) ) {
-			$this->service_config->shouldReceive( 'missing' )->andReturn( $config['missing'] );
 		}
 
 		if ( array_key_exists( 'reason', $config ) ) {
