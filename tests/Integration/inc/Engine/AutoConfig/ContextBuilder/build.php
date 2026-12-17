@@ -55,10 +55,23 @@ class Test_Build extends TestCase {
 		$this->assertArrayNotHasKey( 'safeMode', $context );
 	}
 
-	public function testAUserWithoutAnAccountShouldNotBeSent() {
-		$context = ( new ContextBuilder() )->build( 999999 );
+	public function testAUserWithSeveralRolesShouldBeSentWithTheFirstRole() {
+		$user_id = $this->factory()->user->create( [ 'role' => 'editor' ] );
+		get_userdata( $user_id )->add_role( 'author' );
 
-		$this->assertArrayNotHasKey( 'startedBy', $context );
+		$context = ( new ContextBuilder() )->build( $user_id );
+
+		$this->assertSame( [ 'userId' => $user_id, 'role' => 'editor' ], $context['startedBy'] );
+		$this->assertSame( [], ServiceRules::problems( $context ) );
+	}
+
+	public function testAUserWithoutARoleShouldStillBeSentWithItsId() {
+		$user_id = $this->factory()->user->create( [ 'role' => 'editor' ] );
+		get_userdata( $user_id )->set_role( '' );
+
+		$context = ( new ContextBuilder() )->build( $user_id );
+
+		$this->assertSame( [ 'userId' => $user_id, 'role' => 'none' ], $context['startedBy'] );
 		$this->assertSame( [], ServiceRules::problems( $context ) );
 	}
 }

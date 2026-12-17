@@ -36,7 +36,7 @@ $full = [
 ];
 
 return [
-	'testShouldBuildEveryPartOfTheContext' => [
+	'testShouldBuildEveryPartOfTheContext'             => [
 		'config'   => [ 'sources' => $full ],
 		'expected' => [
 			'context' => [
@@ -100,8 +100,9 @@ return [
 			],
 		],
 	],
-	'testAnEmptyOrRefusedVersionShouldBeUnknown' => [
+	'testAnEmptyOrRefusedVersionShouldBeUnknown'       => [
 		'config'   => [
+			'user_id' => 0,
 			'sources' => [
 				'plugins' => [ $plugin( 'No version', '' ), $plugin( 'Odd version', '@@@' ), $plugin( 'Address version', 'me@x.io' ) ],
 				'theme'   => [
@@ -135,8 +136,9 @@ return [
 			],
 		],
 	],
-	'testAThemeWithoutAUsableNameShouldBeLeftOut' => [
+	'testAThemeWithoutAUsableNameShouldBeLeftOut'      => [
 		'config'   => [
+			'user_id' => 0,
 			'sources' => [
 				'versions' => [ 'wordpress' => '6.8' ],
 				'theme'    => [
@@ -147,8 +149,9 @@ return [
 		],
 		'expected' => [ 'context' => [ 'versions' => [ 'wordpress' => '6.8' ] ] ],
 	],
-	'testAVersionThatIsNotUsableShouldBeLeftOut' => [
+	'testAVersionThatIsNotUsableShouldBeLeftOut'       => [
 		'config'   => [
+			'user_id' => 0,
 			'sources' => [
 				'versions' => [
 					'wordpress' => '',
@@ -159,43 +162,75 @@ return [
 		],
 		'expected' => [ 'context' => [ 'versions' => [ 'php' => '8.3' ] ] ],
 	],
-	'testAUserWithoutARoleShouldNotBeSentAtAll' => [
+	'testAUserWithoutARoleShouldBeSentWithTheNoneRole' => [
 		'config'   => [
 			'sources' => [
 				'roles'    => [],
 				'versions' => [ 'wordpress' => '6.8' ],
 			],
 		],
-		'expected' => [ 'context' => [ 'versions' => [ 'wordpress' => '6.8' ] ] ],
+		'expected' => [
+			'context' => [
+				'startedBy' => [
+					'userId' => 7,
+					'role'   => 'none',
+				],
+				'versions'  => [ 'wordpress' => '6.8' ],
+			],
+		],
 	],
-	'testAUserWithSeveralRolesShouldNotBeSentAtAll' => [
+	'testAUserWithSeveralRolesShouldBeSentWithTheFirstRole' => [
 		'config'   => [
 			'sources' => [
 				'roles'    => [ 'editor', 'shop_manager' ],
 				'versions' => [ 'wordpress' => '6.8' ],
 			],
 		],
-		'expected' => [ 'context' => [ 'versions' => [ 'wordpress' => '6.8' ] ] ],
+		'expected' => [
+			'context' => [
+				'startedBy' => [
+					'userId' => 7,
+					'role'   => 'editor',
+				],
+				'versions'  => [ 'wordpress' => '6.8' ],
+			],
+		],
 	],
-	'testARoleThatIsNotASlugShouldNotBeSentAtAll' => [
+	'testARoleThatIsNotASlugShouldBeMadeValid'         => [
 		'config'   => [
 			'sources' => [
 				'roles'    => [ 'Shop Manager: EU' ],
 				'versions' => [ 'wordpress' => '6.8' ],
 			],
 		],
-		'expected' => [ 'context' => [ 'versions' => [ 'wordpress' => '6.8' ] ] ],
+		'expected' => [
+			'context' => [
+				'startedBy' => [
+					'userId' => 7,
+					'role'   => 'Shop Manager EU',
+				],
+				'versions'  => [ 'wordpress' => '6.8' ],
+			],
+		],
 	],
-	'testARoleThatLooksLikeAKeyShouldNotBeSentAtAll' => [
+	'testARoleThatLooksLikeAKeyShouldBeSentAsNone'     => [
 		'config'   => [
 			'sources' => [
 				'roles'    => [ 'abcdefghij1234567890abcdefghij12' ],
 				'versions' => [ 'wordpress' => '6.8' ],
 			],
 		],
-		'expected' => [ 'context' => [ 'versions' => [ 'wordpress' => '6.8' ] ] ],
+		'expected' => [
+			'context' => [
+				'startedBy' => [
+					'userId' => 7,
+					'role'   => 'none',
+				],
+				'versions'  => [ 'wordpress' => '6.8' ],
+			],
+		],
 	],
-	'testAUserIdBelowOneShouldNotBeSent' => [
+	'testAUserIdBelowOneShouldNotBeSent'               => [
 		'config'   => [
 			'user_id' => 0,
 			'sources' => [
@@ -205,8 +240,9 @@ return [
 		],
 		'expected' => [ 'context' => [ 'versions' => [ 'wordpress' => '6.8' ] ] ],
 	],
-	'testAnUnknownHostingShouldBeLeftOut' => [
+	'testAnUnknownHostingShouldBeLeftOut'              => [
 		'config'   => [
+			'user_id' => 0,
 			'sources' => [
 				'versions' => [ 'wordpress' => '6.8' ],
 				'hosting'  => '',
@@ -214,8 +250,9 @@ return [
 		],
 		'expected' => [ 'context' => [ 'versions' => [ 'wordpress' => '6.8' ] ] ],
 	],
-	'testHostingShouldBeCleaned' => [
+	'testHostingShouldBeCleaned'                       => [
 		'config'   => [
+			'user_id' => 0,
 			'sources' => [
 				'versions' => [ 'wordpress' => '6.8' ],
 				'hosting'  => 'one.com',
@@ -228,11 +265,14 @@ return [
 			],
 		],
 	],
-	'testNothingToSendShouldGiveAnEmptyContext' => [
-		'config'   => [ 'sources' => [] ],
+	'testNothingToSendShouldGiveAnEmptyContext'        => [
+		'config'   => [
+			'user_id' => 0,
+			'sources' => [],
+		],
 		'expected' => [ 'context' => [] ],
 	],
-	'testThreeHundredPluginsShouldBeCutToTwoHundred' => [
+	'testThreeHundredPluginsShouldBeCutToTwoHundred'   => [
 		'config'   => [ 'sources' => [ 'plugins' => $many ] ],
 		'expected' => [
 			'plugin_count'            => 200,

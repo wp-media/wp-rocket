@@ -9,14 +9,18 @@ use WP_Rocket\ThirdParty\Hostings\HostResolver;
 /**
  * Builds the `context` sent to the service when a test starts: who started it, the versions and the active plugins.
  *
- * The service refuses the whole job (400) when one value of the context breaks its rules, so every text is made to fit them
- * before it is sent, and a part that cannot is left out instead of sent invalid. Rules of the service: a text is 1 to 120
- * characters of letters, digits, spaces and `. _ + / ( ) -`, in NFKC form, without an `@`, a `://` or a long token of
- * letters and digits that looks like a key; the whole context is at most 200 plugins and 16384 bytes of JSON.
- *
- * Only names and versions are sent: never the name, the email or the address of a user or of the site.
+ * Every text is made to fit the strict rules of the service (see docs/auto-config-test-how-to.md) and a part that cannot
+ * is left out, because one invalid value makes the service refuse the whole job. Only names and versions are sent:
+ * never the name, the email or the address of a user or of the site.
  */
 class ContextBuilder {
+	/**
+	 * Role sent for a user who has no role on the site (for example a super admin on a subsite).
+	 *
+	 * @var string
+	 */
+	const NO_ROLE = 'none';
+
 	/**
 	 * Longest text the service accepts, in characters (UTF-16 units).
 	 *
@@ -159,16 +163,12 @@ class ContextBuilder {
 		}
 
 		$roles = $this->get_roles( $user_id );
-		$role  = '';
 
-		// Only a single role that is a slug as it is: a role that would have to be altered is not guessed.
-		if ( 1 === count( $roles ) && 1 === preg_match( '/^[A-Za-z0-9_-]+$/', (string) reset( $roles ) ) ) {
-			$role = $this->clean( (string) reset( $roles ) );
-		}
+		// The service requires a role next to the id: the first one, or a fixed word for a user who has none on this site.
+		$role = [] === $roles ? '' : $this->clean( (string) reset( $roles ) );
 
-		// The service wants a role next to the id: without one the id is not sent either.
 		if ( '' === $role ) {
-			return [];
+			$role = self::NO_ROLE;
 		}
 
 		return [
