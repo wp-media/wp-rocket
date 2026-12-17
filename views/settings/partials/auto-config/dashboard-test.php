@@ -61,7 +61,7 @@ if ( ! $data['available'] && [] === $data['unavailable'] ) {
 			echo esc_html(
 				sprintf(
 					// translators: %d = maximum number of pages tested.
-					__( 'Pages to test: up to %d, chosen when the test starts: the homepage, the shop, cart and contact-form pages the site has, the first menu page, then one post, one page and one archive. The exact list is shown with the job.', 'rocket' ),
+					__( 'Pages to test: up to %d, chosen when the test starts: the homepage, the shop and contact-form pages the site has, the first menu page, then one post, one page and one archive. The exact list is shown with the job.', 'rocket' ),
 					$data['max_targets']
 				)
 			);
