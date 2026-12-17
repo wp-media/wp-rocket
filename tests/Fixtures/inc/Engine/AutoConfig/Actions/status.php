@@ -99,7 +99,7 @@ return [
 					],
 					'client.status'       => [
 						'times'  => 1,
-						'with'   => [ $service, $job_id ],
+						'with'   => [ $service, $job_id, 'read-token' ],
 						'return' => $succeeded,
 					],
 					'store.apply_status'  => [
@@ -262,5 +262,38 @@ return [
 			),
 		],
 		'expected' => [ 'code' => 'not_started' ],
+	],
+	'testWithoutATokenNothingIsSentAndTheJobIsKept'                              => [
+		'config'   => [
+			'job_id' => $job_id,
+			'mocks'  => array_merge(
+				$lock,
+				[
+					'store.get'           => [
+						'with'   => [ $job_id ],
+						'return' => $job,
+					],
+					'token.for_read'      => [
+						'times'  => 1,
+						'with'   => [ 7 ],
+						'return' => [
+							'wp_error' => [
+								'code'    => 'wap_grnd_issuer_unreachable',
+								'message' => 'wp-rocket.me could not be reached. Try again in a few minutes.',
+							],
+						],
+					],
+					'client.status'       => [ 'times' => 0 ],
+					'store.apply_status'  => [ 'times' => 0 ],
+					'store.abandon_stale' => [ 'return' => [] ],
+					'credentials.revoke'  => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success' => false,
+			'code'    => ClientResult::REFUSED,
+			'message' => 'wp-rocket.me could not be reached. Try again in a few minutes.',
+		],
 	],
 ];

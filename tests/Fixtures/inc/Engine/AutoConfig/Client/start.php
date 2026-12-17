@@ -3,9 +3,8 @@
 use WP_Rocket\Engine\AutoConfig\ClientResult;
 
 $job_id   = 'CONFIG--01HZX0000000000000000000AA';
-$password = 'pass word 1234 abcd';
-$key      = 'LICENSEKEY123456';
-$leak     = 'Bad ' . $password . ' and ' . $key . ' <b>here</b>';
+$token = 'header.payload.signature-TOKEN';
+$leak  = 'Bad ' . $token . ' <b>here</b>';
 
 return [
 	'testStartShouldSendTheBodyWithoutOptions' => [
@@ -32,12 +31,9 @@ return [
 				'method'       => 'POST',
 				'url'          => 'https://service.example.com/jobs',
 				'body'         => [
-					'siteUrl'             => 'https://site.example.com',
-					'wpUsername'          => 'admin',
-					'applicationPassword' => $password,
-					'licenseEmail'        => 'owner@example.com',
-					'licenseKey'          => $key,
-					'targets'             => [
+					'siteUrl'    => 'https://site.example.com',
+					'wpUsername' => 'admin',
+					'targets'    => [
 						[
 							'id'  => 'home',
 							'url' => 'https://site.example.com/',
@@ -48,7 +44,8 @@ return [
 						],
 					],
 				],
-				'body_missing' => [ 'options' ],
+				'headers'      => [ 'Authorization' => 'Bearer ' . $token ],
+				'body_missing' => [ 'options', 'applicationPassword', 'licenseEmail', 'licenseKey' ],
 			],
 		],
 	],
@@ -101,7 +98,7 @@ return [
 					'timeout'     => 30,
 				],
 				'header_names_exclude' => 'secret',
-				'headers_missing'      => [ 'x-license-email' ],
+				'headers_missing'      => [ 'x-license-email', 'x-service-secret' ],
 			],
 		],
 	],
@@ -296,7 +293,7 @@ return [
 			'message_contains' => 'Could not resolve host',
 		],
 	],
-	'testStartShouldRefuseWithoutAddressOrLicense: no address' => [
+	'testStartShouldRefuseWithoutAddressOrToken: no address' => [
 		'config'   => [
 			'service_url' => null,
 		],
@@ -305,9 +302,9 @@ return [
 			'no_calls' => true,
 		],
 	],
-	'testStartShouldRefuseWithoutAddressOrLicense: no license email' => [
+	'testStartShouldRefuseWithoutAddressOrToken: no token' => [
 		'config'   => [
-			'email' => '',
+			'token' => '',
 		],
 		'expected' => [
 			'kind'     => ClientResult::REFUSED,
@@ -336,7 +333,7 @@ return [
 			'kind' => ClientResult::INVALID_RESPONSE,
 		],
 	],
-	'testNoPasswordOrKeyShouldAppearInAnyReturnedValue: 400 message' => [
+	'testNoTokenShouldAppearInAnyReturnedValue: 400 message' => [
 		'config'   => [
 			'answer' => [
 				'code' => 400,
@@ -344,11 +341,11 @@ return [
 			],
 		],
 		'expected' => [
-			'message_excludes' => [ $password, $key, '<b>' ],
+			'message_excludes' => [ $token, '<b>' ],
 			'message_contains' => '[redacted]',
 		],
 	],
-	'testNoPasswordOrKeyShouldAppearInAnyReturnedValue: 500 message' => [
+	'testNoTokenShouldAppearInAnyReturnedValue: 500 message' => [
 		'config'   => [
 			'answer' => [
 				'code' => 500,
@@ -356,16 +353,62 @@ return [
 			],
 		],
 		'expected' => [
-			'message_excludes' => [ $password, $key, '<b>' ],
+			'message_excludes' => [ $token, '<b>' ],
 			'message_contains' => '[redacted]',
 		],
 	],
-	'testNoPasswordOrKeyShouldAppearInAnyReturnedValue: network error message' => [
+	'testNoTokenShouldAppearInAnyReturnedValue: network error message' => [
 		'config'   => [
-			'error' => 'failed for ' . $password,
+			'error' => 'failed for ' . $token,
 		],
 		'expected' => [
-			'message_excludes' => [ $password ],
+			'message_excludes' => [ $token ],
+		],
+	],
+	'testAStartAnsweredWith200IsTheJobThisTokenAlreadyStarted' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => [ 'jobId' => $job_id ],
+			],
+		],
+		'expected' => [
+			'ok'     => true,
+			'job_id' => $job_id,
+		],
+	],
+	'testA409SiteBusyHasNoJobAndItsOwnKind' => [
+		'config'   => [
+			'answer' => [
+				'code' => 409,
+				'body' => [
+					'code'    => 409,
+					'error'   => 'site_busy',
+					'message' => 'the site is busy with another job',
+				],
+			],
+		],
+		'expected' => [
+			'kind'             => ClientResult::SITE_BUSY,
+			'job_id'           => '',
+			'message_contains' => 'another WP Rocket license',
+		],
+	],
+	'testA409JobAlreadyRunningIsAConflictWithTheJob' => [
+		'config'   => [
+			'answer' => [
+				'code' => 409,
+				'body' => [
+					'code'    => 409,
+					'error'   => 'job_already_running',
+					'message' => 'a job is already running for this site',
+					'jobId'   => $job_id,
+				],
+			],
+		],
+		'expected' => [
+			'kind'   => ClientResult::CONFLICT,
+			'job_id' => $job_id,
 		],
 	],
 ];

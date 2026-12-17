@@ -8,7 +8,7 @@ return [
 		'expected' => [
 			'status'        => 200,
 			'body'          => "Job: CONFIG--01HZX0000000000000000000AA\nStarted: {started}\nState: Finished\n\n{\n    \"state\": \"succeeded\",\n    \"steps\": [\n        \"a\",\n        \"b\"\n    ]\n}",
-			'license_email' => true,
+			'sends_token' => true,
 		],
 	],
 	'testTheLicenseKeyShouldBeAbsentFromTheOutput'                          => [
@@ -60,7 +60,7 @@ return [
 		],
 		'expected' => [
 			'status' => 404,
-			'body'   => 'The service no longer has this job, or the license email changed (404).',
+			'body'   => 'The service does not have this job, or it belongs to another license or site (404).',
 		],
 	],
 	'testShouldAnswer502WhenTheServiceCannotBeReached'                      => [

@@ -36,7 +36,7 @@ return [
 				'method'   => 'POST',
 				'url'      => 'https://service.example.com/jobs/' . $job_id . '/cancel',
 				'headers'  => [
-					'x-license-email' => 'owner@example.com',
+					'Authorization' => 'Bearer header.payload.signature-TOKEN',
 					'Content-Type'    => 'application/json',
 				],
 				'body_raw' => '{}',

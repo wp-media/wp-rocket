@@ -28,6 +28,8 @@ use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
 use WP_Rocket\Engine\AutoConfig\Subscriber;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
+use WP_Rocket\Engine\AutoConfig\Token;
+use WP_Rocket\Engine\License\API\User;
 use WP_Rocket\Tests\Unit\TestCase;
 
 /**
@@ -39,6 +41,7 @@ class Test_Register extends TestCase {
 	public function testShouldRegisterTheServices() {
 		$container = new Container();
 		$container->add( 'options', Mockery::mock( Options_Data::class ) );
+		$container->add( 'user', Mockery::mock( User::class ) );
 		$container->add( 'template_path', '/templates' );
 		$container->add( 'ri_recommendations_data_manager', Mockery::mock( DataManager::class ) );
 		$container->add( 'ri_recommendation_overrides', Mockery::mock( Overrides::class ) );
@@ -50,6 +53,7 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( Client::class, $container->get( 'auto_config_client' ) );
 		$this->assertInstanceOf( JobStore::class, $container->get( 'auto_config_job_store' ) );
 		$this->assertInstanceOf( Credentials::class, $container->get( 'auto_config_credentials' ) );
+		$this->assertInstanceOf( Token::class, $container->get( 'auto_config_token' ) );
 		$this->assertInstanceOf( CredentialsSubscriber::class, $container->get( 'auto_config_credentials_subscriber' ) );
 		$this->assertInstanceOf( InputParser::class, $container->get( 'auto_config_input_parser' ) );
 		$this->assertInstanceOf( PageResolver::class, $container->get( 'auto_config_page_resolver' ) );
@@ -70,6 +74,7 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( RESTSubscriber::class, $container->get( 'auto_config_rest_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_rest_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_config' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_token' ) );
 		$this->assertFalse( $provider->provides( 'other' ) );
 	}
 }

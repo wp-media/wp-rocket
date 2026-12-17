@@ -10,7 +10,7 @@ use WP_Rocket\Engine\AutoConfig\ClientResult;
  *
  * A scenario 'config' can hold:
  * - 'id': the job id asked for.
- * - 'email': the license email, when not the default one.
+ * - 'token_error': message of the WP_Error the token source returns instead of a token.
  * - 'kept': the job the store keeps for the id, when it keeps one.
  * - 'result': ['kind', 'data'] of the answer of the service, when it is asked.
  *
@@ -29,8 +29,8 @@ class Build extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
-		if ( isset( $config['email'] ) ) {
-			$this->options->shouldReceive( 'get' )->with( 'consumer_email', '' )->andReturn( $config['email'] );
+		if ( isset( $config['token_error'] ) ) {
+			$this->token->shouldReceive( 'for_read' )->with( 7 )->andReturn( new \WP_Error( 'wap_client_consent_required', $config['token_error'] ) );
 		}
 
 		if ( ! empty( $expected['asks_store'] ) ) {
@@ -40,7 +40,7 @@ class Build extends TestCase {
 		}
 
 		if ( isset( $config['result'] ) ) {
-			$this->client->shouldReceive( 'job' )->once()->with( self::SERVICE, self::JOB_ID )->andReturn(
+			$this->client->shouldReceive( 'job' )->once()->with( self::SERVICE, self::JOB_ID, 'read-token' )->andReturn(
 				new ClientResult( $config['result']['kind'], $config['result']['data'] )
 			);
 		} else {

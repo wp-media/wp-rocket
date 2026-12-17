@@ -9,16 +9,16 @@ use WP_Rocket\Dependencies\GroupOne\WapClient\WapClient;
 /**
  * The Application Password the service uses to reach the site, and the consent that allows creating it.
  *
- * The password is never stored or logged here: provision() hands back the plaintext once.
+ * The password itself is created and sealed by the library when Token asks for a start token; it is never seen here.
  */
 class Credentials {
 	/**
-	 * Product name of the password. The library keeps one password per user and product,
-	 * so this feature never shares the support agent's one.
+	 * Product name. The library keys the password, the consent and the cached token on it, so this feature never
+	 * shares the support agent's. wp-rocket.me's configurator token route accepts only this name.
 	 *
 	 * @var string
 	 */
-	const PRODUCT = 'wpr-ai-auto-config';
+	const PRODUCT = 'wprocket-ai-config';
 
 	/**
 	 * User meta holding the consent.
@@ -43,23 +43,6 @@ class Credentials {
 		$this->manager = $manager;
 	}
 
-	/**
-	 * Creates a fresh Application Password for a user. The previous one of the same user and product is revoked by the library.
-	 *
-	 * @param int    $user_id User ID.
-	 * @param string $label   Name of the password, shown in Users > Profile.
-	 *
-	 * @return string|\WP_Error The plaintext password, or the library's error (for example wap_client_consent_required).
-	 */
-	public function mint( int $user_id, string $label = '' ) {
-		if ( '' === $label ) {
-			$label = __( 'WP Rocket auto-config test', 'rocket' );
-		}
-
-		$this->manager = $this->manager ?? new AppPasswordManager();
-
-		return $this->manager->provision( $user_id, self::PRODUCT, $label );
-	}
 
 	/**
 	 * Revokes this feature's Application Passwords. Uses core's API, so it works without a logged-in user and under WP-CLI.
@@ -68,6 +51,20 @@ class Credentials {
 	 */
 	public function revoke(): void {
 		WapClient::revoke_app_passwords( self::PRODUCT );
+	}
+
+	/**
+	 * Revokes one user's Application Password of this feature, and keeps the other users'. Used when a start is
+	 * refused: the password just created for it is not used by any job.
+	 *
+	 * @param int $user_id User ID.
+	 *
+	 * @return void
+	 */
+	public function revoke_user( int $user_id ): void {
+		$this->manager = $this->manager ?? new AppPasswordManager();
+
+		$this->manager->revoke_user_product( $user_id, self::PRODUCT );
 	}
 
 	/**

@@ -3,13 +3,11 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\AutoConfig;
 
-use WP_Rocket\Admin\Options_Data;
-
 /**
  * Client of the AI configurator service: start, status, cancel and the live job read.
  *
- * It sends no x-service-secret header: the service runs with its secret check off.
- * The license email is only ever sent to the configured host.
+ * Every call carries an ai-config token from wp-rocket.me (see Token) as a Bearer token, and only to the configured
+ * host. No password, license key or license email is sent: the token carries the sealed password and the identities.
  */
 class Client {
 	/**
@@ -55,45 +53,33 @@ class Client {
 	private $config;
 
 	/**
-	 * Options.
-	 *
-	 * @var Options_Data
-	 */
-	private $options;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param Config       $config  Config.
-	 * @param Options_Data $options Options.
+	 * @param Config $config Config.
 	 */
-	public function __construct( Config $config, Options_Data $options ) {
-		$this->config  = $config;
-		$this->options = $options;
+	public function __construct( Config $config ) {
+		$this->config = $config;
 	}
 
 	/**
 	 * Starts a job on the configured service.
 	 *
-	 * @param string   $user_login Login of the WordPress user the service will use.
-	 * @param string   $password   Application Password of that user. Never stored or returned.
+	 * @param string   $user_login Login of the WordPress user the service will use. Must be the user the token was made for.
+	 * @param string   $token      Token from Token::for_start(): it carries that user's sealed Application Password. Never stored or returned.
 	 * @param array    $targets    Pages to test, each one `array{id: string, url: string}`. Not checked again here: they must come from `TargetSelector::select()`, which validates them. Empty: the homepage only.
 	 * @param string[] $options    Option names to configure. Empty: the service configures everything.
 	 *
 	 * @return ClientResult
 	 */
-	public function start( string $user_login, string $password, array $targets = [], array $options = [] ): ClientResult {
+	public function start( string $user_login, string $token, array $targets = [], array $options = [] ): ClientResult {
 		$service_url = $this->config->get_url();
 
 		if ( '' === $service_url ) {
 			return $this->refused( __( 'The service address is not configured.', 'rocket' ) );
 		}
 
-		$email = $this->license_email();
-		$key   = $this->license_key();
-
-		if ( '' === $email || '' === $key ) {
-			return $this->refused( __( 'The WP Rocket license email and key are needed to start a test.', 'rocket' ) );
+		if ( '' === $token ) {
+			return $this->refused( __( 'There is no sign-in token to send.', 'rocket' ) );
 		}
 
 		if ( [] === $targets ) {
@@ -106,12 +92,9 @@ class Client {
 		}
 
 		$body = [
-			'siteUrl'             => home_url(),
-			'wpUsername'          => $user_login,
-			'applicationPassword' => $password,
-			'licenseEmail'        => $email,
-			'licenseKey'          => $key,
-			'targets'             => array_values( $targets ),
+			'siteUrl'    => home_url(),
+			'wpUsername' => $user_login,
+			'targets'    => array_values( $targets ),
 		];
 
 		if ( [] !== $options ) {
@@ -122,10 +105,13 @@ class Client {
 			'POST',
 			rtrim( $service_url, '/' ) . '/jobs',
 			'start',
-			[ $password, $key ],
+			[ $token ],
 			[
 				'body'    => wp_json_encode( $body ),
-				'headers' => [ 'Content-Type' => 'application/json' ],
+				'headers' => [
+					'Content-Type'  => 'application/json',
+					'Authorization' => 'Bearer ' . $token,
+				],
 			]
 		);
 	}
@@ -135,11 +121,12 @@ class Client {
 	 *
 	 * @param string $service_url Service address saved with the job.
 	 * @param string $job_id      Job id.
+	 * @param string $token       Token from Token::for_read().
 	 *
 	 * @return ClientResult
 	 */
-	public function status( string $service_url, string $job_id ): ClientResult {
-		return $this->owned_call( 'GET', $service_url, $job_id, '', 'status' );
+	public function status( string $service_url, string $job_id, string $token ): ClientResult {
+		return $this->owned_call( 'GET', $service_url, $job_id, '', 'status', $token );
 	}
 
 	/**
@@ -147,11 +134,12 @@ class Client {
 	 *
 	 * @param string $service_url Service address saved with the job.
 	 * @param string $job_id      Job id.
+	 * @param string $token       Token from Token::for_read().
 	 *
 	 * @return ClientResult
 	 */
-	public function cancel( string $service_url, string $job_id ): ClientResult {
-		return $this->owned_call( 'POST', $service_url, $job_id, '/cancel', 'cancel' );
+	public function cancel( string $service_url, string $job_id, string $token ): ClientResult {
+		return $this->owned_call( 'POST', $service_url, $job_id, '/cancel', 'cancel', $token );
 	}
 
 	/**
@@ -159,25 +147,27 @@ class Client {
 	 *
 	 * @param string $service_url Service address saved with the job.
 	 * @param string $job_id      Job id.
+	 * @param string $token       Token from Token::for_read().
 	 *
 	 * @return ClientResult The decoded answer is in data(). It is not redacted: callers must not store or log it.
 	 */
-	public function job( string $service_url, string $job_id ): ClientResult {
-		return $this->owned_call( 'GET', $service_url, $job_id, '', 'job' );
+	public function job( string $service_url, string $job_id, string $token ): ClientResult {
+		return $this->owned_call( 'GET', $service_url, $job_id, '', 'job', $token );
 	}
 
 	/**
-	 * Makes a call about a job: the saved address must match the configured one and the current license email is sent.
+	 * Makes a call about a job: the saved address must match the configured one, so the token only goes to that host.
 	 *
 	 * @param string $method      HTTP method.
 	 * @param string $service_url Service address saved with the job.
 	 * @param string $job_id      Job id.
 	 * @param string $suffix      Path after the job id.
 	 * @param string $action      status, cancel or job.
+	 * @param string $token       Token.
 	 *
 	 * @return ClientResult
 	 */
-	private function owned_call( string $method, string $service_url, string $job_id, string $suffix, string $action ): ClientResult {
+	private function owned_call( string $method, string $service_url, string $job_id, string $suffix, string $action, string $token ): ClientResult {
 		if ( '' === $job_id ) {
 			return $this->refused( __( 'There is no job to ask about.', 'rocket' ) );
 		}
@@ -186,14 +176,12 @@ class Client {
 			return $this->refused( __( 'The service address saved with this job no longer matches the configured one, so nothing was sent.', 'rocket' ) );
 		}
 
-		$email = $this->license_email();
-
-		if ( '' === $email ) {
-			return $this->refused( __( 'The WP Rocket license email is empty, so the service cannot tell whose job this is.', 'rocket' ) );
+		if ( '' === $token ) {
+			return $this->refused( __( 'There is no sign-in token to send.', 'rocket' ) );
 		}
 
 		$args = [
-			'headers' => [ 'x-license-email' => $email ],
+			'headers' => [ 'Authorization' => 'Bearer ' . $token ],
 		];
 
 		if ( 'POST' === $method ) {
@@ -207,7 +195,7 @@ class Client {
 			// The configured address, not the saved one: only its scheme, host and port were compared.
 			rtrim( $this->config->get_url(), '/' ) . '/jobs/' . rawurlencode( $job_id ) . $suffix,
 			$action,
-			[ $this->license_key() ],
+			[ $token ],
 			$args
 		);
 	}
@@ -317,7 +305,8 @@ class Client {
 			'cancel' => 202,
 		];
 
-		if ( $expected[ $action ] === $code ) {
+		// A 200 to a start means the same token already started a job (a retry after a timeout): that job is returned.
+		if ( $expected[ $action ] === $code || ( 'start' === $action && 200 === $code ) ) {
 			return $this->read_success( $action, $code, $decoded );
 		}
 
@@ -410,7 +399,7 @@ class Client {
 					ClientResult::UNAUTHORIZED,
 					[
 						'http_status' => $code,
-						'message'     => __( 'The service asks for a secret (401): its check was turned on again, and this test version sends none.', 'rocket' ),
+						'message'     => __( 'The service refused the sign-in token (401). Try again; if it keeps happening, the site and wp-rocket.me may disagree on the time, or the service may not trust this token issuer.', 'rocket' ),
 					]
 				);
 			case 404:
@@ -418,7 +407,7 @@ class Client {
 					ClientResult::NOT_FOUND,
 					[
 						'http_status' => $code,
-						'message'     => __( 'The service no longer has this job, or the license email changed (404).', 'rocket' ),
+						'message'     => __( 'The service does not have this job, or it belongs to another license or site (404).', 'rocket' ),
 					]
 				);
 			case 409:
@@ -428,6 +417,17 @@ class Client {
 						[
 							'http_status' => $code,
 							'message'     => __( 'The job already ended, there is nothing to cancel (409).', 'rocket' ),
+						]
+					);
+				}
+
+				// The job belongs to another license (another site owner): its id is not given.
+				if ( null !== $decoded && 'site_busy' === ( $decoded['error'] ?? '' ) ) {
+					return new ClientResult(
+						ClientResult::SITE_BUSY,
+						[
+							'http_status' => $code,
+							'message'     => __( 'A test started with another WP Rocket license is running on this site (409). Wait for it to end.', 'rocket' ),
 						]
 					);
 				}
@@ -481,7 +481,7 @@ class Client {
 	 */
 	private function parse_status( array $decoded ): array {
 		$step   = isset( $decoded['step']['type'] ) && is_string( $decoded['step']['type'] ) ? $decoded['step']['type'] : '';
-		$error  = isset( $decoded['error'] ) && is_scalar( $decoded['error'] ) ? $this->clean( (string) $decoded['error'], [ $this->license_key() ] ) : '';
+		$error  = isset( $decoded['error'] ) && is_scalar( $decoded['error'] ) ? $this->clean( (string) $decoded['error'], [] ) : '';
 		$result = isset( $decoded['result'] ) && is_array( $decoded['result'] ) ? $decoded['result'] : null;
 
 		return [
@@ -496,7 +496,7 @@ class Client {
 				'restore_verified' => ! empty( $result['restore']['verified'] ),
 				'enabled'          => isset( $result['enabled'] ) && is_array( $result['enabled'] ) ? count( $result['enabled'] ) : 0,
 				'disabled'         => isset( $result['disabled'] ) && is_array( $result['disabled'] ) ? count( $result['disabled'] ) : 0,
-				'failure_reason'   => isset( $result['failure']['reason'] ) && is_scalar( $result['failure']['reason'] ) ? JobStore::cut( $this->clean( (string) $result['failure']['reason'], [ $this->license_key() ] ), 100 ) : '',
+				'failure_reason'   => isset( $result['failure']['reason'] ) && is_scalar( $result['failure']['reason'] ) ? JobStore::cut( $this->clean( (string) $result['failure']['reason'], [] ), 100 ) : '',
 			],
 		];
 	}
@@ -657,23 +657,5 @@ class Client {
 				'message'     => __( 'The answer of the service could not be read.', 'rocket' ),
 			]
 		);
-	}
-
-	/**
-	 * Gets the license email from the saved settings.
-	 *
-	 * @return string
-	 */
-	private function license_email(): string {
-		return trim( (string) $this->options->get( 'consumer_email', '' ) );
-	}
-
-	/**
-	 * Gets the license key from the saved settings.
-	 *
-	 * @return string
-	 */
-	private function license_key(): string {
-		return trim( (string) $this->options->get( 'consumer_key', '' ) );
 	}
 }

@@ -4,7 +4,7 @@ return [
 	'testShouldRefuseACookieAuthenticatedAdmin'      => [
 		'config'   => [
 			'role'               => 'administrator',
-			'product'            => 'wpr-ai-auto-config',
+			'product'            => 'wprocket-ai-config',
 			'uuid'               => 'a1b2c3d4-0000-4000-8000-000000000011',
 			'authenticated_uuid' => false,
 		],
@@ -31,7 +31,7 @@ return [
 	'testShouldRefuseAUserWithoutTheCapability'       => [
 		'config'   => [
 			'role'               => 'subscriber',
-			'product'            => 'wpr-ai-auto-config',
+			'product'            => 'wprocket-ai-config',
 			'uuid'               => 'a1b2c3d4-0000-4000-8000-000000000014',
 			'authenticated_uuid' => true,
 		],
@@ -40,7 +40,7 @@ return [
 	'testShouldAllowTheAutoConfigPasswordOfAnAdmin'   => [
 		'config'   => [
 			'role'               => 'administrator',
-			'product'            => 'wpr-ai-auto-config',
+			'product'            => 'wprocket-ai-config',
 			'uuid'               => 'a1b2c3d4-0000-4000-8000-000000000015',
 			'authenticated_uuid' => true,
 		],

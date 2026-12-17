@@ -5,7 +5,7 @@ return [
 		'config'   => [
 			'granted'          => false,
 			'user_id'          => 7,
-			'product'          => 'wpr-ai-auto-config',
+			'product'          => 'wprocket-ai-config',
 			'delegate_returns' => true,
 		],
 		'expected' => true,
