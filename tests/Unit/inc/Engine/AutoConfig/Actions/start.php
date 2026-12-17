@@ -19,6 +19,10 @@ class Start extends TestCase {
 			$this->context_builder->shouldReceive( 'build' )->once()->with( 7 )->andReturn( $config['context'] );
 		}
 
+		if ( ! empty( $config['context_throws'] ) ) {
+			$this->context_builder->shouldReceive( 'build' )->once()->andThrow( new \RuntimeException( 'boom' ) );
+		}
+
 		if ( isset( $expected['exception'] ) ) {
 			$this->expectException( $expected['exception'] );
 			$this->actions->start( 7, 'admin', '', '' );

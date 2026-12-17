@@ -318,6 +318,9 @@ class Actions {
 			return $this->failure( 'active', __( 'A test is already active. Check its status or cancel it first.', 'rocket' ), $active );
 		}
 
+		// Built first: a failure here leaves no password and no starting job behind.
+		$context = $this->context_builder->build( $user_id );
+
 		$this->store->save_starting( $user_id, $this->config->get_url() );
 
 		$password = $this->credentials->mint( $user_id );
@@ -334,8 +337,7 @@ class Actions {
 			);
 		}
 
-		$context = $this->context_builder->build( $user_id );
-		$result  = $this->client->start( $user_login, (string) $password, $pages, $options, $context );
+		$result = $this->client->start( $user_login, (string) $password, $pages, $options, $context );
 
 		// A 400 creates no job, so the same credentials are used again. The job is never lost to the context: only a refusal of the context itself is retried.
 		if ( [] !== $context && $this->is_context_refused( $result ) ) {

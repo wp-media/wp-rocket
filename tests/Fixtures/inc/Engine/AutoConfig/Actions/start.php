@@ -531,6 +531,25 @@ return [
 		],
 		'expected' => [ 'exception' => \RuntimeException::class ],
 	],
+	'testTheContextShouldBeBuiltBeforeAnythingIsSavedOrMinted'            => [
+		'config'   => [
+			'context_throws' => true,
+			'mocks'          => array_merge(
+				$lock,
+				[
+					'store.abandon_stale' => [
+						'times'  => 1,
+						'return' => [],
+					],
+					'store.active'        => [ 'returns' => [ null ] ],
+					'store.save_starting' => [ 'times' => 0 ],
+					'credentials.mint'    => [ 'times' => 0 ],
+					'client.start'        => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [ 'exception' => \RuntimeException::class ],
+	],
 	'testStartShouldSendTheContextOfTheUser'                              => [
 		'config'   => [
 			'context' => $context,
