@@ -469,7 +469,7 @@ class FastLane implements AbilitiesInterface {
 	}
 
 	/**
-	 * Gives the reason a valid page cannot be built now: RUCSS disabled, SaaS paused or post excluded; empty when it can.
+	 * Gives the reason a valid page cannot be built now: RUCSS disabled, SaaS paused or page excluded; empty when it can.
 	 *
 	 * The pause is only read, never written.
 	 *
@@ -500,7 +500,11 @@ class FastLane implements AbilitiesInterface {
 	}
 
 	/**
-	 * Whether the post served at this URL excludes Remove Unused CSS (the meta is_rocket_post_excluded_option() reads).
+	 * Whether the page served at this URL never gets Remove Unused CSS: the post excludes it (the meta
+	 * is_rocket_post_excluded_option() reads), or it is the WooCommerce cart or checkout page.
+	 *
+	 * Cart and checkout are never cached, so the regular lane never serves used CSS on them: building one here would
+	 * be billed and reported applied, yet never show on the page.
 	 *
 	 * @param string $row_url Row URL.
 	 *
@@ -509,7 +513,26 @@ class FastLane implements AbilitiesInterface {
 	private function is_excluded( string $row_url ): bool {
 		$post_id = url_to_postid( $row_url );
 
-		return $post_id > 0 && (bool) get_post_meta( $post_id, '_rocket_exclude_remove_unused_css', true );
+		if ( $post_id <= 0 ) {
+			return false;
+		}
+
+		return $this->is_cart_or_checkout( $post_id ) || (bool) get_post_meta( $post_id, '_rocket_exclude_remove_unused_css', true );
+	}
+
+	/**
+	 * Whether the post is the WooCommerce cart or checkout page; false when WooCommerce is not active.
+	 *
+	 * @param int $post_id Post ID.
+	 *
+	 * @return bool
+	 */
+	private function is_cart_or_checkout( int $post_id ): bool {
+		if ( ! function_exists( 'wc_get_page_id' ) ) {
+			return false;
+		}
+
+		return in_array( $post_id, [ (int) wc_get_page_id( 'cart' ), (int) wc_get_page_id( 'checkout' ) ], true );
 	}
 
 	/**

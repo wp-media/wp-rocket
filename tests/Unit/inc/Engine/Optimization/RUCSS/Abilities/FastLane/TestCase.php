@@ -141,6 +141,11 @@ abstract class TestCase extends UnitTestCase {
 		);
 		Functions\when( 'url_to_postid' )->justReturn( $config['post_id'] ?? 0 );
 		Functions\when( 'get_post_meta' )->justReturn( $config['excluded'] ?? '' );
+		Functions\when( 'wc_get_page_id' )->alias(
+			static function ( $page ) use ( $config ) {
+				return $config['wc_pages'][ $page ] ?? -1;
+			}
+		);
 
 		if ( array_key_exists( 'enabled', $config ) ) {
 			Filters\expectApplied( 'rocket_rucss_fast_lane_enabled' )->andReturn( $config['enabled'] );

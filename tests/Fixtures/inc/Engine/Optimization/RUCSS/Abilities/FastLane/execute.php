@@ -305,6 +305,28 @@ return [
 			'hooks' => 0,
 		],
 	],
+	'testShouldFailTheWooCommerceCartPage' => [
+		'config'   => [
+			'post_id'  => 20,
+			'wc_pages' => [ 'cart' => 20, 'checkout' => 21 ],
+			'input'    => [ 'urls' => [ $page ] ],
+		],
+		'expected' => [
+			'pages' => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'excluded' ] ],
+			'hooks' => 0,
+		],
+	],
+	'testShouldFailTheWooCommerceCheckoutPage' => [
+		'config'   => [
+			'post_id'  => 21,
+			'wc_pages' => [ 'cart' => 20, 'checkout' => 21 ],
+			'input'    => [ 'urls' => [ $page ] ],
+		],
+		'expected' => [
+			'pages' => [ [ 'url' => $page, 'status' => 'failed', 'reason' => 'excluded' ] ],
+			'hooks' => 0,
+		],
+	],
 	'testShouldApplyWithoutCallingWhenTheRowIsCompletedWithItsFile' => [
 		'config'   => [
 			'rows'  => [ $row( 'completed', '', 'abc' ) ],
