@@ -77,12 +77,12 @@ class Client {
 	 *
 	 * @param string   $user_login Login of the WordPress user the service will use.
 	 * @param string   $password   Application Password of that user. Never stored or returned.
-	 * @param string[] $pages      Full URLs of the extra pages, already checked, next to the homepage.
+	 * @param array    $targets    Pages to test, each one `array{id: string, url: string}`. Not checked again here: they must come from `TargetSelector::select()`, which validates them. Empty: the homepage only.
 	 * @param string[] $options    Option names to configure. Empty: the service configures everything.
 	 *
 	 * @return ClientResult
 	 */
-	public function start( string $user_login, string $password, array $pages = [], array $options = [] ): ClientResult {
+	public function start( string $user_login, string $password, array $targets = [], array $options = [] ): ClientResult {
 		$service_url = $this->config->get_url();
 
 		if ( '' === $service_url ) {
@@ -96,17 +96,12 @@ class Client {
 			return $this->refused( __( 'The WP Rocket license email and key are needed to start a test.', 'rocket' ) );
 		}
 
-		$targets = [
-			[
-				'id'  => 'home',
-				'url' => trailingslashit( home_url() ),
-			],
-		];
-
-		foreach ( array_values( $pages ) as $index => $page ) {
-			$targets[] = [
-				'id'  => 'page_' . ( $index + 1 ),
-				'url' => (string) $page,
+		if ( [] === $targets ) {
+			$targets = [
+				[
+					'id'  => 'home',
+					'url' => trailingslashit( home_url() ),
+				],
 			];
 		}
 
@@ -116,7 +111,7 @@ class Client {
 			'applicationPassword' => $password,
 			'licenseEmail'        => $email,
 			'licenseKey'          => $key,
-			'targets'             => $targets,
+			'targets'             => array_values( $targets ),
 		];
 
 		if ( [] !== $options ) {
@@ -492,6 +487,8 @@ class Client {
 		return [
 			'state'            => JobStore::cut( $decoded['state'], 50 ),
 			'step'             => JobStore::cut( $step, 50 ),
+			'ui_steps'         => StepMap::ui_steps( $decoded['steps'] ?? [], $decoded['state'] ),
+			'settings'         => null === $result ? [] : $this->parse_settings( $result ),
 			'error'            => JobStore::cut( $error, 100 ),
 			'cancel_requested' => ! empty( $decoded['cancelRequested'] ),
 			'summary'          => null === $result ? null : [
@@ -502,6 +499,60 @@ class Client {
 				'failure_reason'   => isset( $result['failure']['reason'] ) && is_scalar( $result['failure']['reason'] ) ? JobStore::cut( $this->clean( (string) $result['failure']['reason'], [ $this->license_key() ] ), 100 ) : '',
 			],
 		];
+	}
+
+	/**
+	 * Lists each tested option with its final status from the job result.
+	 *
+	 * @param array $result Service job result.
+	 *
+	 * @return array[] Rows of [ 'option', 'status' ], cleaned by JobStore::clean_settings().
+	 */
+	private function parse_settings( array $result ): array {
+		$rows = [];
+
+		foreach ( $this->list_of( $result, 'enabled' ) as $entry ) {
+			if ( is_array( $entry ) ) {
+				$rows[] = [
+					'option' => $entry['option'] ?? null,
+					'status' => $entry['status'] ?? null,
+				];
+			}
+		}
+
+		$groups = [
+			'disabled'       => JobStore::SETTING_DISABLED,
+			'couldNotVerify' => JobStore::SETTING_COULD_NOT_VERIFY,
+		];
+
+		foreach ( $groups as $field => $status ) {
+			foreach ( $this->list_of( $result, $field ) as $entry ) {
+				if ( ! is_array( $entry ) ) {
+					continue;
+				}
+
+				foreach ( $this->list_of( $entry, 'options' ) as $option ) {
+					$rows[] = [
+						'option' => $option,
+						'status' => $status,
+					];
+				}
+			}
+		}
+
+		return JobStore::clean_settings( $rows );
+	}
+
+	/**
+	 * Gets a list field, or an empty list when it is missing or not a list.
+	 *
+	 * @param array  $data Decoded data.
+	 * @param string $key  Field name.
+	 *
+	 * @return array
+	 */
+	private function list_of( array $data, string $key ): array {
+		return is_array( $data[ $key ] ?? null ) ? $data[ $key ] : [];
 	}
 
 	/**

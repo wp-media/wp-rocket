@@ -245,5 +245,23 @@ return [
 			],
 		],
 	],
-
+	'testShouldRejectPageOnAnotherHost' => [
+		'config'   => [
+			'filter'    => true,
+			'url'       => 'https://attacker.example/page',
+			'is_mobile' => false,
+			'images'    => json_encode(
+				[
+					(object) [
+						'label' => 'lcp',
+						'type'  => 'img',
+						'src'   => 'https://attacker.example/lcp.jpg',
+					],
+				]
+			),
+		],
+		'expected' => [
+			'error' => 'not allowed',
+		],
+	],
 ];
