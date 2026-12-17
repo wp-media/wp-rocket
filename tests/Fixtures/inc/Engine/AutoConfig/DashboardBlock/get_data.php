@@ -51,7 +51,7 @@ return [
 			'unavailable'  => [],
 			'consent'      => true,
 			'options_text' => "minify_css\nlazyload",
-			'max_pages'    => 3,
+			'max_targets'  => 5,
 			'job_ids'      => [ 'CONFIG--01HZX0000000000000000000AA', 'CONFIG--01HZX0000000000000000000BB' ],
 			'state_label'  => 'Running',
 		],

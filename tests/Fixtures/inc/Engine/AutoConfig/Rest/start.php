@@ -1,11 +1,11 @@
 <?php
 
 return [
-	'testStartShouldPassTheFieldsWithoutChangingThem' => [
+	'testStartShouldPassTheOptionsWithoutChangingThemAndIgnoreThePages' => [
 		'config'   => [
 			'params' => [
 				'options' => "Minify_CSS,\ndelay_js",
-				// Only the end is trimmed, so a blank first line keeps the line numbers of the messages right.
+				// The pages are chosen by the plugin: a posted value is accepted and never passed on.
 				'pages'   => "\n/caf%C3%A9/\n/a/",
 			],
 		],
@@ -13,7 +13,7 @@ return [
 			'status' => 409,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', "Minify_CSS,\ndelay_js", "\n/caf%C3%A9/\n/a/" ],
+				'args'   => [ 7, 'admin', "Minify_CSS,\ndelay_js" ],
 				'return' => [ 'success' => false, 'code' => 'busy' ],
 			],
 		],
@@ -24,7 +24,7 @@ return [
 			'status' => 201,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => true, 'code' => 'started' ],
 			],
 		],
@@ -35,7 +35,7 @@ return [
 			'status' => 201,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => true, 'code' => 'started' ],
 			],
 		],
@@ -46,7 +46,7 @@ return [
 			'status' => 503,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => false, 'code' => 'unavailable' ],
 			],
 		],
@@ -57,19 +57,8 @@ return [
 			'status' => 400,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => false, 'code' => 'invalid_options' ],
-			],
-		],
-	],
-	'testStartFailing_invalid_pages_ShouldAnswer400' => [
-		'config'   => [ 'params' => [] ],
-		'expected' => [
-			'status' => 400,
-			'action' => [
-				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
-				'return' => [ 'success' => false, 'code' => 'invalid_pages' ],
 			],
 		],
 	],
@@ -79,7 +68,7 @@ return [
 			'status' => 409,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => false, 'code' => 'active' ],
 			],
 		],
@@ -90,7 +79,7 @@ return [
 			'status' => 504,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => false, 'code' => 'timeout' ],
 			],
 		],
@@ -101,7 +90,7 @@ return [
 			'status' => 409,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => false, 'code' => 'conflict' ],
 			],
 		],
@@ -112,7 +101,7 @@ return [
 			'status' => 400,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => false, 'code' => 'invalid' ],
 			],
 		],
@@ -123,7 +112,7 @@ return [
 			'status' => 502,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => false, 'code' => 'unauthorized' ],
 			],
 		],
@@ -134,7 +123,7 @@ return [
 			'status' => 400,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => false, 'code' => 'wap_client_consent_required' ],
 			],
 		],
@@ -145,7 +134,7 @@ return [
 			'status' => 502,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => false, 'code' => 'error' ],
 			],
 		],
@@ -156,7 +145,7 @@ return [
 			'status' => 500,
 			'action' => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [ 'success' => false, 'code' => 'something_new' ],
 			],
 		],
@@ -171,7 +160,7 @@ return [
 			'log_address' => 'wp-rocket/v1/auto-config/jobs/CONFIG--01HZX0000000000000000000AA/log?_wpnonce=abc123',
 			'action'      => [
 				'method' => 'start',
-				'args'   => [ 7, 'admin', '', '' ],
+				'args'   => [ 7, 'admin', '' ],
 				'return' => [
 					'success' => true,
 					'job'     => [ 'id' => 'CONFIG--01HZX0000000000000000000AA', 'started' => 10, 'state' => 'running', 'summary' => null ],

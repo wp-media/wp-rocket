@@ -104,7 +104,7 @@ class DashboardBlock extends Abstract_Render {
 		return [
 			'available'       => $available,
 			'unavailable'     => $available ? [] : array_values( array_filter( [ $this->config->unavailable_reason() ] ) ),
-			'max_pages'       => InputParser::MAX_PAGES,
+			'max_targets'     => TargetSelector::MAX_TARGETS,
 			'consent'         => $this->credentials->has_consent( get_current_user_id() ),
 			'options_text'    => implode( "\n", $this->get_prefill_options() ),
 			'recommendations' => $this->get_recommendations_message(),
@@ -131,10 +131,6 @@ class DashboardBlock extends Abstract_Render {
 			'job_id'               => __( 'Job id: %s', 'rocket' ),
 			// translators: %d = number of seconds.
 			'retry_after'          => __( 'Try again in %d seconds.', 'rocket' ),
-			// translators: %d = number of pages.
-			'pages_homepage'       => __( 'Pages to test: %d (the homepage)', 'rocket' ),
-			// translators: %1$d = number of pages, %2$d = number of extra pages.
-			'pages_extra'          => __( 'Pages to test: %1$d (the homepage and %2$d extra)', 'rocket' ),
 			'unexpected_answer'    => __( 'The server gave an answer that cannot be read.', 'rocket' ),
 			'request_failed'       => __( 'The request failed. Check the connection and try again.', 'rocket' ),
 		];

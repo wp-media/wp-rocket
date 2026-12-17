@@ -7,7 +7,7 @@
  * @param array $data {
  *     @type bool     $available       Whether the test can run on this site.
  *     @type string[] $unavailable     Why it cannot run. Empty when the block is hidden.
- *     @type int      $max_pages       Maximum of extra pages.
+ *     @type int      $max_targets     Maximum of pages the plugin chooses to test.
  *     @type bool     $consent         Whether the current user already gave the consent.
  *     @type string   $options_text    Prefilled options, one per line.
  *     @type string   $recommendations Plain text about the state of the recommendations, empty when they are ready.
@@ -57,22 +57,16 @@ if ( ! $data['available'] && [] === $data['unavailable'] ) {
 		<ul data-wpr-ac="service-options" hidden></ul>
 
 		<p>
-			<label for="wpr-auto-config-pages"><strong><?php esc_html_e( 'Extra pages', 'rocket' ); ?></strong></label><br>
-			<textarea id="wpr-auto-config-pages" data-wpr-ac="pages" rows="4" cols="60" spellcheck="false"></textarea><br>
-			<span class="description">
-				<?php
-				echo esc_html(
-					sprintf(
-						// translators: %d = maximum number of extra pages.
-						__( 'One path or address of this site per line, at most %d. The homepage is always tested. Leave it empty to test the homepage only.', 'rocket' ),
-						$data['max_pages']
-					)
-				);
-				?>
-			</span>
+			<?php
+			echo esc_html(
+				sprintf(
+					// translators: %d = maximum number of pages tested.
+					__( 'Pages to test: up to %d, chosen when the test starts: the homepage, the shop, cart and contact-form pages the site has, the first menu page, then one post, one page and one archive. The exact list is shown with the job.', 'rocket' ),
+					$data['max_targets']
+				)
+			);
+			?>
 		</p>
-
-		<p data-wpr-ac="page-count"><?php esc_html_e( 'Pages to test: 1 (the homepage)', 'rocket' ); ?></p>
 
 		<?php if ( '' !== $data['pending_start'] ) : ?>
 			<p data-wpr-ac="pending-start"><?php echo esc_html( $data['pending_start'] ); ?></p>
@@ -94,6 +88,7 @@ if ( ! $data['available'] && [] === $data['unavailable'] ) {
 					<th scope="col"><?php esc_html_e( 'Job', 'rocket' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Started', 'rocket' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'State', 'rocket' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Pages', 'rocket' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Step', 'rocket' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Summary', 'rocket' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Log', 'rocket' ); ?></th>
@@ -105,6 +100,11 @@ if ( ! $data['available'] && [] === $data['unavailable'] ) {
 						<td><?php echo esc_html( $rocket_ac_job['id'] ); ?></td>
 						<td><?php echo esc_html( $rocket_ac_job['started_label'] ); ?></td>
 						<td><?php echo esc_html( $rocket_ac_job['state_label'] ); ?></td>
+						<td data-wpr-ac="job-pages">
+							<?php foreach ( $rocket_ac_job['targets'] as $rocket_ac_target ) : ?>
+								<div><?php echo esc_html( $rocket_ac_target['url'] ); ?></div>
+							<?php endforeach; ?>
+						</td>
 						<td><?php echo esc_html( $rocket_ac_job['step'] ); ?></td>
 						<td><?php echo esc_html( $rocket_ac_job['summary_text'] ); ?></td>
 						<td>

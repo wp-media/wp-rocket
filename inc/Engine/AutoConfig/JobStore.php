@@ -350,10 +350,11 @@ class JobStore {
 	 * @param int      $user_id     User who starts it.
 	 * @param string   $service_url Service address used.
 	 * @param int|null $now         Current time, for tests.
+	 * @param array    $targets     Pages the test covers, each one `array{id: string, url: string}`.
 	 *
 	 * @return void
 	 */
-	public function save_starting( int $user_id, string $service_url, ?int $now = null ): void {
+	public function save_starting( int $user_id, string $service_url, ?int $now = null, array $targets = [] ): void {
 		$jobs   = $this->read();
 		$jobs[] = [
 			'id'          => '',
@@ -364,6 +365,7 @@ class JobStore {
 			'step'        => '',
 			'error'       => '',
 			'summary'     => null,
+			'targets'     => $targets,
 		];
 
 		$this->write( $jobs );
@@ -421,7 +423,8 @@ class JobStore {
 	 * Tracks a job the service says already runs on this site (409).
 	 *
 	 * The starting record becomes that job, or the record that already has the id is updated. Either way
-	 * the owner is unknown (0), the start time is now and the state is running.
+	 * the owner is unknown (0), the start time is now and the state is running. The pages of a starting record
+	 * are forgotten: the job that runs was started elsewhere, with pages this site does not know.
 	 *
 	 * @param string   $job_id Job id from the service.
 	 * @param int|null $now    Current time, for tests.
@@ -453,7 +456,8 @@ class JobStore {
 				unset( $jobs[ $starting ] );
 			}
 		} elseif ( null !== $starting ) {
-			$target = $starting;
+			$target                     = $starting;
+			$jobs[ $target ]['targets'] = [];
 		} else {
 			$jobs[] = $this->blank();
 			$target = count( $jobs ) - 1;
@@ -713,8 +717,56 @@ class JobStore {
 			'error'         => self::cut( (string) ( $job['error'] ?? '' ), 100 ),
 			'summary'       => $summary,
 			'settings'      => self::clean_settings( $job['settings'] ?? null ),
+			'targets'       => $this->clean_targets( $job['targets'] ?? [] ),
 			'saved'         => ! empty( $job['saved'] ),
 		];
+	}
+
+	/**
+	 * Keeps the pages that are well formed: an id of the expected shape and an http(s) address of at most 300 characters.
+	 *
+	 * A page that does not fit is dropped, never cut: a cut address would be another page.
+	 *
+	 * @param mixed $targets Stored pages.
+	 *
+	 * @return array<int, array{id: string, url: string}>
+	 */
+	private function clean_targets( $targets ): array {
+		$clean = [];
+
+		foreach ( is_array( $targets ) ? $targets : [] as $target ) {
+			if ( ! $this->is_clean_target( $target ) ) {
+				continue;
+			}
+
+			$clean[] = [
+				'id'  => $target['id'],
+				'url' => $target['url'],
+			];
+		}
+
+		return array_slice( $clean, 0, TargetSelector::HARD_LIMIT );
+	}
+
+	/**
+	 * Tells whether a stored page is well formed: an id of the expected shape and an http(s) address of at most 300 characters.
+	 *
+	 * @param mixed $target Stored page.
+	 *
+	 * @return bool
+	 */
+	private function is_clean_target( $target ): bool {
+		if ( ! is_array( $target ) || ! isset( $target['id'], $target['url'] ) || ! is_string( $target['id'] ) || ! is_string( $target['url'] ) ) {
+			return false;
+		}
+
+		$parts = wp_parse_url( $target['url'] );
+
+		return 1 === preg_match( TargetSelector::ID_PATTERN, $target['id'] )
+			&& strlen( $target['url'] ) <= PageResolver::MAX_URL_LENGTH
+			&& is_array( $parts )
+			&& in_array( $parts['scheme'] ?? '', [ 'http', 'https' ], true )
+			&& ! empty( $parts['host'] );
 	}
 
 	/**

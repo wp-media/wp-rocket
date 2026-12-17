@@ -18,6 +18,17 @@ $job     = [
 ];
 $starting = array_merge( $job, [ 'state' => JobStore::STARTING, 'id' => '' ] );
 
+$targets = [
+	[
+		'id'  => 'home',
+		'url' => 'https://site.example.com/',
+	],
+	[
+		'id'  => 'post',
+		'url' => 'https://site.example.com/hello/',
+	],
+];
+
 $lock = [
 	'store.lock'   => [
 		'times'  => 1,
@@ -27,7 +38,7 @@ $lock = [
 ];
 
 // A start going up to the call of the service, the job the start saved being the active one afterwards.
-$until_the_call = function ( $active_after = null ) use ( $lock, $service ) {
+$until_the_call = function ( $active_after = null ) use ( $lock, $service, $targets ) {
 	return array_merge(
 		$lock,
 		[
@@ -36,9 +47,13 @@ $until_the_call = function ( $active_after = null ) use ( $lock, $service ) {
 				'return' => [],
 			],
 			'store.active'        => [ 'returns' => [ null, $active_after ] ],
+			'selector.select'     => [
+				'times'  => 1,
+				'return' => $targets,
+			],
 			'store.save_starting' => [
 				'times' => 1,
-				'with'  => [ 7, $service ],
+				'with'  => [ 7, $service, null, $targets ],
 			],
 			'credentials.mint'    => [
 				'times'  => 1,
@@ -120,8 +135,9 @@ $conflict_without_usable_id = function ( $id ) use ( $until_the_call ) {
 };
 
 $refused_before_the_lock = [
-	'store.lock'         => [ 'times' => 0 ],
-	'credentials.mint'   => [ 'times' => 0 ],
+	'store.lock'       => [ 'times' => 0 ],
+	'selector.select'  => [ 'times' => 0 ],
+	'credentials.mint' => [ 'times' => 0 ],
 ];
 
 return [
@@ -155,21 +171,7 @@ return [
 			'message' => '',
 		],
 	],
-	'testStartShouldRefuseBadPagesOrOptionsBeforeTheLock with too many pages' => [
-		'config'   => [
-			'pages_text' => "/a/\n/b/\n/c/\n/d/",
-			'mocks'      => $refused_before_the_lock,
-		],
-		'expected' => [ 'code' => 'invalid_pages' ],
-	],
-	'testStartShouldRefuseBadPagesOrOptionsBeforeTheLock with another host' => [
-		'config'   => [
-			'pages_text' => 'https://other.com/a/',
-			'mocks'      => $refused_before_the_lock,
-		],
-		'expected' => [ 'code' => 'invalid_pages' ],
-	],
-	'testStartShouldRefuseBadPagesOrOptionsBeforeTheLock with a long option name' => [
+	'testStartShouldRefuseBadOptionsBeforeTheLockAndChooseNoPages' => [
 		'config'   => [
 			'options_text' => str_repeat( 'a', 101 ),
 			'mocks'        => $refused_before_the_lock,
@@ -184,6 +186,7 @@ return [
 					'return' => false,
 				],
 				'store.unlock'        => [ 'times' => 0 ],
+				'selector.select'     => [ 'times' => 0 ],
 				'store.save_starting' => [ 'times' => 0 ],
 				'credentials.mint'    => [ 'times' => 0 ],
 			],
@@ -206,6 +209,7 @@ return [
 						'times'  => 1,
 						'return' => $job,
 					],
+					'selector.select'     => [ 'times' => 0 ],
 					'store.save_starting' => [ 'times' => 0 ],
 					'credentials.mint'    => [ 'times' => 0 ],
 				]
@@ -319,16 +323,15 @@ return [
 			'message_contains' => 'try again',
 		],
 	],
-	'testStartShouldSendTheParsedPagesAndOptionsAndKeepTheJob'            => [
+	'testStartShouldSendTheChosenPagesAndTheOptionsAndKeepTheJob'        => [
 		'config'   => [
 			'options_text' => "minify_css,\nDelay_JS",
-			'pages_text'   => '/about/',
 			'mocks'        => array_merge(
 				$until_the_call(),
 				[
 					'client.start'        => [
 						'times'  => 1,
-						'with'   => [ 'admin', 'the password', [ 'https://site.example.com/about/' ], [ 'minify_css', 'Delay_JS' ] ],
+						'with'   => [ 'admin', 'the password', $targets, [ 'minify_css', 'Delay_JS' ] ],
 						'return' => $ok( $job_id ),
 					],
 					'store.set_running'   => [
@@ -351,14 +354,14 @@ return [
 			'job.id'  => $job_id,
 		],
 	],
-	'testAnEmptyOptionsAndPagesFieldShouldSendNothingExtra'               => [
+	'testAnEmptyOptionsFieldShouldSendTheChosenPagesOnly'                => [
 		'config'   => [
 			'mocks' => array_merge(
 				$until_the_call(),
 				[
 					'client.start'      => [
 						'times'  => 1,
-						'with'   => [ 'admin', 'the password', [], [] ],
+						'with'   => [ 'admin', 'the password', $targets, [] ],
 						'return' => $ok( $job_id ),
 					],
 					'store.set_running' => [ 'return' => true ],

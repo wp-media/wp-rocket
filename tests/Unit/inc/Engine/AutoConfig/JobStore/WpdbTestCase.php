@@ -35,6 +35,7 @@ abstract class WpdbTestCase extends UnitTestCase {
 		$GLOBALS['wpdb'] = $this->wpdb;
 
 		Functions\when( 'wp_cache_delete' )->justReturn( true );
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
 	}
 
 	public function tear_down() {

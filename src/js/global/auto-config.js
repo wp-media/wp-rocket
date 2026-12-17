@@ -95,11 +95,9 @@
 			this.els = {
 				consent: this.field( 'consent' ),
 				options: this.field( 'options' ),
-				pages: this.field( 'pages' ),
 				status: this.field( 'status' ),
 				jobId: this.field( 'job-id' ),
 				serviceOptions: this.field( 'service-options' ),
-				pageCount: this.field( 'page-count' ),
 				jobs: this.field( 'jobs' ),
 				noJobs: this.field( 'no-jobs' ),
 				pendingStart: this.field( 'pending-start' ),
@@ -189,14 +187,13 @@
 		}
 
 		/**
-		 * Reads the exact texts of the options and pages fields.
+		 * Reads the exact text of the options field.
 		 *
-		 * @return {{options: string, pages: string}}
+		 * @return {{options: string}}
 		 */
 		readFields() {
 			return {
 				options: this.els.options ? this.els.options.value : '',
-				pages: this.els.pages ? this.els.pages.value : '',
 			};
 		}
 
@@ -229,26 +226,6 @@
 		 */
 		showJobId( id ) {
 			this.setText( this.els.jobId, this.format( this.strings.job_id, id ) );
-		}
-
-		/**
-		 * Shows how many pages the test covers: the homepage and the distinct extra lines.
-		 */
-		updatePageCount() {
-			if ( ! this.els.pages || ! this.els.pageCount ) {
-				return;
-			}
-
-			const extra = new Set(
-				this.els.pages.value
-					.split( /\r\n|\r|\n/ )
-					.map( ( line ) => line.trim() )
-					.filter( Boolean )
-			).size;
-
-			this.els.pageCount.textContent = extra
-				? this.format( this.strings.pages_extra, extra + 1, extra )
-				: this.format( this.strings.pages_homepage, 1 );
 		}
 
 		/**
@@ -337,11 +314,14 @@
 				row.dataset.jobId = String( job.id || '' );
 				row.dataset.jobState = String( job.state || '' );
 
-				[ job.id, job.started_label, job.state_label, job.step, job.summary_text ].forEach( ( value ) => {
-					const cell = document.createElement( 'td' );
+				[ job.id, job.started_label, job.state_label ].forEach( ( value ) => {
+					row.appendChild( this.textCell( value ) );
+				} );
 
-					cell.textContent = value ? String( value ) : '';
-					row.appendChild( cell );
+				row.appendChild( this.pagesCell( job.targets ) );
+
+				[ job.step, job.summary_text ].forEach( ( value ) => {
+					row.appendChild( this.textCell( value ) );
 				} );
 
 				const logCell = document.createElement( 'td' );
@@ -360,6 +340,43 @@
 			}
 
 			return rows.map( ( job ) => ( { id: String( job.id || '' ), state: String( job.state || '' ) } ) );
+		}
+
+		/**
+		 * Builds a table cell holding a text.
+		 *
+		 * @param {*} value Text of the cell.
+		 *
+		 * @return {Element}
+		 */
+		textCell( value ) {
+			const cell = document.createElement( 'td' );
+
+			cell.textContent = value ? String( value ) : '';
+
+			return cell;
+		}
+
+		/**
+		 * Builds the cell of the pages a job covers, one line per address.
+		 *
+		 * @param {Array} targets Pages of the job, each one {id, url}.
+		 *
+		 * @return {Element}
+		 */
+		pagesCell( targets ) {
+			const cell = document.createElement( 'td' );
+
+			cell.dataset.wprAc = 'job-pages';
+
+			( Array.isArray( targets ) ? targets : [] ).forEach( ( target ) => {
+				const line = document.createElement( 'div' );
+
+				line.textContent = target && target.url ? String( target.url ) : '';
+				cell.appendChild( line );
+			} );
+
+			return cell;
 		}
 
 		/**
@@ -426,7 +443,6 @@
 			this.busy = false;
 
 			this.bind();
-			this.view.updatePageCount();
 		}
 
 		/**
@@ -515,7 +531,7 @@
 		 * Wires the events of the block.
 		 */
 		bind() {
-			const { consent, pages } = this.view.els;
+			const { consent } = this.view.els;
 			const actions = {
 				start: () => this.start(),
 				refresh: () => this.refresh(),
@@ -555,10 +571,6 @@
 						}
 					} );
 				} );
-			}
-
-			if ( pages ) {
-				pages.addEventListener( 'input', () => this.view.updatePageCount() );
 			}
 		}
 
