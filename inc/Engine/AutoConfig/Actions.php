@@ -474,7 +474,6 @@ class Actions {
 		}
 	}
 
-
 	/**
 	 * Builds a success answer.
 	 *
