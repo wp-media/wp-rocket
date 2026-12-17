@@ -207,6 +207,7 @@ PageManager.prototype.change = function() {
         'tutorials',
         'plugins',
         'account',
+        'logs',
     ];
 
     // The CSS shows or hides the sidebar (and styles the Dashboard container) from this attribute.

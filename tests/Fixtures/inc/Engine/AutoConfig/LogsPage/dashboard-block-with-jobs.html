@@ -1,0 +1,77 @@
+<section class="wpr-auto-config" id="wpr-auto-config" data-wpr-ac="root">
+	<h3>Auto-config test</h3>
+
+			<p class="wpr-auto-config__warning">
+			<strong>Warning:</strong>
+			a test really changes the WP Rocket options of this site and affects visitors until it ends. A test that lasts more than 1 hour cannot restore the site. If you deactivate WP Rocket during a test, the options are not restored.		</p>
+
+		<p>
+			<label>
+				<input type="checkbox" data-wpr-ac="consent" >
+				I agree that the service uses my account, through a temporary application password, to change the options during the test.			</label>
+		</p>
+
+		
+		<p>
+			<label for="wpr-auto-config-options"><strong>Options to test</strong></label><br>
+			<textarea id="wpr-auto-config-options" data-wpr-ac="options" rows="8" cols="60" spellcheck="false">minify_css</textarea><br>
+			<span class="description">One option per line, or separated by commas. Leave it empty to test everything the service recommends.</span>
+		</p>
+		<ul data-wpr-ac="service-options" hidden></ul>
+
+		<p>
+			<label for="wpr-auto-config-pages"><strong>Extra pages</strong></label><br>
+			<textarea id="wpr-auto-config-pages" data-wpr-ac="pages" rows="4" cols="60" spellcheck="false"></textarea><br>
+			<span class="description">
+				One path or address of this site per line, at most 3. The homepage is always tested. Leave it empty to test the homepage only.			</span>
+		</p>
+
+		<p data-wpr-ac="page-count">Pages to test: 1 (the homepage)</p>
+
+		
+		<p>
+			<button type="button" class="wpr-button" data-wpr-ac="start">Start the test</button>
+			<button type="button" class="wpr-button" data-wpr-ac="refresh">Refresh</button>
+			<button type="button" class="wpr-button" data-wpr-ac="cancel">Cancel the test</button>
+		</p>
+
+		<div data-wpr-ac="status" role="status" aria-live="polite"></div>
+		<p data-wpr-ac="job-id"></p>
+
+		<h4>Last tests</h4>
+		<table class="widefat striped">
+			<thead>
+				<tr>
+					<th scope="col">Job</th>
+					<th scope="col">Started</th>
+					<th scope="col">State</th>
+					<th scope="col">Step</th>
+					<th scope="col">Summary</th>
+					<th scope="col">Log</th>
+				</tr>
+			</thead>
+			<tbody data-wpr-ac="jobs">
+									<tr data-job-id="CONFIG--01HZX0000000000000000000BB" data-job-state="final">
+						<td>CONFIG--01HZX0000000000000000000BB</td>
+						<td>2023-11-14 23:13</td>
+						<td>Finished</td>
+						<td></td>
+						<td></td>
+						<td>
+															<a href="http://example.org/index.php?rest_route=%2Fwp-rocket%2Fv1%2Fauto-config%2Fjobs%2FCONFIG--01HZX0000000000000000000BB%2Flog&#038;_wpnonce=NONCE" target="_blank" rel="noopener noreferrer">Open log</a>
+													</td>
+					</tr>
+									<tr data-job-id="CONFIG--01HZX0000000000000000000AA" data-job-state="final">
+						<td>CONFIG--01HZX0000000000000000000AA</td>
+						<td>2023-11-14 22:13</td>
+						<td>Finished</td>
+						<td>&lt;script&gt;alert(1)&lt;/script&gt;</td>
+						<td></td>
+						<td>
+															<a href="http://example.org/index.php?rest_route=%2Fwp-rocket%2Fv1%2Fauto-config%2Fjobs%2FCONFIG--01HZX0000000000000000000AA%2Flog&#038;_wpnonce=NONCE" target="_blank" rel="noopener noreferrer">Open log</a>
+													</td>
+					</tr>
+							</tbody>
+		</table>
+		<p data-wpr-ac="no-jobs" hidden>No test yet.</p>
+	</section>

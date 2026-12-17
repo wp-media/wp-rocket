@@ -24,6 +24,8 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_subscriber',
 		'auto_config_dashboard_block',
 		'auto_config_dashboard_subscriber',
+		'auto_config_logs_page',
+		'auto_config_logs_subscriber',
 		'auto_config_rest',
 		'auto_config_rest_subscriber',
 	];
@@ -91,6 +93,15 @@ class ServiceProvider extends AbstractServiceProvider {
 			);
 		$this->getContainer()->addShared( 'auto_config_dashboard_subscriber', DashboardSubscriber::class )
 			->addArgument( 'auto_config_dashboard_block' );
+		$this->getContainer()->addShared( 'auto_config_logs_page', LogsPage::class )
+			->addArguments(
+				[
+					new StringArgument( $this->getContainer()->get( 'template_path' ) . '/settings/' ),
+					'auto_config_job_store',
+				]
+			);
+		$this->getContainer()->addShared( 'auto_config_logs_subscriber', LogsSubscriber::class )
+			->addArgument( 'auto_config_logs_page' );
 		$this->getContainer()->addShared( 'auto_config_rest', Rest::class )
 			->addArguments(
 				[

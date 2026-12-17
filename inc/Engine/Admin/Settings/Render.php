@@ -163,7 +163,7 @@ class Render extends Abstract_Render {
 			'tools'             => [
 				'title'            => __( 'Tools', 'rocket' ),
 				'menu_description' => __( 'Tools & Add-ons', 'rocket' ),
-				'items'            => [ 'tools', 'addons' ],
+				'items'            => [ 'tools', 'addons', 'logs' ],
 			],
 			'help'              => [
 				'title'            => __( 'Help', 'rocket' ),
