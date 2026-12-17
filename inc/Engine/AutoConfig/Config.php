@@ -4,30 +4,82 @@ declare(strict_types=1);
 namespace WP_Rocket\Engine\AutoConfig;
 
 use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager;
+use WP_Rocket\Logger\Logger;
 
 /**
  * Where the AI configurator service lives and whether the feature can run on this site.
  *
- * The address is a constant set in wp-config.php. There is no secret constant: the service
- * runs with its secret check off, so nothing here (or in the client) sends a service secret.
+ * The address is built in (DEFAULT_URL). The WP_ROCKET_AUTOCONFIG_URL constant overrides it. There is no secret
+ * constant: the service runs with its secret check off, so nothing here (or in the client) sends a service secret.
  */
 class Config {
 	/**
-	 * Name of the constant holding the service address.
+	 * Name of the constant overriding the service address.
 	 *
 	 * @var string
 	 */
 	const URL_CONSTANT = 'WP_ROCKET_AUTOCONFIG_URL';
 
 	/**
-	 * Gets the configured service address, or an empty string when it is unset or not a valid https address.
+	 * Built-in service address, used when the constant is not defined. Empty until the service is published.
+	 *
+	 * @var string
+	 */
+	const DEFAULT_URL = '';
+
+	/**
+	 * Resolved service address, once per instance so an invalid override is logged once.
+	 *
+	 * @var string|null
+	 */
+	private $url;
+
+	/**
+	 * Gets the service address: the valid override, else the built-in one, else an empty string.
+	 *
+	 * An invalid override gives an empty string, never the built-in address.
 	 *
 	 * @return string
 	 */
 	public function get_url(): string {
-		$url = rocket_get_constant( self::URL_CONSTANT, '' );
+		if ( null === $this->url ) {
+			$this->url = $this->resolve_url();
+		}
 
-		if ( ! is_string( $url ) || '' === $url ) {
+		return $this->url;
+	}
+
+	/**
+	 * Resolves the service address from the override or the built-in one.
+	 *
+	 * @return string
+	 */
+	private function resolve_url(): string {
+		$override = rocket_get_constant( self::URL_CONSTANT, '' );
+
+		if ( '' === $override ) {
+			return $this->normalize_url( self::DEFAULT_URL );
+		}
+
+		$url = is_string( $override ) ? $this->normalize_url( $override ) : '';
+
+		if ( '' === $url ) {
+			// The constant name only: its value may hold credentials.
+			Logger::debug( 'Auto-config: ignored invalid ' . self::URL_CONSTANT . '.' );
+		}
+
+		return $url;
+	}
+
+	/**
+	 * Keeps a valid https address without credentials, or gives an empty string.
+	 *
+	 * @param string $url Address to check.
+	 *
+	 * @return string
+	 */
+	private function normalize_url( string $url ): string {
+		if ( '' === $url ) {
 			return '';
 		}
 
@@ -49,43 +101,12 @@ class Config {
 	}
 
 	/**
-	 * Lists what is unset or invalid in the configuration.
-	 *
-	 * @return string[] Plain messages. Empty when the configuration is complete.
-	 */
-	public function missing(): array {
-		$value = rocket_get_constant( self::URL_CONSTANT, '' );
-
-		if ( ! is_string( $value ) || '' === $value ) {
-			return [
-				sprintf(
-					// translators: %s = constant name.
-					__( 'The constant %s is not defined in wp-config.php.', 'rocket' ),
-					self::URL_CONSTANT
-				),
-			];
-		}
-
-		if ( '' === $this->get_url() ) {
-			return [
-				sprintf(
-					// translators: %s = constant name.
-					__( 'The constant %s must be an https:// address, without a user name or password.', 'rocket' ),
-					self::URL_CONSTANT
-				),
-			];
-		}
-
-		return [];
-	}
-
-	/**
 	 * Checks if the feature can run on this site.
 	 *
 	 * @return bool
 	 */
 	public function is_available(): bool {
-		return [] === $this->missing() && '' === $this->unavailable_code();
+		return '' !== $this->get_url() && '' === $this->unavailable_code();
 	}
 
 	/**
