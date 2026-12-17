@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\AutoConfig;
 
+use WP_Rocket\Logger\Logger;
+
 /**
  * The actions behind the test screen: consent, start, status and cancel, plus the clean-up of stale jobs.
  *
@@ -57,20 +59,29 @@ class Actions {
 	private $parser;
 
 	/**
+	 * Context builder.
+	 *
+	 * @var ContextBuilder
+	 */
+	private $context_builder;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Config      $config      Config.
-	 * @param Credentials $credentials Credentials.
-	 * @param Client      $client      Service client.
-	 * @param JobStore    $store       Job store.
-	 * @param InputParser $parser      Input parser.
+	 * @param Config         $config          Config.
+	 * @param Credentials    $credentials     Credentials.
+	 * @param Client         $client          Service client.
+	 * @param JobStore       $store           Job store.
+	 * @param InputParser    $parser          Input parser.
+	 * @param ContextBuilder $context_builder Context builder.
 	 */
-	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, InputParser $parser ) {
-		$this->config      = $config;
-		$this->credentials = $credentials;
-		$this->client      = $client;
-		$this->store       = $store;
-		$this->parser      = $parser;
+	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, InputParser $parser, ContextBuilder $context_builder ) {
+		$this->config          = $config;
+		$this->credentials     = $credentials;
+		$this->client          = $client;
+		$this->store           = $store;
+		$this->parser          = $parser;
+		$this->context_builder = $context_builder;
 	}
 
 	/**
@@ -323,7 +334,15 @@ class Actions {
 			);
 		}
 
-		$result = $this->client->start( $user_login, (string) $password, $pages, $options );
+		$context = $this->context_builder->build( $user_id );
+		$result  = $this->client->start( $user_login, (string) $password, $pages, $options, $context );
+
+		// A 400 creates no job, so the same credentials are used again. The job is never lost to the context: only a refusal of the context itself is retried.
+		if ( [] !== $context && $this->is_context_refused( $result ) ) {
+			Logger::debug( 'The service refused the context of the test, the start is sent again without it.', [ 'AutoConfig' ] );
+
+			$result = $this->client->start( $user_login, (string) $password, $pages, $options );
+		}
 
 		if ( $result->is_ok() ) {
 			if ( ! $this->store->set_running( $result->job_id() ) ) {
@@ -364,6 +383,27 @@ class Actions {
 		$this->store->drop_starting();
 
 		return $this->failure_from( $result );
+	}
+
+	/**
+	 * Tells if the service refused the context of a start: a 400 that names a field of the context.
+	 *
+	 * @param ClientResult $result Result of the start.
+	 *
+	 * @return bool
+	 */
+	private function is_context_refused( ClientResult $result ): bool {
+		if ( ClientResult::INVALID !== $result->kind() ) {
+			return false;
+		}
+
+		foreach ( (array) ( $result->data()['error_fields'] ?? [] ) as $field ) {
+			if ( is_string( $field ) && 0 === strpos( $field, 'context' ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

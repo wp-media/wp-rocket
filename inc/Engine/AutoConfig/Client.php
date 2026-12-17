@@ -79,10 +79,11 @@ class Client {
 	 * @param string   $password   Application Password of that user. Never stored or returned.
 	 * @param string[] $pages      Full URLs of the extra pages, already checked, next to the homepage.
 	 * @param string[] $options    Option names to configure. Empty: the service configures everything.
+	 * @param array    $context    Context of the test (who started it, versions, plugins), already clean. Empty: none is sent.
 	 *
 	 * @return ClientResult
 	 */
-	public function start( string $user_login, string $password, array $pages = [], array $options = [] ): ClientResult {
+	public function start( string $user_login, string $password, array $pages = [], array $options = [], array $context = [] ): ClientResult {
 		$service_url = $this->config->get_url();
 
 		if ( '' === $service_url ) {
@@ -121,6 +122,10 @@ class Client {
 
 		if ( [] !== $options ) {
 			$body['options'] = array_values( $options );
+		}
+
+		if ( [] !== $context ) {
+			$body['context'] = $context;
 		}
 
 		return $this->call(

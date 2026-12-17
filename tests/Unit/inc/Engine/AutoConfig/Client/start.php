@@ -15,7 +15,7 @@ class Start extends TestCase {
 	public function testShouldReturnExpected( $config, $expected ) {
 		$this->arrange( $config );
 
-		$result = $this->client->start( 'admin', self::PASSWORD, $config['pages'] ?? [], $config['options'] ?? [] );
+		$result = $this->client->start( 'admin', self::PASSWORD, $config['pages'] ?? [], $config['options'] ?? [], $config['context'] ?? [] );
 
 		$this->assertResult( $result, $expected );
 	}

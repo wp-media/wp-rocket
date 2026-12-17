@@ -9,6 +9,7 @@ use WP_Rocket\Dependencies\League\Container\Container;
 use WP_Rocket\Engine\AutoConfig\Actions;
 use WP_Rocket\Engine\AutoConfig\Client;
 use WP_Rocket\Engine\AutoConfig\Config;
+use WP_Rocket\Engine\AutoConfig\ContextBuilder;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\DataManager;
 use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
@@ -48,6 +49,8 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( Credentials::class, $container->get( 'auto_config_credentials' ) );
 		$this->assertInstanceOf( CredentialsSubscriber::class, $container->get( 'auto_config_credentials_subscriber' ) );
 		$this->assertInstanceOf( InputParser::class, $container->get( 'auto_config_input_parser' ) );
+		$this->assertInstanceOf( ContextBuilder::class, $container->get( 'auto_config_context_builder' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_context_builder' ) );
 		$this->assertInstanceOf( Actions::class, $container->get( 'auto_config_actions' ) );
 		$this->assertInstanceOf( LogAction::class, $container->get( 'auto_config_log_action' ) );
 		$this->assertInstanceOf( Subscriber::class, $container->get( 'auto_config_subscriber' ) );

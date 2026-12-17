@@ -85,6 +85,25 @@ $failed = function ( $kind, $fields, $options = [], $retry_after = 0 ) use ( $un
 	];
 };
 
+$context = [
+	'startedBy' => [
+		'userId' => 7,
+		'role'   => 'administrator',
+	],
+	'versions'  => [ 'wordpress' => '6.8.1' ],
+];
+
+$refused = function ( array $fields ) {
+	return [
+		'result' => ClientResult::INVALID,
+		'fields' => [
+			'http_status' => 400,
+			'message'     => 'The service refused the request (400).',
+			'data'        => [ 'error_fields' => $fields ],
+		],
+	];
+};
+
 $conflict_without_usable_id = function ( $id ) use ( $until_the_call ) {
 	return [
 		'config'   => [
@@ -326,7 +345,7 @@ return [
 				[
 					'client.start'        => [
 						'times'  => 1,
-						'with'   => [ 'admin', 'the password', [ 'https://site.example.com/about/' ], [ 'minify_css', 'Delay_JS' ] ],
+						'with'   => [ 'admin', 'the password', [ 'https://site.example.com/about/' ], [ 'minify_css', 'Delay_JS' ], [] ],
 						'return' => $ok( $job_id ),
 					],
 					'store.set_running'   => [
@@ -356,7 +375,7 @@ return [
 				[
 					'client.start'      => [
 						'times'  => 1,
-						'with'   => [ 'admin', 'the password', [], [] ],
+						'with'   => [ 'admin', 'the password', [], [], [] ],
 						'return' => $ok( $job_id ),
 					],
 					'store.set_running' => [ 'return' => true ],
@@ -511,5 +530,201 @@ return [
 			),
 		],
 		'expected' => [ 'exception' => \RuntimeException::class ],
+	],
+	'testStartShouldSendTheContextOfTheUser'                              => [
+		'config'   => [
+			'context' => $context,
+			'mocks'   => array_merge(
+				$until_the_call(),
+				[
+					'client.start'        => [
+						'times'  => 1,
+						'record' => true,
+						'return' => $ok( $job_id ),
+					],
+					'store.set_running'   => [ 'return' => true ],
+					'store.get'           => [ 'return' => $job ],
+					'credentials.revoke'  => [ 'times' => 0 ],
+					'store.drop_starting' => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'        => true,
+			'start_contexts' => [ $context ],
+		],
+	],
+	'testAContextRefusedByTheServiceShouldBeSentAgainOnceWithoutItAndKeepTheJob' => [
+		'config'   => [
+			'context' => $context,
+			'mocks'   => array_merge(
+				$until_the_call(),
+				[
+					'client.start'        => [
+						'times'   => 2,
+						'record'  => true,
+						'returns' => [ $refused( [ 'context.plugins.3.name', 'targets' ] ), $ok( $job_id ) ],
+					],
+					'store.set_running'   => [
+						'times'  => 1,
+						'with'   => [ $job_id ],
+						'return' => true,
+					],
+					'store.get'           => [ 'return' => $job ],
+					'credentials.mint'    => [
+						'times'  => 1,
+						'return' => 'the password',
+					],
+					'credentials.revoke'  => [ 'times' => 0 ],
+					'store.drop_starting' => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'        => true,
+			'code'           => 'started',
+			'start_contexts' => [ $context, [] ],
+		],
+	],
+	'testAContextFieldNamedAloneShouldAlsoBeSentAgainWithoutTheContext' => [
+		'config'   => [
+			'context' => $context,
+			'mocks'   => array_merge(
+				$until_the_call(),
+				[
+					'client.start'        => [
+						'times'   => 2,
+						'record'  => true,
+						'returns' => [ $refused( [ 'context' ] ), $ok( $job_id ) ],
+					],
+					'store.set_running'   => [ 'return' => true ],
+					'store.get'           => [ 'return' => $job ],
+					'credentials.revoke'  => [ 'times' => 0 ],
+					'store.drop_starting' => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'        => true,
+			'start_contexts' => [ $context, [] ],
+		],
+	],
+	'testAContextRefusedTwiceShouldNotBeSentAThirdTimeAndShouldFail' => [
+		'config'   => [
+			'context' => $context,
+			'mocks'   => array_merge(
+				$until_the_call(),
+				[
+					'client.start'        => [
+						'times'   => 2,
+						'record'  => true,
+						'returns' => [ $refused( [ 'context.hosting' ] ), $refused( [ 'context.hosting' ] ) ],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'store.drop_starting' => [ 'times' => 1 ],
+					'store.set_running'   => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'        => false,
+			'code'           => ClientResult::INVALID,
+			'start_contexts' => [ $context, [] ],
+		],
+	],
+	'testA400AboutAnotherFieldShouldNotBeSentAgainAndShouldFail'          => [
+		'config'   => [
+			'context' => $context,
+			'mocks'   => array_merge(
+				$until_the_call(),
+				[
+					'client.start'        => [
+						'times'   => 1,
+						'record'  => true,
+						'returns' => [ $refused( [ 'targets.0.url', 'options' ] ) ],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'store.drop_starting' => [ 'times' => 1 ],
+					'store.set_running'   => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'        => false,
+			'code'           => ClientResult::INVALID,
+			'start_contexts' => [ $context ],
+		],
+	],
+	'testA400WithoutAnyFieldShouldNotBeSentAgain'                         => [
+		'config'   => [
+			'context' => $context,
+			'mocks'   => array_merge(
+				$until_the_call(),
+				[
+					'client.start'        => [
+						'times'   => 1,
+						'record'  => true,
+						'returns' => [ $refused( [] ) ],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'store.drop_starting' => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'        => false,
+			'start_contexts' => [ $context ],
+		],
+	],
+	'testAnotherFailureShouldNotBeSentAgainWithoutTheContext'             => [
+		'config'   => [
+			'context' => $context,
+			'mocks'   => array_merge(
+				$until_the_call(),
+				[
+					'client.start'        => [
+						'times'   => 1,
+						'record'  => true,
+						'returns' => [
+							[
+								'result' => ClientResult::ERROR,
+								'fields' => [
+									'http_status' => 500,
+									'message'     => 'boom',
+									'data'        => [ 'error_fields' => [ 'context' ] ],
+								],
+							],
+						],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'store.drop_starting' => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'        => false,
+			'start_contexts' => [ $context ],
+		],
+	],
+	'testAnEmptyContextRefusedWithAContextFieldShouldNotBeSentAgain'      => [
+		'config'   => [
+			'context' => [],
+			'mocks'   => array_merge(
+				$until_the_call(),
+				[
+					'client.start'        => [
+						'times'   => 1,
+						'record'  => true,
+						'returns' => [ $refused( [ 'context.hosting' ] ) ],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'store.drop_starting' => [ 'times' => 1 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'        => false,
+			'start_contexts' => [ [] ],
+		],
 	],
 ];
