@@ -52,6 +52,11 @@ class GrndService
      * The returned GRND is structurally validated (EdDSA, wap designation
      * jti, positive exp) before it is cached or returned.
      *
+     * With `'credentials' => false` the token is exchanged without any WordPress
+     * credential: no App Password is minted, revoked or read, no wrap key is
+     * fetched and the issuer request carries no `wrapped_app_token`. Such a token
+     * is cached apart from the credentialed one and never replaces it.
+     *
      * @param array{
      *     product:         string,
      *     server_url:      string,
@@ -62,6 +67,8 @@ class GrndService
      *     user_login?:     string,
      *     force_new?:      bool,
      *     send_user_ref?:  bool,
+     *     jti_tag?:        string,
+     *     credentials?:    bool,
      *     password_label?: string,
      *     extra_headers?:  array<string, string>,
      *     permissions?:    array<string, string>|callable,
@@ -84,6 +91,18 @@ class GrndService
      *                     `wap_user_ref_unavailable` when it cannot be read or
      *                     created. Default false: the request body is then
      *                     exactly what it was without this option.
+     *   - jti_tag         Tag the token's `jti` GRN must carry
+     *                     (grn:2@int:grnd:{system.environment}:{tag}/{nonce}),
+     *                     for a product whose issuer mints its own. Lowercase
+     *                     letters, digits and hyphens, 1 to 32 characters.
+     *                     Default 'wap'.
+     *   - credentials     Whether the exchange carries a freshly sealed App
+     *                     Password. Default true. False sends none (no
+     *                     provisioning, no wrap-key fetch), for a read-only call
+     *                     made while another job holds the password. It is
+     *                     refused with force_new and with grnd_provider (the
+     *                     `wap_grnd_config` error): only the built-in licence
+     *                     exchange can omit the credential.
      *   - password_label  Full name of the minted App Password, used as is
      *                     (e.g. 'WP Rocket AI Assistant'). Default
      *                     'WAP – <product>'. Ownership never depends on it.
@@ -108,6 +127,12 @@ class GrndService
         $force_new  = ! empty($args['force_new']);
 
         $send_user_ref = ! empty($args['send_user_ref']);
+        $with_creds    = ! array_key_exists('credentials', $args) || ! empty($args['credentials']);
+        $jti_tag       = array_key_exists('jti_tag', $args) ? $args['jti_tag'] : 'wap';
+
+        if (! is_string($jti_tag) || 1 !== preg_match('/^[a-z0-9-]{1,32}\z/', $jti_tag)) {
+            return new \WP_Error('wap_grnd_config', 'jti_tag must be 1 to 32 lowercase letters, digits or hyphens.');
+        }
 
         // Default to the current WordPress user — the normal case for
         // admin-ajax consumers.
@@ -130,6 +155,22 @@ class GrndService
         $issuer_url        = (string) ($args['issuer_url'] ?? '');
         if (null === $provider_callable && '' === $issuer_url) {
             return new \WP_Error('wap_grnd_config', 'Provide either issuer_url or grnd_provider.');
+        }
+
+        // Before any side effect: a credential-less token has no password to revoke or re-mint.
+        if (! $with_creds && $force_new) {
+            return new \WP_Error('wap_grnd_config', 'credentials => false cannot be combined with force_new.');
+        }
+        if (! $with_creds && null !== $provider_callable) {
+            return new \WP_Error('wap_grnd_config', 'credentials => false is only available with the built-in issuer exchange, not grnd_provider.');
+        }
+        // With credentials, provision() checks consent; without, nothing else would. Before the backoff
+        // and the cache, so a cached token is not served once consent is withdrawn.
+        if (! $with_creds && ! ConsentGate::is_granted($user_id, $product)) {
+            return new \WP_Error(
+                'wap_client_consent_required',
+                __('Terms & Conditions consent is required before the assistant can be used.', 'wap-client')
+            );
         }
 
         $token_manager   = new TokenManager();
@@ -224,14 +265,14 @@ class GrndService
                 $issuer_url,
                 (string) ($args['license_key'] ?? ''),
                 $product,
-                $credentials,
+                $with_creds ? $credentials : null,
                 $extra_headers,
                 self::compose_extras($contributors)
             )
             : new CallableGrndProvider($provider_callable);
 
         // A remembered failure answers before the lock is polled, a forced re-auth included.
-        $backoff = GrndBackoff::first_active($user_id, $product, $server_url, $force_new, $is_builtin);
+        $backoff = GrndBackoff::first_active($user_id, $product, $server_url, $force_new, $is_builtin, $with_creds);
         if (null !== $backoff) {
             return $backoff;
         }
@@ -243,10 +284,10 @@ class GrndService
         // before it, this request would keep its own copy of a cache miss.
         return AppPasswordLock::run(
             $user_id,
-            static function () use ($user_id, $product, $server_url, $force_new, $token_manager, $wrap_key_client, $provider, $send_user_ref, $is_builtin) {
+            static function () use ($user_id, $product, $server_url, $force_new, $token_manager, $wrap_key_client, $provider, $send_user_ref, $is_builtin, $with_creds, $jti_tag) {
                 // Again under the lock, first: a request that waited may find its predecessor's backoff,
                 // and a refused request must not reach the re-auth brake or touch any credential.
-                $backoff = GrndBackoff::first_active($user_id, $product, $server_url, $force_new, $is_builtin);
+                $backoff = GrndBackoff::first_active($user_id, $product, $server_url, $force_new, $is_builtin, $with_creds);
                 if (null !== $backoff) {
                     return $backoff;
                 }
@@ -263,7 +304,8 @@ class GrndService
                             return $ref;
                         }
 
-                        $token_manager->forget($user_id, $product);
+                        // A credential-less call keeps the credentialed token: dropping it would re-mint the password a job holds.
+                        $token_manager->forget($user_id, $product, $with_creds ? null : false);
                     }
                 }
 
@@ -291,7 +333,7 @@ class GrndService
                     $wrap_key_client->forget();
                 }
 
-                return $token_manager->get($user_id, $product, $provider, $force_new);
+                return $token_manager->get($user_id, $product, $provider, $force_new, $jti_tag, $with_creds);
             }
         );
     }
