@@ -7660,11 +7660,59 @@ div.wpr-tutorial-item {
     flex-basis: 100%;
   }
 }
+.wpr-ai-test__check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  cursor: pointer;
+}
+.wpr-ai-test__check input[type=checkbox] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  flex-shrink: 0;
+  place-content: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid #D4D9DD;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: none;
+  cursor: inherit;
+}
+.wpr-ai-test__check input[type=checkbox]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  background-color: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  transform: scale(0);
+}
+.wpr-ai-test__check input[type=checkbox]:checked {
+  border-color: #182352;
+  background: #182352;
+}
+.wpr-ai-test__check input[type=checkbox]:checked::before {
+  transform: scale(1);
+}
+.wpr-ai-test__check input[type=checkbox]:focus-visible {
+  outline: 2px solid #182352;
+  outline-offset: 2px;
+}
+.wpr-ai-test__check input[type=checkbox]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .wpr-ai-test__setting-name {
   font-weight: 500;
   overflow-wrap: break-word;
 }
-.is-coming-soon .wpr-ai-test__setting-name {
+.is-coming-soon .wpr-ai-test__setting-name, .is-off .wpr-ai-test__setting-name {
   opacity: 0.5;
 }
 .wpr-ai-test__setting-status {
@@ -7698,6 +7746,9 @@ div.wpr-tutorial-item {
 }
 .wpr-ai-test__setting-status.is-coming-soon::before {
   background: #A8B0BA;
+}
+.wpr-ai-test__launcher.is-saved .wpr-ai-test__button--brand {
+  opacity: 0.5;
 }
 .wpr-ai-test__footer {
   display: flex;
