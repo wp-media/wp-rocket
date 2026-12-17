@@ -258,15 +258,6 @@
 		color: $cTextPrimary;
 	}
 
-	&__reload {
-		margin: 0;
-		padding: $space $space * 2;
-		border-bottom: 1px solid $cGreyLighter1;
-		background: $cOrangeLight4;
-		@include font-size(13, 20);
-		color: $cTextPrimary;
-	}
-
 	// Steps.
 	&__steps {
 		margin: 0;

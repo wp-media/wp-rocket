@@ -17,7 +17,6 @@ return [
 			'setting_enabled_unverified',
 			'setting_disabled',
 			'setting_could_not_verify',
-			'reload_notice',
 		],
 	],
 ];

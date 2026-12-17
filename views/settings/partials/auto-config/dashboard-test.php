@@ -100,7 +100,6 @@ $rocket_ac_state = [
 				<p class="wpr-ai-test__head-title" data-wpr-ac="head-title" role="status" aria-live="polite"></p>
 				<a class="wpr-ai-test__button wpr-ai-test__button--neutral wpr-ai-test__button--small" data-wpr-ac="log" href="#" target="_blank" rel="noopener noreferrer" hidden><?php esc_html_e( 'See log', 'rocket' ); ?></a>
 			</div>
-			<p class="wpr-ai-test__reload" data-wpr-ac="reload" hidden></p>
 
 			<ol class="wpr-ai-test__steps">
 				<?php foreach ( $rocket_ac_steps as $rocket_ac_number => $rocket_ac_step ) : ?>

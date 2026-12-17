@@ -104,7 +104,6 @@
 				headIcon: this.field( 'head-icon' ),
 				headTitle: this.field( 'head-title' ),
 				log: this.field( 'log' ),
-				reload: this.field( 'reload' ),
 				cancel: this.field( 'cancel' ),
 				cancelWrap: this.field( 'cancel-wrap' ),
 				settingsBody: this.field( 'settings-body' ),
@@ -438,14 +437,6 @@
 		}
 
 		/**
-		 * Asks to reload the page: the test changed the options the settings form still holds.
-		 */
-		showReloadNotice() {
-			this.setText( this.els.reload, this.strings.reload_notice );
-			this.toggle( this.els.reload, true );
-		}
-
-		/**
 		 * Prints the service's own list of options, after a wrong name.
 		 *
 		 * @param {Array} options Option names the service accepts.
@@ -543,7 +534,7 @@
 			this.setBusy( false );
 
 			if ( state.job ) {
-				this.showJob( state.job, false );
+				this.showJob( state.job );
 			}
 		}
 
@@ -563,10 +554,8 @@
 		 * its message.
 		 *
 		 * @param {Object} job Presented job.
-		 * @param {boolean} live Whether it comes from an answer, not from the page: a test ending then needs a reload.
 		 */
-		showJob( job, live ) {
-			const wasRunning = this.isRunning && this.job.id === job.id;
+		showJob( job ) {
 			const screenState = String( job.screen_state || '' );
 
 			this.job = job;
@@ -582,10 +571,6 @@
 			this.view.renderHead( job );
 			this.view.renderSteps( this.displayedSteps( job ), this.durations );
 			this.view.renderSettings( job.settings, this.labels, SCREEN_FINISHED === screenState );
-
-			if ( live && wasRunning && ! this.isRunning ) {
-				this.view.showReloadNotice();
-			}
 
 			this.schedulePoll();
 		}
@@ -643,7 +628,7 @@
 					this.view.renderAnswer( answer, true );
 
 					if ( answer.job && answer.job.id === jobId ) {
-						this.showJob( answer.job, true );
+						this.showJob( answer.job );
 						return;
 					}
 
@@ -746,7 +731,7 @@
 
 				return this.run( 'start', { options: this.options.join( '\n' ) }, true ).then( ( answer ) => {
 					if ( answer && answer.success && answer.job && answer.job.id ) {
-						this.showJob( answer.job, true );
+						this.showJob( answer.job );
 					}
 				} );
 			} );
@@ -764,7 +749,7 @@
 
 			this.run( 'cancel', { job_id: jobId }, true ).then( ( answer ) => {
 				if ( answer && answer.job && answer.job.id === jobId ) {
-					this.showJob( answer.job, true );
+					this.showJob( answer.job );
 				}
 			} );
 		}
