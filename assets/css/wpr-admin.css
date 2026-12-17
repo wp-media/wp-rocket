@@ -7457,15 +7457,20 @@ div.wpr-tutorial-item {
 .wpr-ai-test__start .wpr-ai-test__saved-tip {
   top: auto;
   bottom: 100%;
-  width: 136px;
-  margin: 0 0 8px;
-  font-size: 0.75rem;
-  line-height: 1.3333333333;
+  box-sizing: border-box;
+  width: 192px;
+  margin: 0 0 10px;
+  padding: 12px;
+  background-color: #1b1f2e;
+  font-size: 0.6875rem;
+  line-height: 1.4545454545;
+  font-weight: 600;
 }
 .wpr-ai-test__start .wpr-ai-test__saved-tip::before {
   top: auto;
   bottom: -6px;
-  border-top: 8px solid #0e1428;
+  inset-inline-end: 8px;
+  border-top: 6px solid #1b1f2e;
   border-bottom: 0;
 }
 .wpr-ai-test__start:focus-within .wpr-ai-test__saved-tip {
