@@ -36,7 +36,7 @@ class JobPresenter {
 	 *
 	 * @param array $job Kept job.
 	 *
-	 * @return array The job with targets, settings (each with toggleable) (the pages it covers, empty when unknown), log_url, started_label, state_label, summary_text, screen_state and screen_message.
+	 * @return array The job with targets (the pages it covers, empty when unknown), settings (each with a toggleable flag), log_url, started_label, state_label, summary_text, screen_state and screen_message.
 	 */
 	public static function present( array $job ): array {
 		$job['targets']        = isset( $job['targets'] ) && is_array( $job['targets'] ) ? array_values( $job['targets'] ) : [];

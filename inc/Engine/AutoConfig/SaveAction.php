@@ -117,7 +117,7 @@ class SaveAction {
 			array_filter(
 				$keys,
 				function ( string $key ) use ( $before ): bool {
-					return isset( $before[ $key ] ) && ( 1 === $before[ $key ] || '1' === $before[ $key ] );
+					return isset( $before[ $key ] ) && $this->is_on( $before[ $key ] );
 				}
 			)
 		);
@@ -132,11 +132,33 @@ class SaveAction {
 
 		$this->options_api->set( 'settings', $settings->get_options() );
 
-		$after   = (array) $this->options_api->get( 'settings', [] );
+		return $this->changed_keys( $before, (array) $this->options_api->get( 'settings', [] ) );
+	}
+
+	/**
+	 * Tells whether a stored setting value is on: exactly 1 or '1'.
+	 *
+	 * @param mixed $value Stored value.
+	 *
+	 * @return bool
+	 */
+	private function is_on( $value ): bool {
+		return 1 === $value || '1' === $value;
+	}
+
+	/**
+	 * Lists the settings that were on before and are set but not on after.
+	 *
+	 * @param array $before Settings before the write.
+	 * @param array $after  Settings read back after the write.
+	 *
+	 * @return string[]
+	 */
+	private function changed_keys( array $before, array $after ): array {
 		$changed = [];
 
 		foreach ( $before as $key => $value ) {
-			if ( ( 1 === $value || '1' === $value ) && isset( $after[ $key ] ) && ! in_array( $after[ $key ], [ 1, '1' ], true ) ) {
+			if ( $this->is_on( $value ) && isset( $after[ $key ] ) && ! $this->is_on( $after[ $key ] ) ) {
 				$changed[] = (string) $key;
 			}
 		}

@@ -120,12 +120,7 @@ class ServiceProvider extends AbstractServiceProvider {
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_save_action', SaveAction::class )
-			->addArguments(
-				[
-					'auto_config_job_store',
-					'options_api',
-				]
-			);
+			->addArguments( [ 'auto_config_job_store', 'options_api' ] );
 		$this->getContainer()->addShared( 'auto_config_subscriber', Subscriber::class )
 			->addArgument( 'auto_config_actions' );
 		$this->getContainer()->addShared( 'auto_config_dashboard_block', DashboardBlock::class )
