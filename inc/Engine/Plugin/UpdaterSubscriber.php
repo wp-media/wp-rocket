@@ -295,11 +295,16 @@ class UpdaterSubscriber implements Event_Manager_Aware_Subscriber_Interface {
 		 * @param bool $enable True to let WordPress auto-update WP Rocket, false to disable it.
 		 * @return bool
 		 */
-		if ( wpm_apply_filters_typed( 'boolean', 'rocket_enable_auto_updates', false ) ) {
-			return $update;
+		if ( ! wpm_apply_filters_typed( 'boolean', 'rocket_enable_auto_updates', false ) ) {
+			return false;
 		}
 
-		return false;
+		// An offered update without a package (e.g. expired licence) can't be installed.
+		if ( property_exists( $item, 'package' ) && empty( $item->package ) ) {
+			return false;
+		}
+
+		return $update;
 	}
 
 	/**
