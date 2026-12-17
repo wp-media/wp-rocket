@@ -10,7 +10,7 @@ For perf, QA, product and support. This is an internal test screen on a feature 
    define( 'WP_ROCKET_AUTOCONFIG_URL', 'https://your-service.example.com' );
    ```
 
-   It must be an `https://` address, without a user name or password. Without it the screen says what is missing.
+   It must be an `https://` address, without a user name or password. The plugin has a built-in address, but it is empty until the service is published, so the constant is required for now. Without a usable address the Auto-config test block is hidden, unless another reason (HTTPS, Application Passwords, MCP Adapter, multisite) applies, in which case that reason shows. An invalid value (not `https://`, or containing a user name or password) is ignored and logged once in the WP Rocket debug log (with `WP_ROCKET_DEBUG` on), by constant name only.
 2. The site needs a WP Rocket license (email and key), HTTPS, WordPress Application Passwords enabled, and the MCP Adapter plugin active.
 3. For local testing without HTTPS, add `define( 'WAP_CLIENT_DEV_MODE', true );` to `wp-config.php`. It skips only the HTTPS check. Never use it in production.
 4. On a multisite network, WP Rocket must be network-activated, and the test runs as the AI support agent.

@@ -35,6 +35,7 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_logs_subscriber',
 		'auto_config_rest',
 		'auto_config_rest_subscriber',
+		'auto_config_caller_guard',
 	];
 
 	/**
@@ -155,5 +156,6 @@ class ServiceProvider extends AbstractServiceProvider {
 			);
 		$this->getContainer()->addShared( 'auto_config_rest_subscriber', RESTSubscriber::class )
 			->addArgument( 'auto_config_rest' );
+		$this->getContainer()->addShared( 'auto_config_caller_guard', CallerGuard::class );
 	}
 }

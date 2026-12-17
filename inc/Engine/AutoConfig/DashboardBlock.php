@@ -103,7 +103,7 @@ class DashboardBlock extends Abstract_Render {
 
 		return [
 			'available'       => $available,
-			'unavailable'     => $available ? [] : $this->get_unavailable_messages(),
+			'unavailable'     => $available ? [] : array_values( array_filter( [ $this->config->unavailable_reason() ] ) ),
 			'max_targets'     => TargetSelector::MAX_TARGETS,
 			'consent'         => $this->credentials->has_consent( get_current_user_id() ),
 			'options_text'    => implode( "\n", $this->get_prefill_options() ),
@@ -183,21 +183,6 @@ class DashboardBlock extends Abstract_Render {
 			default:
 				return __( 'The recommendations are still loading, so the options field may be empty.', 'rocket' );
 		}
-	}
-
-	/**
-	 * Lists what is missing, to show instead of the Start button.
-	 *
-	 * @return string[]
-	 */
-	private function get_unavailable_messages(): array {
-		$messages = $this->config->missing();
-
-		if ( [] === $messages ) {
-			$messages = [ $this->config->unavailable_reason() ];
-		}
-
-		return array_values( array_filter( $messages ) );
 	}
 
 	/**

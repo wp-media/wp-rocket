@@ -6,7 +6,7 @@
  *
  * @param array $data {
  *     @type bool     $available       Whether the test can run on this site.
- *     @type string[] $unavailable     What is missing, when it cannot run.
+ *     @type string[] $unavailable     Why it cannot run. Empty when the block is hidden.
  *     @type int      $max_targets     Maximum of pages the plugin chooses to test.
  *     @type bool     $consent         Whether the current user already gave the consent.
  *     @type string   $options_text    Prefilled options, one per line.
@@ -17,6 +17,10 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+if ( ! $data['available'] && [] === $data['unavailable'] ) {
+	return;
+}
 ?>
 <section class="wpr-auto-config" id="wpr-auto-config" data-wpr-ac="root">
 	<h3><?php esc_html_e( 'Auto-config test', 'rocket' ); ?></h3>
