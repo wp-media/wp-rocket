@@ -69,7 +69,7 @@ $with_menu = function ( $items, $location = 'primary' ) use ( $plain ) {
 	);
 };
 
-// A shop: cart, checkout, shop, a product, and a Contact page holding a Contact Form 7 form.
+// A shop: cart and checkout (cache-rejected), shop, a product, and a Contact page holding a Contact Form 7 form.
 $woo = array_merge(
 	$plain,
 	[
@@ -82,6 +82,8 @@ $woo = array_merge(
 			'checkout' => 21,
 			'shop'     => 22,
 		],
+		// What WooCommerce adds to the cache-reject list.
+		'reject_uri' => '/cart/?|/checkout/?(.*)',
 		'posts'     => array_replace(
 			$plain['posts'],
 			[
@@ -155,14 +157,37 @@ return [
 			$target( 'archive', '/category/news/' ),
 		],
 	],
-	'testWooCommerceSiteWithAFormAndAMenuShouldFillTheCapWithSpecialPages' => [
+	'testWooCommerceSiteWithAFormAndAMenuShouldNeverPickTheCartOrCheckout' => [
 		'config'   => $woo,
 		'expected' => [
 			$target( 'home', '/' ),
-			$target( 'cart', '/cart/' ),
 			$target( 'product', '/product/p/' ),
 			$target( 'form', '/contact/' ),
 			$target( 'menu_1', '/about/' ),
+			$target( 'post', '/latest-post/' ),
+		],
+	],
+	'testCacheRejectedPageShouldBeSkipped'                        => [
+		'config'   => array_merge( $with_menu( $menu_pages ), [ 'reject_uri' => '/about/?' ] ),
+		'expected' => [
+			$target( 'home', '/' ),
+			$target( 'menu_1', '/contact/' ),
+			$target( 'post', '/latest-post/' ),
+			$target( 'archive', '/category/news/' ),
+		],
+	],
+	'testHomepageShouldBeKeptWhenEveryPageIsCacheRejected'        => [
+		'config'   => array_merge( $with_menu( $menu_pages ), [ 'reject_uri' => '/(.*)' ] ),
+		'expected' => [ $target( 'home', '/' ) ],
+	],
+	'testInvalidCacheRejectPatternShouldBeIgnored'                => [
+		'config'   => array_merge( $with_menu( $menu_pages ), [ 'reject_uri' => '/(about' ] ),
+		'expected' => [
+			$target( 'home', '/' ),
+			$target( 'menu_1', '/about/' ),
+			$target( 'post', '/latest-post/' ),
+			$target( 'page', '/contact/' ),
+			$target( 'archive', '/category/news/' ),
 		],
 	],
 	'testAlmostEmptySiteShouldGiveTheHomepageOnly'                => [
@@ -322,34 +347,47 @@ return [
 	],
 
 	// WooCommerce.
-	'testCartShouldFallBackToCheckoutWhenTheCartIsNotSet'          => [
-		'config'   => array_replace_recursive( $woo, [ 'wc_pages' => [ 'cart' => -1 ] ] ),
+	'testCacheRejectedCartAndCheckoutShouldBeSkippedWhenTheMenuLinksToThem'     => [
+		'config'   => array_merge(
+			$woo,
+			[
+				'menus' => [
+					5 => [
+						[
+							'type'      => 'post_type',
+							'object_id' => 20,
+							'object'    => 'page',
+						],
+						[
+							'type'      => 'post_type',
+							'object_id' => 21,
+							'object'    => 'page',
+						],
+						[
+							'type'      => 'post_type',
+							'object_id' => 10,
+							'object'    => 'page',
+						],
+					],
+				],
+			]
+		),
 		'expected' => [
 			$target( 'home', '/' ),
-			$target( 'cart', '/checkout/' ),
 			$target( 'product', '/product/p/' ),
 			$target( 'form', '/contact/' ),
 			$target( 'menu_1', '/about/' ),
-		],
-	],
-	'testCartShouldFallBackToCheckoutWhenTheCartIsADraft'          => [
-		'config'   => array_replace_recursive( $woo, [ 'posts' => [ 20 => [ 'status' => 'draft' ] ] ] ),
-		'expected' => [
-			$target( 'home', '/' ),
-			$target( 'cart', '/checkout/' ),
-			$target( 'product', '/product/p/' ),
-			$target( 'form', '/contact/' ),
-			$target( 'menu_1', '/about/' ),
+			$target( 'post', '/latest-post/' ),
 		],
 	],
 	'testProductShouldFallBackToTheShopWhenThereIsNoProduct'       => [
 		'config'   => array_merge( $woo, [ 'posts' => array_diff_key( $woo['posts'], [ 40 => 1 ] ) ] ),
 		'expected' => [
 			$target( 'home', '/' ),
-			$target( 'cart', '/cart/' ),
 			$target( 'product', '/shop/' ),
 			$target( 'form', '/contact/' ),
 			$target( 'menu_1', '/about/' ),
+			$target( 'post', '/latest-post/' ),
 		],
 	],
 	'testProductSlotShouldBeSkippedWithoutProductAndShop'          => [
@@ -365,10 +403,10 @@ return [
 		),
 		'expected' => [
 			$target( 'home', '/' ),
-			$target( 'cart', '/cart/' ),
 			$target( 'form', '/contact/' ),
 			$target( 'menu_1', '/about/' ),
 			$target( 'post', '/latest-post/' ),
+			$target( 'page', '/shop/' ),
 		],
 	],
 	'testWooCommerceSlotsShouldBeSkippedWhenWooCommerceIsNotActive' => [

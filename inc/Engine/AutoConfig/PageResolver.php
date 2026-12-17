@@ -38,6 +38,13 @@ class PageResolver {
 	private $home = '';
 
 	/**
+	 * Pattern of the cache-reject list, read once per run; null until read.
+	 *
+	 * @var string|null
+	 */
+	private $reject = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param InputParser $parser Input parser.
@@ -52,9 +59,31 @@ class PageResolver {
 	 * @return string The site address, with a trailing slash.
 	 */
 	public function begin(): string {
-		$this->home = trailingslashit( home_url() );
+		$this->home   = trailingslashit( home_url() );
+		$this->reject = null;
 
 		return $this->home;
+	}
+
+	/**
+	 * Tells whether the address is on the cache-reject list, matched the way the optimization gate matches it: WP Rocket
+	 * does not process those pages (the WooCommerce cart, checkout and account pages, the addresses the user never caches).
+	 *
+	 * @param string $url Page address.
+	 *
+	 * @return bool
+	 */
+	public function is_cache_rejected( string $url ): bool {
+		if ( null === $this->reject ) {
+			$this->reject = (string) get_rocket_cache_reject_uri();
+		}
+
+		if ( '' === $this->reject ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a pattern the user typed wrongly must not break the selector.
+		return 1 === @preg_match( '#^(' . $this->reject . ')$#i', (string) wp_parse_url( $url, PHP_URL_PATH ) );
 	}
 
 	/**

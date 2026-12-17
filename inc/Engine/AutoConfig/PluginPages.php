@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace WP_Rocket\Engine\AutoConfig;
 
 /**
- * Finds the special pages of the plugins the site runs: the WooCommerce cart, checkout, shop and products, and the pages that hold a form.
+ * Finds the special pages of the plugins the site runs: the WooCommerce shop and products, and the pages that hold a form.
  */
 class PluginPages {
 	/**
@@ -49,15 +49,6 @@ class PluginPages {
 	 */
 	public function __construct( PageResolver $resolver ) {
 		$this->resolver = $resolver;
-	}
-
-	/**
-	 * Lists the WooCommerce cart page, then the checkout page.
-	 *
-	 * @return string[]
-	 */
-	public function cart_urls(): array {
-		return $this->woocommerce_pages( [ 'cart', 'checkout' ] );
 	}
 
 	/**
@@ -119,7 +110,7 @@ class PluginPages {
 	/**
 	 * Lists the addresses of the WooCommerce pages, in the order given.
 	 *
-	 * @param string[] $names Page names (cart, checkout, shop).
+	 * @param string[] $names Page names (shop).
 	 *
 	 * @return string[]
 	 */
