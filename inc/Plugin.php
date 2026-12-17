@@ -41,6 +41,7 @@ use WP_Rocket\Engine\Optimization\DeferJS\ServiceProvider as DeferJSServiceProvi
 use WP_Rocket\Engine\Optimization\DelayJS\ServiceProvider as DelayJSServiceProvider;
 use WP_Rocket\Engine\Optimization\DynamicLists\ServiceProvider as DynamicListsServiceProvider;
 use WP_Rocket\Engine\Optimization\RUCSS\ServiceProvider as RUCSSServiceProvider;
+use WP_Rocket\Engine\Optimization\RUCSS\Abilities\ServiceProvider as RUCSSAbilitiesServiceProvider;
 use WP_Rocket\Engine\Optimization\ServiceProvider as OptimizationServiceProvider;
 use WP_Rocket\Engine\Plugin\ServiceProvider as PluginServiceProvider;
 use WP_Rocket\Engine\Preload\Links\ServiceProvider as PreloadLinksServiceProvider;
@@ -433,6 +434,7 @@ class Plugin {
 	 */
 	private function init_abilities_subscribers(): array {
 		$this->container->addServiceProvider( new AbilitiesServiceProvider() );
+		$this->container->addServiceProvider( new RUCSSAbilitiesServiceProvider() );
 
 		$subscribers = [
 			'abilities_subscriber',
@@ -441,6 +443,7 @@ class Plugin {
 			'preload_abilities_subscriber',
 			'abilities_cli_subscriber',
 			'abilities_admin_subscriber',
+			'rucss_abilities_subscriber',
 		];
 
 		return $subscribers;
