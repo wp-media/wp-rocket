@@ -218,14 +218,14 @@ class ContextBuilder {
 		$plugins = [];
 
 		foreach ( $this->get_raw_plugins() as $plugin ) {
-			$name = $this->clean( (string) ( $plugin['name'] ?? '' ) );
+			$name = $this->clean( $plugin['name'] );
 
 			// A plugin without a usable name is not listed.
 			if ( '' === $name ) {
 				continue;
 			}
 
-			$version = $this->clean( (string) ( $plugin['version'] ?? '' ) );
+			$version = $this->clean( $plugin['version'] );
 
 			$plugins[] = [
 				'name'    => $name,
@@ -383,8 +383,8 @@ class ContextBuilder {
 			$data = get_plugin_data( $file, false, false );
 
 			$plugins[] = [
-				'name'    => (string) ( $data['Name'] ?? '' ),
-				'version' => (string) ( $data['Version'] ?? '' ),
+				'name'    => (string) $data['Name'],
+				'version' => (string) $data['Version'],
 			];
 		}
 

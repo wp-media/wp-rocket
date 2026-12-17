@@ -15,7 +15,7 @@ abstract class TestCase extends UnitTestCase {
 	/**
 	 * Builder whose sources (roles, versions, theme, plugins, hosting) are the ones a test sets.
 	 *
-	 * @var ContextBuilder|\Mockery\MockInterface
+	 * @var ContextBuilder
 	 */
 	protected $builder;
 

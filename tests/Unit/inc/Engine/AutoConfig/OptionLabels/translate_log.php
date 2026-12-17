@@ -54,7 +54,7 @@ class TranslateLog extends TestCase {
 	public function testTheLabelsShouldBeDistinctSoTwoOptionsAreNeverConfused() {
 		$labels = OptionLabels::labels();
 
-		$this->assertSame( count( $labels ), count( array_unique( $labels ) ) );
+		$this->assertCount( count( $labels ), array_unique( $labels ) );
 	}
 
 	public function testTheTextWithoutAnOptionListShouldBeReturnedAsIs() {

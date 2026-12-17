@@ -68,7 +68,8 @@ class LogsPage extends Abstract_Render {
 			}
 		);
 
-		$format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) . ' T';
+		// The site date and time formats set in Settings > General.
+		$format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) . ' T'; // @phpstan-ignore custom.rules.discourageOptionUsage, custom.rules.discourageOptionUsage
 		$rows   = [];
 
 		foreach ( array_slice( $order, 0, JobStore::MAX_JOBS ) as $index ) {
