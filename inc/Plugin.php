@@ -25,6 +25,7 @@ use WP_Rocket\Engine\Admin\Beacon\ServiceProvider as BeaconServiceProvider;
 use WP_Rocket\Engine\Admin\Database\ServiceProvider as AdminDatabaseServiceProvider;
 use WP_Rocket\Engine\Admin\ServiceProvider as EngineAdminServiceProvider;
 use WP_Rocket\Engine\Admin\Settings\ServiceProvider as SettingsServiceProvider;
+use WP_Rocket\Engine\AutoConfig\ServiceProvider as AutoConfigServiceProvider;
 use WP_Rocket\Engine\Cache\ServiceProvider as CacheServiceProvider;
 use WP_Rocket\Engine\Capabilities\ServiceProvider as CapabilitiesServiceProvider;
 use WP_Rocket\Engine\CDN\RocketCDN\ServiceProvider as RocketCDNServiceProvider;
@@ -40,6 +41,7 @@ use WP_Rocket\Engine\Optimization\DeferJS\ServiceProvider as DeferJSServiceProvi
 use WP_Rocket\Engine\Optimization\DelayJS\ServiceProvider as DelayJSServiceProvider;
 use WP_Rocket\Engine\Optimization\DynamicLists\ServiceProvider as DynamicListsServiceProvider;
 use WP_Rocket\Engine\Optimization\RUCSS\ServiceProvider as RUCSSServiceProvider;
+use WP_Rocket\Engine\Optimization\RUCSS\Abilities\ServiceProvider as RUCSSAbilitiesServiceProvider;
 use WP_Rocket\Engine\Optimization\ServiceProvider as OptimizationServiceProvider;
 use WP_Rocket\Engine\Plugin\ServiceProvider as PluginServiceProvider;
 use WP_Rocket\Engine\Preload\Links\ServiceProvider as PreloadLinksServiceProvider;
@@ -238,6 +240,8 @@ class Plugin {
 			'preload_fonts_admin_subscriber',
 			'ri_subscriber',
 			'ri_settings_subscriber',
+			'auto_config_subscriber',
+			'auto_config_dashboard_subscriber',
 		];
 
 		return $subscribers;
@@ -314,9 +318,12 @@ class Plugin {
 		$this->container->addServiceProvider( new RocketInsightsServiceProvider() );
 		$this->container->addServiceProvider( new TrackingServiceProvider() );
 		$this->container->addServiceProvider( new AdminBarServiceProvider() );
+		$this->container->addServiceProvider( new AutoConfigServiceProvider() );
 
 		$common_subscribers = [
 			'admin_bar_subscriber',
+			'auto_config_credentials_subscriber',
+			'auto_config_rest_subscriber',
 			'license_subscriber',
 			'cdn_subscriber',
 			'cdn_admin_subscriber',
@@ -427,6 +434,7 @@ class Plugin {
 	 */
 	private function init_abilities_subscribers(): array {
 		$this->container->addServiceProvider( new AbilitiesServiceProvider() );
+		$this->container->addServiceProvider( new RUCSSAbilitiesServiceProvider() );
 
 		$subscribers = [
 			'abilities_subscriber',
@@ -435,6 +443,7 @@ class Plugin {
 			'preload_abilities_subscriber',
 			'abilities_cli_subscriber',
 			'abilities_admin_subscriber',
+			'rucss_abilities_subscriber',
 		];
 
 		return $subscribers;

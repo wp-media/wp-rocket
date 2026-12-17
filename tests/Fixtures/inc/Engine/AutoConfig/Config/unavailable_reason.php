@@ -1,0 +1,36 @@
+<?php
+
+return [
+	'multisite not network-wide' => [
+		'config'   => [
+			'url'            => 'https://service.example.com',
+			'library_reason' => 'multisite',
+			'has_adapter'    => true,
+		],
+		'expected' => 'network-activated',
+	],
+	'no https' => [
+		'config'   => [
+			'url'            => 'https://service.example.com',
+			'library_reason' => 'https',
+			'has_adapter'    => true,
+		],
+		'expected' => 'requires HTTPS',
+	],
+	'app passwords disabled' => [
+		'config'   => [
+			'url'            => 'https://service.example.com',
+			'library_reason' => 'disabled',
+			'has_adapter'    => true,
+		],
+		'expected' => 'disabled',
+	],
+	'no mcp adapter' => [
+		'config'   => [
+			'url'            => 'https://service.example.com',
+			'library_reason' => '',
+			'has_adapter'    => false,
+		],
+		'expected' => 'MCP Adapter',
+	],
+];

@@ -1,0 +1,152 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Engine\AutoConfig;
+
+use WP_Rocket\Admin\Options_Data;
+
+/**
+ * Builds the plain text of the log of a job: the job read live from the service, with the license key removed.
+ *
+ * Nothing is stored. Any user who may manage WP Rocket reads the log of any job of the site: jobs belong to the site.
+ */
+class LogAction {
+	/**
+	 * Job store.
+	 *
+	 * @var JobStore
+	 */
+	private $store;
+
+	/**
+	 * Service client.
+	 *
+	 * @var Client
+	 */
+	private $client;
+
+	/**
+	 * Options.
+	 *
+	 * @var Options_Data
+	 */
+	private $options;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param JobStore     $store   Job store.
+	 * @param Client       $client  Service client.
+	 * @param Options_Data $options Options.
+	 */
+	public function __construct( JobStore $store, Client $client, Options_Data $options ) {
+		$this->store   = $store;
+		$this->client  = $client;
+		$this->options = $options;
+	}
+
+	/**
+	 * Builds the answer for a job.
+	 *
+	 * @param string $job_id Job id from the address.
+	 *
+	 * @return array{status: int, body: string} HTTP status and plain text.
+	 */
+	public function build( string $job_id ): array {
+		// The id pattern ends with $, which also accepts a trailing newline: an id must be strictly the pattern.
+		if ( ! JobStore::is_valid_id( $job_id ) || trim( $job_id ) !== $job_id ) {
+			return $this->text( 400, __( 'This is not a valid job id.', 'rocket' ) );
+		}
+
+		$job = $this->store->get( $job_id );
+
+		if ( null === $job ) {
+			return $this->text( 404, __( 'This job is not in the list of this site.', 'rocket' ) );
+		}
+
+		// The service cannot tell whose job this is without the license email: that is a request problem on this site, not a service failure.
+		if ( '' === trim( (string) $this->options->get( 'consumer_email', '' ) ) ) {
+			return $this->text( 400, __( 'The WP Rocket license email is empty, so the service cannot tell whose job this is.', 'rocket' ) );
+		}
+
+		$result = $this->client->job( (string) ( $job['service_url'] ?? '' ), $job_id );
+
+		switch ( $result->kind() ) {
+			case ClientResult::OK:
+				return $this->text( 200, $this->describe( $job ) . "\n\n" . $this->encode( $result->data() ) );
+			case ClientResult::TOO_LARGE:
+				return $this->text( 413, __( 'The log is too large to show here; read it with the API.', 'rocket' ) );
+			case ClientResult::NOT_FOUND:
+				return $this->text( 404, __( 'The service no longer has this job, or the license email changed (404).', 'rocket' ) );
+			case ClientResult::TIMEOUT:
+				return $this->text( 504, $this->clean( $result->message() ) );
+			case ClientResult::ERROR:
+				// No HTTP status means the call failed before any answer: its message carries the host and port, which stay off the page.
+				if ( 0 === $result->http_status() ) {
+					return $this->text( 502, __( 'The service could not be reached.', 'rocket' ) );
+				}
+
+				return $this->text( 502, $this->clean( $result->message() ) );
+			default:
+				// Refused (no call was sent), invalid or any other failure: the client already made the message plain and free of secrets.
+				return $this->text( 502, $this->clean( $result->message() ) );
+		}
+	}
+
+	/**
+	 * Describes the kept job in a few lines.
+	 *
+	 * @param array $job Kept job.
+	 *
+	 * @return string
+	 */
+	private function describe( array $job ): string {
+		return implode(
+			"\n",
+			[
+				'Job: ' . (string) ( $job['id'] ?? '' ),
+				'Started: ' . ( empty( $job['started'] ) ? '-' : wp_date( 'Y-m-d H:i:s T', (int) $job['started'] ) ),
+				'State: ' . JobPresenter::state_label( (string) ( $job['state'] ?? '' ) ),
+			]
+		);
+	}
+
+	/**
+	 * Scrubs the decoded answer, then encodes it for reading.
+	 *
+	 * @param array $data Decoded answer of the service.
+	 *
+	 * @return string
+	 */
+	private function encode( array $data ): string {
+		$encoded = wp_json_encode( $this->clean( $data ), JSON_PRETTY_PRINT );
+
+		return false === $encoded ? __( 'The answer of the service could not be shown.', 'rocket' ) : $encoded;
+	}
+
+	/**
+	 * Removes the license key from a decoded value or a text.
+	 *
+	 * @param mixed $value Decoded value or text.
+	 *
+	 * @return mixed
+	 */
+	private function clean( $value ) {
+		return LogScrubber::scrub( $value, trim( (string) $this->options->get( 'consumer_key', '' ) ) );
+	}
+
+	/**
+	 * Builds an answer.
+	 *
+	 * @param int    $status HTTP status.
+	 * @param string $body   Plain text.
+	 *
+	 * @return array{status: int, body: string}
+	 */
+	private function text( int $status, string $body ): array {
+		return [
+			'status' => $status,
+			'body'   => $body,
+		];
+	}
+}
