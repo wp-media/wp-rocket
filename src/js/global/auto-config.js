@@ -692,7 +692,8 @@
 				const labels = Object.assign( {}, this.labels );
 
 				recommendations.recommended.forEach( ( { option, title } ) => {
-					if ( title ) {
+					// Same rule as the server: a setting keeps its own name, a title only names an option without one.
+					if ( title && ! labels[ option ] ) {
 						labels[ option ] = title;
 					}
 

@@ -236,7 +236,9 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	 * Maps each option to its name, to name the tested settings: the title of its recommendation, or else its default name.
+	 * Maps each option to its name, to name the tested settings: its setting name, or else the title of its recommendation.
+	 *
+	 * The setting name wins so a setting keeps one name, whether the recommendations are loaded or not.
 	 *
 	 * @return array<string, string>
 	 */
@@ -252,7 +254,7 @@ class DashboardBlock extends Abstract_Render {
 			$slug  = (string) ( $recommendation['option_slug'] ?? '' );
 			$title = (string) ( $recommendation['title'] ?? '' );
 
-			if ( '' !== $slug && '' !== $title ) {
+			if ( '' !== $slug && '' !== $title && ! isset( $labels[ $slug ] ) ) {
 				$labels[ $slug ] = $title;
 			}
 		}

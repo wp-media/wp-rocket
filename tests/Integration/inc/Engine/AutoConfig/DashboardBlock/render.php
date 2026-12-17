@@ -154,7 +154,8 @@ class RenderTest extends TestCase {
 			$this->block(
 				true,
 				[
-					[ 'option_slug' => 'minify_css', 'title' => 'Minify CSS <script>alert(1)</script>' ],
+					[ 'option_slug' => 'minify_css', 'title' => 'Minify CSS' ],
+					[ 'option_slug' => 'cache_webp', 'title' => 'WebP <script>alert(1)</script>' ],
 					[ 'option_slug' => 'optimize_css_delivery' ],
 					[ 'option_slug' => 'lazyload' ],
 					[ 'option_slug' => 'delay_js_execution_safe_mode' ],
@@ -169,8 +170,10 @@ class RenderTest extends TestCase {
 
 		$state = $this->state( $html );
 
-		$this->assertSame( [ 'minify_css', 'lazyload' ], $state['options'] );
-		$this->assertSame( 'Minify CSS <script>alert(1)</script>', $state['labels']['minify_css'] );
+		$this->assertSame( [ 'minify_css', 'cache_webp', 'lazyload' ], $state['options'] );
+		// A setting keeps its own name; a recommendation title only names an option without one.
+		$this->assertSame( 'Minify CSS files', $state['labels']['minify_css'] );
+		$this->assertSame( 'WebP <script>alert(1)</script>', $state['labels']['cache_webp'] );
 		$this->assertSame( 'LazyLoad for images', $state['labels']['lazyload'] );
 		$this->assertStringNotContainsString( '<script>alert(1)</script>', $html );
 		$this->assertFalse( $state['consent'] );
