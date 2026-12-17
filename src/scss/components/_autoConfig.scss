@@ -407,11 +407,68 @@
 		}
 	}
 
+	// Checkbox and name of a tested setting ("Check Row").
+	&__check {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 0;
+		cursor: pointer;
+
+		input[type="checkbox"] {
+			appearance: none;
+			-webkit-appearance: none;
+			display: grid;
+			flex-shrink: 0;
+			place-content: center;
+			box-sizing: border-box;
+			width: 20px;
+			height: 20px;
+			margin: 0;
+			border: 1px solid $cGreyLighter2;
+			border-radius: 4px;
+			background: $cWhite;
+			box-shadow: none;
+			cursor: inherit;
+
+			&::before {
+				content: "";
+				width: 14px;
+				height: 14px;
+				margin: 0;
+				background-color: $cWhite;
+				-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+				transform: scale(0);
+			}
+
+			&:checked {
+				border-color: $cSurfacePrimary;
+				background: $cSurfacePrimary;
+
+				&::before {
+					transform: scale(1);
+				}
+			}
+
+			&:focus-visible {
+				outline: 2px solid $cSurfacePrimary;
+				outline-offset: 2px;
+			}
+
+			&:disabled {
+				opacity: 0.5;
+				cursor: not-allowed;
+			}
+		}
+	}
+
 	&__setting-name {
 		font-weight: 500;
 		overflow-wrap: break-word;
 
-		.is-coming-soon & {
+		.is-coming-soon &,
+		.is-off & {
 			opacity: 0.5;
 		}
 	}
@@ -453,6 +510,11 @@
 				background: $cTextDisabled;
 			}
 		}
+	}
+
+	// Launcher after a save: Start is faded and cannot be used again.
+	&__launcher.is-saved &__button--brand {
+		opacity: 0.5;
 	}
 
 	// Footer.

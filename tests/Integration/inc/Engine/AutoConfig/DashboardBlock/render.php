@@ -127,7 +127,7 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'We are analyzing your site to find its recommendations. You can start the test once they are ready.', $html );
 	}
 
-	public function testTestCardShouldHaveTheFourStepsTheComingSoonRowsAndCancel() {
+	public function testTestCardShouldHaveTheFourStepsTheComingSoonRowAndSaveAndCancel() {
 		$html = $this->html( $this->block( true ) );
 
 		$steps = [
@@ -143,7 +143,9 @@ class RenderTest extends TestCase {
 			$this->assertMatchesRegularExpression( '#data-wpr-ac="ui-step-' . $number . '">.*?' . $number . '\.</span>\s*<span>' . $title . '</span>.*?' . preg_quote( $description, '#' ) . '#s', $html );
 		}
 
-		$this->assertMatchesRegularExpression( '#data-wpr-ac="settings-body"[^>]*hidden.*?Delay JavaScript execution.*?Coming soon.*?Remove unused CSS.*?Coming soon#s', $html );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="settings-body"[^>]*hidden.*?<input type="checkbox" disabled>.*?Delay JavaScript execution.*?Coming soon#s', $html );
+		$this->assertStringNotContainsString( 'Remove unused CSS</span>', $html );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="save-wrap" hidden>\s*<button type="button"[^>]*data-wpr-ac="save">Save settings</button>#', $html );
 		$this->assertStringContainsString( 'wpr-table-list wpr-ai-test__settings', $html );
 		$this->assertMatchesRegularExpression( '#data-wpr-ac="cancel">Cancel</button>#', $html );
 		$this->assertMatchesRegularExpression( '#data-wpr-ac="log"[^>]*target="_blank" rel="noopener noreferrer"[^>]*>See log</a>#', $html );
@@ -189,7 +191,7 @@ class RenderTest extends TestCase {
 		$this->assertSame( 'Load JavaScript deferred', $state['labels']['defer_all_js'] );
 	}
 
-	public function testComingSoonOptionsRemovedByTheFilterShouldBeTestedAndNotListed() {
+	public function testComingSoonOptionsRemovedByTheFilterShouldBeTestedButDelayJsStaysListed() {
 		$callback = function ( $options ) {
 			return array_diff( $options, [ 'delay_js' ] );
 		};
@@ -202,8 +204,8 @@ class RenderTest extends TestCase {
 
 		$this->assertContains( 'delay_js', $state['options'] );
 		$this->assertNotContains( 'remove_unused_css', $state['options'] );
-		$this->assertStringNotContainsString( 'Delay JavaScript execution</span>', $html );
-		$this->assertMatchesRegularExpression( '#Remove unused CSS</span>.*?Coming soon#s', $html );
+		$this->assertMatchesRegularExpression( '#Delay JavaScript execution</span>.*?Coming soon#s', $html );
+		$this->assertStringNotContainsString( 'Remove unused CSS</span>', $html );
 	}
 
 	public function testShouldShowTheTestCardForTheRunningJob() {
