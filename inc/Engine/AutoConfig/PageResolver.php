@@ -89,8 +89,10 @@ class PageResolver {
 	 * Reads the cache-reject pattern, without the patterns the user typed wrongly.
 	 *
 	 * The patterns are joined in one expression, so a single malformed one makes the whole expression invalid and the
-	 * built-in ones (WooCommerce cart and checkout) stop applying. Then the malformed user entries are cut out of the
-	 * expression. When that does not give a valid expression, nothing is rejected.
+	 * built-in ones (WooCommerce cart and checkout) stop applying. Then each malformed user entry is cut out of the
+	 * expression, as a whole alternative only (never as a part of another one). When that does not give a valid
+	 * expression, nothing is rejected: that is the case on a subdirectory install, where the home directory is cut from
+	 * the entries before they are joined, and for a malformed entry added through the rocket_cache_reject_uri filter.
 	 *
 	 * @return string
 	 */
@@ -102,19 +104,30 @@ class PageResolver {
 		}
 
 		foreach ( (array) get_rocket_option( 'cache_reject_uri', [] ) as $entry ) {
-			// The entry is stored sanitized in the expression, as get_rocket_cache_reject_uri() sanitizes it.
+			// The entry is in the expression as get_rocket_cache_reject_uri() sanitizes it.
 			$entry = is_string( $entry ) ? str_replace( "'", '', esc_url_raw( $entry ) ) : '';
 
 			if ( '' !== $entry && ! $this->is_valid_pattern( $entry ) ) {
-				$pattern = str_replace( $entry, '', $pattern );
+				$pattern = $this->cut_alternative( $pattern, $entry );
 			}
 		}
 
-		// Cutting an entry leaves its separator behind.
-		$pattern = str_replace( [ '(|', '|)' ], [ '(', ')' ], (string) preg_replace( '/\|{2,}/', '|', $pattern ) );
-		$pattern = trim( $pattern, '|' );
-
 		return $this->is_valid_pattern( $pattern ) ? $pattern : '';
+	}
+
+	/**
+	 * Cuts the first alternative equal to the entry out of the expression, with its separator.
+	 *
+	 * @param string $pattern Reject expression, its alternatives separated by |.
+	 * @param string $entry   Alternative to cut.
+	 *
+	 * @return string
+	 */
+	private function cut_alternative( string $pattern, string $entry ): string {
+		$cut = (string) preg_replace( '/(?<![^|])' . preg_quote( $entry, '/' ) . '(?![^|])\|?/', '', $pattern, 1 );
+
+		// The last alternative leaves the separator before it.
+		return $cut === $pattern ? $pattern : rtrim( $cut, '|' );
 	}
 
 	/**
