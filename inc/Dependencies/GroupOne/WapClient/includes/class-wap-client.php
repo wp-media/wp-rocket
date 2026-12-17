@@ -60,10 +60,15 @@ final class WapClient
      *     user_login?:     string,
      *     force_new?:      bool,
      *     send_user_ref?:  bool,
+     *     jti_tag?:        string,
+     *     credentials?:    bool,
      *     password_label?: string,
      *     extra_headers?:  array<string, string>,
      *     permissions?:    array<string, string>|callable,
-     * } $args See {@see GrndService::get_grnd()}.
+     * } $args See {@see GrndService::get_grnd()}. `jti_tag` is the tag the token's `jti`
+     *         must carry (default 'wap'). `credentials => false` exchanges without an
+     *         App Password: none is minted or revoked, none is sent, and the token is
+     *         cached apart. It cannot be combined with `force_new` or `grnd_provider`.
      *
      * @return string|\WP_Error The GRND on success; WP_Error with a named code
      *         on configuration / availability / sanity failures.
@@ -77,6 +82,12 @@ final class WapClient
      *   ]);
      *   if (is_wp_error($grnd)) { wp_send_json_error(['message' => 'unavailable'], 502); }
      *   wp_send_json_success(['token' => $grnd]);
+     *
+     *   // A product whose issuer mints its own jti tag:
+     *   $grnd = \WapClient::get_grnd_token($args + ['jti_tag' => 'ai-config']);
+     *
+     *   // A status poll while a job holds the user's App Password:
+     *   $grnd = \WapClient::get_grnd_token($args + ['credentials' => false]);
      */
     public static function get_grnd_token(array $args)
     {
@@ -269,7 +280,7 @@ final class WapClient
      *                         expandToggle?: string, height?: string, chrome?: string,
      *                         accent?: string, keepScrollbar?: bool, showHeader?: bool,
      *                         showNewChat?: bool, showSettings?: bool, showDeleteData?: bool,
-     *                         showAgentSelector?: bool, showVersion?: bool},
+     *                         showAgentSelector?: bool, showVersion?: bool, showQuota?: bool},
      *     i18n?:        array<string, string> UI string overrides, merged with the
      *                         built-in defaults (caller keys win), e.g. 'consentText'
      *                         to customize the T&C consent modal copy.

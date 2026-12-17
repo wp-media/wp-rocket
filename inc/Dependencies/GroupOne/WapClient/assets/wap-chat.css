@@ -1332,8 +1332,8 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Monthly quota (WPIN-8805) — a counter in the meta bar plus a notice attached
-   to the top of the composer once the allowance runs low.
+   Monthly quota (WPIN-8805) — an optional remaining-messages line under the
+   composer plus a notice attached to its top once the allowance runs low.
    --------------------------------------------------------------------------- */
 
 /* Notice + composer as one flex item, so the footer's gap lands around the pair
@@ -1347,6 +1347,19 @@
 /* Required: Gravity's `.gv-notice { display: flex }` outranks the UA
    stylesheet's `[hidden] { display: none }`. */
 .wap-chat-root.gv-activated .wap-quota-notice[hidden] {
+    display: none;
+}
+
+/* font-size/line-height are explicit: wp-admin's bare `p` rules would leak. */
+.wap-chat-root.gv-activated .wap-quota-indicator {
+    margin: 0;
+    padding: 0.375rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--color-body-on-alternative, #646970);
+}
+
+.wap-chat-root.gv-activated .wap-quota-indicator[hidden] {
     display: none;
 }
 
@@ -2058,13 +2071,6 @@ html.wap-column-locked body {
 
 .wap-chat-root .wap-media-video:hover .wap-media-label {
     text-decoration: underline;
-}
-
-.wap-chat-root .wap-visual-note {
-    font-size: var(--font-size-caption-lg, 0.75rem);
-    color: var(--color-body-on-alternative, #69686b);
-    /* Pushed to the trailing edge so the actions stay grouped together. */
-    margin-inline-start: auto;
 }
 
 /* A generated document (render_document) reuses the visual card. Its summary
