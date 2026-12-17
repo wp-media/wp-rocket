@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 		<h2 class="wpr-title1 wpr-icon-tools"><?php esc_html_e( 'Logs', 'rocket' ); ?></h2>
 	</div>
 	<p><?php esc_html_e( 'History of the tests run on your site. Each log opens in a new tab.', 'rocket' ); ?></p>
-	<p><?php esc_html_e( 'The times in a log are in UTC. A log opened after your session expired needs a reload of this page first.', 'rocket' ); ?></p>
+	<p><?php esc_html_e( 'This list uses the timezone of your site; the times inside a log are in UTC. A log opened after your session expired needs a reload of this page first.', 'rocket' ); ?></p>
 	<?php if ( [] === $data['jobs'] ) : ?>
 		<p><?php esc_html_e( 'No test yet.', 'rocket' ); ?></p>
 	<?php else : ?>
