@@ -79,7 +79,7 @@ return [
 					'store.stale_jobs'    => [ 'return' => [ $job ] ],
 					'client.status'       => [
 						'times'  => 1,
-						'with'   => [ $service, $job_id ],
+						'with'   => [ $service, $job_id, 'read-token' ],
 						'return' => $succeeded,
 					],
 					'store.get'           => [

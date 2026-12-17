@@ -51,16 +51,16 @@ return [
 		'config'   => [ 'id' => '../' . $job_id ],
 		'expected' => [ 'status' => 400, 'body' => $invalid ],
 	],
-	'testShouldAnswer400AndCallNothingWhenTheLicenseEmailIsEmpty' => [
+	'testShouldAnswer400AndCallNothingWithoutAToken' => [
 		'config'   => [
-			'id'    => $job_id,
-			'email' => '  ',
-			'kept'  => $kept,
+			'id'          => $job_id,
+			'token_error' => 'Terms consent is required.',
+			'kept'        => $kept,
 		],
 		'expected' => [
 			'asks_store' => true,
 			'status'     => 400,
-			'body'       => 'The WP Rocket license email is empty, so the service cannot tell whose job this is.',
+			'body'       => 'Terms consent is required.',
 		],
 	],
 	'testShouldRefuseAJobThatIsNotKept' => [
@@ -96,7 +96,7 @@ return [
 	'testTheServiceNotKnowingTheJobShouldGetItsOwnText' => $failure(
 		ClientResult::NOT_FOUND,
 		404,
-		'The service no longer has this job, or the license email changed (404).'
+		'The service does not have this job, or it belongs to another license or site (404).'
 	),
 	'testATooLargeLogShouldGetItsOwnText' => $failure(
 		ClientResult::TOO_LARGE,

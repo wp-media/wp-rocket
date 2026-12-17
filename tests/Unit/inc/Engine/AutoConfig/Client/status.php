@@ -15,7 +15,7 @@ class Status extends TestCase {
 	public function testShouldReturnExpected( $config, $expected ) {
 		$this->arrange( $config );
 
-		$result = $this->client->status( $config['saved_url'] ?? self::SERVICE, $config['job_id'] ?? self::JOB_ID );
+		$result = $this->client->status( $config['saved_url'] ?? self::SERVICE, $config['job_id'] ?? self::JOB_ID, $config['token'] ?? self::TOKEN );
 
 		$this->assertResult( $result, $expected );
 	}

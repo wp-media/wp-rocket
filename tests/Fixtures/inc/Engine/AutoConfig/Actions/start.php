@@ -55,7 +55,7 @@ $until_the_call = function ( $active_after = null ) use ( $lock, $service, $targ
 				'times' => 1,
 				'with'  => [ 7, $service, null, $targets ],
 			],
-			'credentials.mint'    => [
+			'token.for_start'    => [
 				'times'  => 1,
 				'with'   => [ 7 ],
 				'return' => 'the password',
@@ -137,7 +137,7 @@ $conflict_without_usable_id = function ( $id ) use ( $until_the_call ) {
 $refused_before_the_lock = [
 	'store.lock'       => [ 'times' => 0 ],
 	'selector.select'  => [ 'times' => 0 ],
-	'credentials.mint' => [ 'times' => 0 ],
+	'token.for_start' => [ 'times' => 0 ],
 ];
 
 return [
@@ -148,7 +148,7 @@ return [
 				'config.unavailable_reason' => [ 'return' => 'Needs HTTPS.' ],
 				'store.lock'                => [ 'times' => 0 ],
 				'store.save_starting'       => [ 'times' => 0 ],
-				'credentials.mint'          => [ 'times' => 0 ],
+				'token.for_start'          => [ 'times' => 0 ],
 				'client.start'              => [ 'times' => 0 ],
 			],
 		],
@@ -188,7 +188,7 @@ return [
 				'store.unlock'        => [ 'times' => 0 ],
 				'selector.select'     => [ 'times' => 0 ],
 				'store.save_starting' => [ 'times' => 0 ],
-				'credentials.mint'    => [ 'times' => 0 ],
+				'token.for_start'    => [ 'times' => 0 ],
 			],
 		],
 		'expected' => [
@@ -211,7 +211,7 @@ return [
 					],
 					'selector.select'     => [ 'times' => 0 ],
 					'store.save_starting' => [ 'times' => 0 ],
-					'credentials.mint'    => [ 'times' => 0 ],
+					'token.for_start'    => [ 'times' => 0 ],
 				]
 			),
 		],
@@ -231,7 +231,7 @@ return [
 					],
 					'store.active'        => [ 'returns' => [ null, $starting ] ],
 					'store.save_starting' => [ 'times' => 1 ],
-					'credentials.mint'    => [
+					'token.for_start'    => [
 						'times'  => 1,
 						'return' => 'pw',
 					],
@@ -266,7 +266,7 @@ return [
 					],
 					'client.status'       => [
 						'times'  => 1,
-						'with'   => [ $service, $job_id ],
+						'with'   => [ $service, $job_id, 'read-token' ],
 						'return' => [
 							'result' => ClientResult::OK,
 							'fields' => [ 'data' => [ 'state' => 'succeeded' ] ],
@@ -314,7 +314,7 @@ return [
 				'store.apply_status'  => [ 'times' => 0 ],
 				'store.abandon_stale' => [ 'times' => 0 ],
 				'store.save_starting' => [ 'times' => 0 ],
-				'credentials.mint'    => [ 'times' => 0 ],
+				'token.for_start'    => [ 'times' => 0 ],
 				'client.start'        => [ 'times' => 0 ],
 			],
 		],
@@ -379,7 +379,7 @@ return [
 					'store.abandon_stale' => [ 'return' => [] ],
 					'store.active'        => [ 'return' => null ],
 					'store.save_starting' => [ 'times' => 1 ],
-					'credentials.mint'    => [
+					'token.for_start'    => [
 						'times'  => 1,
 						'return' => [
 							'wp_error' => [
@@ -407,7 +407,7 @@ return [
 					'store.abandon_stale' => [ 'return' => [] ],
 					'store.active'        => [ 'return' => null ],
 					'store.save_starting' => [ 'times' => 1 ],
-					'credentials.mint'    => [ 'return' => [ 'wp_error' => [ 'code' => 'wap_client_consent_required' ] ] ],
+					'token.for_start'    => [ 'return' => [ 'wp_error' => [ 'code' => 'wap_client_consent_required' ] ] ],
 					'credentials.revoke'  => [ 'times' => 1 ],
 					'store.drop_starting' => [ 'times' => 1 ],
 				]
@@ -516,5 +516,31 @@ return [
 			),
 		],
 		'expected' => [ 'exception' => \RuntimeException::class ],
+	],
+	'testStartShouldForgetTheCachedTokenBeforeAskingForANewOne'          => [
+		'config'   => [
+			'mocks' => array_merge(
+				$until_the_call(),
+				[
+					'token.forget'      => [
+						'times' => 1,
+						'with'  => [ 7 ],
+					],
+					'token.for_start'   => [
+						'times'  => 1,
+						'with'   => [ 7 ],
+						'return' => 'the password',
+					],
+					'client.start'      => [
+						'times'  => 1,
+						'with'   => [ 'admin', 'the password', $targets, [] ],
+						'return' => $ok( $job_id ),
+					],
+					'store.set_running' => [ 'return' => true ],
+					'store.get'         => [ 'return' => $job ],
+				]
+			),
+		],
+		'expected' => [ 'success' => true ],
 	],
 ];

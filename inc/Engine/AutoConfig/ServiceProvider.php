@@ -57,12 +57,7 @@ class ServiceProvider extends AbstractServiceProvider {
 			->addArgument( 'user' );
 		$this->getContainer()->addShared( 'auto_config_credentials', Credentials::class );
 		$this->getContainer()->addShared( 'auto_config_client', Client::class )
-			->addArguments(
-				[
-					'auto_config_config',
-					'options',
-				]
-			);
+			->addArgument( 'auto_config_config' );
 		$this->getContainer()->addShared( 'auto_config_job_store', JobStore::class );
 		$this->getContainer()->addShared( 'auto_config_token', Token::class )
 			->addArguments(
@@ -122,6 +117,7 @@ class ServiceProvider extends AbstractServiceProvider {
 					'auto_config_job_store',
 					'auto_config_input_parser',
 					'auto_config_target_selector',
+					'auto_config_token',
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_log_action', LogAction::class )
@@ -130,6 +126,7 @@ class ServiceProvider extends AbstractServiceProvider {
 					'auto_config_job_store',
 					'auto_config_client',
 					'options',
+					'auto_config_token',
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_subscriber', Subscriber::class )

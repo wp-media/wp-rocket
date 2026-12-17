@@ -5,7 +5,6 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Client;
 
 use Brain\Monkey\Functions;
 use Mockery;
-use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\AutoConfig\Client;
 use WP_Rocket\Engine\AutoConfig\ClientResult;
 use WP_Rocket\Engine\AutoConfig\Config;
@@ -17,19 +16,17 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  *
  * A scenario 'config' can hold:
  * - 'service_url': value of WP_ROCKET_AUTOCONFIG_URL, null to leave it undefined.
- * - 'email': licence email returned by the options.
+ * - 'token': token given to the call (TOKEN when absent).
  * - 'answer': ['code', 'body' (string or array to encode), 'headers', 'pad_to' (length to pad the body with spaces)].
  * - 'error': message of the WP_Error returned instead of an answer.
  *
  * A scenario 'expected' only asserts the keys it holds, see assertResult().
  */
 abstract class TestCase extends UnitTestCase {
-	const SERVICE  = 'https://service.example.com';
-	const JOB_ID   = 'CONFIG--01HZX0000000000000000000AA';
-	const PASSWORD = 'pass word 1234 abcd';
-	const KEY      = 'LICENSEKEY123456';
+	const SERVICE = 'https://service.example.com';
+	const JOB_ID  = 'CONFIG--01HZX0000000000000000000AA';
+	const TOKEN   = 'header.payload.signature-TOKEN';
 
-	protected $options;
 	protected $client;
 	protected $calls = [];
 	protected $response;
@@ -45,10 +42,6 @@ abstract class TestCase extends UnitTestCase {
 		$this->constants['WP_ROCKET_AUTOCONFIG_URL'] = self::SERVICE;
 		$this->calls                                 = [];
 		$this->filters_seen                          = [];
-
-		$this->options = Mockery::mock( Options_Data::class );
-		$this->options->shouldReceive( 'get' )->with( 'consumer_email', '' )->andReturn( 'owner@example.com' )->byDefault();
-		$this->options->shouldReceive( 'get' )->with( 'consumer_key', '' )->andReturn( self::KEY )->byDefault();
 
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
@@ -104,7 +97,7 @@ abstract class TestCase extends UnitTestCase {
 		Functions\when( 'wp_safe_remote_post' )->alias( $recorder( 'POST' ) );
 		Functions\when( 'wp_safe_remote_get' )->alias( $recorder( 'GET' ) );
 
-		$this->client = new Client( new Config( $this->entitledUser() ), $this->options );
+		$this->client = new Client( new Config( $this->entitledUser() ) );
 	}
 
 	/**
@@ -119,10 +112,6 @@ abstract class TestCase extends UnitTestCase {
 			} else {
 				$this->constants['WP_ROCKET_AUTOCONFIG_URL'] = $config['service_url'];
 			}
-		}
-
-		if ( isset( $config['email'] ) ) {
-			$this->options->shouldReceive( 'get' )->with( 'consumer_email', '' )->andReturn( $config['email'] );
 		}
 
 		if ( isset( $config['error'] ) ) {

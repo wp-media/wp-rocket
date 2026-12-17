@@ -64,6 +64,13 @@ class Actions {
 	private $selector;
 
 	/**
+	 * Sign-in token source.
+	 *
+	 * @var Token
+	 */
+	private $token;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Config         $config      Config.
@@ -72,14 +79,16 @@ class Actions {
 	 * @param JobStore       $store       Job store.
 	 * @param InputParser    $parser      Input parser.
 	 * @param TargetSelector $selector    Target selector.
+	 * @param Token          $token       Sign-in token source.
 	 */
-	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, InputParser $parser, TargetSelector $selector ) {
+	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, InputParser $parser, TargetSelector $selector, Token $token ) {
 		$this->config      = $config;
 		$this->credentials = $credentials;
 		$this->client      = $client;
 		$this->store       = $store;
 		$this->parser      = $parser;
 		$this->selector    = $selector;
+		$this->token       = $token;
 	}
 
 	/**
@@ -177,7 +186,8 @@ class Actions {
 			return $this->failure( 'not_running', __( 'This test is not running, so it cannot be cancelled.', 'rocket' ), $job );
 		}
 
-		$result = $this->client->cancel( $job['service_url'], $job['id'] );
+		$token  = $this->token->for_read( get_current_user_id() );
+		$result = is_wp_error( $token ) ? $this->token_error( $token ) : $this->client->cancel( $job['service_url'], $job['id'], $token );
 
 		// The test ended before the cancel arrived: the answer is a fresh status, not a failure.
 		if ( ClientResult::FINISHED === $result->kind() ) {
@@ -268,13 +278,16 @@ class Actions {
 	 */
 	private function ask_stale( array $stale ): array {
 		$answers = [];
+		$token   = null;
 
 		foreach ( $stale as $job ) {
 			if ( '' === $job['id'] ) {
 				continue;
 			}
 
-			$result = $this->client->status( $job['service_url'], $job['id'] );
+			// One token for all of them, asked for only once a job has an id.
+			$token  = $token ?? $this->token->for_read( get_current_user_id() );
+			$result = is_wp_error( $token ) ? $this->token_error( $token ) : $this->client->status( $job['service_url'], $job['id'], $token );
 
 			if ( $result->is_ok() ) {
 				$answers[ $job['id'] ] = $result->data();
@@ -313,21 +326,25 @@ class Actions {
 
 		$this->store->save_starting( $user_id, $this->config->get_url(), null, $targets );
 
-		$password = $this->credentials->mint( $user_id );
+		// A new token, so a new Application Password: the cached one may belong to a job that already ended.
+		$this->token->forget( $user_id );
 
-		if ( is_wp_error( $password ) ) {
+		$token = $this->token->for_start( $user_id );
+
+		if ( is_wp_error( $token ) ) {
+			// The library may have created the password before the exchange failed.
 			$this->credentials->revoke();
 			$this->store->drop_starting();
 
 			return $this->failure(
-				(string) $password->get_error_code(),
-				'wap_client_consent_required' === $password->get_error_code()
+				(string) $token->get_error_code(),
+				'wap_client_consent_required' === $token->get_error_code()
 					? __( 'Tick the consent box and start again.', 'rocket' )
-					: $password->get_error_message()
+					: $token->get_error_message()
 			);
 		}
 
-		return $this->finish_start( $this->client->start( $user_login, (string) $password, $targets, $options ) );
+		return $this->finish_start( $this->client->start( $user_login, $token, $targets, $options ) );
 	}
 
 	/**
@@ -390,7 +407,8 @@ class Actions {
 		$result = null;
 
 		if ( '' !== $job['id'] ) {
-			$result = $this->client->status( $job['service_url'], $job['id'] );
+			$token  = $this->token->for_read( get_current_user_id() );
+			$result = is_wp_error( $token ) ? $this->token_error( $token ) : $this->client->status( $job['service_url'], $job['id'], $token );
 		}
 
 		if ( ! $this->store->lock() ) {
@@ -485,6 +503,24 @@ class Actions {
 		if ( [] !== $moved ) {
 			$this->credentials->revoke();
 		}
+	}
+
+	/**
+	 * Turns a token error into a result: nothing was sent to the service.
+	 *
+	 * @param \WP_Error $error Error of the library or of Token.
+	 *
+	 * @return ClientResult
+	 */
+	private function token_error( \WP_Error $error ): ClientResult {
+		return new ClientResult(
+			ClientResult::REFUSED,
+			[
+				'message' => 'wap_client_consent_required' === $error->get_error_code()
+					? __( 'Tick the consent box to check or cancel a test.', 'rocket' )
+					: (string) $error->get_error_message(),
+			]
+		);
 	}
 
 	/**

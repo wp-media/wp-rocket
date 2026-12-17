@@ -13,13 +13,15 @@ use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
+use WP_Rocket\Engine\AutoConfig\Token;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
 /**
  * Shared setup of the tests covering \WP_Rocket\Engine\AutoConfig\Actions.
  *
  * A scenario 'config' holds 'mocks', keyed 'collaborator.method' with the collaborator being
- * config, credentials, client, selector or store. Each mock can hold:
+ * config, credentials, client, selector, store or token. By default the token gives READ_TOKEN for reads and the
+ * current user is 7. Each mock can hold:
  * - 'with': the arguments the call must receive.
  * - 'times': how many calls are expected, 0 for never.
  * - 'return': the value returned; 'returns': the values returned by successive calls; 'throw': message of the exception thrown.
@@ -28,10 +30,11 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * A scenario 'expected' holds response fields, a dotted key reaching a nested field, or 'message_contains'.
  */
 abstract class TestCase extends UnitTestCase {
-	const JOB_ID  = 'CONFIG--01HZX0000000000000000000AA';
-	const OTHER   = 'CONFIG--01HZX0000000000000000000BB';
-	const SERVICE = 'https://service.example.com';
-	const TARGETS = [
+	const JOB_ID     = 'CONFIG--01HZX0000000000000000000AA';
+	const OTHER      = 'CONFIG--01HZX0000000000000000000BB';
+	const SERVICE    = 'https://service.example.com';
+	const READ_TOKEN = 'read-token';
+	const TARGETS    = [
 		[
 			'id'  => 'home',
 			'url' => 'https://site.example.com/',
@@ -47,6 +50,12 @@ abstract class TestCase extends UnitTestCase {
 	protected $client;
 	protected $store;
 	protected $selector;
+	/**
+	 * Token source mock: gives 'read-token' for reads by default.
+	 *
+	 * @var \Mockery\MockInterface|\WP_Rocket\Engine\AutoConfig\Token
+	 */
+	protected $token;
 	protected $actions;
 
 	public function set_up() {
@@ -75,7 +84,12 @@ abstract class TestCase extends UnitTestCase {
 		$this->client         = Mockery::mock( Client::class );
 		$this->store          = Mockery::mock( JobStore::class );
 		$this->selector       = Mockery::mock( TargetSelector::class );
-		$this->actions        = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, new InputParser(), $this->selector );
+		$this->token          = Mockery::mock( Token::class );
+		$this->actions        = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, new InputParser(), $this->selector, $this->token );
+
+		Functions\when( 'get_current_user_id' )->justReturn( 7 );
+		$this->token->shouldReceive( 'for_read' )->with( 7 )->andReturn( self::READ_TOKEN )->byDefault();
+		$this->token->shouldReceive( 'forget' )->byDefault();
 
 		$this->service_config->shouldReceive( 'is_available' )->andReturn( true )->byDefault();
 		$this->service_config->shouldReceive( 'get_url' )->andReturn( self::SERVICE )->byDefault();
@@ -96,6 +110,7 @@ abstract class TestCase extends UnitTestCase {
 			'client'      => $this->client,
 			'store'       => $this->store,
 			'selector'    => $this->selector,
+			'token'       => $this->token,
 		];
 
 		foreach ( $mocks as $call => $mock ) {
