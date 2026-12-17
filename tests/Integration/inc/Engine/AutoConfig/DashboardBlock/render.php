@@ -261,6 +261,7 @@ class RenderTest extends TestCase {
 
 		$this->assertStringNotContainsString( 'wpr-ai-test__saved-tip', $this->html( $this->block( true ) ) );
 		$this->assertStringNotContainsString( 'automatically yet', $this->html( $this->block( true ) ) );
+		$this->assertStringContainsString( 'id="wpr-ai-test-waiting"', $this->html( $this->block( true ) ) );
 
 		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
 			JobStore::OPTION,
@@ -282,6 +283,7 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'role="tooltip"', $html );
 		$this->assertMatchesRegularExpression( '#<span class="wpr-ai-test__start[^"]*" tabindex="0" aria-describedby="wpr-ai-test-saved"#', $html );
 		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"[^>]*disabled#', $html );
+		$this->assertStringNotContainsString( 'id="wpr-ai-test-waiting"', $html );
 	}
 
 	public function testFieldsShouldHaveNoNameAndButtonsShouldNotSubmitTheForm() {
