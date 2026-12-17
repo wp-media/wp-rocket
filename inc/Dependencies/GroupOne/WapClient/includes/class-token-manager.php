@@ -43,24 +43,27 @@ class TokenManager
     private const CACHE_KEY_PREFIX = 'wap_grnd_';
 
     /**
+     * Transient name prefix of a cached GRND that carries no App Password; "{user id}_{product}" follows.
+     *
+     * A prefix, not a suffix, so no product slug can make the two kinds of name collide.
+     *
+     * @var string
+     */
+    private const CACHE_KEY_PREFIX_NO_CREDENTIALS = 'wap_grnd_nc_';
+
+    /**
+     * Tag of the `jti` GRN unless the caller names its own.
+     *
+     * @var string
+     */
+    private const DEFAULT_JTI_TAG = 'wap';
+
+    /**
      * The only signature algorithm the GRND spec allows (Ed25519).
      *
      * @var string
      */
     private const REQUIRED_ALG = 'EdDSA';
-
-    /**
-     * The `jti` claim must be a GRND profile GRN carrying this tag —
-     * grn:2@int:grnd:{system.environment}:wap/{nonce} — per the GRN spec.
-     *
-     * The nonce is NOT replay-checked: WAP validates the `jti`'s shape and tag
-     * but keeps no store of spent nonces. Under per-call GRND transport the
-     * same token is the Bearer credential for every request, so single-use
-     * enforcement would reject every call after the first.
-     *
-     * @var string
-     */
-    private const JTI_PATTERN = '#^grn:2@int:grnd:[a-z0-9._-]*:wap/.+$#';
 
     /**
      * Maximum length of a GRN per spec.
@@ -73,7 +76,8 @@ class TokenManager
      * Return a valid GRND for this user/product, fetching via the provider
      * when the cache is empty, stale, or a refresh is forced. A malformed
      * token is never cached. A cached GRND also requires the backing App
-     * Password to still be fresh (AppPasswordGuard::should_rotate()), independent of the GRND's own exp.
+     * Password to still be fresh (AppPasswordGuard::should_rotate()), independent of the GRND's own exp,
+     * unless it carries no credential ($credentials false): that one has no password behind it and is cached on its own.
      * While a backoff is active the provider is not called and the remembered failure is returned,
      * forced or not; a failure the provider tags (and a failed sanity check) starts one.
      *
@@ -81,16 +85,24 @@ class TokenManager
      * @param string                $product    Product slug.
      * @param GrndProviderInterface $provider   Token source.
      * @param bool                  $force      Drop the cache and re-fetch (e.g. after WAP rejected the token).
+     * @param string                $jti_tag    Tag the token's `jti` GRN must carry ({@see sanity_check()}).
+     * @param bool                  $credentials Whether the token carries an App Password; false caches it apart.
      *
      * @return string|\WP_Error The raw GRND, or a WP_Error (provider failure
      *                          or sanity-check violation).
      */
-    public function get(int $wp_user_id, string $product, GrndProviderInterface $provider, bool $force = false)
-    {
-        $key = $this->cache_key($wp_user_id, $product);
+    public function get(
+        int $wp_user_id,
+        string $product,
+        GrndProviderInterface $provider,
+        bool $force = false,
+        string $jti_tag = self::DEFAULT_JTI_TAG,
+        bool $credentials = true
+    ) {
+        $key = $this->cache_key($wp_user_id, $product, $credentials);
 
         if (!$force) {
-            $cached = $this->cached($wp_user_id, $product);
+            $cached = $this->cached($wp_user_id, $product, $credentials);
             if (null !== $cached) {
                 return $cached;
             }
@@ -115,7 +127,7 @@ class TokenManager
         }
 
         $grnd  = (string) $result['grnd'];
-        $check = self::sanity_check($grnd);
+        $check = self::sanity_check($grnd, $jti_tag);
         if (is_wp_error($check)) {
             GrndBackoff::fail($backoff_name, $check, GrndBackoff::KIND_FLAT);
 
@@ -143,23 +155,24 @@ class TokenManager
     /**
      * The cached GRND for this user/product when it can be served as is: not
      * about to expire, and its App Password not due for rotation
-     * (AppPasswordGuard::should_rotate()). Null otherwise.
+     * (AppPasswordGuard::should_rotate(), unless the token carries no credential). Null otherwise.
      *
-     * @param int    $wp_user_id Current WordPress user ID.
-     * @param string $product    Product slug.
+     * @param int    $wp_user_id  Current WordPress user ID.
+     * @param string $product     Product slug.
+     * @param bool   $credentials Whether to read the token that carries an App Password or the one that does not.
      *
      * @return string|null
      */
-    public function cached(int $wp_user_id, string $product): ?string
+    public function cached(int $wp_user_id, string $product, bool $credentials = true): ?string
     {
-        $cached = get_transient($this->cache_key($wp_user_id, $product));
+        $cached = get_transient($this->cache_key($wp_user_id, $product, $credentials));
         if (!is_array($cached) || empty($cached['grnd'])) {
             return null;
         }
 
         $expires_at = (int) ($cached['expires_at'] ?? 0);
         $grnd_fresh = $expires_at - self::EXPIRY_SLACK > time();
-        if (!$grnd_fresh || AppPasswordGuard::should_rotate($wp_user_id, $product)) {
+        if (!$grnd_fresh || ($credentials && AppPasswordGuard::should_rotate($wp_user_id, $product))) {
             return null;
         }
 
@@ -167,20 +180,26 @@ class TokenManager
     }
 
     /**
-     * Drop the cached GRND for this user/product.
+     * Drop the cached GRNDs for this user/product, the credential-less one included.
      *
      * Called on forced refresh, when WAP rejects the token, and — via
      * AppPasswordManager — whenever the App Password rotates: the app token
      * is baked into the GRND, so a rotation invalidates any cached GRND.
      *
-     * @param int    $wp_user_id Current WordPress user ID.
-     * @param string $product    Product slug.
+     * @param int       $wp_user_id  Current WordPress user ID.
+     * @param string    $product     Product slug.
+     * @param bool|null $credentials Drop only the token that carries (true) or lacks (false) an App Password; null drops both.
      *
      * @return void
      */
-    public function forget(int $wp_user_id, string $product): void
+    public function forget(int $wp_user_id, string $product, ?bool $credentials = null): void
     {
-        delete_transient($this->cache_key($wp_user_id, $product));
+        if (true === $credentials || null === $credentials) {
+            delete_transient($this->cache_key($wp_user_id, $product, true));
+        }
+        if (false === $credentials || null === $credentials) {
+            delete_transient($this->cache_key($wp_user_id, $product, false));
+        }
     }
 
     /**
@@ -189,18 +208,24 @@ class TokenManager
      * Verifies what a misconfigured brand backend most commonly gets wrong:
      *  - three-part JWT with base64url-decodable JSON header and payload
      *  - header `alg` is EdDSA (the only algorithm the GRND spec allows)
-     *  - `jti` parses as the GRND profile GRN with tag `wap`
+     *  - `jti` parses as the GRND profile GRN with the expected tag (`wap` unless named)
      *  - `exp` present and positive
      *
      * Each failure returns a WP_Error naming the violated rule. These messages
      * are for integrators (they reach debug.log via the caller); end users get
      * a generic message from the ajax layer.
      *
+     * The `jti` must be grn:2@int:grnd:{system.environment}:{tag}/{nonce} per the GRN spec. The
+     * nonce is NOT replay-checked: WAP validates the `jti`'s shape and tag but keeps no store of
+     * spent nonces. Under per-call GRND transport the same token is the Bearer credential for
+     * every request, so single-use enforcement would reject every call after the first.
+     *
      * @param string $grnd Raw token as returned by the issuer.
+     * @param string $tag  Tag the `jti` GRN must carry.
      *
      * @return true|\WP_Error True when the token is structurally sound.
      */
-    public static function sanity_check(string $grnd)
+    public static function sanity_check(string $grnd, string $tag = self::DEFAULT_JTI_TAG)
     {
         $parts = explode('.', $grnd);
         if (count($parts) !== 3) {
@@ -258,11 +283,15 @@ class TokenManager
         $jti = $payload['jti'] ?? null;
         if (!is_string($jti)
             || strlen($jti) > self::GRN_MAX_LENGTH
-            || !preg_match(self::JTI_PATTERN, $jti)
+            || !preg_match('#^grn:2@int:grnd:[a-z0-9._-]*:' . preg_quote($tag, '#') . '/.+$#', $jti)
         ) {
             return new \WP_Error(
                 'wap_grnd_bad_jti',
-                __('GRND sanity check failed: jti must be a GRN of the form grn:2@int:grnd::wap/{nonce} (tag "wap").', 'wap-client')
+                sprintf(
+                    /* translators: %1$s: the tag the jti must carry */
+                    __('GRND sanity check failed: jti must be a GRN of the form grn:2@int:grnd::%1$s/{nonce} (tag "%1$s").', 'wap-client'),
+                    $tag
+                )
             );
         }
 
@@ -316,18 +345,21 @@ class TokenManager
     /**
      * Transient name for a user/product pair.
      *
-     * @param int    $wp_user_id WordPress user ID.
-     * @param string $product    Product slug.
+     * @param int    $wp_user_id  WordPress user ID.
+     * @param string $product     Product slug.
+     * @param bool   $credentials Whether the token carries an App Password.
      *
      * @return string
      */
-    private function cache_key(int $wp_user_id, string $product): string
+    private function cache_key(int $wp_user_id, string $product, bool $credentials = true): string
     {
-        return self::CACHE_KEY_PREFIX . $wp_user_id . '_' . sanitize_key($product);
+        $prefix = $credentials ? self::CACHE_KEY_PREFIX : self::CACHE_KEY_PREFIX_NO_CREDENTIALS;
+
+        return $prefix . $wp_user_id . '_' . sanitize_key($product);
     }
 
     /**
-     * Anchored regex matching the transient names of every user's cached GRND for a product.
+     * Anchored regex matching the transient names of every user's cached GRNDs for a product, credential-less ones included.
      *
      * @internal Shared with Uninstaller.
      *
@@ -337,6 +369,7 @@ class TokenManager
      */
     public static function transient_pattern(string $product): string
     {
-        return '/^' . preg_quote(self::CACHE_KEY_PREFIX, '/') . '\d+_' . preg_quote(sanitize_key($product), '/') . '\z/';
+        return '/^(?:' . preg_quote(self::CACHE_KEY_PREFIX, '/') . '|' . preg_quote(self::CACHE_KEY_PREFIX_NO_CREDENTIALS, '/') . ')\d+_'
+            . preg_quote(sanitize_key($product), '/') . '\z/';
     }
 }
