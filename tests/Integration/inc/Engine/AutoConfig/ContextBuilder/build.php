@@ -71,7 +71,7 @@ class Test_Build extends TestCase {
 
 		$context = ( new ContextBuilder() )->build( $user_id );
 
-		$this->assertSame( [ 'userId' => $user_id, 'role' => 'none' ], $context['startedBy'] );
+		$this->assertSame( [ 'userId' => $user_id, 'role' => 'no role' ], $context['startedBy'] );
 		$this->assertSame( [], ServiceRules::problems( $context ) );
 	}
 }

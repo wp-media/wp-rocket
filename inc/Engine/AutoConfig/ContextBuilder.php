@@ -19,7 +19,7 @@ class ContextBuilder {
 	 *
 	 * @var string
 	 */
-	const NO_ROLE = 'none';
+	const NO_ROLE = 'no role';
 
 	/**
 	 * Longest text the service accepts, in characters (UTF-16 units).
@@ -164,7 +164,7 @@ class ContextBuilder {
 
 		$roles = $this->get_roles( $user_id );
 
-		// The service requires a role next to the id: the first one, or a fixed word for a user who has none on this site.
+		// The service requires a role next to the id: the first one, or the words 'no role' for a user who has none on this site (no collision: a role slug has no space).
 		$role = [] === $roles ? '' : $this->clean( (string) reset( $roles ) );
 
 		if ( '' === $role ) {

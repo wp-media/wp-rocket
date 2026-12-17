@@ -162,7 +162,7 @@ return [
 		],
 		'expected' => [ 'context' => [ 'versions' => [ 'php' => '8.3' ] ] ],
 	],
-	'testAUserWithoutARoleShouldBeSentWithTheNoneRole' => [
+	'testAUserWithoutARoleShouldBeSentWithTheNoRoleWording' => [
 		'config'   => [
 			'sources' => [
 				'roles'    => [],
@@ -173,7 +173,7 @@ return [
 			'context' => [
 				'startedBy' => [
 					'userId' => 7,
-					'role'   => 'none',
+					'role'   => 'no role',
 				],
 				'versions'  => [ 'wordpress' => '6.8' ],
 			],
@@ -213,7 +213,7 @@ return [
 			],
 		],
 	],
-	'testARoleThatLooksLikeAKeyShouldBeSentAsNone'     => [
+	'testARoleThatLooksLikeAKeyShouldBeSentAsNoRole'     => [
 		'config'   => [
 			'sources' => [
 				'roles'    => [ 'abcdefghij1234567890abcdefghij12' ],
@@ -224,7 +224,7 @@ return [
 			'context' => [
 				'startedBy' => [
 					'userId' => 7,
-					'role'   => 'none',
+					'role'   => 'no role',
 				],
 				'versions'  => [ 'wordpress' => '6.8' ],
 			],
