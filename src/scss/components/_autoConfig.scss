@@ -175,17 +175,23 @@
 		}
 
 		// After a save: tooltip above the disabled button, shown on hover and when the wrapper has the focus.
+		// Figma 13624:44720: 192px wide, 12px padding, 11/16 semibold, 6px arrow 8px from the end.
 		.wpr-ai-test__saved-tip {
 			top: auto;
 			bottom: 100%;
-			width: $space * 17;
-			margin: 0 0 $space;
-			@include font-size(12, 16);
+			box-sizing: border-box;
+			width: $space * 24;
+			margin: 0 0 ($space + 2px);
+			padding: $space * 1.5;
+			background-color: $cSurfaceInverse;
+			@include font-size(11, 16);
+			font-weight: 600;
 
 			&::before {
 				top: auto;
 				bottom: -6px;
-				border-top: 8px solid #0e1428;
+				inset-inline-end: $space;
+				border-top: 6px solid $cSurfaceInverse;
 				border-bottom: 0;
 			}
 		}
