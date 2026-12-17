@@ -278,10 +278,10 @@
 		}
 
 		/**
-		 * Tells the user that a call is in flight.
+		 * Clears the message of the previous call: the disabled buttons show that a call is in flight.
 		 */
-		showWorking() {
-			this.setText( this.els.status, this.strings.working );
+		clearStatus() {
+			this.setText( this.els.status, '' );
 		}
 
 		/**
@@ -671,7 +671,7 @@
 			}
 
 			this.setBusy( true );
-			this.view.showWorking();
+			this.view.clearStatus();
 
 			return AutoConfigApi.request( action, params, this.strings )
 				.then( ( answer ) => {

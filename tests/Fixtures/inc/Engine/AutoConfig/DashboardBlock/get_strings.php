@@ -4,7 +4,6 @@ return [
 	'testShouldGiveEveryTextOfTheScript' => [
 		'config'   => [],
 		'expected' => [
-			'working',
 			'service_not_accepted',
 			'retry_after',
 			'unexpected_answer',

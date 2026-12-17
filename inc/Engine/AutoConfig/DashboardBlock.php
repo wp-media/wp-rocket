@@ -149,7 +149,6 @@ class DashboardBlock extends Abstract_Render {
 	 */
 	public function get_strings(): array {
 		return [
-			'working'                    => __( 'Working...', 'rocket' ),
 			'service_not_accepted'       => __( 'The service did not accept:', 'rocket' ),
 			// translators: %d = number of seconds.
 			'retry_after'                => __( 'Try again in %d seconds.', 'rocket' ),
