@@ -36,17 +36,10 @@ abstract class TestCase extends UnitTestCase {
 				return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . $name . '=' . $value;
 			}
 		);
-		Functions\when( 'get_option' )->alias(
-			function ( $name ) {
-				return [
-					'date_format' => 'Y-m-d',
-					'time_format' => 'H:i',
-				][ $name ];
-			}
-		);
+		Functions\when( '_x' )->returnArg();
 		Functions\when( 'wp_date' )->alias(
 			function ( $format, $timestamp ) {
-				return gmdate( str_replace( 'T', '\C\E\S\T', $format ), $timestamp + self::OFFSET );
+				return gmdate( $format, $timestamp + self::OFFSET );
 			}
 		);
 

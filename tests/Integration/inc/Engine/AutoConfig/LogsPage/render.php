@@ -201,19 +201,20 @@ class RenderTest extends TestCase {
 
 		$html = $this->page_html();
 
-		$this->assertStringContainsString( '<div id="logs" class="wpr-Page">', $html );
+		$this->assertStringContainsString( '<div id="logs" class="wpr-Page wpr-Logs">', $html );
 		$this->assertStringContainsString( 'History of the tests run on your site. Each log opens in a new tab.', $html );
 		$this->assertStringNotContainsString( 'share', $html );
-		$this->assertStringContainsString( 'the times inside a log are in UTC', $html );
-		$this->assertStringContainsString( 'timezone of your site', $html );
-		$this->assertStringContainsString( 'needs a reload', $html );
+		$this->assertStringContainsString( 'Times inside a log are in UTC.', $html );
+		$this->assertStringContainsString( 'timezone. Times inside', $html );
+		$this->assertStringNotContainsString( 'needs a reload', $html );
+		$this->assertLessThan( strpos( $html, 'Times inside a log' ), strrpos( $html, '</ul>' ) );
 		$this->assertStringNotContainsString( 'No test yet.', $html );
 		$this->assertSame( 2, substr_count( $html, 'Open log' ) );
 		$this->assertStringNotContainsString( 'type="submit"', $html );
 
 		// 1700003600 is 2023-11-14 23:13:20 UTC, so 00:13 in Paris on the 15th; the older job is an hour before.
-		$newer = strpos( $html, 'November 15, 2023 12:13 am CET' );
-		$older = strpos( $html, 'November 14, 2023 11:13 pm CET' );
+		$newer = strpos( $html, 'Nov 15, 2023, 00:13' );
+		$older = strpos( $html, 'Nov 14, 2023, 23:13' );
 
 		$this->assertNotFalse( $newer );
 		$this->assertNotFalse( $older );
@@ -225,8 +226,11 @@ class RenderTest extends TestCase {
 
 		$html = $this->page_html();
 
-		$this->assertMatchesRegularExpression( '#<a class="wpr-button" href="[^"]*auto-config(?:/|%2F)jobs(?:/|%2F)' . self::JOB_B . '(?:/|%2F)log[^"]*format=text[^"]*"[^>]*target="_blank" rel="noopener noreferrer"#', $html );
+		$this->assertMatchesRegularExpression( '#<a class="wpr-Logs-open" href="[^"]*auto-config(?:/|%2F)jobs(?:/|%2F)' . self::JOB_B . '(?:/|%2F)log[^"]*format=text[^"]*"[^>]*target="_blank" rel="noopener noreferrer"#', $html );
 		$this->assertStringContainsString( '_wpnonce=', $html );
+		$this->assertSame( 2, substr_count( $html, 'wpr-icon-report wpr-Logs-icon' ) );
+		$this->assertSame( 2, substr_count( $html, '<strong class="wpr-Logs-date">' ) );
+		$this->assertStringNotContainsString( 'wpr-button', $html );
 		$this->assertStringContainsString( '<svg', $html );
 		$this->assertStringContainsString( 'aria-hidden="true"', $html );
 	}
@@ -245,10 +249,11 @@ class RenderTest extends TestCase {
 	public function testShouldShowAClearMessageWhenThereIsNoTest() {
 		$html = $this->page_html();
 
-		$this->assertStringContainsString( '<div id="logs" class="wpr-Page">', $html );
+		$this->assertStringContainsString( '<div id="logs" class="wpr-Page wpr-Logs">', $html );
 		$this->assertStringContainsString( 'No test yet.', $html );
-		$this->assertStringNotContainsString( '<table', $html );
+		$this->assertStringNotContainsString( '<ul class="wpr-Logs-list"', $html );
 		$this->assertStringNotContainsString( 'Open log', $html );
+		$this->assertStringContainsString( 'Times inside a log are in UTC.', $html );
 	}
 
 	public function testAJobWithoutAServiceJobIdShouldHaveNoButton() {
@@ -265,7 +270,8 @@ class RenderTest extends TestCase {
 
 		$html = $this->page_html();
 
-		$this->assertStringContainsString( '<table', $html );
+		$this->assertSame( 1, substr_count( $html, 'wpr-Logs-item' ) );
+		$this->assertStringContainsString( 'Nov 14, 2023, 22:13', $html );
 		$this->assertStringNotContainsString( 'Open log', $html );
 		$this->assertStringNotContainsString( '<a ', $html );
 	}

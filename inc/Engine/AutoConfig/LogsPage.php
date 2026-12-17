@@ -68,11 +68,9 @@ class LogsPage extends Abstract_Render {
 			}
 		);
 
-		// The site date and time formats set in Settings > General.
-		$date_format = get_option( 'date_format' ); // @phpstan-ignore custom.rules.discourageOptionUsage
-		$time_format = get_option( 'time_format' ); // @phpstan-ignore custom.rules.discourageOptionUsage
-		$format      = $date_format . ' ' . $time_format . ' T';
-		$rows        = [];
+		// Short month, day, year and 24-hour time in the site timezone, as in the design.
+		$format = _x( 'M j, Y, H:i', 'date and time of a test in the Logs list', 'rocket' );
+		$rows   = [];
 
 		foreach ( array_slice( $order, 0, JobStore::MAX_JOBS ) as $index ) {
 			$job = $jobs[ $index ];

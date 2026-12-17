@@ -52,7 +52,7 @@ return [
 		],
 		'expected' => [
 			'ids'    => [ $b, $a ],
-			'labels' => [ '1970-01-01 02:16 CEST', '' ],
+			'labels' => [ 'Jan 1, 1970, 02:16', '' ],
 		],
 	],
 	'testTheDateAndTimeShouldBeInTheSiteTimezoneWithItsFormat' => [
@@ -62,7 +62,7 @@ return [
 		// 2023-11-14 22:13:20 UTC, two hours ahead for the site.
 		'expected' => [
 			'ids'    => [ $a ],
-			'labels' => [ '2023-11-15 00:13 CEST' ],
+			'labels' => [ 'Nov 15, 2023, 00:13' ],
 		],
 	],
 	'testEachRowShouldHaveTheAddressOfTheReadableLog' => [
