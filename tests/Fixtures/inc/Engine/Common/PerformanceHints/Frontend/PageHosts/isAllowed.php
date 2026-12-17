@@ -985,7 +985,7 @@ return [
 		],
 		'expected' => true,
 	],
-	'testShouldCollectHrefOnStylesheetLinkWithNumericAttributeName' => [
+	'testShouldCollectHrefOnLinkWithNumericAttributeName'      => [
 		'config'   => [
 			'html' => '<html><head><link 0="x" rel="stylesheet" href="https://numeric-link.example/s.css"></head></html>',
 			'url'  => 'https://numeric-link.example/s.css',

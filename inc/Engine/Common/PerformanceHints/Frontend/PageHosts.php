@@ -399,7 +399,7 @@ class PageHosts {
 	 * @param string $tag  HTML tag.
 	 * @param string $name Lowercased tag name.
 	 *
-	 * @return array<string, string> Lowercased attribute names and their decoded values. The first occurrence wins, like in browsers.
+	 * @return array<int|string, string> Lowercased attribute names and their decoded values. The first occurrence wins, like in browsers.
 	 */
 	private function get_attributes( string $tag, string $name ): array {
 		$attributes = [];
@@ -420,7 +420,7 @@ class PageHosts {
 	/**
 	 * Gets the lowercased rel values of a tag.
 	 *
-	 * @param array<string, string> $attributes Tag attributes.
+	 * @param array<int|string, string> $attributes Tag attributes.
 	 *
 	 * @return string[]
 	 */
@@ -431,7 +431,7 @@ class PageHosts {
 	/**
 	 * Checks if a <link> tag loads a stylesheet: rel="stylesheet", or rel="preload" as="style" (asynchronous CSS).
 	 *
-	 * @param array<string, string> $attributes Tag attributes.
+	 * @param array<int|string, string> $attributes Tag attributes.
 	 *
 	 * @return bool
 	 */
@@ -448,8 +448,8 @@ class PageHosts {
 	/**
 	 * Collects the URLs in the resource attributes of a tag.
 	 *
-	 * @param array<string, string> $attributes Tag attributes.
-	 * @param string                $name       Lowercased tag name.
+	 * @param array<int|string, string> $attributes Tag attributes.
+	 * @param string                    $name       Lowercased tag name.
 	 *
 	 * @return string[]
 	 */
