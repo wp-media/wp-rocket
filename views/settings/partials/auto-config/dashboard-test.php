@@ -11,6 +11,8 @@
  *     @type string[]   $unavailable   What is missing, when it cannot run.
  *     @type bool       $consent       Whether the current user already gave the consent.
  *     @type string[]   $options       Options to test.
+ *     @type string[]   $excluded      Options never tested, to rebuild $options when the recommendations refresh.
+ *     @type string[]   $defaults      Options tested when no recommended option is left.
  *     @type array      $labels        Option name => title.
  *     @type string[]   $coming_soon   Options shown as "Coming soon", after the tested ones.
  *     @type string[]   $durations     UI step 1 to 3 => average duration.
@@ -55,6 +57,8 @@ $rocket_ac_state = [
 	'available' => (bool) $data['available'],
 	'consent'   => (bool) $data['consent'],
 	'options'   => $data['options'] ?? [],
+	'excluded'  => $data['excluded'] ?? [],
+	'defaults'  => $data['defaults'] ?? [],
 	'labels'    => (object) ( $data['labels'] ?? [] ),
 	'durations' => (object) ( $data['durations'] ?? [] ),
 	'job'       => $rocket_ac_job,
@@ -80,7 +84,13 @@ $rocket_ac_state = [
 				<?php endif; ?>
 			<?php endif; ?>
 		</div>
-		<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="start" <?php disabled( ! $data['available'] ); ?>><?php esc_html_e( 'Unlock full performance', 'rocket' ); ?></button>
+		<span class="wpr-ai-test__start wpr-btn-with-tool-tip">
+			<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="start" aria-describedby="wpr-ai-test-waiting" <?php disabled( ! $data['available'] ); ?>><?php esc_html_e( 'Unlock full performance', 'rocket' ); ?></button>
+			<?php // Shown on hover while the recommendations load: Start waits for them. ?>
+			<span class="wpr-tooltip" id="wpr-ai-test-waiting" role="tooltip" data-wpr-ac="waiting" hidden>
+				<span class="wpr-tooltip-content"><?php esc_html_e( 'We are analyzing your site to find its recommendations. You can start the test once they are ready.', 'rocket' ); ?></span>
+			</span>
+		</span>
 	</div>
 
 	<?php if ( $data['available'] ) : ?>

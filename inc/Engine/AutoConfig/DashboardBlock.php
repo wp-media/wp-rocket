@@ -130,6 +130,8 @@ class DashboardBlock extends Abstract_Render {
 			'unavailable'   => $available ? [] : $this->get_unavailable_messages(),
 			'consent'       => $this->credentials->has_consent( get_current_user_id() ),
 			'options'       => $this->get_prefill_options(),
+			'excluded'      => $this->get_excluded_options(),
+			'defaults'      => $this->get_default_options(),
 			'labels'        => $this->get_option_labels(),
 			'coming_soon'   => $this->get_coming_soon_options(),
 			'durations'     => StepMap::durations(),
@@ -174,8 +176,8 @@ class DashboardBlock extends Abstract_Render {
 	 * @return string[]
 	 */
 	public function get_prefill_options(): array {
-		$excluded = array_merge( self::REFUSED_OPTIONS, $this->get_coming_soon_options() );
-		$defaults = array_values( array_diff( self::DEFAULT_OPTIONS, $excluded ) );
+		$excluded = $this->get_excluded_options();
+		$defaults = $this->get_default_options();
 		$data     = $this->data_manager->get_recommendations();
 
 		if ( ! is_array( $data ) ) {
@@ -195,6 +197,24 @@ class DashboardBlock extends Abstract_Render {
 		}
 
 		return [] === $slugs ? $defaults : array_values( array_unique( $slugs ) );
+	}
+
+	/**
+	 * Lists the options never tested: the refused ones and the "Coming soon" ones.
+	 *
+	 * @return string[]
+	 */
+	public function get_excluded_options(): array {
+		return array_values( array_unique( array_merge( self::REFUSED_OPTIONS, $this->get_coming_soon_options() ) ) );
+	}
+
+	/**
+	 * Lists the options tested when no recommended option is left: DEFAULT_OPTIONS without the excluded ones.
+	 *
+	 * @return string[]
+	 */
+	public function get_default_options(): array {
+		return array_values( array_diff( self::DEFAULT_OPTIONS, $this->get_excluded_options() ) );
 	}
 
 	/**

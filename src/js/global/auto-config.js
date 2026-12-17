@@ -111,6 +111,7 @@
 				status: this.field( 'status' ),
 				serviceOptions: this.field( 'service-options' ),
 				pendingStart: this.field( 'pending-start' ),
+				waiting: this.field( 'waiting' ),
 			};
 			this.settingsList = this.els.settingsBody ? this.els.settingsBody.querySelector( '.wpr-table-list' ) : null;
 		}
@@ -129,7 +130,7 @@
 		/**
 		 * Reads the data the page was rendered with.
 		 *
-		 * @return {{available: boolean, consent: boolean, options: string[], labels: Object, durations: Object, job: (Object|null)}}
+		 * @return {{available: boolean, consent: boolean, options: string[], excluded: string[], defaults: string[], labels: Object, durations: Object, job: (Object|null)}}
 		 */
 		readState() {
 			let state = {};
@@ -141,15 +142,47 @@
 			}
 
 			const object = ( value ) => ( value && typeof value === 'object' && ! Array.isArray( value ) ? value : {} );
+			const list = ( value ) => ( Array.isArray( value ) ? value.map( String ) : [] );
 
 			return {
 				available: !! state.available,
 				consent: !! state.consent,
-				options: Array.isArray( state.options ) ? state.options.map( String ) : [],
+				options: list( state.options ),
+				excluded: list( state.excluded ),
+				defaults: list( state.defaults ),
 				labels: object( state.labels ),
 				durations: object( state.durations ),
 				job: state.job && typeof state.job === 'object' ? state.job : null,
 			};
+		}
+
+		/**
+		 * Reads the Recommendations section the block sits in: whether it is still loading, and the recommended
+		 * options with their titles, in their order.
+		 *
+		 * @return {{loading: boolean, recommended: Array<{option: string, title: string}>}}
+		 */
+		readRecommendations() {
+			const section = this.root.closest( '.wpr-dash-recs' );
+			const recommended = [];
+
+			if ( ! section ) {
+				return { loading: false, recommended };
+			}
+
+			section.querySelectorAll( '.wpr-dash-recs__item' ).forEach( ( row ) => {
+				const link = row.querySelector( '[data-recommendation]' );
+				const title = row.querySelector( '.wpr-dash-recs__title' );
+
+				if ( link && link.dataset.recommendation ) {
+					recommended.push( {
+						option: String( link.dataset.recommendation ),
+						title: title ? title.textContent.trim() : '',
+					} );
+				}
+			} );
+
+			return { loading: 'loading' === section.dataset.state, recommended };
 		}
 
 		/**
@@ -233,6 +266,15 @@
 			if ( this.els.cancel ) {
 				this.els.cancel.disabled = busy;
 			}
+		}
+
+		/**
+		 * Shows or hides the tooltip of Start that says the recommendations are still loading.
+		 *
+		 * @param {boolean} waiting Whether Start waits for the recommendations.
+		 */
+		showWaiting( waiting ) {
+			this.toggle( this.els.waiting, waiting );
 		}
 
 		/**
@@ -488,14 +530,17 @@
 			this.available = state.available;
 			this.consent = state.consent;
 			this.options = state.options;
+			this.excluded = state.excluded;
+			this.defaults = state.defaults;
 			this.labels = state.labels;
+			this.waiting = this.view.readRecommendations().loading;
 			this.durations = state.durations;
 			this.job = null;
 			this.busy = false;
 			this.timer = null;
 
 			this.bind();
-			this.view.setBusy( false, this.available );
+			this.setBusy( false );
 
 			if ( state.job ) {
 				this.showJob( state.job, false );
@@ -644,13 +689,48 @@
 		 */
 		setBusy( busy ) {
 			this.busy = busy;
-			this.view.setBusy( busy, this.available );
+			this.view.setBusy( busy, this.available && ! this.waiting );
+			this.view.showWaiting( this.available && this.waiting );
+		}
+
+		/**
+		 * Follows the Recommendations section once it was refreshed: Start waits while it loads, then the options to
+		 * test become the recommended ones, without the excluded ones, or else the default ones.
+		 */
+		refreshRecommendations() {
+			const recommendations = this.view.readRecommendations();
+
+			this.waiting = recommendations.loading;
+
+			if ( ! this.waiting ) {
+				const options = [];
+				const labels = Object.assign( {}, this.labels );
+
+				recommendations.recommended.forEach( ( { option, title } ) => {
+					if ( title ) {
+						labels[ option ] = title;
+					}
+
+					if ( ! this.excluded.includes( option ) && ! options.includes( option ) ) {
+						options.push( option );
+					}
+				} );
+
+				this.options = options.length ? options : this.defaults.slice();
+				this.labels = labels;
+			}
+
+			this.setBusy( this.busy );
 		}
 
 		/**
 		 * Starts a test of the recommended options, on the pages the plugin chooses. Clicking the button is the consent, recorded first.
 		 */
 		start() {
+			if ( this.waiting ) {
+				return;
+			}
+
 			const consent = this.consent
 				? Promise.resolve( true )
 				: this.run( 'consent', { consent: '1' }, true ).then( ( answer ) => {
@@ -713,6 +793,9 @@
 					handler();
 				}
 			} );
+
+			// The Recommendations section was rendered again, with the block moved into it.
+			document.addEventListener( 'wpr-dash-recs-updated', () => this.refreshRecommendations() );
 
 			// No poll while the tab is hidden; one right away when it shows again.
 			document.addEventListener( 'visibilitychange', () => {

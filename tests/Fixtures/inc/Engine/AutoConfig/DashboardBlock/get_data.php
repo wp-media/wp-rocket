@@ -58,6 +58,8 @@ return [
 			'options'     => [ 'minify_css', 'lazyload' ],
 			'labels'      => array_merge( $default_labels, [ 'minify_css' => 'Minify CSS' ] ),
 			'coming_soon' => [ 'delay_js', 'remove_unused_css' ],
+			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ],
+			'defaults'    => [ 'lazyload', 'lazyload_iframes', 'lazyload_youtube', 'lazyload_css_bg_img', 'image_dimensions', 'host_fonts_locally', 'auto_preload_fonts', 'defer_all_js' ],
 			'durations'   => [
 				1 => '~2 min',
 				2 => '~6 min',

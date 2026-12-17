@@ -117,6 +117,10 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'wpr-ai-test-lightbulb.svg', $html );
 		$this->assertStringNotContainsString( 'data-wpr-ac="consent"', $html );
 		$this->assertMatchesRegularExpression( '#data-wpr-ac="test"\s+hidden#', $html );
+		// The tooltip of Start while the recommendations load: hidden until the script shows it.
+		$this->assertStringContainsString( 'aria-describedby="wpr-ai-test-waiting"', $html );
+		$this->assertMatchesRegularExpression( '#id="wpr-ai-test-waiting" role="tooltip" data-wpr-ac="waiting" hidden>#', $html );
+		$this->assertStringContainsString( 'We are analyzing your site to find its recommendations. You can start the test once they are ready.', $html );
 	}
 
 	public function testTestCardShouldHaveTheFourStepsTheComingSoonRowsAndCancel() {

@@ -156,6 +156,30 @@
 		color: $cGreyLighter3;
 	}
 
+	// Start, with the shared tooltip shown while the recommendations load (like the disabled "Add Page" button).
+	&__start {
+		flex-shrink: 0;
+
+		.wpr-tooltip {
+			left: auto;
+			inset-inline-end: 0;
+			top: 100%;
+			width: $space * 35;
+			white-space: normal;
+			text-align: left;
+
+			&::before {
+				left: auto;
+				inset-inline-end: $space * 2;
+			}
+		}
+
+		@include respond-to('xs') {
+			display: flex;
+			flex-direction: column;
+		}
+	}
+
 	// Test card.
 	&__card {
 		overflow: hidden;
