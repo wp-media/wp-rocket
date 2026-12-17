@@ -545,7 +545,7 @@ class Actions {
 			'success' => $success,
 			'code'    => $code,
 			'message' => $message,
-			'job'     => $job,
+			'job'     => null === $job ? null : $job + [ 'saveable' => $this->store->is_saveable( $job ) ],
 			'jobs'    => $this->store->all(),
 		];
 	}

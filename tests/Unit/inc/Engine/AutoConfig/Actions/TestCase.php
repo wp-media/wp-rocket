@@ -82,6 +82,7 @@ abstract class TestCase extends UnitTestCase {
 		$this->selector->shouldReceive( 'select' )->andReturn( self::TARGETS )->byDefault();
 		$this->store->shouldReceive( 'all' )->andReturn( [] )->byDefault();
 		$this->store->shouldReceive( 'stale_jobs' )->andReturn( [] )->byDefault();
+		$this->store->shouldReceive( 'is_saveable' )->andReturn( false )->byDefault();
 	}
 
 	/**

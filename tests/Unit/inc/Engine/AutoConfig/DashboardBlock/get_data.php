@@ -29,6 +29,10 @@ class GetData extends TestCase {
 			$this->assertSame( $expected['active_job'], $data['active_job'] );
 		}
 
+		if ( array_key_exists( 'saved', $expected ) ) {
+			$this->assertSame( $expected['saved'], $data['saved'] );
+		}
+
 		if ( isset( $expected['pending_start'] ) ) {
 			$this->assertSame( $expected['pending_start'], $data['pending_start'] );
 		}

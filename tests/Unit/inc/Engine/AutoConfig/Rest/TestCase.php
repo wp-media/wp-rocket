@@ -11,6 +11,7 @@ use Mockery;
 use WP_Rocket\Engine\AutoConfig\Actions;
 use WP_Rocket\Engine\AutoConfig\LogAction;
 use WP_Rocket\Engine\AutoConfig\Rest;
+use WP_Rocket\Engine\AutoConfig\SaveAction;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
 /**
@@ -22,13 +23,14 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  *
  * A handler scenario 'expected' holds:
  * - 'status': HTTP status of the response.
- * - 'action': ['method', 'args', 'return'] of the call made to the Actions, its return being the body of the response.
+ * - 'action': ['method', 'args', 'return', 'target' (default 'actions', or 'save_action')] of the call made to the Actions, its return being the body of the response.
  * - 'log_address': the body is not the return as is: its job and jobs[0] carry the same log_url holding this text, and
  *   jobs[1] has an empty log_url.
  */
 abstract class TestCase extends UnitTestCase {
 	protected $actions;
 	protected $log;
+	protected $save_action;
 	protected $rest;
 
 	public function set_up() {
@@ -36,10 +38,16 @@ abstract class TestCase extends UnitTestCase {
 
 		Functions\when( 'wp_check_invalid_utf8' )->returnArg();
 		Functions\when( '__' )->returnArg();
+		Functions\when( 'sanitize_key' )->alias(
+			function ( $key ) {
+				return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $key ) );
+			}
+		);
 
-		$this->actions = Mockery::mock( Actions::class );
-		$this->log     = Mockery::mock( LogAction::class );
-		$this->rest    = new Rest( $this->actions, $this->log );
+		$this->actions     = Mockery::mock( Actions::class );
+		$this->log         = Mockery::mock( LogAction::class );
+		$this->save_action = Mockery::mock( SaveAction::class );
+		$this->rest        = new Rest( $this->actions, $this->log, $this->save_action );
 	}
 
 	/**
@@ -60,7 +68,8 @@ abstract class TestCase extends UnitTestCase {
 		}
 
 		$action = $expected['action'];
-		$this->actions->shouldReceive( $action['method'] )->once()->with( ...$action['args'] )->andReturn( $action['return'] );
+		$target = $action['target'] ?? 'actions';
+		$this->$target->shouldReceive( $action['method'] )->once()->with( ...$action['args'] )->andReturn( $action['return'] );
 
 		if ( ! empty( $config['display'] ) ) {
 			$this->stubDisplayFunctions();

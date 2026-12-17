@@ -117,6 +117,25 @@ return [
 		],
 		'expected' => [ 'success' => true ],
 	],
+	'testTheJobOfAnAnswerShouldCarryTheSaveableFlag'                             => [
+		'config'   => [
+			'job_id' => $job_id,
+			'mocks'  => array_merge(
+				$lock,
+				[
+					'store.get'           => [ 'return' => array_merge( $job, [ 'state' => JobStore::FINAL ] ) ],
+					'client.status'       => [ 'return' => $succeeded ],
+					'store.apply_status'  => [ 'return' => false ],
+					'store.abandon_stale' => [ 'return' => [] ],
+					'store.is_saveable'   => [ 'return' => true ],
+				]
+			),
+		],
+		'expected' => [
+			'success'      => true,
+			'job.saveable' => true,
+		],
+	],
 	'testRefreshingAFinalJobShouldNotRevoke'                                     => [
 		'config'   => [
 			'job_id' => $job_id,

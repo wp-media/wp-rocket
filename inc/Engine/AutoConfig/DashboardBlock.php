@@ -35,6 +35,14 @@ class DashboardBlock extends Abstract_Render {
 	];
 
 	/**
+	 * Options listed as "Coming soon" in the last step of the test. The filter and COMING_SOON_OPTIONS only decide
+	 * what is left out of the test.
+	 */
+	const LISTED_COMING_SOON = [
+		'delay_js',
+	];
+
+	/**
 	 * Options tested when no recommended option is left, without the "Coming soon" ones.
 	 *
 	 * An empty list would make the service test every option it knows, the "Coming soon" ones included.
@@ -124,6 +132,8 @@ class DashboardBlock extends Abstract_Render {
 	public function get_data(): array {
 		$available = $this->config->is_available();
 		$active    = $this->store->active();
+		$jobs      = $this->store->all();
+		$last      = end( $jobs );
 
 		return [
 			'available'     => $available,
@@ -133,9 +143,10 @@ class DashboardBlock extends Abstract_Render {
 			'excluded'      => $this->get_excluded_options(),
 			'defaults'      => $this->get_default_options(),
 			'labels'        => $this->get_option_labels(),
-			'coming_soon'   => $this->get_coming_soon_options(),
+			'coming_soon'   => self::LISTED_COMING_SOON,
 			'durations'     => StepMap::durations(),
-			'active_job'    => $this->get_screen_job( $active, $this->store->all() ),
+			'active_job'    => $this->get_screen_job( $active, $jobs ),
+			'saved'         => is_array( $last ) && JobStore::FINAL === ( $last['state'] ?? '' ) && ! empty( $last['saved'] ),
 			'pending_start' => $this->get_pending_start_message( $active ),
 		];
 	}
@@ -164,6 +175,8 @@ class DashboardBlock extends Abstract_Render {
 			'setting_enabled_unverified' => __( 'Safe to use (not fully verified)', 'rocket' ),
 			'setting_disabled'           => __( 'Not safe to use', 'rocket' ),
 			'setting_could_not_verify'   => __( 'Could not be tested', 'rocket' ),
+			'save_settings'              => __( 'Save settings', 'rocket' ),
+			'save_failed'                => __( 'Your settings could not be saved. Try again.', 'rocket' ),
 		];
 	}
 
@@ -322,6 +335,7 @@ class DashboardBlock extends Abstract_Render {
 			'ui_steps'       => $job['ui_steps'] ?? [],
 			'settings'       => $job['settings'] ?? [],
 			'log_url'        => $job['log_url'],
+			'saveable'       => $this->store->is_saveable( $job ),
 		];
 	}
 

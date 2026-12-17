@@ -121,6 +121,25 @@ class JobStore {
 	const MAX_SETTINGS = 100;
 
 	/**
+	 * Options a customer can switch off with Save: the tested options a job can keep on, a fixed list so a row of the
+	 * service never names the setting that gets written.
+	 *
+	 * @var string[]
+	 */
+	const TOGGLE_OPTIONS = [
+		'lazyload',
+		'lazyload_iframes',
+		'lazyload_youtube',
+		'lazyload_css_bg_img',
+		'image_dimensions',
+		'host_fonts_locally',
+		'auto_preload_fonts',
+		'defer_all_js',
+		'minify_css',
+		'minify_js',
+	];
+
+	/**
 	 * Value of the lock this instance took, null when it holds none.
 	 *
 	 * @var string|null
@@ -307,6 +326,87 @@ class JobStore {
 		}
 
 		return null;
+	}
+
+	/**
+	 * Gets the newest kept job.
+	 *
+	 * @return array|null
+	 */
+	public function last(): ?array {
+		$jobs = $this->read();
+		$last = end( $jobs );
+
+		return false === $last ? null : $last;
+	}
+
+	/**
+	 * Tells if Save can be offered for a job: it is the last job, it ended well, it was not saved yet and it kept at
+	 * least one setting Save can switch off. The stored job decides, never the array given.
+	 *
+	 * @param array $job Job, only its id is read.
+	 *
+	 * @return bool
+	 */
+	public function is_saveable( array $job ): bool {
+		$id     = (string) ( $job['id'] ?? '' );
+		$stored = $this->last();
+
+		if ( '' === $id || null === $stored || $id !== $stored['id'] ) {
+			return false;
+		}
+
+		if ( self::FINAL !== $stored['state'] || 'succeeded' !== $stored['service_state'] || $stored['saved'] ) {
+			return false;
+		}
+
+		return [] !== self::toggleable_options( $stored );
+	}
+
+	/**
+	 * Lists the options of a job's rows that Save can switch off: kept on, and in TOGGLE_OPTIONS.
+	 *
+	 * @param array $job Job.
+	 *
+	 * @return string[]
+	 */
+	public static function toggleable_options( array $job ): array {
+		$options = [];
+
+		foreach ( (array) ( $job['settings'] ?? [] ) as $row ) {
+			if (
+				is_array( $row )
+				&& in_array( $row['status'] ?? '', [ self::SETTING_ENABLED, self::SETTING_ENABLED_UNVERIFIED ], true )
+				&& in_array( $row['option'] ?? '', self::TOGGLE_OPTIONS, true )
+			) {
+				$options[] = $row['option'];
+			}
+		}
+
+		return array_values( array_unique( $options ) );
+	}
+
+	/**
+	 * Marks a final job as saved, so Save is never offered again.
+	 *
+	 * @param string $job_id Job id.
+	 *
+	 * @return bool True when the job is saved after the call, false when it is unknown, not final or the write failed.
+	 */
+	public function mark_saved( string $job_id ): bool {
+		$jobs  = $this->read();
+		$index = $this->index_of( $jobs, $job_id );
+
+		if ( null === $index || self::FINAL !== $jobs[ $index ]['state'] || $jobs[ $index ]['saved'] ) {
+			return false;
+		}
+
+		$jobs[ $index ]['saved'] = true;
+		$this->write( $jobs );
+
+		$stored = $this->get( $job_id );
+
+		return null !== $stored && $stored['saved'];
 	}
 
 	/**

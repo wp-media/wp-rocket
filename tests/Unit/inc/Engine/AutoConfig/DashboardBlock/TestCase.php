@@ -27,6 +27,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * - 'consent': whether the current user gave consent.
  * - 'jobs': the kept jobs, whose 'state' is the name of a JobStore constant.
  * - 'active': the active job, null when none.
+ * - 'saveable': what the store answers to is_saveable().
  */
 abstract class TestCase extends UnitTestCase {
 	protected $service_config;
@@ -80,6 +81,7 @@ abstract class TestCase extends UnitTestCase {
 		)->byDefault();
 		$this->store->shouldReceive( 'all' )->andReturn( [] )->byDefault();
 		$this->store->shouldReceive( 'active' )->andReturn( null )->byDefault();
+		$this->store->shouldReceive( 'is_saveable' )->andReturn( false )->byDefault();
 		$this->credentials->shouldReceive( 'has_consent' )->with( 7 )->andReturn( false )->byDefault();
 		$this->data_manager->shouldReceive( 'has_tracked_pages' )->andReturn( true )->byDefault();
 		$this->data_manager->shouldReceive( 'get_status' )->andReturn( 'completed' )->byDefault();
@@ -131,6 +133,10 @@ abstract class TestCase extends UnitTestCase {
 					$config['jobs']
 				)
 			);
+		}
+
+		if ( array_key_exists( 'saveable', $config ) ) {
+			$this->store->shouldReceive( 'is_saveable' )->andReturn( $config['saveable'] );
 		}
 
 		if ( array_key_exists( 'active', $config ) ) {

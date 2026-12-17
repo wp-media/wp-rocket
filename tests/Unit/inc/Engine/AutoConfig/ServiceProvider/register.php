@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\ServiceProvider;
 
 use Mockery;
+use WP_Rocket\Admin\Options;
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Dependencies\League\Container\Container;
 use WP_Rocket\Engine\AutoConfig\Actions;
@@ -25,6 +26,7 @@ use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\LogAction;
 use WP_Rocket\Engine\AutoConfig\Rest;
 use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
+use WP_Rocket\Engine\AutoConfig\SaveAction;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
 use WP_Rocket\Engine\AutoConfig\Subscriber;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
@@ -39,6 +41,7 @@ class Test_Register extends TestCase {
 	public function testShouldRegisterTheServices() {
 		$container = new Container();
 		$container->add( 'options', Mockery::mock( Options_Data::class ) );
+		$container->add( 'options_api', Mockery::mock( Options::class ) );
 		$container->add( 'template_path', '/templates' );
 		$container->add( 'ri_recommendations_data_manager', Mockery::mock( DataManager::class ) );
 		$container->add( 'ri_recommendation_overrides', Mockery::mock( Overrides::class ) );
@@ -66,6 +69,8 @@ class Test_Register extends TestCase {
 		$this->assertTrue( $provider->provides( 'auto_config_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_dashboard_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_log_action' ) );
+		$this->assertInstanceOf( SaveAction::class, $container->get( 'auto_config_save_action' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_save_action' ) );
 		$this->assertInstanceOf( Rest::class, $container->get( 'auto_config_rest' ) );
 		$this->assertInstanceOf( RESTSubscriber::class, $container->get( 'auto_config_rest_subscriber' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_rest_subscriber' ) );
