@@ -21,6 +21,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * - home: site address (default https://example.com).
  * - constants: constants of the active plugins, set to true (WC_VERSION, WPCF7_VERSION...).
  * - wc_pages: WooCommerce page ids by name (cart, checkout, shop...).
+ * - reject_uri: the cache-reject pattern get_rocket_cache_reject_uri() returns (default empty: nothing rejected).
  * - private_types: post types that have no public address.
  * - posts: posts by id, each with type, status, password, date, content and url.
  * - taxonomies: public taxonomies, as name => query variable.
@@ -84,6 +85,7 @@ abstract class TestCase extends UnitTestCase {
 		}
 
 		Functions\when( 'home_url' )->justReturn( $home );
+		Functions\when( 'get_rocket_cache_reject_uri' )->justReturn( $config['reject_uri'] ?? '' );
 		Functions\when( 'get_privacy_policy_url' )->justReturn( $config['privacy_url'] ?? '' );
 		Functions\when( 'get_post_type_archive_link' )->justReturn( $config['posts_page_url'] ?? trailingslashit( $home ) );
 		Functions\when( 'get_post' )->alias(

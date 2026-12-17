@@ -10,14 +10,16 @@ namespace WP_Rocket\Engine\AutoConfig;
  * is public and not already picked, until MAX_TARGETS pages are chosen.
  *
  * 1. home: the homepage, always.
- * 2. cart: the WooCommerce cart page, else the checkout page.
- * 3. product: the latest product, else the shop page.
- * 4. form: the first page holding a form of a supported form plugin. Only the first 100 pages, by id, are searched.
- * 5. menu_1: the first page of the main menu.
- * 6. post: the latest post.
- * 7. page: the latest page.
- * 8. archive: the first term archive, else the posts page.
- * 9. menu_2, menu_3: the next pages of the main menu, only for the slots left.
+ * 2. product: the latest product, else the shop page.
+ * 3. form: the first page holding a form of a supported form plugin. Only the first 100 pages, by id, are searched.
+ * 4. menu_1: the first page of the main menu.
+ * 5. post: the latest post.
+ * 6. page: the latest page.
+ * 7. archive: the first term archive, else the posts page.
+ * 8. menu_2, menu_3: the next pages of the main menu, only for the slots left.
+ *
+ * Every slot but the homepage skips a page on the cache-reject list (cart, checkout, account, the user's never-cached
+ * addresses): WP Rocket does not optimize those pages.
  *
  * A page is public when it is published, has no password and is of a viewable post type. Redirects are not detected: nothing is requested.
  * Only pages of the current site address are kept, and a query string is kept because plain permalinks need it.
@@ -118,9 +120,6 @@ class TargetSelector {
 		$this->take( 'home', [ $home ] );
 
 		$slots = [
-			'cart'    => function () {
-				return $this->plugins->cart_urls();
-			},
 			'product' => function () {
 				return $this->plugins->product_urls();
 			},
@@ -187,7 +186,7 @@ class TargetSelector {
 	}
 
 	/**
-	 * Takes the first candidate that is usable and not already chosen, for a slot.
+	 * Takes the first candidate that is usable, not already chosen and not cache-rejected (but the homepage), for a slot.
 	 *
 	 * @param string   $id   Id of the slot.
 	 * @param string[] $urls Candidate addresses, the best first.
@@ -199,6 +198,10 @@ class TargetSelector {
 			$url = $this->resolver->usable( (string) $url );
 
 			if ( null === $url || isset( $this->keys[ $this->resolver->key( $url ) ] ) ) {
+				continue;
+			}
+
+			if ( 'home' !== $id && $this->resolver->is_cache_rejected( $url ) ) {
 				continue;
 			}
 
