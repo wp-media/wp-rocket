@@ -1,0 +1,74 @@
+// main: ../main.scss
+
+/*-----------------------------------------------*\
+
+    Logs page (Tools > Logs): the tests run on the site
+
+\*-----------------------------------------------*/
+
+.wpr-Logs{
+    &-list{
+        margin: $space*3 0 0;
+        padding: 0 $space*2;
+        list-style: none;
+        background: $cGreyLight3;
+        border: 1px solid $cGreyLighter1;
+        border-radius: 4px;
+    }
+
+    &-item{
+        display: flex;
+        align-items: center;
+        gap: $space*2;
+        margin: 0;
+        padding: $space*2 0;
+
+        & + &{
+            border-top: 1px solid $cGreyLighter1;
+        }
+    }
+
+    &-icon{
+        flex: 0 0 auto;
+        color: $cOrange;
+
+        &:before{
+            display: block;
+            @include font-size(24,24);
+        }
+    }
+
+    &-date{
+        flex: 1 1 auto;
+        @include font-size(14,20);
+        color: $cTextPrimary;
+    }
+
+    &-open{
+        display: inline-flex;
+        align-items: center;
+        gap: $space;
+        padding: $space $space*2;
+        @include font-size(14,18);
+        font-weight: 600;
+        color: $cBlack;
+        text-decoration: none;
+        background: $cWhite;
+        border: 1px solid $cGreyLighter2;
+        border-radius: 4px;
+        @include transition(all, 200ms);
+
+        &:hover,
+        &:focus{
+            color: $cBlack;
+            background: $cGreyLight3;
+            border-color: $cGreyLighter3;
+        }
+    }
+
+    &-note{
+        margin: $space*2 0 0;
+        @include font-size(13,18);
+        color: $cTextSecondary;
+    }
+}
