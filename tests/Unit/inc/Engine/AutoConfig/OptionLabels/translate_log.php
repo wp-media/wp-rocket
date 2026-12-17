@@ -13,6 +13,10 @@ use WP_Rocket\Tests\Unit\TestCase;
  * The lines of the fixtures have the shape the service writes (events.ts and render.ts of the service). The ids that
  * must be named are those of the option lists of five shapes; every other line stays as it is.
  *
+ * The catalog fixture (feature-catalog.json) is a pinned copy of the feature-catalog.json of the AI configurator service
+ * (src/engine/feature-catalog.json). Refresh it when the service adds or renames options, so the label catalog test fails
+ * for an option that has no label.
+ *
  * @covers \WP_Rocket\Engine\AutoConfig\OptionLabels
  *
  * @group AutoConfig

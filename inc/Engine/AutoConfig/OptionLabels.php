@@ -39,10 +39,10 @@ class OptionLabels {
 		return [
 			'manual_preload'             => __( 'Activate Preloading', 'rocket' ),
 			'preload_links'              => __( 'Enable link preloading', 'rocket' ),
-			'emoji'                      => __( 'Disable emojis', 'rocket' ),
+			'emoji'                      => __( 'Disable Emojis', 'rocket' ),
 			'minify_css'                 => __( 'Minify CSS files', 'rocket' ),
 			'minify_js'                  => __( 'Minify JavaScript files', 'rocket' ),
-			'minify_google_fonts'        => __( 'Optimize Google Fonts', 'rocket' ),
+			'minify_google_fonts'        => __( 'Combine Google Fonts', 'rocket' ),
 			'lazyload'                   => __( 'Enable for images', 'rocket' ),
 			'lazyload_iframes'           => __( 'Enable for iframes and videos', 'rocket' ),
 			'lazyload_youtube'           => __( 'Replace YouTube iframe with preview image', 'rocket' ),
