@@ -117,7 +117,7 @@ class Actions {
 	public function start( int $user_id, string $user_login, string $options_text ): array {
 		// Nothing is locked, saved or minted for a feature that cannot run or for input that is refused.
 		if ( ! $this->config->is_available() ) {
-			return $this->failure( 'unavailable', $this->unavailable_message() );
+			return $this->failure( 'unavailable', $this->config->unavailable_reason() );
 		}
 
 		$options = $this->parser->parse_options( $options_text );
@@ -485,21 +485,6 @@ class Actions {
 		if ( [] !== $moved ) {
 			$this->credentials->revoke();
 		}
-	}
-
-	/**
-	 * Gives the reason the feature cannot run.
-	 *
-	 * @return string
-	 */
-	private function unavailable_message(): string {
-		$missing = $this->config->missing();
-
-		if ( [] !== $missing ) {
-			return implode( ' ', $missing );
-		}
-
-		return $this->config->unavailable_reason();
 	}
 
 	/**

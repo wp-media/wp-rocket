@@ -416,6 +416,16 @@ return [
 			'unreadable' => false,
 		],
 	],
+	'testShouldRefuseBeforeAnyRequestWhenNoAddressIsConfigured' => [
+		'config'   => [
+			'service_url' => null,
+			'answer'      => $ok_answer,
+		],
+		'expected' => [
+			'kind'     => ClientResult::REFUSED,
+			'no_calls' => true,
+		],
+	],
 	'testShouldRefuseASavedAddressThatDoesNotMatchBeforeAnyRequest: other host' => [
 		'config'   => [
 			'saved_url' => 'https://evil.example.org',

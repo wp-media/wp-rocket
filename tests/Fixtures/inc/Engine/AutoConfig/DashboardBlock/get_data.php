@@ -1,23 +1,25 @@
 <?php
 
 return [
-	'testUnavailableShouldListWhatIsMissing' => [
+	'testUnavailableShouldGiveTheReason' => [
 		'config'   => [
 			'available' => false,
-			'missing'   => [ 'The constant is not defined.' ],
+			'reason'    => 'Needs HTTPS.',
 		],
 		'expected' => [
 			'available'   => false,
-			'unavailable' => [ 'The constant is not defined.' ],
+			'unavailable' => [ 'Needs HTTPS.' ],
 		],
 	],
-	'testUnavailableShouldGiveTheReasonWhenNothingIsMissing' => [
+	'testUnavailableShouldListNothingWhenThereIsNoReason' => [
 		'config'   => [
 			'available' => false,
-			'missing'   => [],
-			'reason'    => 'Needs HTTPS.',
+			'reason'    => '',
 		],
-		'expected' => [ 'unavailable' => [ 'Needs HTTPS.' ] ],
+		'expected' => [
+			'available'   => false,
+			'unavailable' => [],
+		],
 	],
 	'testAvailableShouldGiveThePrefillConsentAndJobs' => [
 		'config'   => [

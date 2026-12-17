@@ -144,30 +144,32 @@ return [
 	'testStartShouldBeRefusedWithTheReasonAndTouchNothingWhenUnavailable' => [
 		'config'   => [
 			'mocks' => [
-				'config.is_available'  => [ 'return' => false ],
-				'config.missing'       => [ 'return' => [ 'The constant X is not defined.' ] ],
-				'store.lock'           => [ 'times' => 0 ],
-				'store.save_starting'  => [ 'times' => 0 ],
-				'credentials.mint'     => [ 'times' => 0 ],
-				'client.start'         => [ 'times' => 0 ],
+				'config.is_available'       => [ 'return' => false ],
+				'config.unavailable_reason' => [ 'return' => 'Needs HTTPS.' ],
+				'store.lock'                => [ 'times' => 0 ],
+				'store.save_starting'       => [ 'times' => 0 ],
+				'credentials.mint'          => [ 'times' => 0 ],
+				'client.start'              => [ 'times' => 0 ],
 			],
 		],
 		'expected' => [
 			'success' => false,
 			'code'    => 'unavailable',
-			'message' => 'The constant X is not defined.',
+			'message' => 'Needs HTTPS.',
 		],
 	],
-	'testStartShouldGiveTheUnavailableReasonWhenNothingIsMissing'         => [
+	'testStartShouldGiveAnEmptyMessageWhenOnlyTheAddressIsUnusable'       => [
 		'config'   => [
 			'mocks' => [
 				'config.is_available'         => [ 'return' => false ],
-				'config.missing'              => [ 'return' => [] ],
-				'config.unavailable_reason'   => [ 'return' => 'Needs HTTPS.' ],
+				'config.unavailable_reason'   => [ 'return' => '' ],
 				'store.lock'                  => [ 'times' => 0 ],
 			],
 		],
-		'expected' => [ 'message' => 'Needs HTTPS.' ],
+		'expected' => [
+			'code'    => 'unavailable',
+			'message' => '',
+		],
 	],
 	'testStartShouldRefuseBadOptionsBeforeTheLockAndChooseNoPages' => [
 		'config'   => [
