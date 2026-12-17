@@ -68,7 +68,7 @@ class RenderTest extends TestCase {
 		parent::tear_down();
 	}
 
-	private function container() {
+	private function auto_config_container() {
 		return apply_filters( 'rocket_container', null );
 	}
 
@@ -118,10 +118,10 @@ class RenderTest extends TestCase {
 		$overrides->shouldReceive( 'remove_hidden' )->andReturnArg( 0 );
 
 		$block = new DashboardBlock(
-			$this->container()->get( 'template_path' ) . '/settings/',
+			$this->auto_config_container()->get( 'template_path' ) . '/settings/',
 			$config,
-			$this->container()->get( 'auto_config_job_store' ),
-			$this->container()->get( 'auto_config_credentials' ),
+			$this->auto_config_container()->get( 'auto_config_job_store' ),
+			$this->auto_config_container()->get( 'auto_config_credentials' ),
 			$data_manager,
 			$overrides
 		);
@@ -133,7 +133,7 @@ class RenderTest extends TestCase {
 	}
 
 	public function testThePageShouldBeHookedForTheAdministratorsOnly() {
-		$subscriber = $this->container()->get( 'auto_config_logs_subscriber' );
+		$subscriber = $this->auto_config_container()->get( 'auto_config_logs_subscriber' );
 
 		$this->assertSame( 10, has_action( 'rocket_settings_pages_content', [ $subscriber, 'render_page' ] ) );
 		$this->assertSame( 10, has_filter( 'rocket_settings_menu_navigation', [ $subscriber, 'add_menu_item' ] ) );
@@ -149,7 +149,7 @@ class RenderTest extends TestCase {
 	}
 
 	public function testTheToolsGroupShouldListLogsAfterAddons() {
-		$render = $this->container()->get( 'settings_render' );
+		$render = $this->auto_config_container()->get( 'settings_render' );
 		$render->set_settings(
 			[
 				'tools'  => [
@@ -326,7 +326,7 @@ class RenderTest extends TestCase {
 	}
 
 	public function testTheDashboardShouldStayHookedAsBefore() {
-		$subscriber = $this->container()->get( 'auto_config_dashboard_subscriber' );
+		$subscriber = $this->auto_config_container()->get( 'auto_config_dashboard_subscriber' );
 
 		$this->assertSame( 21, has_action( 'rocket_dashboard_content', [ $subscriber, 'render_block' ] ) );
 		$this->assertSame( 10, has_filter( 'rocket_localize_admin_script', [ $subscriber, 'add_localize_script_data' ] ) );
