@@ -27,7 +27,7 @@ class Test_RewriteURL extends TestCase {
 	/**
 	 * @dataProvider providerTestData
 	 */
-	public function testShouldRewriteURLWithCDNURL( $url, $expected ) {
+	public function testShouldRewriteURLWithCDNURL( $url, $expected, $cname = 'https://cdn.example.org' ) {
 		Functions\when( 'rocket_add_url_protocol' )->alias( function( $url ) {
 			if ( strpos( $url, 'http://' ) !== false || strpos( $url, 'https://' ) !== false ) {
 				return $url;
@@ -51,7 +51,7 @@ class Test_RewriteURL extends TestCase {
 			'cdn_cnames' => [
 				'default' => [],
 				'value' => [
-					'https://cdn.example.org',
+					$cname,
 				],
 			],
 			'cdn_zone' => [
