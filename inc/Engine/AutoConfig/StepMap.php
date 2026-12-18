@@ -157,15 +157,15 @@ class StepMap {
 	}
 
 	/**
-	 * Average duration of UI steps 1 to 3. Placeholders until product provides them (#9399).
+	 * Average duration of UI steps 1 to 3, as the design shows them. Placeholders until product provides them.
 	 *
 	 * @return array<int,string>
 	 */
 	public static function durations(): array {
 		return [
-			1 => __( 'About 5 minutes', 'rocket' ),
-			2 => __( 'About 10 minutes', 'rocket' ),
-			3 => __( 'About 10 minutes', 'rocket' ),
+			1 => __( '~2 min', 'rocket' ),
+			2 => __( '~6 min', 'rocket' ),
+			3 => __( '~4 min', 'rocket' ),
 		];
 	}
 

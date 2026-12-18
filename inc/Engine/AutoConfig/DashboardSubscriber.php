@@ -6,7 +6,9 @@ namespace WP_Rocket\Engine\AutoConfig;
 use WP_Rocket\Event_Management\Subscriber_Interface;
 
 /**
- * Admin-only: shows the test block on the dashboard, after the recommendations.
+ * Admin-only: shows the test block on the dashboard, inside the Recommendations section.
+ *
+ * The block renders once: in the Recommendations section, or after it when that section is not printed.
  */
 class DashboardSubscriber implements Subscriber_Interface {
 	/**
@@ -15,6 +17,13 @@ class DashboardSubscriber implements Subscriber_Interface {
 	 * @var DashboardBlock
 	 */
 	private $block;
+
+	/**
+	 * Whether the block was printed on this page.
+	 *
+	 * @var bool
+	 */
+	private $rendered = false;
 
 	/**
 	 * Constructor.
@@ -32,8 +41,9 @@ class DashboardSubscriber implements Subscriber_Interface {
 	 */
 	public static function get_subscribed_events() {
 		return [
-			'rocket_dashboard_content'     => [ 'render_block', 21 ],
-			'rocket_localize_admin_script' => 'add_localize_script_data',
+			'rocket_dashboard_recommendations_before_list' => 'render_block',
+			'rocket_dashboard_content'                     => [ 'render_block', 21 ],
+			'rocket_localize_admin_script'                 => 'add_localize_script_data',
 		];
 	}
 
@@ -43,10 +53,11 @@ class DashboardSubscriber implements Subscriber_Interface {
 	 * @return void
 	 */
 	public function render_block(): void {
-		if ( ! current_user_can( 'rocket_manage_options' ) ) {
+		if ( $this->rendered || ! current_user_can( 'rocket_manage_options' ) ) {
 			return;
 		}
 
+		$this->rendered = true;
 		$this->block->render();
 	}
 

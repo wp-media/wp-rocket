@@ -24,7 +24,17 @@ $(document).ready(function(){
 			$new.find('.wpr-dash-recs__list').addClass('is-expanded');
 		}
 
+		// Keep the auto-config test block: the REST render does not print it, and its script is bound to this one.
+		const $test = $current.children('.wpr-ai-test');
+
+		if ($test.length) {
+			$new.children('.wpr-ai-test').remove();
+			$new.children('.wpr-dash-section-header').after($test);
+		}
+
 		$current.replaceWith($new);
+
+		document.dispatchEvent(new CustomEvent('wpr-dash-recs-updated'));
 	}
 
 	/**

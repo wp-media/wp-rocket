@@ -1,121 +1,162 @@
 <?php
 /**
- * Dashboard block of the auto-config test.
+ * Beta "Test all recommendations" block, in the dashboard Recommendations section.
  *
- * The block sits inside the settings form: the fields have no name and the buttons are type="button", so nothing here is submitted with the form.
+ * Two parts: the launcher (shown with no test to follow) and the test card (the four steps of the test to follow).
+ * The block sits inside the settings form: nothing here has a name and the buttons are type="button", so nothing is
+ * submitted with the form. The script fills the statuses and the tested settings from the JSON in data-state.
  *
  * @param array $data {
- *     @type bool     $available       Whether the test can run on this site.
- *     @type string[] $unavailable     Why it cannot run. Empty when the block is hidden.
- *     @type int      $max_targets     Maximum of pages the plugin chooses to test.
- *     @type bool     $consent         Whether the current user already gave the consent.
- *     @type string   $options_text    Prefilled options, one per line.
- *     @type string   $recommendations Plain text about the state of the recommendations, empty when they are ready.
- *     @type array    $jobs            Presented jobs, the newest first.
- *     @type string   $pending_start   Plain text when a start timed out, empty otherwise.
+ *     @type bool       $available     Whether the test can run on this site.
+ *     @type string[]   $unavailable   Why it cannot run. Empty when the block is hidden.
+ *     @type bool       $consent       Whether the current user already gave the consent.
+ *     @type array      $labels        Option name => title.
+ *     @type string[]   $coming_soon   Options shown as "Coming soon", after the tested ones.
+ *     @type string[]   $excluded      Options never tested, to tell whether a refreshed recommendation list leaves any.
+ *     @type string     $start_tip     Why Start waits (recommendations loading, or none to test), empty when it can start.
+ *     @type string[]   $durations     UI step 1 to 3 => average duration.
+ *     @type array|null $active_job    Screen fields of the job to show, null when none.
+ *     @type string     $pending_start Plain text when a start timed out, empty otherwise.
  * }
  */
 
 defined( 'ABSPATH' ) || exit;
 
+// Nothing to say when the test cannot run without a reason to give.
 if ( ! $data['available'] && [] === $data['unavailable'] ) {
 	return;
 }
+
+$rocket_ac_img = rocket_get_constant( 'WP_ROCKET_ASSETS_IMG_URL', '' );
+$rocket_ac_job = $data['active_job'] ?? null;
+// A failed job is only shown for its message, on the launcher.
+$rocket_ac_test = null !== $rocket_ac_job && in_array( $rocket_ac_job['screen_state'], [ \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_RUNNING, \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_FINISHED ], true );
+
+$rocket_ac_steps = [
+	1 => [
+		'title'       => __( 'Analyze the website', 'rocket' ),
+		'description' => __( 'We analyze your main pages as they are today, so any regression caused by a new setting can be spotted later.', 'rocket' ),
+	],
+	2 => [
+		'title'       => __( 'Enable and analyze settings', 'rocket' ),
+		'description' => __( 'Each setting is turned on, then we compare your pages with their initial state. Your visitors may notice changes during this step.', 'rocket' ),
+	],
+	3 => [
+		'title'       => __( 'Fine-tune settings', 'rocket' ),
+		'description' => __( 'For settings that caused a regression, we look for exclusions that let them work without breaking your pages.', 'rocket' ),
+	],
+	4 => [
+		'title'       => __( 'Save settings', 'rocket' ),
+		'description' => __( 'Select the settings you want to save.', 'rocket' ),
+	],
+];
+
+// Settings the test does not try yet, listed after the tested ones.
+$rocket_ac_coming_soon = [];
+
+foreach ( $data['coming_soon'] ?? [] as $rocket_ac_option ) {
+	$rocket_ac_coming_soon[] = $data['labels'][ $rocket_ac_option ] ?? $rocket_ac_option;
+}
+
+$rocket_ac_state = [
+	'available' => (bool) $data['available'],
+	'consent'   => (bool) $data['consent'],
+	'excluded'  => $data['excluded'] ?? [],
+	'labels'    => (object) ( $data['labels'] ?? [] ),
+	'durations' => (object) ( $data['durations'] ?? [] ),
+	'job'       => $rocket_ac_job,
+];
 ?>
-<section class="wpr-auto-config" id="wpr-auto-config" data-wpr-ac="root">
-	<h3><?php esc_html_e( 'Auto-config test', 'rocket' ); ?></h3>
-
-	<?php if ( ! $data['available'] ) : ?>
-		<p><?php esc_html_e( 'The test cannot run on this site:', 'rocket' ); ?></p>
-		<ul>
-			<?php foreach ( $data['unavailable'] as $rocket_ac_reason ) : ?>
-				<li><?php echo esc_html( $rocket_ac_reason ); ?></li>
-			<?php endforeach; ?>
-		</ul>
-	<?php else : ?>
-		<p class="wpr-auto-config__warning">
-			<strong><?php esc_html_e( 'Warning:', 'rocket' ); ?></strong>
-			<?php esc_html_e( 'a test really changes the WP Rocket options of this site and affects visitors until it ends. A test that lasts more than 1 hour cannot restore the site. If you deactivate WP Rocket during a test, the options are not restored.', 'rocket' ); ?>
-		</p>
-
-		<p>
-			<label>
-				<input type="checkbox" data-wpr-ac="consent" <?php checked( $data['consent'] ); ?>>
-				<?php esc_html_e( 'I agree that the service uses my account, through a temporary application password, to change the options during the test.', 'rocket' ); ?>
-			</label>
-		</p>
-
-		<?php if ( '' !== $data['recommendations'] ) : ?>
-			<p data-wpr-ac="recommendations"><?php echo esc_html( $data['recommendations'] ); ?></p>
-		<?php endif; ?>
-
-		<p>
-			<label for="wpr-auto-config-options"><strong><?php esc_html_e( 'Options to test', 'rocket' ); ?></strong></label><br>
-			<textarea id="wpr-auto-config-options" data-wpr-ac="options" rows="8" cols="60" spellcheck="false"><?php echo esc_textarea( $data['options_text'] ); ?></textarea><br>
-			<span class="description"><?php esc_html_e( 'One option per line, or separated by commas. Leave it empty to test everything the service recommends.', 'rocket' ); ?></span>
-		</p>
-		<ul data-wpr-ac="service-options" hidden></ul>
-
-		<p>
-			<?php
-			echo esc_html(
-				sprintf(
-					// translators: %d = maximum number of pages tested.
-					__( 'Pages to test: up to %d, chosen when the test starts: the homepage, the shop and contact-form pages the site has, the first menu page, then one post, one page and one archive. The exact list is shown with the job.', 'rocket' ),
-					$data['max_targets']
-				)
-			);
-			?>
-		</p>
-
-		<?php if ( '' !== $data['pending_start'] ) : ?>
-			<p data-wpr-ac="pending-start"><?php echo esc_html( $data['pending_start'] ); ?></p>
-		<?php endif; ?>
-
-		<p>
-			<button type="button" class="wpr-button" data-wpr-ac="start"><?php esc_html_e( 'Start the test', 'rocket' ); ?></button>
-			<button type="button" class="wpr-button" data-wpr-ac="refresh"><?php esc_html_e( 'Refresh', 'rocket' ); ?></button>
-			<button type="button" class="wpr-button" data-wpr-ac="cancel"><?php esc_html_e( 'Cancel the test', 'rocket' ); ?></button>
-		</p>
-
-		<div data-wpr-ac="status" role="status" aria-live="polite"></div>
-		<p data-wpr-ac="job-id"></p>
-
-		<h4><?php esc_html_e( 'Last tests', 'rocket' ); ?></h4>
-		<table class="widefat striped">
-			<thead>
-				<tr>
-					<th scope="col"><?php esc_html_e( 'Job', 'rocket' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Started', 'rocket' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'State', 'rocket' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Pages', 'rocket' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Step', 'rocket' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Summary', 'rocket' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Log', 'rocket' ); ?></th>
-				</tr>
-			</thead>
-			<tbody data-wpr-ac="jobs">
-				<?php foreach ( $data['jobs'] as $rocket_ac_job ) : ?>
-					<tr data-job-id="<?php echo esc_attr( $rocket_ac_job['id'] ); ?>" data-job-state="<?php echo esc_attr( $rocket_ac_job['state'] ); ?>">
-						<td><?php echo esc_html( $rocket_ac_job['id'] ); ?></td>
-						<td><?php echo esc_html( $rocket_ac_job['started_label'] ); ?></td>
-						<td><?php echo esc_html( $rocket_ac_job['state_label'] ); ?></td>
-						<td data-wpr-ac="job-pages">
-							<?php foreach ( $rocket_ac_job['targets'] as $rocket_ac_target ) : ?>
-								<div><?php echo esc_html( $rocket_ac_target['url'] ); ?></div>
-							<?php endforeach; ?>
-						</td>
-						<td><?php echo esc_html( $rocket_ac_job['step'] ); ?></td>
-						<td><?php echo esc_html( $rocket_ac_job['summary_text'] ); ?></td>
-						<td>
-							<?php if ( '' !== $rocket_ac_job['log_url'] ) : ?>
-								<a href="<?php echo esc_url( $rocket_ac_job['log_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open log', 'rocket' ); ?></a>
-							<?php endif; ?>
-						</td>
-					</tr>
+<div class="wpr-ai-test" id="wpr-auto-config" data-wpr-ac="root" data-screen="<?php echo esc_attr( $rocket_ac_test ? 'test' : 'launcher' ); ?>" data-state="<?php echo esc_attr( (string) wp_json_encode( $rocket_ac_state ) ); ?>">
+	<div class="wpr-ai-test__launcher" data-wpr-ac="cta" <?php echo $rocket_ac_test ? 'hidden' : ''; ?>>
+		<img class="wpr-ai-test__launcher-icon" src="<?php echo esc_url( $rocket_ac_img . 'wpr-ai-test-lightbulb.svg' ); ?>" width="32" height="32" alt="">
+		<div class="wpr-ai-test__launcher-text">
+			<p class="wpr-ai-test__launcher-title">
+				<?php esc_html_e( 'Boost your performance score by 30% on average.', 'rocket' ); ?>
+				<span class="wpr-ai-test__badge"><?php esc_html_e( 'Beta', 'rocket' ); ?></span>
+			</p>
+			<p class="wpr-ai-test__launcher-description"><?php esc_html_e( 'WP Rocket AI tests every recommendation on your site, and you choose what to save.', 'rocket' ); ?></p>
+			<?php if ( ! $data['available'] ) : ?>
+				<?php foreach ( $data['unavailable'] as $rocket_ac_reason ) : ?>
+					<p class="wpr-ai-test__note"><?php echo esc_html( $rocket_ac_reason ); ?></p>
 				<?php endforeach; ?>
-			</tbody>
-		</table>
-		<p data-wpr-ac="no-jobs" <?php echo esc_attr( [] === $data['jobs'] ? '' : 'hidden' ); ?>><?php esc_html_e( 'No test yet.', 'rocket' ); ?></p>
+			<?php else : ?>
+				<p class="wpr-ai-test__note"><?php esc_html_e( 'During the test, WP Rocket AI turns settings on and off on your site through a temporary application password created for your account. Your settings are restored at the end.', 'rocket' ); ?></p>
+				<?php if ( '' !== $data['pending_start'] ) : ?>
+					<p class="wpr-ai-test__note" data-wpr-ac="pending-start"><?php echo esc_html( $data['pending_start'] ); ?></p>
+				<?php endif; ?>
+			<?php endif; ?>
+		</div>
+		<span class="wpr-ai-test__start wpr-btn-with-tool-tip">
+			<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="start" aria-describedby="wpr-ai-test-start-tip" <?php disabled( ! $data['available'] || '' !== $data['start_tip'] ); ?>><?php esc_html_e( 'Unlock full performance', 'rocket' ); ?></button>
+			<?php // Shown on hover while Start waits: the recommendations are loading, or none can be tested. ?>
+			<span class="wpr-tooltip" id="wpr-ai-test-start-tip" role="tooltip" data-wpr-ac="start-tip" <?php echo '' === $data['start_tip'] ? 'hidden' : ''; ?>>
+				<span class="wpr-tooltip-content" data-wpr-ac="start-tip-text"><?php echo esc_html( $data['start_tip'] ); ?></span>
+			</span>
+		</span>
+	</div>
+
+	<?php if ( $data['available'] ) : ?>
+		<div class="wpr-ai-test__card" data-wpr-ac="test" <?php echo $rocket_ac_test ? '' : 'hidden'; ?>>
+			<div class="wpr-ai-test__head">
+				<span class="wpr-ai-test__head-icon" data-wpr-ac="head-icon" aria-hidden="true"></span>
+				<p class="wpr-ai-test__head-title" data-wpr-ac="head-title" role="status" aria-live="polite"></p>
+				<a class="wpr-ai-test__button wpr-ai-test__button--neutral wpr-ai-test__button--small" data-wpr-ac="log" href="#" target="_blank" rel="noopener noreferrer" hidden><?php esc_html_e( 'See log', 'rocket' ); ?></a>
+			</div>
+
+			<ol class="wpr-ai-test__steps">
+				<?php foreach ( $rocket_ac_steps as $rocket_ac_number => $rocket_ac_step ) : ?>
+					<li class="wpr-ai-test__step is-pending" data-wpr-ac="ui-step-<?php echo esc_attr( (string) $rocket_ac_number ); ?>">
+						<div class="wpr-ai-test__step-head">
+							<span class="wpr-ai-test__step-icon" aria-hidden="true"></span>
+							<div class="wpr-ai-test__step-text">
+								<p class="wpr-ai-test__step-title">
+									<span class="wpr-ai-test__step-number"><?php echo esc_html( $rocket_ac_number . '.' ); ?></span>
+									<span><?php echo esc_html( $rocket_ac_step['title'] ); ?></span>
+								</p>
+								<p class="wpr-ai-test__step-description"><?php echo esc_html( $rocket_ac_step['description'] ); ?></p>
+							</div>
+							<span class="wpr-ai-test__step-status" data-wpr-ac="ui-step-status"></span>
+						</div>
+						<?php if ( 4 === $rocket_ac_number ) : ?>
+							<div class="wpr-ai-test__step-body" data-wpr-ac="settings-body" hidden>
+								<?php
+								$this->render_parts_with_data(
+									'table-list',
+									[
+										'class' => 'wpr-ai-test__settings',
+										'rows'  => array_map(
+											function ( $rocket_ac_label ) {
+												return [
+													'class'   => 'wpr-ai-test__setting is-coming-soon',
+													'columns' => [
+														[
+															'content' => '<span class="wpr-ai-test__setting-name">' . esc_html( $rocket_ac_label ) . '</span>',
+														],
+														[
+															'type'    => 'actions',
+															'content' => '<span class="wpr-ai-test__setting-status is-coming-soon">' . esc_html__( 'Coming soon', 'rocket' ) . '</span>',
+														],
+													],
+												];
+											},
+											$rocket_ac_coming_soon
+										),
+									]
+								);
+								?>
+							</div>
+						<?php endif; ?>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+
+			<div class="wpr-ai-test__footer" data-wpr-ac="cancel-wrap" hidden>
+				<button type="button" class="wpr-ai-test__button wpr-ai-test__button--neutral" data-wpr-ac="cancel"><?php esc_html_e( 'Cancel', 'rocket' ); ?></button>
+			</div>
+		</div>
 	<?php endif; ?>
-</section>
+
+	<p class="wpr-ai-test__status" data-wpr-ac="status" role="status" aria-live="polite"></p>
+	<ul class="wpr-ai-test__service-options" data-wpr-ac="service-options" hidden></ul>
+</div>

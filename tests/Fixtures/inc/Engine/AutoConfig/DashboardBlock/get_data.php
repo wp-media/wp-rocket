@@ -1,5 +1,22 @@
 <?php
 
+$default_labels = [
+	'lazyload'            => 'LazyLoad for images',
+	'lazyload_iframes'    => 'LazyLoad for iframes and videos',
+	'lazyload_youtube'    => 'Replace YouTube iframe with preview image',
+	'lazyload_css_bg_img' => 'LazyLoad for CSS background images',
+	'image_dimensions'    => 'Add missing image dimensions',
+	'host_fonts_locally'  => 'Self-host Google Fonts',
+	'auto_preload_fonts'  => 'Preload fonts',
+	'defer_all_js'        => 'Load JavaScript deferred',
+	'delay_js'            => 'Delay JavaScript execution',
+	'remove_unused_css'   => 'Remove unused CSS',
+	'minify_css'          => 'Minify CSS files',
+	'minify_js'           => 'Minify JavaScript files',
+];
+
+$log_url = 'wp-rocket/v1/auto-config/jobs/CONFIG--01HZX0000000000000000000AA/log?_wpnonce=nonce';
+
 return [
 	'testUnavailableShouldGiveTheReason' => [
 		'config'   => [
@@ -9,6 +26,7 @@ return [
 		'expected' => [
 			'available'   => false,
 			'unavailable' => [ 'Needs HTTPS.' ],
+			'start_tip'   => '',
 		],
 	],
 	'testUnavailableShouldListNothingWhenThereIsNoReason' => [
@@ -21,39 +39,78 @@ return [
 			'unavailable' => [],
 		],
 	],
-	'testAvailableShouldGiveThePrefillConsentAndJobs' => [
+	'testAvailableShouldNameTheOptionsAndGiveTheConsentAndTheDurations' => [
 		'config'   => [
 			'available'       => true,
 			'consent'         => true,
 			'recommendations' => [
 				'status'          => 'completed',
-				'recommendations' => [ [ 'option_slug' => 'minify_css' ], [ 'option_slug' => 'lazyload' ] ],
-			],
-			'jobs'            => [
-				[
-					'id'      => 'CONFIG--01HZX0000000000000000000BB',
-					'started' => 1800,
-					'state'   => 'FINAL',
-					'step'    => 'done',
-					'summary' => null,
-				],
-				[
-					'id'      => 'CONFIG--01HZX0000000000000000000AA',
-					'started' => 3600,
-					'state'   => 'RUNNING',
-					'step'    => 'measuring',
-					'summary' => null,
+				'recommendations' => [
+					[
+						'option_slug' => 'minify_css',
+						'title'       => 'Minify CSS',
+					],
+					[
+						'option_slug' => 'cache_webp',
+						'title'       => 'Serve WebP images',
+					],
+					[ 'option_slug' => 'lazyload' ],
 				],
 			],
 		],
 		'expected' => [
-			'available'    => true,
-			'unavailable'  => [],
-			'consent'      => true,
-			'options_text' => "minify_css\nlazyload",
-			'max_targets'  => 5,
-			'job_ids'      => [ 'CONFIG--01HZX0000000000000000000AA', 'CONFIG--01HZX0000000000000000000BB' ],
-			'state_label'  => 'Running',
+			'available'   => true,
+			'unavailable' => [],
+			'consent'     => true,
+			'labels'      => array_merge( $default_labels, [ 'cache_webp' => 'Serve WebP images' ] ),
+			'coming_soon' => [ 'delay_js', 'remove_unused_css' ],
+			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ],
+			'start_tip'   => '',
+			'durations'   => [
+				1 => '~2 min',
+				2 => '~6 min',
+				3 => '~4 min',
+			],
+			'active_job'  => null,
+		],
+	],
+	'testWithoutRecommendationsShouldGiveTheDefaultNamesAndSayThereIsNothingToTest' => [
+		'config'   => [
+			'available'       => true,
+			'recommendations' => false,
+			'status'          => 'failed',
+		],
+		'expected' => [
+			'labels'    => $default_labels,
+			'start_tip' => 'There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.',
+		],
+	],
+	'testOnlyExcludedRecommendationsShouldSayThereIsNothingToTest' => [
+		'config'   => [
+			'available'       => true,
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'delay_js' ],
+					[ 'option_slug' => 'plugin_imagify' ],
+				],
+			],
+		],
+		'expected' => [
+			'start_tip' => 'There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.',
+		],
+	],
+	'testLoadingRecommendationsShouldSayStartWaitsForThem' => [
+		'config'   => [
+			'available'       => true,
+			'status'          => 'loading',
+			'recommendations' => [
+				'status'          => 'loading',
+				'recommendations' => [],
+			],
+		],
+		'expected' => [
+			'start_tip' => 'We are analyzing your site to find its recommendations. You can start the test once they are ready.',
 		],
 	],
 	'testShouldSayWhenStartIsAvailableAgainAfterATimedOutStart' => [
@@ -61,13 +118,171 @@ return [
 			'available' => true,
 			'active'    => [ 'id' => '', 'started' => 3600 ],
 		],
-		'expected' => [ 'pending_start_contains' => 'Start is available again at 02:00' ],
+		'expected' => [
+			'pending_start_contains' => 'Start is available again at 02:00',
+			'active_job'             => null,
+		],
 	],
 	'testShouldNotAnnounceATimedOutStartForAJobWithAServiceId' => [
 		'config'   => [
 			'available' => true,
-			'active'    => [ 'id' => 'CONFIG--01HZX0000000000000000000AA', 'started' => 3600 ],
+			'active'    => [
+				'id'      => 'CONFIG--01HZX0000000000000000000AA',
+				'started' => 3600,
+				'state'   => 'running',
+			],
 		],
 		'expected' => [ 'pending_start' => '' ],
+	],
+	'testShouldShowTheRunningJob' => [
+		'config'   => [
+			'available' => true,
+			'active'    => [
+				'id'            => 'CONFIG--01HZX0000000000000000000AA',
+				'started'       => 3600,
+				'state'         => 'running',
+				'service_state' => 'running',
+				'error'         => '',
+				'ui_steps'      => [ 1 => 'done', 2 => 'running', 3 => 'pending', 4 => 'pending' ],
+				'settings'      => [],
+				'saved'         => false,
+				'summary'       => null,
+			],
+		],
+		'expected' => [
+			'active_job' => [
+				'id'             => 'CONFIG--01HZX0000000000000000000AA',
+				'state'          => 'running',
+				'screen_state'   => 'running',
+				'screen_message' => 'The test is running.',
+				'ui_steps'       => [ 1 => 'done', 2 => 'running', 3 => 'pending', 4 => 'pending' ],
+				'settings'       => [],
+				'log_url'        => $log_url,
+			],
+		],
+	],
+	'testShouldShowTheLastJobWhenItFinishedAndWasNotSaved' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'succeeded',
+					'error'         => '',
+					'ui_steps'      => [ 1 => 'done', 2 => 'done', 3 => 'skipped', 4 => 'done' ],
+					'settings'      => [ [ 'option' => 'minify_css', 'status' => 'enabled' ] ],
+					'saved'         => false,
+					'summary'       => null,
+				],
+			],
+		],
+		'expected' => [
+			'active_job' => [
+				'id'             => 'CONFIG--01HZX0000000000000000000AA',
+				'state'          => 'final',
+				'screen_state'   => 'finished',
+				'screen_message' => 'The test is finished.',
+				'ui_steps'       => [ 1 => 'done', 2 => 'done', 3 => 'skipped', 4 => 'done' ],
+				'settings'       => [ [ 'option' => 'minify_css', 'status' => 'enabled' ] ],
+				'log_url'        => $log_url,
+			],
+		],
+	],
+	'testShouldNotShowTheLastJobOnceSaved' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'succeeded',
+					'saved'         => true,
+					'summary'       => null,
+				],
+			],
+		],
+		'expected' => [ 'active_job' => null ],
+	],
+	'testShouldNotShowACancelledLastJob' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'cancelled',
+					'error'         => '',
+					'saved'         => false,
+					'summary'       => null,
+				],
+			],
+		],
+		'expected' => [ 'active_job' => null ],
+	],
+	'testShouldShowALastJobWhoseSettingsMayNotHaveBeenRestored' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'failed',
+					'error'         => 'finalize_failed',
+					'ui_steps'      => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
+					'settings'      => [],
+					'saved'         => false,
+					'summary'       => null,
+				],
+			],
+		],
+		'expected' => [
+			'active_job' => [
+				'id'             => 'CONFIG--01HZX0000000000000000000AA',
+				'state'          => 'final',
+				'screen_state'   => 'failed',
+				'screen_message' => 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.',
+				'ui_steps'       => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
+				'settings'       => [],
+				'log_url'        => $log_url,
+			],
+		],
+	],
+	'testShouldNotShowAnotherFailedLastJob' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'failed',
+					'error'         => 'other',
+					'saved'         => false,
+					'summary'       => null,
+				],
+			],
+		],
+		'expected' => [ 'active_job' => null ],
+	],
+	'testShouldNotShowAnAbandonedLastJob' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'      => 'CONFIG--01HZX0000000000000000000AA',
+					'started' => 1800,
+					'state'   => 'ABANDONED',
+					'error'   => '',
+					'saved'   => false,
+					'summary' => null,
+				],
+			],
+		],
+		'expected' => [ 'active_job' => null ],
 	],
 ];

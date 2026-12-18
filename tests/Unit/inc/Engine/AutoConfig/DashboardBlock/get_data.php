@@ -19,16 +19,14 @@ class GetData extends TestCase {
 
 		$data = $this->block->get_data();
 
-		foreach ( [ 'available', 'unavailable', 'consent', 'options_text', 'max_targets' ] as $key ) {
+		foreach ( [ 'available', 'unavailable', 'consent', 'labels', 'coming_soon', 'excluded', 'start_tip', 'durations' ] as $key ) {
 			if ( array_key_exists( $key, $expected ) ) {
 				$this->assertSame( $expected[ $key ], $data[ $key ] );
 			}
 		}
 
-		if ( isset( $expected['job_ids'] ) ) {
-			$this->assertSame( $expected['job_ids'], array_column( $data['jobs'], 'id' ) );
-			$this->assertSame( $expected['state_label'], $data['jobs'][0]['state_label'] );
-			$this->assertNotSame( '', $data['jobs'][0]['log_url'] );
+		if ( array_key_exists( 'active_job', $expected ) ) {
+			$this->assertSame( $expected['active_job'], $data['active_job'] );
 		}
 
 		if ( isset( $expected['pending_start'] ) ) {

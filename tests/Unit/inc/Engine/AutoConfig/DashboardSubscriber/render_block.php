@@ -15,9 +15,11 @@ class RenderBlock extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
-		Functions\expect( 'current_user_can' )->once()->with( 'rocket_manage_options' )->andReturn( $config['capable'] );
+		Functions\expect( 'current_user_can' )->times( $expected['checks'] )->with( 'rocket_manage_options' )->andReturn( $config['capable'] );
 		$this->block->shouldReceive( 'render' )->times( $expected['renders'] );
 
-		$this->subscriber->render_block();
+		for ( $call = 0; $call < $config['calls']; $call++ ) {
+			$this->subscriber->render_block();
+		}
 	}
 }

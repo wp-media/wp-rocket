@@ -8,6 +8,7 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
 use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\DashboardBlock;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\OptionList;
 use WP_Rocket\Tests\Integration\IsolateHookTrait;
 use WP_Rocket\Tests\Integration\TestCase;
 
@@ -55,7 +56,12 @@ class RenderTest extends TestCase {
 		$config->shouldReceive( 'unavailable_reason' )->andReturn( $reason );
 
 		$data_manager = Mockery::mock( DataManager::class );
-		$data_manager->shouldReceive( 'get_recommendations' )->andReturn( [ 'recommendations' => $recommendations ] );
+		$data_manager->shouldReceive( 'get_recommendations' )->andReturn(
+			[
+				'status'          => 'completed',
+				'recommendations' => $recommendations,
+			]
+		);
 		$data_manager->shouldReceive( 'has_tracked_pages' )->andReturn( true );
 		$data_manager->shouldReceive( 'get_status' )->andReturn( 'completed' );
 
@@ -68,8 +74,19 @@ class RenderTest extends TestCase {
 			$container->get( 'auto_config_job_store' ),
 			$container->get( 'auto_config_credentials' ),
 			$data_manager,
-			$overrides
+			new OptionList( $data_manager, $overrides )
 		);
+	}
+
+	/**
+	 * Reads the JSON the view gives the script.
+	 *
+	 * @param string $html Rendered block.
+	 */
+	private function state( string $html ): array {
+		$this->assertSame( 1, preg_match( '#data-state="([^"]*)"#', $html, $matches ) );
+
+		return json_decode( html_entity_decode( $matches[1], ENT_QUOTES ), true );
 	}
 
 	private function html( DashboardBlock $block ): string {
@@ -83,38 +100,76 @@ class RenderTest extends TestCase {
 		$this->assertSame( 21, has_action( 'rocket_dashboard_content', [ apply_filters( 'rocket_container', null )->get( 'auto_config_dashboard_subscriber' ), 'render_block' ] ) );
 	}
 
-	public function testShouldShowTheReasonAndNoStartButtonWhenUnavailable() {
+	public function testBlockShouldBeHookedInTheRecommendationsSection() {
+		$this->assertSame( 10, has_action( 'rocket_dashboard_recommendations_before_list', [ apply_filters( 'rocket_container', null )->get( 'auto_config_dashboard_subscriber' ), 'render_block' ] ) );
+	}
+
+	public function testShouldShowTheReasonAndADisabledButtonWhenUnavailable() {
 		$html = $this->html( $this->block( false, [], 'The auto-config test requires HTTPS to use WordPress Application Passwords.' ) );
 
 		$this->assertStringContainsString( 'requires HTTPS', $html );
-		$this->assertStringNotContainsString( 'data-wpr-ac="start"', $html );
-		$this->assertStringNotContainsString( '<textarea', $html );
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"[^>]*disabled#', $html );
+		$this->assertStringNotContainsString( 'data-wpr-ac="test"', $html );
 	}
 
 	public function testShouldPrintNothingWhenUnavailableWithoutAReason() {
 		$this->assertSame( '', trim( $this->html( $this->block( false ) ) ) );
 	}
 
-	public function testShouldShowTheFormAndTheWarningWhenAvailable() {
-		$html = $this->html( $this->block( true ) );
+	public function testShouldShowTheLauncherWhenAvailable() {
+		$html = $this->html( $this->block( true, [ [ 'option_slug' => 'lazyload' ] ] ) );
 
-		$this->assertStringContainsString( 'data-wpr-ac="start"', $html );
-		$this->assertStringContainsString( 'data-wpr-ac="refresh"', $html );
-		$this->assertStringContainsString( 'data-wpr-ac="cancel"', $html );
-		$this->assertStringContainsString( 'more than 1 hour', $html );
-		$this->assertStringContainsString( 'deactivate WP Rocket', $html );
-		$this->assertStringContainsString( 'Pages to test: up to 5', $html );
-		$this->assertStringNotContainsString( 'Extra pages', $html );
-		$this->assertSame( 1, substr_count( $html, '<textarea' ), 'Only the options field is left.' );
-		$this->assertStringContainsString( '>Pages</th>', $html );
+		$this->assertStringContainsString( 'data-screen="launcher"', $html );
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"(?![^>]*disabled)[^>]*>Unlock full performance</button>#', $html );
+		$this->assertStringContainsString( 'Boost your performance score by 30% on average.', $html );
+		$this->assertStringContainsString( '>Beta</span>', $html );
+		$this->assertStringContainsString( 'WP Rocket AI tests every recommendation on your site, and you choose what to save.', $html );
+		$this->assertStringContainsString( 'wpr-ai-test-lightbulb.svg', $html );
+		$this->assertStringNotContainsString( 'data-wpr-ac="consent"', $html );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="test"\s+hidden#', $html );
+		// The tooltip saying why Start waits: hidden while Start can be clicked.
+		$this->assertStringContainsString( 'aria-describedby="wpr-ai-test-start-tip"', $html );
+		$this->assertMatchesRegularExpression( '#id="wpr-ai-test-start-tip" role="tooltip" data-wpr-ac="start-tip" hidden>#', $html );
 	}
 
-	public function testOptionsFieldShouldBePrefilledWithoutTheExcludedOptions() {
+	public function testShouldDisableStartAndSayWhyWhenNoRecommendationCanBeTested() {
+		$html = $this->html( $this->block( true, [ [ 'option_slug' => 'delay_js' ], [ 'option_slug' => 'plugin_imagify' ] ] ) );
+
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"[^>]*disabled#', $html );
+		$this->assertMatchesRegularExpression( '#id="wpr-ai-test-start-tip" role="tooltip" data-wpr-ac="start-tip" >#', $html );
+		$this->assertStringContainsString( 'There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.', $html );
+		$this->assertSame( [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ], $this->state( $html )['excluded'] );
+	}
+
+	public function testTestCardShouldHaveTheFourStepsTheComingSoonRowsAndCancel() {
+		$html = $this->html( $this->block( true ) );
+
+		$steps = [
+			'Analyze the website'         => 'We analyze your main pages as they are today',
+			'Enable and analyze settings' => 'Each setting is turned on',
+			'Fine-tune settings'          => 'For settings that caused a regression',
+			'Save settings'               => 'Select the settings you want to save.',
+		];
+		$number = 0;
+
+		foreach ( $steps as $title => $description ) {
+			++$number;
+			$this->assertMatchesRegularExpression( '#data-wpr-ac="ui-step-' . $number . '">.*?' . $number . '\.</span>\s*<span>' . $title . '</span>.*?' . preg_quote( $description, '#' ) . '#s', $html );
+		}
+
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="settings-body"[^>]*hidden.*?Delay JavaScript execution.*?Coming soon.*?Remove unused CSS.*?Coming soon#s', $html );
+		$this->assertStringContainsString( 'wpr-table-list wpr-ai-test__settings', $html );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="cancel">Cancel</button>#', $html );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="log"[^>]*target="_blank" rel="noopener noreferrer"[^>]*>See log</a>#', $html );
+	}
+
+	public function testShouldNameTheRecommendedOptionsAndLeaveTheListToTheServer() {
 		$html = $this->html(
 			$this->block(
 				true,
 				[
-					[ 'option_slug' => 'minify_css' ],
+					[ 'option_slug' => 'minify_css', 'title' => 'Minify CSS' ],
+					[ 'option_slug' => 'cache_webp', 'title' => 'WebP <script>alert(1)</script>' ],
 					[ 'option_slug' => 'optimize_css_delivery' ],
 					[ 'option_slug' => 'lazyload' ],
 					[ 'option_slug' => 'delay_js_execution_safe_mode' ],
@@ -127,11 +182,108 @@ class RenderTest extends TestCase {
 			)
 		);
 
-		$this->assertMatchesRegularExpression( '#<textarea[^>]*>[^<]*minify_css[^<]*lazyload[^<]*</textarea>#s', $html );
+		$state = $this->state( $html );
 
-		foreach ( DashboardBlock::REFUSED_OPTIONS as $option ) {
-			$this->assertStringNotContainsString( $option, $html );
-		}
+		// The server builds the list to test when the test starts: the page gives none.
+		$this->assertArrayNotHasKey( 'options', $state );
+		// A setting keeps its own name; a recommendation title only names an option without one.
+		$this->assertSame( 'Minify CSS files', $state['labels']['minify_css'] );
+		$this->assertSame( 'WebP <script>alert(1)</script>', $state['labels']['cache_webp'] );
+		$this->assertSame( 'LazyLoad for images', $state['labels']['lazyload'] );
+		$this->assertStringNotContainsString( '<script>alert(1)</script>', $html );
+		$this->assertFalse( $state['consent'] );
+		$this->assertNull( $state['job'] );
+	}
+
+	public function testWithoutRecommendationsShouldNameTheDefaultOptions() {
+		$state = $this->state( $this->html( $this->block( true ) ) );
+
+		$this->assertSame( 'Load JavaScript deferred', $state['labels']['defer_all_js'] );
+	}
+
+	public function testComingSoonOptionsRemovedByTheFilterShouldNotBeListed() {
+		$callback = function ( $options ) {
+			return array_diff( $options, [ 'delay_js' ] );
+		};
+		add_filter( 'rocket_auto_config_coming_soon_options', $callback );
+
+		$html = $this->html( $this->block( true ) );
+
+		remove_filter( 'rocket_auto_config_coming_soon_options', $callback );
+
+		$this->assertStringNotContainsString( 'Delay JavaScript execution</span>', $html );
+		$this->assertMatchesRegularExpression( '#Remove unused CSS</span>.*?Coming soon#s', $html );
+	}
+
+	public function testShouldShowTheTestCardForTheRunningJob() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'            => self::JOB_ID,
+					'started'       => time(),
+					'state'         => JobStore::RUNNING,
+					'service_state' => 'running',
+					'ui_steps'      => [ 1 => 'done', 2 => 'running', 3 => 'pending', 4 => 'pending' ],
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true ) );
+		$job  = $this->state( $html )['job'];
+
+		$this->assertStringContainsString( 'data-screen="test"', $html );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="cta"\s+hidden#', $html );
+		$this->assertSame( self::JOB_ID, $job['id'] );
+		$this->assertSame( 'running', $job['screen_state'] );
+		$this->assertSame( [ '1' => 'done', '2' => 'running', '3' => 'pending', '4' => 'pending' ], $job['ui_steps'] );
+		// The address of the route is a path or, with plain permalinks, the rest_route argument.
+		$this->assertMatchesRegularExpression( '#auto-config(?:/|%2F)jobs(?:/|%2F)' . self::JOB_ID . '(?:/|%2F)log#', $job['log_url'] );
+		$this->assertArrayNotHasKey( 'service_url', $job );
+	}
+
+	public function testShouldGiveTheLauncherBackAfterACancelledJob() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'            => self::JOB_ID,
+					'started'       => time(),
+					'state'         => JobStore::FINAL,
+					'service_state' => 'cancelled',
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true ) );
+
+		$this->assertStringContainsString( 'data-screen="launcher"', $html );
+		$this->assertNull( $this->state( $html )['job'] );
+	}
+
+	public function testShouldWarnOnTheLauncherWhenTheSettingsMayNotHaveBeenRestored() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'            => self::JOB_ID,
+					'started'       => time(),
+					'state'         => JobStore::FINAL,
+					'service_state' => 'failed',
+					'error'         => 'finalize_failed',
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true ) );
+		$job  = $this->state( $html )['job'];
+
+		$this->assertStringContainsString( 'data-screen="launcher"', $html );
+		$this->assertSame( 'failed', $job['screen_state'] );
+		$this->assertStringContainsString( 'may not have been restored', $job['screen_message'] );
 	}
 
 	public function testFieldsShouldHaveNoNameAndButtonsShouldNotSubmitTheForm() {
@@ -141,55 +293,6 @@ class RenderTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( '/<(input|textarea|select|button)\b[^>]*\sname=/i', $html );
 			$this->assertSame( 0, preg_match( '/<button\b(?![^>]*type="button")/i', $html ) );
 		}
-	}
-
-	public function testShouldEscapeTheJobsAndLinkTheLogOnlyForAServiceJobId() {
-		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
-			JobStore::OPTION,
-			[
-				[
-					'id'      => self::JOB_ID,
-					'started' => time(),
-					'state'   => JobStore::FINAL,
-					'step'    => '<script>alert(1)</script>',
-					'targets' => [
-						[
-							'id'  => 'home',
-							'url' => 'https://example.org/',
-						],
-						[
-							'id'  => 'post',
-							'url' => 'https://example.org/a/?x=<b>y</b>&z=1',
-						],
-					],
-					'summary' => [
-						'outcome'          => '<b>x</b>',
-						'restore_verified' => true,
-					],
-				],
-				[
-					'id'      => '',
-					'started' => time(),
-					'state'   => JobStore::ABANDONED,
-					'step'    => 'start',
-				],
-			],
-			false
-		);
-
-		$html = $this->html( $this->block( true ) );
-
-		$this->assertStringNotContainsString( '<script>alert(1)</script>', $html );
-		$this->assertStringContainsString( '&lt;script&gt;alert(1)&lt;/script&gt;', $html );
-		$this->assertStringNotContainsString( '<b>x</b>', $html );
-		$this->assertStringContainsString( '<div>https://example.org/</div>', $html );
-		$this->assertStringContainsString( '<div>https://example.org/a/?x=&lt;b&gt;y&lt;/b&gt;&amp;z=1</div>', $html );
-		$this->assertStringNotContainsString( '<b>y</b>', $html );
-		$this->assertSame( 1, substr_count( $html, 'Open log' ) );
-		$this->assertStringContainsString( 'rel="noopener noreferrer"', $html );
-		// The address of the route is a path or, with plain permalinks, the rest_route argument.
-		$this->assertMatchesRegularExpression( '#auto-config(?:/|%2F)jobs(?:/|%2F)' . self::JOB_ID . '(?:/|%2F)log#', $html );
-		$this->assertStringContainsString( '_wpnonce=', $html );
 	}
 
 	public function testShouldNotPrintAnyPasswordOrLicenseKey() {

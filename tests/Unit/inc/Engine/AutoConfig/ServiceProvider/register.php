@@ -18,6 +18,7 @@ use WP_Rocket\Engine\AutoConfig\DashboardSubscriber;
 use WP_Rocket\Engine\AutoConfig\ContentPages;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\MenuPages;
+use WP_Rocket\Engine\AutoConfig\OptionList;
 use WP_Rocket\Engine\AutoConfig\PageResolver;
 use WP_Rocket\Engine\AutoConfig\PlainLinks;
 use WP_Rocket\Engine\AutoConfig\PluginPages;
@@ -58,6 +59,7 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( PlainLinks::class, $container->get( 'auto_config_plain_links' ) );
 		$this->assertInstanceOf( MenuPages::class, $container->get( 'auto_config_menu_pages' ) );
 		$this->assertInstanceOf( TargetSelector::class, $container->get( 'auto_config_target_selector' ) );
+		$this->assertInstanceOf( OptionList::class, $container->get( 'auto_config_option_list' ) );
 		$this->assertInstanceOf( Actions::class, $container->get( 'auto_config_actions' ) );
 		$this->assertInstanceOf( LogAction::class, $container->get( 'auto_config_log_action' ) );
 		$this->assertInstanceOf( Subscriber::class, $container->get( 'auto_config_subscriber' ) );

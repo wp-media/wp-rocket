@@ -10,8 +10,8 @@ use WP_Rocket\Engine\AutoConfig\Client;
 use WP_Rocket\Engine\AutoConfig\ClientResult;
 use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\Credentials;
-use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\OptionList;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
@@ -19,7 +19,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * Shared setup of the tests covering \WP_Rocket\Engine\AutoConfig\Actions.
  *
  * A scenario 'config' holds 'mocks', keyed 'collaborator.method' with the collaborator being
- * config, credentials, client, selector or store. Each mock can hold:
+ * config, credentials, client, option_list, selector or store. Each mock can hold:
  * - 'with': the arguments the call must receive.
  * - 'times': how many calls are expected, 0 for never.
  * - 'return': the value returned; 'returns': the values returned by successive calls; 'throw': message of the exception thrown.
@@ -46,6 +46,7 @@ abstract class TestCase extends UnitTestCase {
 	protected $credentials;
 	protected $client;
 	protected $store;
+	protected $option_list;
 	protected $selector;
 	protected $actions;
 
@@ -74,11 +75,13 @@ abstract class TestCase extends UnitTestCase {
 		$this->credentials    = Mockery::mock( Credentials::class );
 		$this->client         = Mockery::mock( Client::class );
 		$this->store          = Mockery::mock( JobStore::class );
+		$this->option_list    = Mockery::mock( OptionList::class );
 		$this->selector       = Mockery::mock( TargetSelector::class );
-		$this->actions        = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, new InputParser(), $this->selector );
+		$this->actions        = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, $this->option_list, $this->selector );
 
 		$this->service_config->shouldReceive( 'is_available' )->andReturn( true )->byDefault();
 		$this->service_config->shouldReceive( 'get_url' )->andReturn( self::SERVICE )->byDefault();
+		$this->option_list->shouldReceive( 'get_prefill_options' )->andReturn( [ 'lazyload' ] )->byDefault();
 		$this->selector->shouldReceive( 'select' )->andReturn( self::TARGETS )->byDefault();
 		$this->store->shouldReceive( 'all' )->andReturn( [] )->byDefault();
 		$this->store->shouldReceive( 'stale_jobs' )->andReturn( [] )->byDefault();
@@ -95,6 +98,7 @@ abstract class TestCase extends UnitTestCase {
 			'credentials' => $this->credentials,
 			'client'      => $this->client,
 			'store'       => $this->store,
+			'option_list' => $this->option_list,
 			'selector'    => $this->selector,
 		];
 

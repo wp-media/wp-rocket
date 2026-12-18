@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\DashboardBlock;
 
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\DataManager;
@@ -11,6 +12,7 @@ use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\DashboardBlock;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\OptionList;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
 /**
@@ -19,6 +21,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * A scenario 'config' can hold, each one setting what the collaborators answer (the defaults are a user without consent,
  * no job, tracked and completed recommendations, none cached):
  * - 'recommendations': what the data manager returns, false when none are cached.
+ * - 'coming_soon': what the rocket_auto_config_coming_soon_options filter returns.
  * - 'tracked' and 'status': what the data manager says about the tracked pages and the recommendations.
  * - 'available': whether the service is available.
  * - 'reason': the config's unavailable reason.
@@ -62,7 +65,7 @@ abstract class TestCase extends UnitTestCase {
 		$this->credentials    = Mockery::mock( Credentials::class );
 		$this->data_manager   = Mockery::mock( DataManager::class );
 		$this->overrides      = Mockery::mock( Overrides::class );
-		$this->block          = new DashboardBlock( '/templates', $this->service_config, $this->store, $this->credentials, $this->data_manager, $this->overrides );
+		$this->block          = new DashboardBlock( '/templates', $this->service_config, $this->store, $this->credentials, $this->data_manager, new OptionList( $this->data_manager, $this->overrides ) );
 
 		$this->overrides->shouldReceive( 'remove_hidden' )->andReturnUsing(
 			function ( $recommendations ) {
@@ -92,6 +95,10 @@ abstract class TestCase extends UnitTestCase {
 	protected function givenConfig( array $config ): void {
 		if ( array_key_exists( 'recommendations', $config ) ) {
 			$this->data_manager->shouldReceive( 'get_recommendations' )->andReturn( $config['recommendations'] );
+		}
+
+		if ( array_key_exists( 'coming_soon', $config ) ) {
+			Filters\expectApplied( 'rocket_auto_config_coming_soon_options' )->andReturn( $config['coming_soon'] );
 		}
 
 		if ( array_key_exists( 'tracked', $config ) ) {
