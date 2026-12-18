@@ -1,6 +1,7 @@
 <?php
 
 use WP_Rocket\Dependencies\BerlinDB\Database\Table;
+use WP_Rocket\Dependencies\GroupOne\WapClient\WapClient;
 use WP_Rocket\Engine\Optimization\RUCSS\Database\Tables\UsedCSS;
 use WP_Rocket\Engine\Preload\Database\Tables\Cache;
 use WP_Rocket\Engine\Media\AboveTheFold\Database\Tables\AboveTheFold;
@@ -215,6 +216,7 @@ class WPRocketUninstall {
 	 * @return void
 	 */
 	public function uninstall() {
+		$this->uninstall_support_chat();
 		$this->delete_plugin_data();
 		$this->delete_cache_files();
 		$this->delete_config_files();
@@ -248,6 +250,25 @@ class WPRocketUninstall {
 			}
 
 			restore_current_blog();
+		}
+	}
+
+	/**
+	 * Removes the AI Assistant's chat data: Application Passwords and the library's sweep event, on every site.
+	 *
+	 * An error in the library must not stop the rest of the uninstall.
+	 *
+	 * @return void
+	 */
+	private function uninstall_support_chat(): void {
+		if ( ! class_exists( WapClient::class ) ) {
+			return;
+		}
+
+		try {
+			WapClient::uninstall( 'wprocket', [ 'wp-rocket-support' ] );
+		} catch ( \Throwable $e ) {
+			return;
 		}
 	}
 

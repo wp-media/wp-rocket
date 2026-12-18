@@ -150,6 +150,41 @@ final class WapClient
     }
 
     /**
+     * Delete one product's expired WAP Application Passwords for every user, on every site, plus the
+     * expired WAP passwords no site has on record. Other products' passwords and fresh ones are kept.
+     *
+     * The library already runs it hourly from WP-Cron once the product has minted a password. Call it
+     * yourself to sweep sooner, e.g. on activation after an unclean removal of your plugin.
+     *
+     * @param string $product Product slug.
+     *
+     * @return int The number of passwords deleted.
+     */
+    public static function revoke_expired_app_passwords(string $product): int
+    {
+        return (new AppPasswordManager())->revoke_expired($product);
+    }
+
+    /**
+     * Remove everything the library stores for one product, for the host plugin's uninstall.php.
+     *
+     * Deletes the product's Application Passwords, its consent (the user sees the consent
+     * screen again if the plugin is reinstalled), user reference, permission choices, the
+     * state of the columns named in `$surface_ids` and its cached tokens, on every site.
+     * Other products' data, the wap_use_ai capability and the shared wrap-key cache stay.
+     * Conversations stored on the WAP server are not erased. Needs no hook: call it as is.
+     *
+     * @param string   $product     Product slug.
+     * @param string[] $surface_ids Ids of the columns registered with register_chat_column(). Column
+     *                              state is not product-scoped, so keep column ids unique across
+     *                              products (e.g. "my-product-assistant").
+     */
+    public static function uninstall(string $product, array $surface_ids = []): void
+    {
+        Uninstaller::run($product, $surface_ids);
+    }
+
+    /**
      * Private constructor — this class is a static facade only.
      */
     private function __construct()

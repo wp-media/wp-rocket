@@ -159,25 +159,37 @@ class Controller implements ControllerInterface {
 	 * @return array Filtered array of fonts, excluding those specified in the exclusion list.
 	 */
 	private function filter_fonts( array $fonts, array $exclusions ): array {
+		$extensions = array_map( 'strtolower', $this->context->get_extensions() );
+
+		// The extension check always applies: fonts come from the beacon, an unauthenticated request.
+		// It checks the URL path, so a query string or fragment like "?x=.woff2" can't pass it.
+		$fonts = array_filter(
+			$fonts,
+			function ( $font ) use ( $extensions ) {
+				if ( ! is_string( $font ) ) {
+					return false;
+				}
+
+				$path = wp_parse_url( $font, PHP_URL_PATH );
+
+				return is_string( $path ) && in_array( strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ), $extensions, true );
+			}
+		);
+
 		if ( empty( $exclusions ) ) {
-			return $fonts;
+			return array_values( $fonts );
 		}
 
 		/**
 		 * Create a single regex pattern from all exclusions.
 		 * Use a different delimiter (#) to avoid issues with URLs containing slashes.
 		 */
-		$pattern    = '#(' . implode( '|', array_map( 'preg_quote', $exclusions ) ) . ')#i';
-		$extensions = $this->context->get_extensions();
+		$pattern = '#(' . implode( '|', array_map( 'preg_quote', $exclusions ) ) . ')#i';
 
 		// Filter out fonts that match the pattern.
 		$filtered_fonts = array_filter(
 			$fonts,
-			function ( $font ) use ( $pattern, $exclusions, $extensions ) {
-				if ( ! in_array( pathinfo( $font, PATHINFO_EXTENSION ), $extensions, true ) ) {
-					return false;
-				}
-
+			function ( $font ) use ( $pattern, $exclusions ) {
 				// Check exact match ( Mainly url match ).
 				if ( in_array( $font, $exclusions, true ) ) {
 					return false;

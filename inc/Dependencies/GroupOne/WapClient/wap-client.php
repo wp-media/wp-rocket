@@ -3,7 +3,7 @@
  * Plugin Name:       WAP Client
  * Plugin URI:        https://github.com/group-one/wap-client
  * Description:       WordPress AI Platform (WAP) client library. Integrates the WAP AI chat assistant into any WordPress plugin via a single static method call.
- * Version:           3.1.1
+ * Version:           3.2.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Group.one
@@ -27,12 +27,14 @@ use WP_Rocket\Dependencies\GroupOne\WapClient\ChatWidget;
 use WP_Rocket\Dependencies\GroupOne\WapClient\Config;
 use WP_Rocket\Dependencies\GroupOne\WapClient\ConsentGate;
 use WP_Rocket\Dependencies\GroupOne\WapClient\GdprHandler;
+use WP_Rocket\Dependencies\GroupOne\WapClient\GrndBackoff;
 use WP_Rocket\Dependencies\GroupOne\WapClient\GrndProviderInterface;
 use WP_Rocket\Dependencies\GroupOne\WapClient\GrndService;
 use WP_Rocket\Dependencies\GroupOne\WapClient\LicenseGrndProvider;
 use WP_Rocket\Dependencies\GroupOne\WapClient\ScreenTarget;
 use WP_Rocket\Dependencies\GroupOne\WapClient\TokenManager;
 use WP_Rocket\Dependencies\GroupOne\WapClient\TokenSealer;
+use WP_Rocket\Dependencies\GroupOne\WapClient\Uninstaller;
 use WP_Rocket\Dependencies\GroupOne\WapClient\UserRef;
 use WP_Rocket\Dependencies\GroupOne\WapClient\WapClient;
 use WP_Rocket\Dependencies\GroupOne\WapClient\WrapKeyClient;
@@ -63,6 +65,7 @@ if (file_exists(__DIR__ . '/vendor/autoload.php')) {
         Config::class                   => __DIR__ . '/includes/class-config.php',
         ConsentGate::class              => __DIR__ . '/includes/class-consent-gate.php',
         GdprHandler::class              => __DIR__ . '/includes/class-gdpr-handler.php',
+        GrndBackoff::class              => __DIR__ . '/includes/class-grnd-backoff.php',
         GrndService::class              => __DIR__ . '/includes/class-grnd-service.php',
         GrndProviderInterface::class    => __DIR__ . '/includes/class-grnd-provider.php',
         LicenseGrndProvider::class      => __DIR__ . '/includes/class-grnd-provider.php',
@@ -71,6 +74,7 @@ if (file_exists(__DIR__ . '/vendor/autoload.php')) {
         TokenSealer::class              => __DIR__ . '/includes/class-token-sealer.php',
         WrapKeyClient::class            => __DIR__ . '/includes/class-wrap-key-client.php',
         Bootstrap::class                => __DIR__ . '/includes/class-bootstrap.php',
+        Uninstaller::class              => __DIR__ . '/includes/class-uninstaller.php',
         UserRef::class                  => __DIR__ . '/includes/class-user-ref.php',
         WapClient::class                => __DIR__ . '/includes/class-wap-client.php',
     ];
