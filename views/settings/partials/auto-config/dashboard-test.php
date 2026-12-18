@@ -25,9 +25,10 @@ if ( ! $data['available'] && [] === $data['unavailable'] ) {
 	return;
 }
 
-$rocket_ac_img  = rocket_get_constant( 'WP_ROCKET_ASSETS_IMG_URL', '' );
-$rocket_ac_job  = $data['active_job'] ?? null;
-$rocket_ac_test = null !== $rocket_ac_job;
+$rocket_ac_img = rocket_get_constant( 'WP_ROCKET_ASSETS_IMG_URL', '' );
+$rocket_ac_job = $data['active_job'] ?? null;
+// A failed job is only shown for its message, on the launcher.
+$rocket_ac_test = null !== $rocket_ac_job && in_array( $rocket_ac_job['screen_state'], [ \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_RUNNING, \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_FINISHED ], true );
 
 $rocket_ac_steps = [
 	1 => [

@@ -250,6 +250,29 @@ class RenderTest extends TestCase {
 		$this->assertNull( $this->state( $html )['job'] );
 	}
 
+	public function testShouldWarnOnTheLauncherWhenTheSettingsMayNotHaveBeenRestored() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'            => self::JOB_ID,
+					'started'       => time(),
+					'state'         => JobStore::FINAL,
+					'service_state' => 'failed',
+					'error'         => 'finalize_failed',
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true ) );
+		$job  = $this->state( $html )['job'];
+
+		$this->assertStringContainsString( 'data-screen="launcher"', $html );
+		$this->assertSame( 'failed', $job['screen_state'] );
+		$this->assertStringContainsString( 'may not have been restored', $job['screen_message'] );
+	}
+
 	public function testFieldsShouldHaveNoNameAndButtonsShouldNotSubmitTheForm() {
 		foreach ( [ true, false ] as $available ) {
 			$html = $this->html( $this->block( $available ) );

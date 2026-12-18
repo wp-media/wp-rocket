@@ -174,11 +174,10 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	/**
 	 * Gives the job the Beta screen shows: the active job, or else the last job when it finished and was not saved.
 	 *
 	 * A job without a service job id is left out: it cannot be followed. A failed or cancelled job is left out too, so
-	 * the Start button is back.
+	 * the Start button is back, except a job whose settings may not have been restored: the launcher keeps its warning.
 	 *
 	 * @param array|null $active Active job.
 	 * @param array[]    $jobs   Kept jobs, oldest first.
@@ -199,7 +198,7 @@ class DashboardBlock extends Abstract_Render {
 
 		$job = JobPresenter::present( $job );
 
-		if ( null === $active && StepMap::SCREEN_FINISHED !== $job['screen_state'] ) {
+		if ( null === $active && StepMap::SCREEN_FINISHED !== $job['screen_state'] && ! $this->is_finalize_failure( $job ) ) {
 			return null;
 		}
 
@@ -212,6 +211,17 @@ class DashboardBlock extends Abstract_Render {
 			'settings'       => $job['settings'] ?? [],
 			'log_url'        => $job['log_url'],
 		];
+	}
+
+	/**
+	 * Whether a presented job failed while putting the settings back: its warning must stay on screen.
+	 *
+	 * @param array $job Presented job.
+	 *
+	 * @return bool
+	 */
+	private function is_finalize_failure( array $job ): bool {
+		return StepMap::SCREEN_FAILED === $job['screen_state'] && StepMap::FINALIZE_FAILED === (string) ( $job['error'] ?? '' );
 	}
 
 	/**

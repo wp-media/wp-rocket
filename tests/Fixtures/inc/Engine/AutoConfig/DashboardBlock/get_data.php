@@ -190,6 +190,52 @@ return [
 		],
 		'expected' => [ 'active_job' => null ],
 	],
+	'testShouldShowALastJobWhoseSettingsMayNotHaveBeenRestored' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'failed',
+					'error'         => 'finalize_failed',
+					'ui_steps'      => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
+					'settings'      => [],
+					'saved'         => false,
+					'summary'       => null,
+				],
+			],
+		],
+		'expected' => [
+			'active_job' => [
+				'id'             => 'CONFIG--01HZX0000000000000000000AA',
+				'state'          => 'final',
+				'screen_state'   => 'failed',
+				'screen_message' => 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.',
+				'ui_steps'       => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
+				'settings'       => [],
+				'log_url'        => $log_url,
+			],
+		],
+	],
+	'testShouldNotShowAnotherFailedLastJob' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'failed',
+					'error'         => 'other',
+					'saved'         => false,
+					'summary'       => null,
+				],
+			],
+		],
+		'expected' => [ 'active_job' => null ],
+	],
 	'testShouldNotShowAnAbandonedLastJob' => [
 		'config'   => [
 			'available' => true,
