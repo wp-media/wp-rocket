@@ -8,6 +8,7 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
 use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\DashboardBlock;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\OptionList;
 use WP_Rocket\Tests\Integration\IsolateHookTrait;
 use WP_Rocket\Tests\Integration\TestCase;
 
@@ -68,7 +69,7 @@ class RenderTest extends TestCase {
 			$container->get( 'auto_config_job_store' ),
 			$container->get( 'auto_config_credentials' ),
 			$data_manager,
-			$overrides
+			new OptionList( $data_manager, $overrides )
 		);
 	}
 
@@ -151,7 +152,7 @@ class RenderTest extends TestCase {
 		$this->assertMatchesRegularExpression( '#data-wpr-ac="log"[^>]*target="_blank" rel="noopener noreferrer"[^>]*>See log</a>#', $html );
 	}
 
-	public function testOptionsToTestShouldBeTheRecommendationsWithoutTheExcludedOptions() {
+	public function testShouldNameTheRecommendedOptionsAndLeaveTheListToTheServer() {
 		$html = $this->html(
 			$this->block(
 				true,
@@ -172,7 +173,8 @@ class RenderTest extends TestCase {
 
 		$state = $this->state( $html );
 
-		$this->assertSame( [ 'minify_css', 'cache_webp', 'lazyload' ], $state['options'] );
+		// The server builds the list to test when the test starts: the page gives none.
+		$this->assertArrayNotHasKey( 'options', $state );
 		// A setting keeps its own name; a recommendation title only names an option without one.
 		$this->assertSame( 'Minify CSS files', $state['labels']['minify_css'] );
 		$this->assertSame( 'WebP <script>alert(1)</script>', $state['labels']['cache_webp'] );
@@ -182,29 +184,24 @@ class RenderTest extends TestCase {
 		$this->assertNull( $state['job'] );
 	}
 
-	public function testWithoutRecommendationsShouldTestTheDefaultOptionsAndNameThem() {
+	public function testWithoutRecommendationsShouldNameTheDefaultOptions() {
 		$state = $this->state( $this->html( $this->block( true ) ) );
 
-		$this->assertSame( array_values( array_diff( DashboardBlock::DEFAULT_OPTIONS, DashboardBlock::COMING_SOON_OPTIONS ) ), $state['options'] );
-		$this->assertNotContains( 'delay_js', $state['options'] );
-		$this->assertNotContains( 'remove_unused_css', $state['options'] );
 		$this->assertSame( 'Load JavaScript deferred', $state['labels']['defer_all_js'] );
 	}
 
-	public function testComingSoonOptionsRemovedByTheFilterShouldBeTestedButDelayJsStaysListed() {
+	public function testComingSoonOptionsRemovedByTheFilterShouldNotBeListed() {
 		$callback = function ( $options ) {
 			return array_diff( $options, [ 'delay_js' ] );
 		};
 		add_filter( 'rocket_auto_config_coming_soon_options', $callback );
 
-		$html  = $this->html( $this->block( true ) );
-		$state = $this->state( $html );
+		$html = $this->html( $this->block( true ) );
 
 		remove_filter( 'rocket_auto_config_coming_soon_options', $callback );
 
-		$this->assertContains( 'delay_js', $state['options'] );
-		$this->assertNotContains( 'remove_unused_css', $state['options'] );
-		$this->assertMatchesRegularExpression( '#Delay JavaScript execution</span>.*?Coming soon#s', $html );
+		// delay_js is tested now, and Remove unused CSS is never listed.
+		$this->assertStringNotContainsString( 'Delay JavaScript execution</span>', $html );
 		$this->assertStringNotContainsString( 'Remove unused CSS</span>', $html );
 	}
 
@@ -254,6 +251,29 @@ class RenderTest extends TestCase {
 
 		$this->assertStringContainsString( 'data-screen="launcher"', $html );
 		$this->assertNull( $this->state( $html )['job'] );
+	}
+
+	public function testShouldWarnOnTheLauncherWhenTheSettingsMayNotHaveBeenRestored() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'            => self::JOB_ID,
+					'started'       => time(),
+					'state'         => JobStore::FINAL,
+					'service_state' => 'failed',
+					'error'         => 'finalize_failed',
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true ) );
+		$job  = $this->state( $html )['job'];
+
+		$this->assertStringContainsString( 'data-screen="launcher"', $html );
+		$this->assertSame( 'failed', $job['screen_state'] );
+		$this->assertStringContainsString( 'may not have been restored', $job['screen_message'] );
 	}
 
 	public function testShouldExplainWhyStartIsDisabledOnlyOnceSaved() {

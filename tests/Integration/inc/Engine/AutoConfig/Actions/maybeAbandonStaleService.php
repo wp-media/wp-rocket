@@ -12,6 +12,7 @@ use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\OptionList;
 use WP_Rocket\Engine\AutoConfig\ContentPages;
 use WP_Rocket\Engine\AutoConfig\MenuPages;
 use WP_Rocket\Engine\AutoConfig\PageResolver;
@@ -105,7 +106,7 @@ class Test_MaybeAbandonStaleService extends TestCase {
 		$options = new Options_Data( [ 'consumer_email' => self::EMAIL ] );
 
 		$parser        = new InputParser();
-		$this->actions = new Actions( $config, $credentials, new Client( $config, $options ), new JobStore(), $parser, $this->make_selector( $parser ) );
+		$this->actions = new Actions( $config, $credentials, new Client( $config, $options ), new JobStore(), Mockery::mock( OptionList::class ), $this->make_selector( $parser ) );
 	}
 
 	/**

@@ -12,6 +12,7 @@ use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\DashboardBlock;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\OptionList;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
 /**
@@ -65,7 +66,7 @@ abstract class TestCase extends UnitTestCase {
 		$this->credentials    = Mockery::mock( Credentials::class );
 		$this->data_manager   = Mockery::mock( DataManager::class );
 		$this->overrides      = Mockery::mock( Overrides::class );
-		$this->block          = new DashboardBlock( '/templates', $this->service_config, $this->store, $this->credentials, $this->data_manager, $this->overrides );
+		$this->block          = new DashboardBlock( '/templates', $this->service_config, $this->store, $this->credentials, $this->data_manager, new OptionList( $this->data_manager, $this->overrides ) );
 
 		$this->overrides->shouldReceive( 'remove_hidden' )->andReturnUsing(
 			function ( $recommendations ) {

@@ -10,9 +10,6 @@
  *     @type bool       $available     Whether the test can run on this site.
  *     @type string[]   $unavailable   Why it cannot run. Empty when the block is hidden.
  *     @type bool       $consent       Whether the current user already gave the consent.
- *     @type string[]   $options       Options to test.
- *     @type string[]   $excluded      Options never tested, to rebuild $options when the recommendations refresh.
- *     @type string[]   $defaults      Options tested when no recommended option is left.
  *     @type array      $labels        Option name => title.
  *     @type string[]   $coming_soon   Options shown as "Coming soon", after the tested ones.
  *     @type string[]   $durations     UI step 1 to 3 => average duration.
@@ -29,9 +26,10 @@ if ( ! $data['available'] && [] === $data['unavailable'] ) {
 	return;
 }
 
-$rocket_ac_img   = rocket_get_constant( 'WP_ROCKET_ASSETS_IMG_URL', '' );
-$rocket_ac_job   = $data['active_job'] ?? null;
-$rocket_ac_test  = null !== $rocket_ac_job;
+$rocket_ac_img = rocket_get_constant( 'WP_ROCKET_ASSETS_IMG_URL', '' );
+$rocket_ac_job = $data['active_job'] ?? null;
+// A failed job is only shown for its message, on the launcher.
+$rocket_ac_test  = null !== $rocket_ac_job && in_array( $rocket_ac_job['screen_state'], [ \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_RUNNING, \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_FINISHED ], true );
 $rocket_ac_saved = ! empty( $data['saved'] );
 
 $rocket_ac_steps = [
@@ -64,9 +62,6 @@ $rocket_ac_state = [
 	'available' => (bool) $data['available'],
 	'saved'     => $rocket_ac_saved,
 	'consent'   => (bool) $data['consent'],
-	'options'   => $data['options'] ?? [],
-	'excluded'  => $data['excluded'] ?? [],
-	'defaults'  => $data['defaults'] ?? [],
 	'labels'    => (object) ( $data['labels'] ?? [] ),
 	'durations' => (object) ( $data['durations'] ?? [] ),
 	'job'       => $rocket_ac_job,

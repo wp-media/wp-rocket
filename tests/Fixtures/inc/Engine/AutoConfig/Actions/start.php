@@ -171,12 +171,19 @@ return [
 			'message' => '',
 		],
 	],
-	'testStartShouldRefuseBadOptionsBeforeTheLockAndChooseNoPages' => [
+	'testStartShouldRefuseAnEmptyOptionListBeforeTheLockAndChooseNoPages' => [
 		'config'   => [
-			'options_text' => str_repeat( 'a', 101 ),
-			'mocks'        => $refused_before_the_lock,
+			'mocks' => array_merge(
+				$refused_before_the_lock,
+				[
+					'option_list.get_prefill_options' => [ 'return' => [] ],
+				]
+			),
 		],
-		'expected' => [ 'code' => 'invalid_options' ],
+		'expected' => [
+			'success' => false,
+			'code'    => 'invalid_options',
+		],
 	],
 	'testABusyLockShouldSaveNothingAndSayToTryAgain'                      => [
 		'config'   => [
@@ -323,15 +330,18 @@ return [
 			'message_contains' => 'try again',
 		],
 	],
-	'testStartShouldSendTheChosenPagesAndTheOptionsAndKeepTheJob'        => [
+	'testStartShouldSendTheChosenPagesAndTheOptionListAndKeepTheJob'     => [
 		'config'   => [
-			'options_text' => "minify_css,\nDelay_JS",
-			'mocks'        => array_merge(
+			'mocks' => array_merge(
 				$until_the_call(),
 				[
+					'option_list.get_prefill_options' => [
+						'times'  => 1,
+						'return' => [ 'minify_css', 'lazyload' ],
+					],
 					'client.start'        => [
 						'times'  => 1,
-						'with'   => [ 'admin', 'the password', $targets, [ 'minify_css', 'Delay_JS' ] ],
+						'with'   => [ 'admin', 'the password', $targets, [ 'minify_css', 'lazyload' ] ],
 						'return' => $ok( $job_id ),
 					],
 					'store.set_running'   => [
@@ -353,23 +363,6 @@ return [
 			'code'    => 'started',
 			'job.id'  => $job_id,
 		],
-	],
-	'testAnEmptyOptionsFieldShouldSendTheChosenPagesOnly'                => [
-		'config'   => [
-			'mocks' => array_merge(
-				$until_the_call(),
-				[
-					'client.start'      => [
-						'times'  => 1,
-						'with'   => [ 'admin', 'the password', $targets, [] ],
-						'return' => $ok( $job_id ),
-					],
-					'store.set_running' => [ 'return' => true ],
-					'store.get'         => [ 'return' => $job ],
-				]
-			),
-		],
-		'expected' => [ 'success' => true ],
 	],
 	'testAMintErrorShouldDropTheJobAndRevoke'                             => [
 		'config'   => [
@@ -399,7 +392,7 @@ return [
 			'message' => 'It failed.',
 		],
 	],
-	'testAMissingConsentShouldAskToTickTheBox'                            => [
+	'testAMissingConsentShouldAskToReloadAndStartAgain'                    => [
 		'config'   => [
 			'mocks' => array_merge(
 				$lock,
@@ -413,7 +406,7 @@ return [
 				]
 			),
 		],
-		'expected' => [ 'message_contains' => 'consent box' ],
+		'expected' => [ 'message_contains' => 'Reload the page' ],
 	],
 	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with 400 invalid'      => $failed( ClientResult::INVALID, [ 'http_status' => 400, 'message' => 'Refused.', 'options' => [ 'minify_css' ] ], [ 'minify_css' ] ),
 	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with 401 unauthorized' => $failed( ClientResult::UNAUTHORIZED, [ 'http_status' => 401, 'message' => 'Secret.' ] ),

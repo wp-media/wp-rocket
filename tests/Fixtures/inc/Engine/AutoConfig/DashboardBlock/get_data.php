@@ -61,11 +61,8 @@ return [
 			'available'   => true,
 			'unavailable' => [],
 			'consent'     => true,
-			'options'     => [ 'minify_css', 'cache_webp', 'lazyload' ],
 			'labels'      => array_merge( $default_labels, [ 'cache_webp' => 'Serve WebP images' ] ),
 			'coming_soon' => [ 'delay_js' ],
-			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ],
-			'defaults'    => [ 'lazyload', 'lazyload_iframes', 'lazyload_youtube', 'lazyload_css_bg_img', 'image_dimensions', 'host_fonts_locally', 'auto_preload_fonts', 'defer_all_js' ],
 			'durations'   => [
 				1 => '~2 min',
 				2 => '~6 min',
@@ -75,23 +72,13 @@ return [
 			'saved'       => false,
 		],
 	],
-	'testWithoutRecommendationsShouldGiveTheDefaultOptionsAndNames' => [
+	'testWithoutRecommendationsShouldGiveTheDefaultNames' => [
 		'config'   => [
 			'available'       => true,
 			'recommendations' => false,
 		],
 		'expected' => [
-			'options' => [
-				'lazyload',
-				'lazyload_iframes',
-				'lazyload_youtube',
-				'lazyload_css_bg_img',
-				'image_dimensions',
-				'host_fonts_locally',
-				'auto_preload_fonts',
-				'defer_all_js',
-			],
-			'labels'  => $default_labels,
+			'labels' => $default_labels,
 		],
 	],
 	'testShouldSayWhenStartIsAvailableAgainAfterATimedOutStart' => [
@@ -203,6 +190,53 @@ return [
 					'state'         => 'FINAL',
 					'service_state' => 'cancelled',
 					'error'         => '',
+					'saved'         => false,
+					'summary'       => null,
+				],
+			],
+		],
+		'expected' => [ 'active_job' => null ],
+	],
+	'testShouldShowALastJobWhoseSettingsMayNotHaveBeenRestored' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'failed',
+					'error'         => 'finalize_failed',
+					'ui_steps'      => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
+					'settings'      => [],
+					'saved'         => false,
+					'summary'       => null,
+				],
+			],
+		],
+		'expected' => [
+			'active_job' => [
+				'id'             => 'CONFIG--01HZX0000000000000000000AA',
+				'state'          => 'final',
+				'screen_state'   => 'failed',
+				'screen_message' => 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.',
+				'ui_steps'       => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
+				'settings'       => [],
+				'log_url'        => $log_url,
+				'saveable'       => false,
+			],
+		],
+	],
+	'testShouldNotShowAnotherFailedLastJob' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'failed',
+					'error'         => 'other',
 					'saved'         => false,
 					'summary'       => null,
 				],

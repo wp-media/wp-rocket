@@ -133,7 +133,7 @@
 		/**
 		 * Reads the data the page was rendered with.
 		 *
-		 * @return {{available: boolean, saved: boolean, consent: boolean, options: string[], excluded: string[], defaults: string[], labels: Object, durations: Object, job: (Object|null)}}
+		 * @return {{available: boolean, saved: boolean, consent: boolean, labels: Object, durations: Object, job: (Object|null)}}
 		 */
 		readState() {
 			let state = {};
@@ -145,15 +145,11 @@
 			}
 
 			const object = ( value ) => ( value && typeof value === 'object' && ! Array.isArray( value ) ? value : {} );
-			const list = ( value ) => ( Array.isArray( value ) ? value.map( String ) : [] );
 
 			return {
 				available: !! state.available,
 				saved: !! state.saved,
 				consent: !! state.consent,
-				options: list( state.options ),
-				excluded: list( state.excluded ),
-				defaults: list( state.defaults ),
 				labels: object( state.labels ),
 				durations: object( state.durations ),
 				job: state.job && typeof state.job === 'object' ? state.job : null,
@@ -598,14 +594,13 @@
 			this.available = state.available;
 			this.saved = state.saved;
 			this.consent = state.consent;
-			this.options = state.options;
-			this.excluded = state.excluded;
-			this.defaults = state.defaults;
 			this.labels = state.labels;
 			this.waiting = this.view.readRecommendations().loading;
 			this.durations = state.durations;
 			this.job = null;
 			this.busy = false;
+			this.polling = false;
+			this.actions = 0;
 			this.timer = null;
 
 			this.bind();
@@ -686,24 +681,32 @@
 		}
 
 		/**
-		 * Gets the status of the shown job. A failed call keeps the last known state and polls again.
+		 * Gets the status of the shown job. A failed call keeps the last known state and polls again. A poll leaves
+		 * the buttons alone: an action clicked meanwhile still runs.
 		 */
 		poll() {
 			if ( ! this.isRunning ) {
 				return;
 			}
 
-			if ( this.busy ) {
+			if ( this.busy || this.polling ) {
 				this.schedulePoll();
 				return;
 			}
 
 			const jobId = this.job.id;
+			const actions = this.actions;
 
-			this.busy = true;
+			this.polling = true;
 
 			AutoConfigApi.request( 'status', { job_id: jobId }, this.strings )
 				.then( ( answer ) => {
+					// An action ran meanwhile: its answer is newer than this one.
+					if ( actions !== this.actions ) {
+						this.schedulePoll();
+						return;
+					}
+
 					this.view.renderAnswer( answer, true );
 
 					if ( answer.job && answer.job.id === jobId ) {
@@ -711,12 +714,17 @@
 						return;
 					}
 
-					if ( 'no_job' !== answer.code ) {
-						this.schedulePoll();
+					// The job is gone: the launcher is back, with the answer's message.
+					if ( 'no_job' === answer.code ) {
+						this.job = null;
+						this.view.showScreen( false );
+						return;
 					}
+
+					this.schedulePoll();
 				} )
 				.finally( () => {
-					this.busy = false;
+					this.polling = false;
 				} );
 		}
 
@@ -734,6 +742,7 @@
 				return Promise.resolve( null );
 			}
 
+			this.actions++;
 			this.setBusy( true );
 			this.view.clearStatus();
 
@@ -758,8 +767,8 @@
 		}
 
 		/**
-		 * Follows the Recommendations section once it was refreshed: Start waits while it loads, then the options to
-		 * test become the recommended ones, without the excluded ones, or else the default ones.
+		 * Follows the Recommendations section once it was refreshed: Start waits while it loads, then the titles of
+		 * the recommendations name the tested settings. The server chooses the options to test when the test starts.
 		 */
 		refreshRecommendations() {
 			const recommendations = this.view.readRecommendations();
@@ -767,7 +776,6 @@
 			this.waiting = recommendations.loading;
 
 			if ( ! this.waiting ) {
-				const options = [];
 				const labels = Object.assign( {}, this.labels );
 
 				recommendations.recommended.forEach( ( { option, title } ) => {
@@ -775,13 +783,8 @@
 					if ( title && ! labels[ option ] ) {
 						labels[ option ] = title;
 					}
-
-					if ( ! this.excluded.includes( option ) && ! options.includes( option ) ) {
-						options.push( option );
-					}
 				} );
 
-				this.options = options.length ? options : this.defaults.slice();
 				this.labels = labels;
 			}
 
@@ -809,7 +812,7 @@
 					return null;
 				}
 
-				return this.run( 'start', { options: this.options.join( '\n' ) }, true ).then( ( answer ) => {
+				return this.run( 'start', {}, true ).then( ( answer ) => {
 					if ( answer && answer.success && answer.job && answer.job.id ) {
 						this.showJob( answer.job );
 					}

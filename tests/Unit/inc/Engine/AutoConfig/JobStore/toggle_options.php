@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\JobStore;
 
-use WP_Rocket\Engine\AutoConfig\DashboardBlock;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\OptionList;
 use WP_Rocket\Tests\Unit\TestCase;
 
 /**
@@ -15,9 +15,9 @@ use WP_Rocket\Tests\Unit\TestCase;
 class Test_ToggleOptions extends TestCase {
 	public function testEveryTestedOptionShouldBeSwitchableOffExceptTheOnesNeverKept() {
 		$testable = array_diff(
-			DashboardBlock::DEFAULT_OPTIONS,
+			OptionList::DEFAULT_OPTIONS,
 			[ 'delay_js', 'remove_unused_css' ],
-			DashboardBlock::REFUSED_OPTIONS
+			OptionList::REFUSED_OPTIONS
 		);
 
 		$this->assertSame( [], array_values( array_diff( $testable, JobStore::TOGGLE_OPTIONS ) ) );
