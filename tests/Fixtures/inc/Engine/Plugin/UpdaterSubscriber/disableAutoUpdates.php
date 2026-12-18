@@ -1,7 +1,7 @@
 <?php
 
 return [
-	'testShouldReturnIncomingTrueWhenNotWPRocket'         => [
+	'testShouldReturnIncomingTrueWhenNotWPRocket'          => [
 		'config'   => [
 			'update'  => true,
 			'item'    => (object) [ 'plugin' => 'other/other.php' ],
@@ -10,7 +10,7 @@ return [
 		],
 		'expected' => true,
 	],
-	'testShouldReturnIncomingFalseWhenNotWPRocket'        => [
+	'testShouldReturnIncomingFalseWhenNotWPRocket'         => [
 		'config'   => [
 			'update'  => false,
 			'item'    => (object) [ 'plugin' => 'other/other.php' ],
@@ -19,7 +19,7 @@ return [
 		],
 		'expected' => false,
 	],
-	'testShouldReturnIncomingNullWhenNotWPRocket'         => [
+	'testShouldReturnIncomingNullWhenNotWPRocket'          => [
 		'config'   => [
 			'update'  => null,
 			'item'    => (object) [ 'plugin' => 'other/other.php' ],
@@ -28,7 +28,7 @@ return [
 		],
 		'expected' => null,
 	],
-	'testShouldReturnIncomingWhenItemHasNoPlugin'         => [
+	'testShouldReturnIncomingWhenItemHasNoPlugin'          => [
 		'config'   => [
 			'update'  => true,
 			'item'    => (object) [],
@@ -37,7 +37,7 @@ return [
 		],
 		'expected' => true,
 	],
-	'testShouldReturnFalseWhenFilterFalseAndIncomingTrue' => [
+	'testShouldReturnFalseWhenFilterFalseAndIncomingTrue'  => [
 		'config'   => [
 			'update'  => true,
 			'item'    => (object) [ 'plugin' => 'wp-rocket/wp-rocket.php' ],
@@ -46,7 +46,7 @@ return [
 		],
 		'expected' => false,
 	],
-	'testShouldReturnFalseWhenFilterFalseAndIncomingNull' => [
+	'testShouldReturnFalseWhenFilterFalseAndIncomingNull'  => [
 		'config'   => [
 			'update'  => null,
 			'item'    => (object) [ 'plugin' => 'wp-rocket/wp-rocket.php' ],
@@ -55,7 +55,7 @@ return [
 		],
 		'expected' => false,
 	],
-	'testShouldReturnIncomingTrueWhenFilterTrue'          => [
+	'testShouldReturnIncomingTrueWhenFilterTrue'           => [
 		'config'   => [
 			'update'  => true,
 			'item'    => (object) [ 'plugin' => 'wp-rocket/wp-rocket.php' ],
@@ -64,7 +64,7 @@ return [
 		],
 		'expected' => true,
 	],
-	'testShouldReturnIncomingFalseWhenFilterTrue'         => [
+	'testShouldReturnIncomingFalseWhenFilterTrue'          => [
 		'config'   => [
 			'update'  => false,
 			'item'    => (object) [ 'plugin' => 'wp-rocket/wp-rocket.php' ],
@@ -73,7 +73,7 @@ return [
 		],
 		'expected' => false,
 	],
-	'testShouldReturnIncomingNullWhenFilterTrue'          => [
+	'testShouldReturnIncomingNullWhenFilterTrue'           => [
 		'config'   => [
 			'update'  => null,
 			'item'    => (object) [ 'plugin' => 'wp-rocket/wp-rocket.php' ],
@@ -82,40 +82,82 @@ return [
 		],
 		'expected' => null,
 	],
-	'testShouldReturnIncomingWhenFilterTrueAndPackage'    => [
+	'testShouldReturnIncomingWhenUpdatePendingWithPackage' => [
 		'config'   => [
 			'update'  => true,
 			'item'    => (object) [
-				'plugin'  => 'wp-rocket/wp-rocket.php',
-				'package' => 'https://api.wp-rocket.me/key/wp-rocket_3.1.zip',
+				'plugin'      => 'wp-rocket/wp-rocket.php',
+				'new_version' => '3.1',
+				'package'     => 'https://api.wp-rocket.me/key/wp-rocket_3.1.zip',
 			],
 			'filter'  => true,
 			'applied' => true,
 		],
 		'expected' => true,
 	],
-	'testShouldReturnFalseWhenFilterTrueAndEmptyPackage'  => [
+	'testShouldReturnFalseWhenUpdatePendingWithEmptyPackage' => [
 		'config'   => [
 			'update'  => true,
 			'item'    => (object) [
-				'plugin'  => 'wp-rocket/wp-rocket.php',
-				'package' => '',
+				'plugin'      => 'wp-rocket/wp-rocket.php',
+				'new_version' => '3.1',
+				'package'     => '',
 			],
 			'filter'  => true,
 			'applied' => true,
 		],
 		'expected' => false,
 	],
-	'testShouldReturnFalseWhenFilterTrueAndEmptyPackageAndIncomingNull' => [
+	'testShouldReturnFalseWhenUpdatePendingWithEmptyPackageAndIncomingNull' => [
 		'config'   => [
 			'update'  => null,
 			'item'    => (object) [
-				'plugin'  => 'wp-rocket/wp-rocket.php',
-				'package' => '',
+				'plugin'      => 'wp-rocket/wp-rocket.php',
+				'new_version' => '3.1',
+				'package'     => '',
 			],
 			'filter'  => true,
 			'applied' => true,
 		],
 		'expected' => false,
+	],
+	'testShouldReturnIncomingNullWhenUpToDateWithEmptyPackage' => [
+		'config'   => [
+			'update'  => null,
+			'item'    => (object) [
+				'plugin'      => 'wp-rocket/wp-rocket.php',
+				'new_version' => '3.0',
+				'package'     => '',
+			],
+			'filter'  => true,
+			'applied' => true,
+		],
+		'expected' => null,
+	],
+	'testShouldReturnIncomingNullWhenOlderRemoteWithEmptyPackage' => [
+		'config'   => [
+			'update'  => null,
+			'item'    => (object) [
+				'plugin'      => 'wp-rocket/wp-rocket.php',
+				'new_version' => '2.9',
+				'package'     => '',
+			],
+			'filter'  => true,
+			'applied' => true,
+		],
+		'expected' => null,
+	],
+	'testShouldReturnIncomingNullWhenNoVersionWithEmptyPackage' => [
+		'config'   => [
+			'update'  => null,
+			'item'    => (object) [
+				'plugin'      => 'wp-rocket/wp-rocket.php',
+				'new_version' => '',
+				'package'     => '',
+			],
+			'filter'  => true,
+			'applied' => true,
+		],
+		'expected' => null,
 	],
 ];

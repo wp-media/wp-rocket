@@ -299,8 +299,13 @@ class UpdaterSubscriber implements Event_Manager_Aware_Subscriber_Interface {
 			return false;
 		}
 
-		// An offered update without a package (e.g. expired licence) can't be installed.
-		if ( property_exists( $item, 'package' ) && empty( $item->package ) ) {
+		// A pending update without a package (e.g. expired licence) can't be installed.
+		// Core's Plugins screen defaults package to '', so only check it when an update is pending.
+		if (
+			! empty( $item->new_version )
+			&& version_compare( $this->plugin_version, $item->new_version, '<' )
+			&& empty( $item->package )
+		) {
 			return false;
 		}
 
