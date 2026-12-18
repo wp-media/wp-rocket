@@ -521,6 +521,8 @@
 			this.durations = state.durations;
 			this.job = null;
 			this.busy = false;
+			this.polling = false;
+			this.actions = 0;
 			this.timer = null;
 
 			this.bind();
@@ -600,24 +602,32 @@
 		}
 
 		/**
-		 * Gets the status of the shown job. A failed call keeps the last known state and polls again.
+		 * Gets the status of the shown job. A failed call keeps the last known state and polls again. A poll leaves
+		 * the buttons alone: an action clicked meanwhile still runs.
 		 */
 		poll() {
 			if ( ! this.isRunning ) {
 				return;
 			}
 
-			if ( this.busy ) {
+			if ( this.busy || this.polling ) {
 				this.schedulePoll();
 				return;
 			}
 
 			const jobId = this.job.id;
+			const actions = this.actions;
 
-			this.busy = true;
+			this.polling = true;
 
 			AutoConfigApi.request( 'status', { job_id: jobId }, this.strings )
 				.then( ( answer ) => {
+					// An action ran meanwhile: its answer is newer than this one.
+					if ( actions !== this.actions ) {
+						this.schedulePoll();
+						return;
+					}
+
 					this.view.renderAnswer( answer, true );
 
 					if ( answer.job && answer.job.id === jobId ) {
@@ -625,12 +635,17 @@
 						return;
 					}
 
-					if ( 'no_job' !== answer.code ) {
-						this.schedulePoll();
+					// The job is gone: the launcher is back, with the answer's message.
+					if ( 'no_job' === answer.code ) {
+						this.job = null;
+						this.view.showScreen( false );
+						return;
 					}
+
+					this.schedulePoll();
 				} )
 				.finally( () => {
-					this.busy = false;
+					this.polling = false;
 				} );
 		}
 
@@ -648,6 +663,7 @@
 				return Promise.resolve( null );
 			}
 
+			this.actions++;
 			this.setBusy( true );
 			this.view.clearStatus();
 
