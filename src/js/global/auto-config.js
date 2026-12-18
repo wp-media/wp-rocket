@@ -114,7 +114,8 @@
 				status: this.field( 'status' ),
 				serviceOptions: this.field( 'service-options' ),
 				pendingStart: this.field( 'pending-start' ),
-				waiting: this.field( 'waiting' ),
+				startTip: this.field( 'start-tip' ),
+				startTipText: this.field( 'start-tip-text' ),
 			};
 			this.settingsList = this.els.settingsBody ? this.els.settingsBody.querySelector( '.wpr-table-list' ) : null;
 		}
@@ -133,7 +134,7 @@
 		/**
 		 * Reads the data the page was rendered with.
 		 *
-		 * @return {{available: boolean, saved: boolean, consent: boolean, labels: Object, durations: Object, job: (Object|null)}}
+		 * @return {{available: boolean, saved: boolean, consent: boolean, excluded: string[], labels: Object, durations: Object, job: (Object|null)}}
 		 */
 		readState() {
 			let state = {};
@@ -145,11 +146,13 @@
 			}
 
 			const object = ( value ) => ( value && typeof value === 'object' && ! Array.isArray( value ) ? value : {} );
+			const list = ( value ) => ( Array.isArray( value ) ? value.map( String ) : [] );
 
 			return {
 				available: !! state.available,
 				saved: !! state.saved,
 				consent: !! state.consent,
+				excluded: list( state.excluded ),
 				labels: object( state.labels ),
 				durations: object( state.durations ),
 				job: state.job && typeof state.job === 'object' ? state.job : null,
@@ -319,12 +322,16 @@
 		}
 
 		/**
-		 * Shows or hides the tooltip of Start that says the recommendations are still loading.
+		 * Shows the tooltip of Start that says why it waits, or hides it.
 		 *
-		 * @param {boolean} waiting Whether Start waits for the recommendations.
+		 * @param {string} reason Why Start waits, empty when it can start.
 		 */
-		showWaiting( waiting ) {
-			this.toggle( this.els.waiting, waiting );
+		showStartTip( reason ) {
+			if ( reason ) {
+				this.setText( this.els.startTipText, reason );
+			}
+
+			this.toggle( this.els.startTip, !! reason );
 		}
 
 		/**
@@ -594,8 +601,11 @@
 			this.available = state.available;
 			this.saved = state.saved;
 			this.consent = state.consent;
+			this.excluded = state.excluded;
 			this.labels = state.labels;
-			this.waiting = this.view.readRecommendations().loading;
+			this.waiting = false;
+			this.nothing = false;
+			this.readRecommendations();
 			this.durations = state.durations;
 			this.job = null;
 			this.busy = false;
@@ -762,18 +772,41 @@
 		 */
 		setBusy( busy ) {
 			this.busy = busy;
-			this.view.setBusy( busy, this.available && ! this.waiting && ! this.saved );
-			this.view.showWaiting( this.available && this.waiting );
+			this.view.setBusy( busy, this.available && ! this.saved && '' === this.startReason() );
+			this.view.showStartTip( this.available && ! this.saved ? this.startReason() : '' );
 		}
 
 		/**
-		 * Follows the Recommendations section once it was refreshed: Start waits while it loads, then the titles of
-		 * the recommendations name the tested settings. The server chooses the options to test when the test starts.
+		 * Says why Start waits: the recommendations are loading, or none of them can be tested. Empty when it can start.
+		 *
+		 * @return {string}
+		 */
+		startReason() {
+			if ( this.waiting ) {
+				return this.strings.start_waiting || '';
+			}
+
+			return this.nothing ? this.strings.start_nothing || '' : '';
+		}
+
+		/**
+		 * Follows the Recommendations section once it was refreshed: Start waits while it loads or when no recommended
+		 * option can be tested, and the titles name the tested settings. The server chooses the options at Start.
 		 */
 		refreshRecommendations() {
+			this.readRecommendations();
+			this.setBusy( this.busy );
+		}
+
+		/**
+		 * Reads the Recommendations section: whether it loads, whether a recommended option is left to test (the server
+		 * builds the list itself at Start), and the titles that name the options without a setting name.
+		 */
+		readRecommendations() {
 			const recommendations = this.view.readRecommendations();
 
 			this.waiting = recommendations.loading;
+			this.nothing = ! this.waiting && ! recommendations.recommended.some( ( { option } ) => ! this.excluded.includes( option ) );
 
 			if ( ! this.waiting ) {
 				const labels = Object.assign( {}, this.labels );
@@ -787,15 +820,13 @@
 
 				this.labels = labels;
 			}
-
-			this.setBusy( this.busy );
 		}
 
 		/**
 		 * Starts a test of the recommended options, on the pages the plugin chooses. Clicking the button is the consent, recorded first.
 		 */
 		start() {
-			if ( this.waiting || this.saved ) {
+			if ( this.saved || '' !== this.startReason() ) {
 				return;
 			}
 

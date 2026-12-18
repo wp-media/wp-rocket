@@ -123,7 +123,7 @@ class Actions {
 
 		// An empty list would make the service test every option it knows, the excluded ones included.
 		if ( [] === $options ) {
-			return $this->failure( 'invalid_options', __( 'There is no setting to test.', 'rocket' ) );
+			return $this->failure( 'invalid_options', __( 'There is no recommended setting to test.', 'rocket' ) );
 		}
 
 		// A test that ended while nobody looked is settled first, so its result is kept.
