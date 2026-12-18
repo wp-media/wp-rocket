@@ -183,11 +183,11 @@ class Rest extends WP_REST_Controller {
 	/**
 	 * Starts a test. A success answers 201 (no Location header, the job is read back through the status route).
 	 *
-	 * @param WP_REST_Request $request Request.
+	 * The request is not read: the plugin chooses the options and the pages.
 	 *
 	 * @return WP_REST_Response
 	 */
-	public function start( WP_REST_Request $request ): WP_REST_Response {
+	public function start(): WP_REST_Response {
 		return $this->respond(
 			$this->actions->start(
 				get_current_user_id(),

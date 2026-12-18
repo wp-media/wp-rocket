@@ -198,7 +198,7 @@ class DashboardBlock extends Abstract_Render {
 
 		$job = JobPresenter::present( $job );
 
-		if ( null === $active && StepMap::SCREEN_FINISHED !== $job['screen_state'] && ! $this->is_finalize_failure( $job ) ) {
+		if ( null === $active && ! $this->is_kept_on_screen( $job ) ) {
 			return null;
 		}
 
@@ -214,13 +214,18 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	 * Whether a presented job failed while putting the settings back: its warning must stay on screen.
+	 * Whether a presented job that is no longer active stays on screen: a finished one, or one that failed while
+	 * putting the settings back, whose warning must stay.
 	 *
 	 * @param array $job Presented job.
 	 *
 	 * @return bool
 	 */
-	private function is_finalize_failure( array $job ): bool {
+	private function is_kept_on_screen( array $job ): bool {
+		if ( StepMap::SCREEN_FINISHED === $job['screen_state'] ) {
+			return true;
+		}
+
 		return StepMap::SCREEN_FAILED === $job['screen_state'] && StepMap::FINALIZE_FAILED === (string) ( $job['error'] ?? '' );
 	}
 

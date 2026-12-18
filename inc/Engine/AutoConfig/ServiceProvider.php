@@ -101,12 +101,7 @@ class ServiceProvider extends AbstractServiceProvider {
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_option_list', OptionList::class )
-			->addArguments(
-				[
-					'ri_recommendations_data_manager',
-					'ri_recommendation_overrides',
-				]
-			);
+			->addArguments( [ 'ri_recommendations_data_manager', 'ri_recommendation_overrides' ] );
 		$this->getContainer()->addShared( 'auto_config_actions', Actions::class )
 			->addArguments(
 				[
