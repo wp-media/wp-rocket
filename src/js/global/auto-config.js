@@ -129,7 +129,7 @@
 		/**
 		 * Reads the data the page was rendered with.
 		 *
-		 * @return {{available: boolean, consent: boolean, options: string[], excluded: string[], defaults: string[], labels: Object, durations: Object, job: (Object|null)}}
+		 * @return {{available: boolean, consent: boolean, labels: Object, durations: Object, job: (Object|null)}}
 		 */
 		readState() {
 			let state = {};
@@ -141,14 +141,10 @@
 			}
 
 			const object = ( value ) => ( value && typeof value === 'object' && ! Array.isArray( value ) ? value : {} );
-			const list = ( value ) => ( Array.isArray( value ) ? value.map( String ) : [] );
 
 			return {
 				available: !! state.available,
 				consent: !! state.consent,
-				options: list( state.options ),
-				excluded: list( state.excluded ),
-				defaults: list( state.defaults ),
 				labels: object( state.labels ),
 				durations: object( state.durations ),
 				job: state.job && typeof state.job === 'object' ? state.job : null,
@@ -520,9 +516,6 @@
 
 			this.available = state.available;
 			this.consent = state.consent;
-			this.options = state.options;
-			this.excluded = state.excluded;
-			this.defaults = state.defaults;
 			this.labels = state.labels;
 			this.waiting = this.view.readRecommendations().loading;
 			this.durations = state.durations;
@@ -679,8 +672,8 @@
 		}
 
 		/**
-		 * Follows the Recommendations section once it was refreshed: Start waits while it loads, then the options to
-		 * test become the recommended ones, without the excluded ones, or else the default ones.
+		 * Follows the Recommendations section once it was refreshed: Start waits while it loads, then the titles of
+		 * the recommendations name the tested settings. The server chooses the options to test when the test starts.
 		 */
 		refreshRecommendations() {
 			const recommendations = this.view.readRecommendations();
@@ -688,7 +681,6 @@
 			this.waiting = recommendations.loading;
 
 			if ( ! this.waiting ) {
-				const options = [];
 				const labels = Object.assign( {}, this.labels );
 
 				recommendations.recommended.forEach( ( { option, title } ) => {
@@ -696,13 +688,8 @@
 					if ( title && ! labels[ option ] ) {
 						labels[ option ] = title;
 					}
-
-					if ( ! this.excluded.includes( option ) && ! options.includes( option ) ) {
-						options.push( option );
-					}
 				} );
 
-				this.options = options.length ? options : this.defaults.slice();
 				this.labels = labels;
 			}
 
@@ -730,7 +717,7 @@
 					return null;
 				}
 
-				return this.run( 'start', { options: this.options.join( '\n' ) }, true ).then( ( answer ) => {
+				return this.run( 'start', {}, true ).then( ( answer ) => {
 					if ( answer && answer.success && answer.job && answer.job.id ) {
 						this.showJob( answer.job );
 					}

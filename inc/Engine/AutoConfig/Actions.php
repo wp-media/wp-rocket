@@ -50,11 +50,11 @@ class Actions {
 	private $store;
 
 	/**
-	 * Input parser.
+	 * Options to test.
 	 *
-	 * @var InputParser
+	 * @var OptionList
 	 */
-	private $parser;
+	private $option_list;
 
 	/**
 	 * Target selector.
@@ -70,15 +70,15 @@ class Actions {
 	 * @param Credentials    $credentials Credentials.
 	 * @param Client         $client      Service client.
 	 * @param JobStore       $store       Job store.
-	 * @param InputParser    $parser      Input parser.
+	 * @param OptionList     $option_list Options to test.
 	 * @param TargetSelector $selector    Target selector.
 	 */
-	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, InputParser $parser, TargetSelector $selector ) {
+	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, OptionList $option_list, TargetSelector $selector ) {
 		$this->config      = $config;
 		$this->credentials = $credentials;
 		$this->client      = $client;
 		$this->store       = $store;
-		$this->parser      = $parser;
+		$this->option_list = $option_list;
 		$this->selector    = $selector;
 	}
 
@@ -106,24 +106,24 @@ class Actions {
 	}
 
 	/**
-	 * Starts a test.
+	 * Starts a test of the recommended options. The list is built here, never taken from the request.
 	 *
-	 * @param int    $user_id      Id of the user the service will use.
-	 * @param string $user_login   Login of that user.
-	 * @param string $options_text Text of the options field.
+	 * @param int    $user_id    Id of the user the service will use.
+	 * @param string $user_login Login of that user.
 	 *
 	 * @return array
 	 */
-	public function start( int $user_id, string $user_login, string $options_text ): array {
+	public function start( int $user_id, string $user_login ): array {
 		// Nothing is locked, saved or minted for a feature that cannot run or for input that is refused.
 		if ( ! $this->config->is_available() ) {
 			return $this->failure( 'unavailable', $this->config->unavailable_reason() );
 		}
 
-		$options = $this->parser->parse_options( $options_text );
+		$options = $this->option_list->get_prefill_options();
 
-		if ( '' !== $options['error'] ) {
-			return $this->failure( 'invalid_options', $options['error'] );
+		// An empty list would make the service test every option it knows, the excluded ones included.
+		if ( [] === $options ) {
+			return $this->failure( 'invalid_options', __( 'There is no setting to test.', 'rocket' ) );
 		}
 
 		// A test that ended while nobody looked is settled first, so its result is kept.
@@ -132,7 +132,7 @@ class Actions {
 		}
 
 		try {
-			return $this->start_locked( $user_id, $user_login, $options['values'] );
+			return $this->start_locked( $user_id, $user_login, $options );
 		} finally {
 			$this->store->unlock();
 		}

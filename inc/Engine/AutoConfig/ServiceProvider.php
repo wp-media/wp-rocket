@@ -25,6 +25,7 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_plain_links',
 		'auto_config_menu_pages',
 		'auto_config_target_selector',
+		'auto_config_option_list',
 		'auto_config_actions',
 		'auto_config_log_action',
 		'auto_config_subscriber',
@@ -99,6 +100,13 @@ class ServiceProvider extends AbstractServiceProvider {
 					'auto_config_menu_pages',
 				]
 			);
+		$this->getContainer()->addShared( 'auto_config_option_list', OptionList::class )
+			->addArguments(
+				[
+					'ri_recommendations_data_manager',
+					'ri_recommendation_overrides',
+				]
+			);
 		$this->getContainer()->addShared( 'auto_config_actions', Actions::class )
 			->addArguments(
 				[
@@ -106,7 +114,7 @@ class ServiceProvider extends AbstractServiceProvider {
 					'auto_config_credentials',
 					'auto_config_client',
 					'auto_config_job_store',
-					'auto_config_input_parser',
+					'auto_config_option_list',
 					'auto_config_target_selector',
 				]
 			);
@@ -128,7 +136,7 @@ class ServiceProvider extends AbstractServiceProvider {
 					'auto_config_job_store',
 					'auto_config_credentials',
 					'ri_recommendations_data_manager',
-					'ri_recommendation_overrides',
+					'auto_config_option_list',
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_dashboard_subscriber', DashboardSubscriber::class )

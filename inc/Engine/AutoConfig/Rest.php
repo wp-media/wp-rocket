@@ -121,8 +121,8 @@ class Rest extends WP_REST_Controller {
 				'callback'            => [ $this, 'start' ],
 				'permission_callback' => [ $this, 'check_permission' ],
 				'args'                => [
+					// Accepted and ignored: the plugin chooses the options and the pages, and older scripts still send these fields.
 					'options' => $this->text_arg(),
-					// Accepted and ignored: the pages are chosen by the plugin, and older scripts still send this field.
 					'pages'   => $this->text_arg(),
 				],
 			]
@@ -191,8 +191,7 @@ class Rest extends WP_REST_Controller {
 		return $this->respond(
 			$this->actions->start(
 				get_current_user_id(),
-				(string) wp_get_current_user()->user_login,
-				$this->text( $request->get_param( 'options' ) )
+				(string) wp_get_current_user()->user_login
 			),
 			201
 		);
