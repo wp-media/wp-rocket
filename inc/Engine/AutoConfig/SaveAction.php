@@ -11,6 +11,8 @@ use WP_Rocket\Admin\Options_Data;
  *
  * The tested settings are already on, the test kept them. So Save only ever turns settings off, and only the ones
  * named in `rejected` that the job kept and that JobStore::TOGGLE_OPTIONS allows, whose stored value is exactly 1.
+ * One exception: rejecting lazyload_iframes also switches lazyload_youtube off, even though it is not in the job's
+ * rows, as the settings page sanitizer does (that sanitizer does not run on a REST write).
  *
  * The answer has the shape of the answers of Actions, plus:
  * - saveable: bool, whether Save is still offered for the job.

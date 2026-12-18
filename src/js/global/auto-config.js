@@ -457,7 +457,8 @@
 				const option = String( entry && entry.option ? entry.option : '' );
 				const status = String( entry && entry.status ? entry.status : '' ).replace( /[^a-z_]/g, '' );
 
-				// Delay JavaScript is always listed as coming soon, below.
+				// Delay JavaScript is disabled in beta-v1 and always listed as coming soon, below, so a job row for it is
+				// skipped on purpose.
 				if ( 'delay_js' === option ) {
 					return;
 				}
