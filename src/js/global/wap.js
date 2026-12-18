@@ -10,9 +10,11 @@ document.addEventListener( 'click', function( e ) {
         return;
     }
 
-    // Only intercept when the WAP column is mounted in the DOM.
+    // Only intercept when the WAP column and its launcher are mounted. The launcher is built by
+    // wap-chat.js, so without it (script blocked or failed) the click keeps its default behavior.
     var columnEl = document.querySelector( '[data-wap-chat-column="wp-rocket-support"]' );
-    if ( ! columnEl ) {
+    var launcher = columnEl && columnEl.querySelector( '.wap-chat-column__launcher' );
+    if ( ! launcher ) {
         return;
     }
 
@@ -29,8 +31,7 @@ document.addEventListener( 'click', function( e ) {
         return;
     }
 
-    var launcher = columnEl.querySelector( '.wap-chat-column__launcher' );
-    if ( launcher && ! launcher.hidden ) {
+    if ( ! launcher.hidden ) {
         launcher.click();
     }
 
