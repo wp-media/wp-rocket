@@ -9,6 +9,7 @@ use WP_Rocket\Engine\Media\AboveTheFold\Context\Context;
 use WP_Rocket\Engine\Optimization\RegexTrait;
 use WP_Rocket\Engine\Optimization\UrlTrait;
 use WP_Rocket\Engine\Common\PerformanceHints\Frontend\ControllerInterface;
+use WP_Rocket\Engine\Common\PerformanceHints\Frontend\PageHosts;
 use WP_Rocket\Engine\Support\CommentTrait;
 
 class Controller implements ControllerInterface {
@@ -38,16 +39,25 @@ class Controller implements ControllerInterface {
 	private $context;
 
 	/**
+	 * Hosts the current page loads resources from.
+	 *
+	 * @var PageHosts
+	 */
+	private $page_hosts;
+
+	/**
 	 * Constructor
 	 *
 	 * @param Options_Data $options Options instance.
 	 * @param ATFQuery     $query Queries instance.
 	 * @param Context      $context Context instance.
+	 * @param PageHosts    $page_hosts Hosts the current page loads resources from.
 	 */
-	public function __construct( Options_Data $options, ATFQuery $query, Context $context ) {
-		$this->options = $options;
-		$this->query   = $query;
-		$this->context = $context;
+	public function __construct( Options_Data $options, ATFQuery $query, Context $context, PageHosts $page_hosts ) {
+		$this->options    = $options;
+		$this->query      = $query;
+		$this->context    = $context;
+		$this->page_hosts = $page_hosts;
 	}
 
 	/**
@@ -93,6 +103,11 @@ class Controller implements ControllerInterface {
 		}
 
 		$lcp = json_decode( $row->lcp );
+
+		// The LCP comes from the beacon, an unauthenticated request: only preload it from hosts the page loads resources from.
+		if ( ! $this->page_hosts->are_allowed( $this->get_lcp_urls( $lcp ) ) ) {
+			return $html;
+		}
 
 		$preload .= $this->preload_tag( $lcp );
 
@@ -357,6 +372,78 @@ class Controller implements ControllerInterface {
 			'tags'    => $tag,
 			'sources' => $sources,
 		];
+	}
+
+	/**
+	 * Gets every URL an LCP object would preload.
+	 *
+	 * Values output in an href are kept whole, so any whitespace, control character or backslash in them is seen by the
+	 * host check. Values output in an imagesrcset are split into their candidate URLs, like browsers do.
+	 *
+	 * @param mixed $lcp LCP object.
+	 *
+	 * @return string[]
+	 */
+	private function get_lcp_urls( $lcp ): array {
+		if ( ! is_object( $lcp ) ) {
+			return [];
+		}
+
+		$type   = $lcp->type ?? '';
+		$hrefs  = [ $lcp->src ?? '' ];
+		$srcset = [ $lcp->srcset ?? '' ];
+
+		foreach ( (array) ( $lcp->bg_set ?? [] ) as $set ) {
+			$value = is_object( $set ) ? ( $set->src ?? '' ) : '';
+
+			if ( 'bg-img-set' === $type ) {
+				$srcset[] = $value;
+			} else {
+				$hrefs[] = $value;
+			}
+		}
+
+		foreach ( (array) ( $lcp->sources ?? [] ) as $source ) {
+			$value = is_object( $source ) ? ( $source->srcset ?? '' ) : '';
+
+			// Same rule as generate_source_tags(): a srcset with several candidates is output as imagesrcset, otherwise as href.
+			if ( is_string( $value ) && false !== strpos( $value, ',' ) ) {
+				$srcset[] = $value;
+			} else {
+				$hrefs[] = $value;
+			}
+		}
+
+		$urls = [];
+
+		foreach ( $hrefs as $value ) {
+			if ( is_string( $value ) && '' !== trim( $value ) ) {
+				$urls[] = trim( $value );
+			} elseif ( ! is_string( $value ) ) {
+				$urls[] = $value;
+			}
+		}
+
+		foreach ( $srcset as $value ) {
+			if ( ! is_string( $value ) ) {
+				$urls[] = $value;
+				continue;
+			}
+
+			// Keep the candidate URLs, drop the descriptors. Splitting on commas too catches a descriptor glued to the
+			// next candidate ("1x,//host/x"); a comma inside a URL only yields extra fragments, which are checked as well.
+			foreach ( preg_split( '/[\s,]+/', trim( $value ) ) as $token ) {
+				$token = trim( $token, ',' );
+
+				if ( '' === $token || preg_match( '/^\d+(?:\.\d+)?[wxh]$/i', $token ) ) {
+					continue;
+				}
+
+				$urls[] = $token;
+			}
+		}
+
+		return $urls;
 	}
 
 	/**

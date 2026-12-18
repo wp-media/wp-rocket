@@ -19,7 +19,7 @@ namespace WP_Rocket\Dependencies\GroupOne\WapClient;
 final class Config
 {
     /** The library version; also the `?ver=` cache-buster on the bundled assets. Bumped by scripts/bump-version.sh. */
-    public const VERSION = '3.1.1';
+    public const VERSION = '3.2.2';
 
     /** @var string|null */
     private static $url = null;
