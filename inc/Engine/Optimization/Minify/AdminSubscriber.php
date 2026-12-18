@@ -31,6 +31,7 @@ class AdminSubscriber implements Subscriber_Interface {
 	public static function get_subscribed_events() {
 		return [
 			'switch_theme'             => 'clean_minify_all',
+			'wp_rocket_upgrade'        => [ 'clean_minify_on_update', 10, 2 ],
 			'rocket_meta_boxes_fields' => [ 'add_meta_box', 4 ],
 		];
 	}
@@ -51,6 +52,24 @@ class AdminSubscriber implements Subscriber_Interface {
 		}
 
 		// Delete all minify cache files.
+		rocket_clean_minify();
+	}
+
+	/**
+	 * Delete all minified cache files when updating from a version before 3.24.5
+	 *
+	 * @param string $new_version New plugin version.
+	 * @param string $old_version Previous plugin version.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings("PHPMD.UnusedFormalParameter")
+	 */
+	public function clean_minify_on_update( $new_version, $old_version ) {
+		if ( empty( $old_version ) || version_compare( $old_version, '3.24.5', '>=' ) ) {
+			return;
+		}
+
 		rocket_clean_minify();
 	}
 
