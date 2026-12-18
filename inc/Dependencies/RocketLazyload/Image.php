@@ -439,6 +439,18 @@ class Image {
 				continue;
 			}
 
+			// Check the <img> first: the lazyload script only swaps the sources' data-lazy-srcset
+			// back when it processes the <img>, so sources must stay as they are when it is skipped.
+			if ( ! preg_match( '#<img(?<atts>\s.+)\s?/?>#iUs', $picture[0], $img ) ) {
+				continue;
+			}
+
+			$img = $this->canLazyload( $img );
+
+			if ( ! $img ) {
+				continue;
+			}
+
 			if ( preg_match_all( '#<source(?<atts>\s.+)>#iUs', $picture['sources'], $sources, PREG_SET_ORDER ) ) {
 				$lazy_sources = 0;
 				$sources      = array_unique( $sources, SORT_REGULAR );
@@ -462,16 +474,6 @@ class Image {
 				}
 
 				$html = str_replace( $picture[0], $lazy_picture, $html );
-			}
-
-			if ( ! preg_match( '#<img(?<atts>\s.+)\s?/?>#iUs', $picture[0], $img ) ) {
-				continue;
-			}
-
-			$img = $this->canLazyload( $img );
-
-			if ( ! $img ) {
-				continue;
 			}
 
 			$img_lazy = $this->replaceImage( $img, false );

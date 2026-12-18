@@ -14,6 +14,8 @@ $js_picture = '<picture><source data-lazy-srcset="http://example.org/wp-content/
 
 $image_base64 = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" width="1" height="1" alt="pixel">';
 
+$picture_base64 = '<picture><source srcset="http://example.org/wp-content/uploads/2019/03/4.sm.webp" type="image/webp"><source srcset="http://example.org/wp-content/uploads/2019/03/4.sm_.jpg"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="lqip"></picture>';
+
 $background_image_url = '<div class="awb-background-mask" style="background-image: url(http://example.org/wp-content/uploads/2019/03/4.sm.webp);">';
 $background_image_url_lazy_loaded = '<div data-bg="http://example.org/wp-content/uploads/2019/03/4.sm.webp" class="awb-background-mask rocket-lazyload" style="">';
 
@@ -262,6 +264,27 @@ return [
 			'after_picture' => $image_base64 . $original_images,
 		],
 		'expected' => $image_base64 . $js_images,
+	],
+	'shouldNotLazyloadPictureWithBase64ImageWithJSLazyload' => [
+		'config' => [
+			'is_admin' => false,
+			'is_feed' => false,
+			'is_preview' => false,
+			'is_search' => false,
+			'is_rest_request' => false,
+			'is_not_lazy_load' => false,
+			'is_rocket_optimize' => false,
+			'is_native' => false,
+			'options'  => [
+				'lazyload'         => 1,
+				'lazyload_iframes' => 0,
+			],
+		],
+		'html' => [
+			'original' => $picture_base64 . $original_images,
+			'after_picture' => $picture_base64 . $original_images,
+		],
+		'expected' => $picture_base64 . $js_images,
 	],
 	'shouldNotLazyloadBase64ImageWithNativeLazyload' => [
 		'config' => [
