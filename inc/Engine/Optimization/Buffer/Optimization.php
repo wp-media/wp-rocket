@@ -111,6 +111,12 @@ class Optimization extends Abstract_Buffer {
 	 */
 	public function is_feed_uri() {
 		global $wp_rewrite, $wp;
+
+		// The buffer can run before WordPress creates $wp_rewrite and $wp, when a request ends early.
+		if ( ! $wp_rewrite instanceof \WP_Rewrite || ! $wp instanceof \WP ) {
+			return false;
+		}
+
 		$feed_uri = '/(?:.+/)?' . $wp_rewrite->feed_base . '(?:/(?:.+/?)?)?$';
 		return (bool) preg_match( '#^(' . $feed_uri . ')$#i', '/' . $wp->request );
 	}
