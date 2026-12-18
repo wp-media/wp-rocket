@@ -13,9 +13,9 @@ use WP_Rocket\Tests\Unit\TestCase;
 /**
  * Test class covering \WP_Rocket\Engine\AutoConfig\OptionList::get_prefill_options
  *
- * A scenario 'config' can hold 'recommendations' (what the data manager returns, false when none are cached) and
- * 'coming_soon' (what the rocket_auto_config_coming_soon_options filter returns). A recommendation with 'hidden' is
- * removed by the overrides.
+ * A scenario 'config' can hold 'recommendations' (what the data manager returns, false when none are cached),
+ * 'tracked' (whether pages are tracked, true by default) and 'coming_soon' (what the
+ * rocket_auto_config_coming_soon_options filter returns). A recommendation with 'hidden' is removed by the overrides.
  *
  * @group AutoConfig
  */
@@ -27,6 +27,7 @@ class Test_GetPrefillOptions extends TestCase {
 		$data_manager = Mockery::mock( DataManager::class );
 		$overrides    = Mockery::mock( Overrides::class );
 
+		$data_manager->shouldReceive( 'has_tracked_pages' )->andReturn( $config['tracked'] ?? true );
 		$data_manager->shouldReceive( 'get_recommendations' )->andReturn( $config['recommendations'] );
 		$overrides->shouldReceive( 'remove_hidden' )->andReturnUsing(
 			function ( $recommendations ) {

@@ -12,6 +12,8 @@
  *     @type bool       $consent       Whether the current user already gave the consent.
  *     @type array      $labels        Option name => title.
  *     @type string[]   $coming_soon   Options shown as "Coming soon", after the tested ones.
+ *     @type string[]   $excluded      Options never tested, to tell whether a refreshed recommendation list leaves any.
+ *     @type string     $start_tip     Why Start waits (recommendations loading, or none to test), empty when it can start.
  *     @type string[]   $durations     UI step 1 to 3 => average duration.
  *     @type array|null $active_job    Screen fields of the job to show, null when none.
  *     @type string     $pending_start Plain text when a start timed out, empty otherwise.
@@ -59,6 +61,7 @@ foreach ( $data['coming_soon'] ?? [] as $rocket_ac_option ) {
 $rocket_ac_state = [
 	'available' => (bool) $data['available'],
 	'consent'   => (bool) $data['consent'],
+	'excluded'  => $data['excluded'] ?? [],
 	'labels'    => (object) ( $data['labels'] ?? [] ),
 	'durations' => (object) ( $data['durations'] ?? [] ),
 	'job'       => $rocket_ac_job,
@@ -85,10 +88,10 @@ $rocket_ac_state = [
 			<?php endif; ?>
 		</div>
 		<span class="wpr-ai-test__start wpr-btn-with-tool-tip">
-			<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="start" aria-describedby="wpr-ai-test-waiting" <?php disabled( ! $data['available'] ); ?>><?php esc_html_e( 'Unlock full performance', 'rocket' ); ?></button>
-			<?php // Shown on hover while the recommendations load: Start waits for them. ?>
-			<span class="wpr-tooltip" id="wpr-ai-test-waiting" role="tooltip" data-wpr-ac="waiting" hidden>
-				<span class="wpr-tooltip-content"><?php esc_html_e( 'We are analyzing your site to find its recommendations. You can start the test once they are ready.', 'rocket' ); ?></span>
+			<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="start" aria-describedby="wpr-ai-test-start-tip" <?php disabled( ! $data['available'] || '' !== $data['start_tip'] ); ?>><?php esc_html_e( 'Unlock full performance', 'rocket' ); ?></button>
+			<?php // Shown on hover while Start waits: the recommendations are loading, or none can be tested. ?>
+			<span class="wpr-tooltip" id="wpr-ai-test-start-tip" role="tooltip" data-wpr-ac="start-tip" <?php echo '' === $data['start_tip'] ? 'hidden' : ''; ?>>
+				<span class="wpr-tooltip-content" data-wpr-ac="start-tip-text"><?php echo esc_html( $data['start_tip'] ); ?></span>
 			</span>
 		</span>
 	</div>

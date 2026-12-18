@@ -1,16 +1,5 @@
 <?php
 
-$default_options = [
-	'lazyload',
-	'lazyload_iframes',
-	'lazyload_youtube',
-	'lazyload_css_bg_img',
-	'image_dimensions',
-	'host_fonts_locally',
-	'auto_preload_fonts',
-	'defer_all_js',
-];
-
 return [
 	'testPrefillShouldKeepTheVisibleRecommendationsWithoutTheExcludedOnes' => [
 		'config'   => [
@@ -34,9 +23,32 @@ return [
 		],
 		'expected' => [ 'minify_css', 'lazyload' ],
 	],
-	'testPrefillShouldGiveTheDefaultOptionsWithoutCachedRecommendations' => [
+	'testPrefillShouldGiveNothingWithoutCachedRecommendations' => [
 		'config'   => [ 'recommendations' => false ],
-		'expected' => $default_options,
+		'expected' => [],
+	],
+	'testPrefillShouldGiveNothingWhileTheRecommendationsLoad' => [
+		'config'   => [
+			'recommendations' => [
+				'status'          => 'loading',
+				'recommendations' => [
+					[ 'option_slug' => 'lazyload' ],
+				],
+			],
+		],
+		'expected' => [],
+	],
+	'testPrefillShouldGiveNothingWithoutTrackedPages' => [
+		'config'   => [
+			'tracked'         => false,
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'lazyload' ],
+				],
+			],
+		],
+		'expected' => [],
 	],
 	'testPrefillShouldKeepTheComingSoonOptionsTheFilterRemoves' => [
 		'config'   => [
@@ -53,14 +65,7 @@ return [
 		],
 		'expected' => [ 'delay_js', 'lazyload' ],
 	],
-	'testDefaultOptionsShouldIncludeTheComingSoonOptionsWhenTheFilterRemovesThem' => [
-		'config'   => [
-			'coming_soon'     => [],
-			'recommendations' => false,
-		],
-		'expected' => array_merge( $default_options, [ 'delay_js', 'remove_unused_css' ] ),
-	],
-	'testPrefillShouldGiveTheDefaultOptionsWhenOnlyExcludedOptionsAreRecommended' => [
+	'testPrefillShouldGiveNothingWhenOnlyExcludedOptionsAreRecommended' => [
 		'config'   => [
 			'recommendations' => [
 				'status'          => 'completed',
@@ -71,6 +76,6 @@ return [
 				],
 			],
 		],
-		'expected' => $default_options,
+		'expected' => [],
 	],
 ];

@@ -91,6 +91,8 @@ class DashboardBlock extends Abstract_Render {
 			'consent'       => $this->credentials->has_consent( get_current_user_id() ),
 			'labels'        => $this->get_option_labels(),
 			'coming_soon'   => $this->option_list->get_coming_soon_options(),
+			'excluded'      => $this->option_list->get_excluded_options(),
+			'start_tip'     => $available ? $this->get_start_tip() : '',
 			'durations'     => StepMap::durations(),
 			'active_job'    => $this->get_screen_job( $active, $this->store->all() ),
 			'pending_start' => $this->get_pending_start_message( $active ),
@@ -111,6 +113,8 @@ class DashboardBlock extends Abstract_Render {
 			'retry_after'                => __( 'Try again in %d seconds.', 'rocket' ),
 			'unexpected_answer'          => __( 'The server gave an answer that cannot be read.', 'rocket' ),
 			'request_failed'             => __( 'The request failed. Check the connection and try again.', 'rocket' ),
+			'start_waiting'              => __( 'We are analyzing your site to find its recommendations. You can start the test once they are ready.', 'rocket' ),
+			'start_nothing'              => __( 'There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.', 'rocket' ),
 			'title_running'              => __( 'Testing all recommendations', 'rocket' ),
 			'title_finished'             => __( 'All recommendations have been tested', 'rocket' ),
 			// translators: %s = average duration of the step, such as "~5 min".
@@ -122,6 +126,22 @@ class DashboardBlock extends Abstract_Render {
 			'setting_disabled'           => __( 'Not safe to use', 'rocket' ),
 			'setting_could_not_verify'   => __( 'Could not be tested', 'rocket' ),
 		];
+	}
+
+	/**
+	 * Says why Start waits, or gives an empty string when it can start: the recommendations are still loading, or none
+	 * of them can be tested.
+	 *
+	 * @return string
+	 */
+	private function get_start_tip(): string {
+		$strings = $this->get_strings();
+
+		if ( $this->data_manager->has_tracked_pages() && in_array( $this->data_manager->get_status(), [ 'expired', 'pending', 'loading' ], true ) ) {
+			return $strings['start_waiting'];
+		}
+
+		return [] === $this->option_list->get_prefill_options() ? $strings['start_nothing'] : '';
 	}
 
 	/**

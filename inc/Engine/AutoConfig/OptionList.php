@@ -32,24 +32,6 @@ class OptionList {
 	];
 
 	/**
-	 * Options tested when no recommended option is left, without the "Coming soon" ones.
-	 *
-	 * An empty list would make the service test every option it knows, the "Coming soon" ones included.
-	 */
-	const DEFAULT_OPTIONS = [
-		'lazyload',
-		'lazyload_iframes',
-		'lazyload_youtube',
-		'lazyload_css_bg_img',
-		'image_dimensions',
-		'host_fonts_locally',
-		'auto_preload_fonts',
-		'defer_all_js',
-		'delay_js',
-		'remove_unused_css',
-	];
-
-	/**
 	 * Recommendations data manager.
 	 *
 	 * @var DataManager
@@ -75,21 +57,25 @@ class OptionList {
 	}
 
 	/**
-	 * Lists the options to test: the visible recommendations, or else DEFAULT_OPTIONS, without the refused and the
-	 * "Coming soon" options. The server sends this list to the service; it never takes one from the request.
+	 * Lists the options to test: the recommendations the dashboard shows, without the refused and the "Coming soon"
+	 * options. Empty when Rocket Insights has no finished recommendations or none is left: there is nothing to test.
+	 * The server sends this list to the service; it never takes one from the request.
 	 *
 	 * @return string[]
 	 */
 	public function get_prefill_options(): array {
-		$excluded = $this->get_excluded_options();
-		$defaults = $this->get_default_options();
-		$data     = $this->data_manager->get_recommendations();
-
-		if ( ! is_array( $data ) ) {
-			return $defaults;
+		if ( ! $this->data_manager->has_tracked_pages() ) {
+			return [];
 		}
 
-		$slugs = [];
+		$data = $this->data_manager->get_recommendations();
+
+		if ( ! is_array( $data ) || 'completed' !== ( $data['status'] ?? '' ) ) {
+			return [];
+		}
+
+		$excluded = $this->get_excluded_options();
+		$slugs    = [];
 
 		foreach ( $this->overrides->remove_hidden( (array) ( $data['recommendations'] ?? [] ) ) as $recommendation ) {
 			$slug = (string) ( $recommendation['option_slug'] ?? '' );
@@ -101,7 +87,7 @@ class OptionList {
 			$slugs[] = $slug;
 		}
 
-		return [] === $slugs ? $defaults : array_values( array_unique( $slugs ) );
+		return array_values( array_unique( $slugs ) );
 	}
 
 	/**
@@ -111,15 +97,6 @@ class OptionList {
 	 */
 	public function get_excluded_options(): array {
 		return array_values( array_unique( array_merge( self::REFUSED_OPTIONS, $this->get_coming_soon_options() ) ) );
-	}
-
-	/**
-	 * Lists the options tested when no recommended option is left: DEFAULT_OPTIONS without the excluded ones.
-	 *
-	 * @return string[]
-	 */
-	public function get_default_options(): array {
-		return array_values( array_diff( self::DEFAULT_OPTIONS, $this->get_excluded_options() ) );
 	}
 
 	/**

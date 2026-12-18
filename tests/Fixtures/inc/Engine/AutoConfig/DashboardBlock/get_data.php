@@ -26,6 +26,7 @@ return [
 		'expected' => [
 			'available'   => false,
 			'unavailable' => [ 'Needs HTTPS.' ],
+			'start_tip'   => '',
 		],
 	],
 	'testUnavailableShouldListNothingWhenThereIsNoReason' => [
@@ -63,6 +64,8 @@ return [
 			'consent'     => true,
 			'labels'      => array_merge( $default_labels, [ 'cache_webp' => 'Serve WebP images' ] ),
 			'coming_soon' => [ 'delay_js', 'remove_unused_css' ],
+			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ],
+			'start_tip'   => '',
 			'durations'   => [
 				1 => '~2 min',
 				2 => '~6 min',
@@ -71,13 +74,43 @@ return [
 			'active_job'  => null,
 		],
 	],
-	'testWithoutRecommendationsShouldGiveTheDefaultNames' => [
+	'testWithoutRecommendationsShouldGiveTheDefaultNamesAndSayThereIsNothingToTest' => [
 		'config'   => [
 			'available'       => true,
 			'recommendations' => false,
+			'status'          => 'failed',
 		],
 		'expected' => [
-			'labels' => $default_labels,
+			'labels'    => $default_labels,
+			'start_tip' => 'There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.',
+		],
+	],
+	'testOnlyExcludedRecommendationsShouldSayThereIsNothingToTest' => [
+		'config'   => [
+			'available'       => true,
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'delay_js' ],
+					[ 'option_slug' => 'plugin_imagify' ],
+				],
+			],
+		],
+		'expected' => [
+			'start_tip' => 'There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.',
+		],
+	],
+	'testLoadingRecommendationsShouldSayStartWaitsForThem' => [
+		'config'   => [
+			'available'       => true,
+			'status'          => 'loading',
+			'recommendations' => [
+				'status'          => 'loading',
+				'recommendations' => [],
+			],
+		],
+		'expected' => [
+			'start_tip' => 'We are analyzing your site to find its recommendations. You can start the test once they are ready.',
 		],
 	],
 	'testShouldSayWhenStartIsAvailableAgainAfterATimedOutStart' => [

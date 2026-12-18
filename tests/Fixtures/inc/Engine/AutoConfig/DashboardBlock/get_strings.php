@@ -8,6 +8,8 @@ return [
 			'retry_after',
 			'unexpected_answer',
 			'request_failed',
+			'start_waiting',
+			'start_nothing',
 			'title_running',
 			'title_finished',
 			'step_in_progress',

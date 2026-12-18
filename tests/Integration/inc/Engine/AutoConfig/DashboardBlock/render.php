@@ -56,7 +56,12 @@ class RenderTest extends TestCase {
 		$config->shouldReceive( 'unavailable_reason' )->andReturn( $reason );
 
 		$data_manager = Mockery::mock( DataManager::class );
-		$data_manager->shouldReceive( 'get_recommendations' )->andReturn( [ 'recommendations' => $recommendations ] );
+		$data_manager->shouldReceive( 'get_recommendations' )->andReturn(
+			[
+				'status'          => 'completed',
+				'recommendations' => $recommendations,
+			]
+		);
 		$data_manager->shouldReceive( 'has_tracked_pages' )->andReturn( true );
 		$data_manager->shouldReceive( 'get_status' )->andReturn( 'completed' );
 
@@ -112,7 +117,7 @@ class RenderTest extends TestCase {
 	}
 
 	public function testShouldShowTheLauncherWhenAvailable() {
-		$html = $this->html( $this->block( true ) );
+		$html = $this->html( $this->block( true, [ [ 'option_slug' => 'lazyload' ] ] ) );
 
 		$this->assertStringContainsString( 'data-screen="launcher"', $html );
 		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"(?![^>]*disabled)[^>]*>Unlock full performance</button>#', $html );
@@ -122,10 +127,18 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'wpr-ai-test-lightbulb.svg', $html );
 		$this->assertStringNotContainsString( 'data-wpr-ac="consent"', $html );
 		$this->assertMatchesRegularExpression( '#data-wpr-ac="test"\s+hidden#', $html );
-		// The tooltip of Start while the recommendations load: hidden until the script shows it.
-		$this->assertStringContainsString( 'aria-describedby="wpr-ai-test-waiting"', $html );
-		$this->assertMatchesRegularExpression( '#id="wpr-ai-test-waiting" role="tooltip" data-wpr-ac="waiting" hidden>#', $html );
-		$this->assertStringContainsString( 'We are analyzing your site to find its recommendations. You can start the test once they are ready.', $html );
+		// The tooltip saying why Start waits: hidden while Start can be clicked.
+		$this->assertStringContainsString( 'aria-describedby="wpr-ai-test-start-tip"', $html );
+		$this->assertMatchesRegularExpression( '#id="wpr-ai-test-start-tip" role="tooltip" data-wpr-ac="start-tip" hidden>#', $html );
+	}
+
+	public function testShouldDisableStartAndSayWhyWhenNoRecommendationCanBeTested() {
+		$html = $this->html( $this->block( true, [ [ 'option_slug' => 'delay_js' ], [ 'option_slug' => 'plugin_imagify' ] ] ) );
+
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"[^>]*disabled#', $html );
+		$this->assertMatchesRegularExpression( '#id="wpr-ai-test-start-tip" role="tooltip" data-wpr-ac="start-tip" >#', $html );
+		$this->assertStringContainsString( 'There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.', $html );
+		$this->assertSame( [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ], $this->state( $html )['excluded'] );
 	}
 
 	public function testTestCardShouldHaveTheFourStepsTheComingSoonRowsAndCancel() {
