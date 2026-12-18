@@ -63,7 +63,7 @@ return [
 			'unavailable' => [],
 			'consent'     => true,
 			'labels'      => array_merge( $default_labels, [ 'cache_webp' => 'Serve WebP images' ] ),
-			'coming_soon' => [ 'delay_js', 'remove_unused_css' ],
+			'coming_soon' => [ 'delay_js' ],
 			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ],
 			'start_tip'   => '',
 			'durations'   => [
@@ -72,6 +72,7 @@ return [
 				3 => '~4 min',
 			],
 			'active_job'  => null,
+			'saved'       => false,
 		],
 	],
 	'testWithoutRecommendationsShouldGiveTheDefaultNamesAndSayThereIsNothingToTest' => [
@@ -158,12 +159,14 @@ return [
 				'ui_steps'       => [ 1 => 'done', 2 => 'running', 3 => 'pending', 4 => 'pending' ],
 				'settings'       => [],
 				'log_url'        => $log_url,
+				'saveable'       => false,
 			],
 		],
 	],
 	'testShouldShowTheLastJobWhenItFinishedAndWasNotSaved' => [
 		'config'   => [
 			'available' => true,
+			'saveable'  => true,
 			'jobs'      => [
 				[
 					'id'            => 'CONFIG--01HZX0000000000000000000AA',
@@ -185,8 +188,9 @@ return [
 				'screen_state'   => 'finished',
 				'screen_message' => 'The test is finished.',
 				'ui_steps'       => [ 1 => 'done', 2 => 'done', 3 => 'skipped', 4 => 'done' ],
-				'settings'       => [ [ 'option' => 'minify_css', 'status' => 'enabled' ] ],
+				'settings'       => [ [ 'option' => 'minify_css', 'status' => 'enabled', 'toggleable' => true ] ],
 				'log_url'        => $log_url,
+				'saveable'       => true,
 			],
 		],
 	],
@@ -204,7 +208,10 @@ return [
 				],
 			],
 		],
-		'expected' => [ 'active_job' => null ],
+		'expected' => [
+			'active_job' => null,
+			'saved'      => true,
+		],
 	],
 	'testShouldNotShowACancelledLastJob' => [
 		'config'   => [
@@ -249,6 +256,7 @@ return [
 				'ui_steps'       => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
 				'settings'       => [],
 				'log_url'        => $log_url,
+				'saveable'       => false,
 			],
 		],
 	],

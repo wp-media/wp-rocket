@@ -141,7 +141,7 @@ class RenderTest extends TestCase {
 		$this->assertSame( [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ], $this->state( $html )['excluded'] );
 	}
 
-	public function testTestCardShouldHaveTheFourStepsTheComingSoonRowsAndCancel() {
+	public function testTestCardShouldHaveTheFourStepsTheComingSoonRowAndSaveAndCancel() {
 		$html = $this->html( $this->block( true ) );
 
 		$steps = [
@@ -157,7 +157,9 @@ class RenderTest extends TestCase {
 			$this->assertMatchesRegularExpression( '#data-wpr-ac="ui-step-' . $number . '">.*?' . $number . '\.</span>\s*<span>' . $title . '</span>.*?' . preg_quote( $description, '#' ) . '#s', $html );
 		}
 
-		$this->assertMatchesRegularExpression( '#data-wpr-ac="settings-body"[^>]*hidden.*?Delay JavaScript execution.*?Coming soon.*?Remove unused CSS.*?Coming soon#s', $html );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="settings-body"[^>]*hidden.*?<input type="checkbox" disabled>.*?Delay JavaScript execution.*?Coming soon#s', $html );
+		$this->assertStringNotContainsString( 'Remove unused CSS</span>', $html );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="save-wrap" hidden>\s*<button type="button"[^>]*data-wpr-ac="save">Save settings</button>#', $html );
 		$this->assertStringContainsString( 'wpr-table-list wpr-ai-test__settings', $html );
 		$this->assertMatchesRegularExpression( '#data-wpr-ac="cancel">Cancel</button>#', $html );
 		$this->assertMatchesRegularExpression( '#data-wpr-ac="log"[^>]*target="_blank" rel="noopener noreferrer"[^>]*>See log</a>#', $html );
@@ -211,8 +213,9 @@ class RenderTest extends TestCase {
 
 		remove_filter( 'rocket_auto_config_coming_soon_options', $callback );
 
+		// delay_js is tested now, and Remove unused CSS is never listed.
 		$this->assertStringNotContainsString( 'Delay JavaScript execution</span>', $html );
-		$this->assertMatchesRegularExpression( '#Remove unused CSS</span>.*?Coming soon#s', $html );
+		$this->assertStringNotContainsString( 'Remove unused CSS</span>', $html );
 	}
 
 	public function testShouldShowTheTestCardForTheRunningJob() {
@@ -284,6 +287,36 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'data-screen="launcher"', $html );
 		$this->assertSame( 'failed', $job['screen_state'] );
 		$this->assertStringContainsString( 'may not have been restored', $job['screen_message'] );
+	}
+
+	public function testShouldExplainWhyStartIsDisabledOnlyOnceSaved() {
+		$tip = "The remaining recommendations can't be activated automatically yet";
+
+		$this->assertStringNotContainsString( 'wpr-ai-test__saved-tip', $this->html( $this->block( true ) ) );
+		$this->assertStringNotContainsString( 'automatically yet', $this->html( $this->block( true ) ) );
+		$this->assertStringContainsString( 'id="wpr-ai-test-start-tip"', $this->html( $this->block( true ) ) );
+
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'            => self::JOB_ID,
+					'started'       => time(),
+					'state'         => JobStore::FINAL,
+					'service_state' => 'succeeded',
+					'saved'         => true,
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true ) );
+
+		$this->assertStringContainsString( esc_html( $tip ), $html );
+		$this->assertStringContainsString( 'role="tooltip"', $html );
+		$this->assertMatchesRegularExpression( '#<span class="wpr-ai-test__start[^"]*" tabindex="0" aria-describedby="wpr-ai-test-saved"#', $html );
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"[^>]*disabled#', $html );
+		$this->assertStringNotContainsString( 'id="wpr-ai-test-start-tip"', $html );
 	}
 
 	public function testFieldsShouldHaveNoNameAndButtonsShouldNotSubmitTheForm() {

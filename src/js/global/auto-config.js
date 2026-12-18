@@ -20,7 +20,7 @@
 		/**
 		 * Gives the route of an action: its path and HTTP method.
 		 *
-		 * @param {string} action Action name: consent, start, status or cancel.
+		 * @param {string} action Action name: consent, start, status, cancel or save.
 		 * @param {Object} params Fields of the action.
 		 *
 		 * @return {{path: string, method: string, data: (Object|undefined)}}
@@ -36,6 +36,8 @@
 					return { path: base + 'jobs', method: 'POST', data: params };
 				case 'cancel':
 					return { path: base + 'jobs' + job + '/cancel', method: 'POST', data: undefined };
+				case 'save':
+					return { path: base + 'jobs' + job + '/save', method: 'POST', data: { rejected: params.rejected || [] } };
 				default:
 					return { path: base + 'jobs' + job, method: 'GET', data: undefined };
 			}
@@ -106,6 +108,8 @@
 				log: this.field( 'log' ),
 				cancel: this.field( 'cancel' ),
 				cancelWrap: this.field( 'cancel-wrap' ),
+				save: this.field( 'save' ),
+				saveWrap: this.field( 'save-wrap' ),
 				settingsBody: this.field( 'settings-body' ),
 				status: this.field( 'status' ),
 				serviceOptions: this.field( 'service-options' ),
@@ -130,7 +134,7 @@
 		/**
 		 * Reads the data the page was rendered with.
 		 *
-		 * @return {{available: boolean, consent: boolean, excluded: string[], labels: Object, durations: Object, job: (Object|null)}}
+		 * @return {{available: boolean, saved: boolean, consent: boolean, excluded: string[], labels: Object, durations: Object, job: (Object|null)}}
 		 */
 		readState() {
 			let state = {};
@@ -146,6 +150,7 @@
 
 			return {
 				available: !! state.available,
+				saved: !! state.saved,
 				consent: !! state.consent,
 				excluded: list( state.excluded ),
 				labels: object( state.labels ),
@@ -263,6 +268,56 @@
 
 			if ( this.els.cancel ) {
 				this.els.cancel.disabled = busy;
+			}
+
+			if ( this.els.save ) {
+				this.els.save.disabled = busy;
+			}
+		}
+
+		/**
+		 * Shows the Save button only when the server says the job can be saved.
+		 *
+		 * @param {Object} job Presented job.
+		 */
+		renderSave( job ) {
+			this.toggle( this.els.saveWrap, 'finished' === job.screen_state && true === job.saveable );
+		}
+
+		/**
+		 * Lists the tested settings the customer unticked, among the ones Save can switch off.
+		 *
+		 * @return {string[]}
+		 */
+		rejectedOptions() {
+			const boxes = this.settingsList ? this.settingsList.querySelectorAll( 'input[data-option][data-toggleable]' ) : [];
+
+			return Array.from( boxes ).filter( ( box ) => ! box.checked ).map( ( box ) => box.dataset.option );
+		}
+
+		/**
+		 * Keeps the box of a YouTube preview image in step with the box of iframes: the plugin switches it off with it.
+		 *
+		 * @param {Element} box Box that changed.
+		 */
+		syncYoutube( box ) {
+			if ( 'lazyload_iframes' !== box.dataset.option || ! this.settingsList ) {
+				return;
+			}
+
+			const youtube = this.settingsList.querySelector( 'input[data-option="lazyload_youtube"][data-toggleable]' );
+
+			if ( ! youtube ) {
+				return;
+			}
+
+			if ( ! box.checked ) {
+				youtube.dataset.prior = youtube.checked ? '1' : '';
+				youtube.checked = false;
+				youtube.disabled = true;
+			} else {
+				youtube.checked = '1' === youtube.dataset.prior;
+				youtube.disabled = false;
 			}
 		}
 
@@ -402,7 +457,13 @@
 				const option = String( entry && entry.option ? entry.option : '' );
 				const status = String( entry && entry.status ? entry.status : '' ).replace( /[^a-z_]/g, '' );
 
-				list.insertBefore( this.settingRow( labels[ option ] ? String( labels[ option ] ) : option, status ), before );
+				// Delay JavaScript is disabled in beta-v1 and always listed as coming soon, below, so a job row for it is
+				// skipped on purpose.
+				if ( 'delay_js' === option ) {
+					return;
+				}
+
+				list.insertBefore( this.settingRow( labels[ option ] ? String( labels[ option ] ) : option, status, option, true === entry.toggleable ), before );
 			} );
 
 			this.toggle( this.els.settingsBody, visible );
@@ -413,25 +474,42 @@
 		 *
 		 * @param {string} name Name of the setting.
 		 * @param {string} status enabled|enabled_unverified|disabled|could_not_verify.
+		 * @param {string} option Name of the option.
+		 * @param {boolean} toggleable Whether Save can switch it off.
 		 *
 		 * @return {HTMLDivElement}
 		 */
-		settingRow( name, status ) {
+		settingRow( name, status, option, toggleable ) {
 			const row = document.createElement( 'div' );
 			const cell = document.createElement( 'div' );
 			const actions = document.createElement( 'div' );
+			const check = document.createElement( 'label' );
+			const box = document.createElement( 'input' );
 			const label = document.createElement( 'span' );
 			const chip = document.createElement( 'span' );
 
 			row.className = 'wpr-table-list__row wpr-ai-test__setting';
 			cell.className = 'wpr-table-list__cell';
 			actions.className = 'wpr-table-list__actions';
+			check.className = 'wpr-ai-test__check';
+			box.type = 'checkbox';
+			box.dataset.option = option;
+			box.checked = 'enabled' === status || 'enabled_unverified' === status;
+			box.disabled = ! toggleable;
+
+			if ( toggleable ) {
+				box.dataset.toggleable = '1';
+			}
+
+			row.classList.toggle( 'is-off', ! box.checked );
 			label.className = 'wpr-ai-test__setting-name';
 			label.textContent = name;
 			chip.className = 'wpr-ai-test__setting-status is-' + status;
 			chip.textContent = this.strings[ 'setting_' + status ] || status;
 
-			cell.appendChild( label );
+			check.appendChild( box );
+			check.appendChild( label );
+			cell.appendChild( check );
 			actions.appendChild( chip );
 			row.appendChild( cell );
 			row.appendChild( actions );
@@ -522,6 +600,7 @@
 			const state = this.view.readState();
 
 			this.available = state.available;
+			this.saved = state.saved;
 			this.consent = state.consent;
 			this.excluded = state.excluded;
 			this.labels = state.labels;
@@ -576,6 +655,7 @@
 			this.view.renderHead( job );
 			this.view.renderSteps( this.displayedSteps( job ), this.durations );
 			this.view.renderSettings( job.settings, this.labels, SCREEN_FINISHED === screenState );
+			this.view.renderSave( job );
 
 			this.schedulePoll();
 		}
@@ -693,8 +773,8 @@
 		 */
 		setBusy( busy ) {
 			this.busy = busy;
-			this.view.setBusy( busy, this.available && '' === this.startReason() );
-			this.view.showStartTip( this.available ? this.startReason() : '' );
+			this.view.setBusy( busy, this.available && ! this.saved && '' === this.startReason() );
+			this.view.showStartTip( this.available && ! this.saved ? this.startReason() : '' );
 		}
 
 		/**
@@ -747,7 +827,7 @@
 		 * Starts a test of the recommended options, on the pages the plugin chooses. Clicking the button is the consent, recorded first.
 		 */
 		start() {
-			if ( '' !== this.startReason() ) {
+			if ( this.saved || '' !== this.startReason() ) {
 				return;
 			}
 
@@ -790,13 +870,41 @@
 		}
 
 		/**
+		 * Saves the settings: the ones the customer unticked are switched off, then the page reloads so every screen
+		 * shows the saved state.
+		 */
+		save() {
+			if ( ! this.job || true !== this.job.saveable ) {
+				return;
+			}
+
+			this.run( 'save', { job_id: this.job.id, rejected: this.view.rejectedOptions() }, true ).then( ( answer ) => {
+				if ( ! answer ) {
+					return;
+				}
+
+				// Saved, or already saved elsewhere: the page shows the saved state.
+				if ( answer.success || 'not_saveable' === answer.code ) {
+					this.view.els.save.disabled = true;
+					window.location.reload();
+					return;
+				}
+
+				this.view.showMessage( String( answer.message || this.strings.save_failed ) );
+			} );
+		}
+
+		/**
 		 * Wires the events of the block.
 		 */
 		bind() {
 			const actions = {
 				start: () => this.start(),
 				cancel: () => this.cancel(),
+				save: () => this.save(),
 			};
+
+			this.root.addEventListener( 'change', ( event ) => this.view.syncYoutube( event.target ) );
 
 			this.root.addEventListener( 'click', ( event ) => {
 				const button = event.target.closest( 'button[data-wpr-ac]' );

@@ -36,7 +36,7 @@ class JobPresenter {
 	 *
 	 * @param array $job Kept job.
 	 *
-	 * @return array The job with targets (the pages it covers, empty when unknown), log_url, started_label, state_label, summary_text, screen_state and screen_message.
+	 * @return array The job with targets (the pages it covers, empty when unknown), settings (each with a toggleable flag), log_url, started_label, state_label, summary_text, screen_state and screen_message.
 	 */
 	public static function present( array $job ): array {
 		$job['targets']        = isset( $job['targets'] ) && is_array( $job['targets'] ) ? array_values( $job['targets'] ) : [];
@@ -47,7 +47,29 @@ class JobPresenter {
 		$job['screen_state']   = self::screen_state( $job );
 		$job['screen_message'] = self::screen_message( $job, $job['screen_state'] );
 
+		if ( isset( $job['settings'] ) ) {
+			$job['settings'] = self::present_settings( $job['settings'] );
+		}
+
 		return $job;
+	}
+
+	/**
+	 * Adds the toggleable flag to each tested setting: true when Save can switch it off.
+	 *
+	 * @param mixed $settings Kept rows of [ 'option', 'status' ].
+	 *
+	 * @return array[]
+	 */
+	private static function present_settings( $settings ): array {
+		$rows = [];
+
+		foreach ( is_array( $settings ) ? $settings : [] as $row ) {
+			$row['toggleable'] = in_array( $row['option'] ?? '', JobStore::toggleable_options( [ 'settings' => [ $row ] ] ), true );
+			$rows[]            = $row;
+		}
+
+		return $rows;
 	}
 
 	/**

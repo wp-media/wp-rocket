@@ -17,6 +17,7 @@
  *     @type string[]   $durations     UI step 1 to 3 => average duration.
  *     @type array|null $active_job    Screen fields of the job to show, null when none.
  *     @type string     $pending_start Plain text when a start timed out, empty otherwise.
+ *     @type bool       $saved         Whether the last test was saved: the launcher stays, with Start off.
  * }
  */
 
@@ -30,7 +31,8 @@ if ( ! $data['available'] && [] === $data['unavailable'] ) {
 $rocket_ac_img = rocket_get_constant( 'WP_ROCKET_ASSETS_IMG_URL', '' );
 $rocket_ac_job = $data['active_job'] ?? null;
 // A failed job is only shown for its message, on the launcher.
-$rocket_ac_test = null !== $rocket_ac_job && in_array( $rocket_ac_job['screen_state'], [ \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_RUNNING, \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_FINISHED ], true );
+$rocket_ac_test  = null !== $rocket_ac_job && in_array( $rocket_ac_job['screen_state'], [ \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_RUNNING, \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_FINISHED ], true );
+$rocket_ac_saved = ! empty( $data['saved'] );
 
 $rocket_ac_steps = [
 	1 => [
@@ -60,6 +62,7 @@ foreach ( $data['coming_soon'] ?? [] as $rocket_ac_option ) {
 
 $rocket_ac_state = [
 	'available' => (bool) $data['available'],
+	'saved'     => $rocket_ac_saved,
 	'consent'   => (bool) $data['consent'],
 	'excluded'  => $data['excluded'] ?? [],
 	'labels'    => (object) ( $data['labels'] ?? [] ),
@@ -68,7 +71,7 @@ $rocket_ac_state = [
 ];
 ?>
 <div class="wpr-ai-test" id="wpr-auto-config" data-wpr-ac="root" data-screen="<?php echo esc_attr( $rocket_ac_test ? 'test' : 'launcher' ); ?>" data-state="<?php echo esc_attr( (string) wp_json_encode( $rocket_ac_state ) ); ?>">
-	<div class="wpr-ai-test__launcher" data-wpr-ac="cta" <?php echo $rocket_ac_test ? 'hidden' : ''; ?>>
+	<div class="wpr-ai-test__launcher<?php echo $rocket_ac_saved ? ' is-saved' : ''; ?>" data-wpr-ac="cta" <?php echo $rocket_ac_test ? 'hidden' : ''; ?>>
 		<img class="wpr-ai-test__launcher-icon" src="<?php echo esc_url( $rocket_ac_img . 'wpr-ai-test-lightbulb.svg' ); ?>" width="32" height="32" alt="">
 		<div class="wpr-ai-test__launcher-text">
 			<p class="wpr-ai-test__launcher-title">
@@ -80,19 +83,26 @@ $rocket_ac_state = [
 				<?php foreach ( $data['unavailable'] as $rocket_ac_reason ) : ?>
 					<p class="wpr-ai-test__note"><?php echo esc_html( $rocket_ac_reason ); ?></p>
 				<?php endforeach; ?>
-			<?php else : ?>
+			<?php elseif ( ! $rocket_ac_saved ) : ?>
 				<p class="wpr-ai-test__note"><?php esc_html_e( 'During the test, WP Rocket AI turns settings on and off on your site through a temporary application password created for your account. Your settings are restored at the end.', 'rocket' ); ?></p>
 				<?php if ( '' !== $data['pending_start'] ) : ?>
 					<p class="wpr-ai-test__note" data-wpr-ac="pending-start"><?php echo esc_html( $data['pending_start'] ); ?></p>
 				<?php endif; ?>
 			<?php endif; ?>
 		</div>
-		<span class="wpr-ai-test__start wpr-btn-with-tool-tip">
-			<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="start" aria-describedby="wpr-ai-test-start-tip" <?php disabled( ! $data['available'] || '' !== $data['start_tip'] ); ?>><?php esc_html_e( 'Unlock full performance', 'rocket' ); ?></button>
-			<?php // Shown on hover while Start waits: the recommendations are loading, or none can be tested. ?>
-			<span class="wpr-tooltip" id="wpr-ai-test-start-tip" role="tooltip" data-wpr-ac="start-tip" <?php echo '' === $data['start_tip'] ? 'hidden' : ''; ?>>
-				<span class="wpr-tooltip-content" data-wpr-ac="start-tip-text"><?php echo esc_html( $data['start_tip'] ); ?></span>
-			</span>
+		<?php // After a save the wrapper takes the focus, since a disabled button cannot: the tooltip shows on hover and focus. ?>
+		<span class="wpr-ai-test__start wpr-btn-with-tool-tip" <?php echo $rocket_ac_saved ? 'tabindex="0" aria-describedby="wpr-ai-test-saved"' : ''; ?>>
+			<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="start" <?php echo $rocket_ac_saved ? '' : 'aria-describedby="wpr-ai-test-start-tip"'; ?> <?php disabled( ! $data['available'] || $rocket_ac_saved || '' !== $data['start_tip'] ); ?>><?php esc_html_e( 'Unlock full performance', 'rocket' ); ?></button>
+			<?php if ( $rocket_ac_saved ) : ?>
+				<span class="wpr-tooltip wpr-ai-test__saved-tip" id="wpr-ai-test-saved" role="tooltip">
+					<span class="wpr-tooltip-content"><?php esc_html_e( "The remaining recommendations can't be activated automatically yet", 'rocket' ); ?></span>
+				</span>
+			<?php else : ?>
+				<?php // Shown on hover while Start waits: the recommendations are loading, or none can be tested. ?>
+				<span class="wpr-tooltip" id="wpr-ai-test-start-tip" role="tooltip" data-wpr-ac="start-tip" <?php echo '' === $data['start_tip'] ? 'hidden' : ''; ?>>
+					<span class="wpr-tooltip-content" data-wpr-ac="start-tip-text"><?php echo esc_html( $data['start_tip'] ); ?></span>
+				</span>
+			<?php endif; ?>
 		</span>
 	</div>
 
@@ -131,7 +141,7 @@ $rocket_ac_state = [
 													'class'   => 'wpr-ai-test__setting is-coming-soon',
 													'columns' => [
 														[
-															'content' => '<span class="wpr-ai-test__setting-name">' . esc_html( $rocket_ac_label ) . '</span>',
+															'content' => '<label class="wpr-ai-test__check"><input type="checkbox" disabled><span class="wpr-ai-test__setting-name">' . esc_html( $rocket_ac_label ) . '</span></label>',
 														],
 														[
 															'type'    => 'actions',
@@ -150,6 +160,10 @@ $rocket_ac_state = [
 					</li>
 				<?php endforeach; ?>
 			</ol>
+
+			<div class="wpr-ai-test__footer" data-wpr-ac="save-wrap" hidden>
+				<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="save"><?php esc_html_e( 'Save settings', 'rocket' ); ?></button>
+			</div>
 
 			<div class="wpr-ai-test__footer" data-wpr-ac="cancel-wrap" hidden>
 				<button type="button" class="wpr-ai-test__button wpr-ai-test__button--neutral" data-wpr-ac="cancel"><?php esc_html_e( 'Cancel', 'rocket' ); ?></button>

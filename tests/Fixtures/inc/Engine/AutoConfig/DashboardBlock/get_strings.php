@@ -19,6 +19,8 @@ return [
 			'setting_enabled_unverified',
 			'setting_disabled',
 			'setting_could_not_verify',
+			'save_settings',
+			'save_failed',
 		],
 	],
 ];

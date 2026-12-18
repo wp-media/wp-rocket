@@ -9,7 +9,7 @@ use WP_REST_Response;
 use WP_REST_Server;
 
 /**
- * REST entry points of the test: consent, start, status, cancel and log, all under wp-rocket/v1/auto-config.
+ * REST entry points of the test: consent, start, status, cancel, save and log, all under wp-rocket/v1/auto-config.
  *
  * The capability is checked by the permission callback and the cookie nonce by WordPress itself. The work is left to
  * Actions, whose answer is the body of every response, success or not, so a screen reads the same fields each time.
@@ -28,6 +28,7 @@ class Rest extends WP_REST_Controller {
 		'wap_client_consent_required' => 400,
 		'unauthorized'                => 502,
 		'no_job'                      => 404,
+		'not_saveable'                => 409,
 		'not_found'                   => 404,
 		'active'                      => 409,
 		'busy'                        => 409,
@@ -71,6 +72,13 @@ class Rest extends WP_REST_Controller {
 	private $log;
 
 	/**
+	 * Save action.
+	 *
+	 * @var SaveAction
+	 */
+	private $save_action;
+
+	/**
 	 * Response of the log being served, so only that one is sent as plain text.
 	 *
 	 * @var WP_REST_Response|null
@@ -80,12 +88,14 @@ class Rest extends WP_REST_Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param Actions   $actions Actions.
-	 * @param LogAction $log     Log action.
+	 * @param Actions    $actions     Actions.
+	 * @param LogAction  $log         Log action.
+	 * @param SaveAction $save_action Save action.
 	 */
-	public function __construct( Actions $actions, LogAction $log ) {
-		$this->actions = $actions;
-		$this->log     = $log;
+	public function __construct( Actions $actions, LogAction $log, SaveAction $save_action ) {
+		$this->actions     = $actions;
+		$this->log         = $log;
+		$this->save_action = $save_action;
 	}
 
 	/**
@@ -146,6 +156,24 @@ class Rest extends WP_REST_Controller {
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => [ $this, 'cancel' ],
 				'permission_callback' => [ $this, 'check_permission' ],
+			]
+		);
+
+		register_rest_route(
+			self::ROUTE_NAMESPACE,
+			self::ROUTE_BASE . '/jobs/(?P<job_id>' . JobStore::JOB_ID_REGEX . ')/save',
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'save' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+				'args'                => [
+					'rejected' => [
+						'required'          => false,
+						'default'           => [],
+						'validate_callback' => [ $this, 'is_text_list' ],
+						'sanitize_callback' => [ $this, 'sanitize_key_list' ],
+					],
+				],
 			]
 		);
 
@@ -217,6 +245,22 @@ class Rest extends WP_REST_Controller {
 	 */
 	public function cancel( WP_REST_Request $request ): WP_REST_Response {
 		return $this->respond( $this->actions->cancel( $this->text( $request->get_param( 'job_id' ) ) ), 200 );
+	}
+
+	/**
+	 * Saves the test: switches off the settings the customer unticked.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function save( WP_REST_Request $request ): WP_REST_Response {
+		$rejected = $request->get_param( 'rejected' );
+
+		return $this->respond(
+			$this->save_action->save( $this->text( $request->get_param( 'job_id' ) ), is_array( $rejected ) ? $rejected : [] ),
+			200
+		);
 	}
 
 	/**
@@ -311,6 +355,28 @@ class Rest extends WP_REST_Controller {
 	 */
 	public function sanitize_boolean( $value ): bool {
 		return filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+	}
+
+	/**
+	 * Tells if a value is a list of texts.
+	 *
+	 * @param mixed $value Value.
+	 *
+	 * @return bool
+	 */
+	public function is_text_list( $value ): bool {
+		return is_array( $value ) && [] === array_filter( $value, fn( $item ) => ! is_string( $item ) );
+	}
+
+	/**
+	 * Cleans a list of option names.
+	 *
+	 * @param mixed $value Value.
+	 *
+	 * @return string[]
+	 */
+	public function sanitize_key_list( $value ): array {
+		return is_array( $value ) ? array_values( array_unique( array_filter( array_map( 'sanitize_key', array_filter( $value, 'is_string' ) ) ) ) ) : [];
 	}
 
 	/**

@@ -13,6 +13,14 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\DataManager;
  */
 class DashboardBlock extends Abstract_Render {
 	/**
+	 * Options that may be listed as "Coming soon" in the last step of the test, when OptionList still leaves them out of
+	 * the test (an option the rocket_auto_config_coming_soon_options filter removes is tested, so it is not listed).
+	 */
+	const LISTED_COMING_SOON = [
+		'delay_js',
+	];
+
+	/**
 	 * Config.
 	 *
 	 * @var Config
@@ -84,17 +92,20 @@ class DashboardBlock extends Abstract_Render {
 	public function get_data(): array {
 		$available = $this->config->is_available();
 		$active    = $this->store->active();
+		$jobs      = $this->store->all();
+		$last      = end( $jobs );
 
 		return [
 			'available'     => $available,
 			'unavailable'   => $available ? [] : array_values( array_filter( [ $this->config->unavailable_reason() ] ) ),
 			'consent'       => $this->credentials->has_consent( get_current_user_id() ),
 			'labels'        => $this->get_option_labels(),
-			'coming_soon'   => $this->option_list->get_coming_soon_options(),
+			'coming_soon'   => array_values( array_intersect( self::LISTED_COMING_SOON, $this->option_list->get_coming_soon_options() ) ),
 			'excluded'      => $this->option_list->get_excluded_options(),
 			'start_tip'     => $available ? $this->get_start_tip() : '',
 			'durations'     => StepMap::durations(),
-			'active_job'    => $this->get_screen_job( $active, $this->store->all() ),
+			'active_job'    => $this->get_screen_job( $active, $jobs ),
+			'saved'         => is_array( $last ) && JobStore::FINAL === ( $last['state'] ?? '' ) && ! empty( $last['saved'] ),
 			'pending_start' => $this->get_pending_start_message( $active ),
 		];
 	}
@@ -125,6 +136,8 @@ class DashboardBlock extends Abstract_Render {
 			'setting_enabled_unverified' => __( 'Safe to use (not fully verified)', 'rocket' ),
 			'setting_disabled'           => __( 'Not safe to use', 'rocket' ),
 			'setting_could_not_verify'   => __( 'Could not be tested', 'rocket' ),
+			'save_settings'              => __( 'Save settings', 'rocket' ),
+			'save_failed'                => __( 'Your settings could not be saved. Try again.', 'rocket' ),
 		];
 	}
 
@@ -230,6 +243,7 @@ class DashboardBlock extends Abstract_Render {
 			'ui_steps'       => $job['ui_steps'] ?? [],
 			'settings'       => $job['settings'] ?? [],
 			'log_url'        => $job['log_url'],
+			'saveable'       => $this->store->is_saveable( $job ),
 		];
 	}
 

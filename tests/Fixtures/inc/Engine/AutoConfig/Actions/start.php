@@ -224,7 +224,7 @@ return [
 		],
 		'expected' => [
 			'code' => 'active',
-			'job'  => $job,
+			'job'  => array_merge( $job, [ 'saveable' => false ] ),
 		],
 	],
 	'testAJobAbandonedAtStartShouldRevokeOnce'                            => [

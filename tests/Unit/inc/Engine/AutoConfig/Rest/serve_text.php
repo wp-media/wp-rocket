@@ -27,7 +27,7 @@ class ServeText extends TestCase {
 	public function testShouldReturnExpected( $config, $expected ) {
 		Functions\when( 'esc_html' )->alias( 'htmlspecialchars' );
 
-		$rest = Mockery::mock( Rest::class, [ $this->actions, $this->log ] )->makePartial();
+		$rest = Mockery::mock( Rest::class, [ $this->actions, $this->log, $this->save_action ] )->makePartial();
 		$rest->shouldAllowMockingProtectedMethods();
 		$rest->shouldReceive( 'send_text_headers' )->times( $expected['header_calls'] )->andReturn( $config['headers'] ?? true );
 

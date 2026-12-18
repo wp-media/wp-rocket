@@ -28,6 +28,7 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_option_list',
 		'auto_config_actions',
 		'auto_config_log_action',
+		'auto_config_save_action',
 		'auto_config_subscriber',
 		'auto_config_dashboard_block',
 		'auto_config_dashboard_subscriber',
@@ -121,6 +122,8 @@ class ServiceProvider extends AbstractServiceProvider {
 					'options',
 				]
 			);
+		$this->getContainer()->addShared( 'auto_config_save_action', SaveAction::class )
+			->addArguments( [ 'auto_config_job_store', 'options_api' ] );
 		$this->getContainer()->addShared( 'auto_config_subscriber', Subscriber::class )
 			->addArgument( 'auto_config_actions' );
 		$this->getContainer()->addShared( 'auto_config_dashboard_block', DashboardBlock::class )
@@ -141,6 +144,7 @@ class ServiceProvider extends AbstractServiceProvider {
 				[
 					'auto_config_actions',
 					'auto_config_log_action',
+					'auto_config_save_action',
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_rest_subscriber', RESTSubscriber::class )

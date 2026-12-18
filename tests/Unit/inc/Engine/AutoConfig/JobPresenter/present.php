@@ -25,6 +25,10 @@ class Present extends TestCase {
 			}
 		}
 
+		if ( array_key_exists( 'settings', $expected ) ) {
+			$this->assertSame( $expected['settings'], $job['settings'] );
+		}
+
 		if ( array_key_exists( 'targets', $expected ) ) {
 			$this->assertSame( $expected['targets'], $job['targets'] );
 		}
