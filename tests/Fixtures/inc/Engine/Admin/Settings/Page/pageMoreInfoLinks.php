@@ -68,4 +68,23 @@ return [
 			'not_contains' => array_merge( $common_not_contains, [ $prompt( 'WP Rocket', 'Optimize CSS Delivery' ) ] ),
 		],
 	],
+	'renderedPageWhenRocketcdnPricingFails' => [
+		'config'   => [
+			'environment' => 'production',
+			'home_url'    => 'https://example.org',
+			'http'        => [
+				'https://rocketcdn.me/api/pricing' => [
+					'response' => [
+						'code'    => 500,
+						'message' => 'Internal Server Error',
+					],
+					'body'     => '',
+				],
+			],
+		],
+		'expected' => [
+			'contains'     => array_merge( $common_contains, [ $prompt( 'Content Delivery', 'RocketCDN' ) . ' data-wpr_track_button="Documentation Link" data-wpr_track_context="General" rel="noopener noreferrer" target="_blank">More Info</a>' ] ),
+			'not_contains' => array_merge( $common_not_contains, [ 'data-beacon-article="60ddc72d9e87cb3d01249270"' ] ),
+		],
+	],
 ];

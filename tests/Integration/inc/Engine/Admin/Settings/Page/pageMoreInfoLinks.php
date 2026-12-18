@@ -36,6 +36,13 @@ class Test_PageMoreInfoLinks extends TestCase {
 	 */
 	private $render;
 
+	/**
+	 * Home URL of the scenario, empty to keep the test site one.
+	 *
+	 * @var string
+	 */
+	private $home_url = '';
+
 	public function set_up() {
 		parent::set_up();
 
@@ -51,6 +58,8 @@ class Test_PageMoreInfoLinks extends TestCase {
 		}
 
 		delete_transient( 'rocketcdn_pricing' );
+		delete_transient( 'rocketcdn_status' );
+		remove_filter( 'home_url', [ $this, 'home_url_cb' ] );
 		$this->restoreWpHook( 'rocket_after_settings_radio_options' );
 
 		parent::tear_down();
@@ -64,6 +73,12 @@ class Test_PageMoreInfoLinks extends TestCase {
 
 		Functions\when( 'rocket_valid_key' )->justReturn( true );
 		Functions\when( 'wp_get_environment_type' )->justReturn( $config['environment'] );
+
+		// The RocketCDN section only shows on a live site.
+		if ( ! empty( $config['home_url'] ) ) {
+			$this->home_url = $config['home_url'];
+			add_filter( 'home_url', [ $this, 'home_url_cb' ] );
+		}
 
 		$container = apply_filters( 'rocket_container', null );
 		$page      = $container->get( 'settings_page' );
@@ -101,6 +116,15 @@ class Test_PageMoreInfoLinks extends TestCase {
 		foreach ( $expected['not_contains'] as $string ) {
 			$this->assertStringNotContainsString( $string, $html );
 		}
+	}
+
+	/**
+	 * Returns the home URL of the scenario.
+	 *
+	 * @return string
+	 */
+	public function home_url_cb(): string {
+		return $this->home_url;
 	}
 
 	/**
