@@ -392,7 +392,7 @@ return [
 			'message' => 'It failed.',
 		],
 	],
-	'testAMissingConsentShouldAskToTickTheBox'                            => [
+	'testAMissingConsentShouldAskToReloadAndStartAgain'                    => [
 		'config'   => [
 			'mocks' => array_merge(
 				$lock,
@@ -406,7 +406,7 @@ return [
 				]
 			),
 		],
-		'expected' => [ 'message_contains' => 'consent box' ],
+		'expected' => [ 'message_contains' => 'Reload the page' ],
 	],
 	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with 400 invalid'      => $failed( ClientResult::INVALID, [ 'http_status' => 400, 'message' => 'Refused.', 'options' => [ 'minify_css' ] ], [ 'minify_css' ] ),
 	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with 401 unauthorized' => $failed( ClientResult::UNAUTHORIZED, [ 'http_status' => 401, 'message' => 'Secret.' ] ),

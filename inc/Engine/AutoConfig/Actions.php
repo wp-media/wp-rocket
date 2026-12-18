@@ -322,7 +322,7 @@ class Actions {
 			return $this->failure(
 				(string) $password->get_error_code(),
 				'wap_client_consent_required' === $password->get_error_code()
-					? __( 'Tick the consent box and start again.', 'rocket' )
+					? __( 'Your consent is missing. Reload the page and start the test again.', 'rocket' )
 					: $password->get_error_message()
 			);
 		}
