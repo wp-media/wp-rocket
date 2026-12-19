@@ -54,7 +54,7 @@ class Test_RewriteFontsInHead extends TestCase {
 			$fonts_filesystem->shouldReceive( 'write_font_css' )
 				->once()
 				->with( $href, 'google-fonts' )
-				->andReturn( true );
+				->andReturn( ! in_array( $href, $expected['failed'] ?? [], true ) );
 		}
 
 		$controller = new Controller( $optimization_context, Mockery::mock( SaasContext::class ), $fonts_filesystem );

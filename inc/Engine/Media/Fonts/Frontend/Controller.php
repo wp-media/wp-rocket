@@ -425,6 +425,11 @@ class Controller {
 			$gf_parameters  = wp_parse_url( $font_url, PHP_URL_QUERY );
 			$local_font_url = $this->get_font_local_url( $item['href'] );
 
+			// the font CSS couldn't be saved locally (a protocol-relative URL, a failed download): keep the original.
+			if ( '' === $local_font_url ) {
+				continue;
+			}
+
 			if ( $this->is_host_fonts_inline_css() ) {
 				$items[] = $this->get_font_styles_by_url( $item['href'], $gf_parameters );
 				unset( $items[ $key ] );

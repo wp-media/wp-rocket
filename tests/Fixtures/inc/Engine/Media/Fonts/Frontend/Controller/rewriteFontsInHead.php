@@ -54,6 +54,28 @@ return [
 			'items'   => [ $stylesheet( 'https://fonts.googleapis.com/css2?family=Roboto' ) ],
 		],
 	],
+	'testShouldKeepOriginalItemWhenWritingTheFontCssFails' => [
+		'config'   => [
+			'is_allowed' => true,
+			'items'      => [ $stylesheet( 'https://fonts.googleapis.com/css2?family=Roboto' ) ],
+		],
+		'expected' => [
+			'fetched' => [ 'https://fonts.googleapis.com/css2?family=Roboto' ],
+			'failed'  => [ 'https://fonts.googleapis.com/css2?family=Roboto' ],
+			'items'   => [ $stylesheet( 'https://fonts.googleapis.com/css2?family=Roboto' ) ],
+		],
+	],
+	'testShouldKeepOriginalProtocolRelativeItemWhenWritingTheFontCssFails' => [
+		'config'   => [
+			'is_allowed' => true,
+			'items'      => [ $stylesheet( '//fonts.googleapis.com/css2?family=Roboto' ) ],
+		],
+		'expected' => [
+			'fetched' => [ '//fonts.googleapis.com/css2?family=Roboto' ],
+			'failed'  => [ '//fonts.googleapis.com/css2?family=Roboto' ],
+			'items'   => [ $stylesheet( '//fonts.googleapis.com/css2?family=Roboto' ) ],
+		],
+	],
 	'testShouldRewriteCssUrl' => $accepted(
 		'https://fonts.googleapis.com/css?family=Roboto',
 		'family=Roboto'
