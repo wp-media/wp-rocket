@@ -105,4 +105,11 @@ return [
 			'not_contains' => [ 'data-wpr-more-info', 'data-beacon-article' ],
 		],
 	],
+	'fields_container_with_a_null_title_names_only_the_page' => [
+		'config'   => [ 'type' => 'fields_container', 'title' => null, 'description' => 'Intro. <a href="https://docs.example.org/a" data-wpr-more-info data-beacon-article="abc" target="_blank" rel="noopener noreferrer">More info</a>' ],
+		'expected' => [
+			'contains'     => [ 'Intro. <a href="https://docs.example.org/a" target="_blank" rel="noopener noreferrer" data-wap-prompt="I need help with &#039;Page title&#039;" data-wpr_track_button="Documentation Link" data-wpr_track_context="General">More info</a>' ],
+			'not_contains' => [ 'data-wpr-more-info', 'data-beacon-article' ],
+		],
+	],
 ];

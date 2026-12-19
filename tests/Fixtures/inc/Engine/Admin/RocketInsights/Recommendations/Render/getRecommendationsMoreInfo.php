@@ -73,4 +73,18 @@ return [
 		],
 		'expected' => [ 'prompt' => sprintf( $page_only, 'Dashboard' ) ],
 	],
+	'widgetWithAnArrayTitleNamesOnlyThePage' => [
+		'config'   => [
+			'view'            => 'widget',
+			'recommendations' => $build( [ 'title' => [ 'Enable Delay JavaScript Execution' ] ] ),
+		],
+		'expected' => [ 'prompt' => sprintf( $page_only, 'Rocket Insights' ) ],
+	],
+	'dashboardWithAnArrayTitleNamesOnlyThePage' => [
+		'config'   => [
+			'view'            => 'dashboard',
+			'recommendations' => $build( [ 'title' => [ 'Enable Delay JavaScript Execution' ] ] ),
+		],
+		'expected' => [ 'prompt' => sprintf( $page_only, 'Dashboard' ) ],
+	],
 ];

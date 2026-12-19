@@ -689,8 +689,12 @@ class Render extends Abstract_Render {
 
 			$args = wp_parse_args( $args, $default );
 
-			$args['description'] = $this->convert_more_info_links( $args['description'], $args['page_title'], $args['title'] );
-			$args['helper']      = $this->convert_more_info_links( $args['helper'], $args['page_title'], $args['title'] );
+			// A section added through a filter can have any type of title: only a scalar is a label.
+			$page_title = is_scalar( $args['page_title'] ) ? (string) $args['page_title'] : '';
+			$feature    = is_scalar( $args['title'] ) ? (string) $args['title'] : '';
+
+			$args['description'] = $this->convert_more_info_links( $args['description'], $page_title, $feature );
+			$args['helper']      = $this->convert_more_info_links( $args['helper'], $page_title, $feature );
 
 			if ( ! empty( $args['class'] ) ) {
 				$args['class'] = implode( ' ', array_map( 'sanitize_html_class', $args['class'] ) );

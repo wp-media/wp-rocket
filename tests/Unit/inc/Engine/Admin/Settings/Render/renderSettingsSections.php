@@ -72,7 +72,7 @@ class Test_RenderSettingsSections extends TestCase {
 						'section_id' => [
 							'id'               => 'section_id',
 							'type'             => $config['type'],
-							'title'            => $config['title'] ?? 'Section title',
+							'title'            => array_key_exists( 'title', $config ) ? $config['title'] : 'Section title',
 							'description'      => $config['description'] ?? 'Section description',
 							'helper'           => $config['helper'] ?? '',
 							'page'             => $page,
