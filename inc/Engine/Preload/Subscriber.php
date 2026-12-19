@@ -295,12 +295,14 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Clean the url and release its lock after its used CSS was cleared.
 	 *
 	 * The used CSS job that owned the lock is deleted with the used CSS, so the lock would never be released otherwise.
+	 * With preload disabled, only an existing row is requeued, so no new entry is created.
 	 *
 	 * @param string $url url.
 	 * @return void
 	 */
 	public function clean_url_after_usedcss_cleared( string $url ) {
 		if ( ! $this->options->get( 'manual_preload', 0 ) ) {
+			$this->query->requeue_and_unlock( $url );
 			return;
 		}
 		$this->clear_cache->partial_clean( [ $url ], true );
@@ -312,6 +314,9 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * @return void
 	 */
 	public function clean_full_cache() {
+		// Runs even with preload disabled, an orphan lock would still be there once it is enabled again.
+		$this->query->unlock_without_used_css_job();
+
 		if ( ! $this->options->get( 'manual_preload', 0 ) ) {
 			return;
 		}

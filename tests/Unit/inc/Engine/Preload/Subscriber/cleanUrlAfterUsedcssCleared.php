@@ -23,16 +23,18 @@ class Test_CleanUrlAfterUsedcssCleared extends TestCase
 	protected $subscriber;
 	protected $options;
 	protected $clear_cache;
+	protected $query;
 
 	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->options = Mockery::mock(Options_Data::class);
 		$this->clear_cache = Mockery::mock(ClearCache::class);
+		$this->query = $this->createMock(Cache::class);
 		$this->subscriber = new Subscriber(
 			$this->options,
 			Mockery::mock(LoadInitialSitemap::class),
-			$this->createMock(Cache::class),
+			$this->query,
 			Mockery::mock(Activation::class),
 			Mockery::mock(MobileDetect::class),
 			$this->clear_cache,
@@ -41,10 +43,18 @@ class Test_CleanUrlAfterUsedcssCleared extends TestCase
 	}
 
 	/**
+	 * Runs each fixture scenario.
+	 *
 	 * @dataProvider configTestData
+	 *
+	 * @param array $config   Test configuration.
+	 * @param array $expected Expected result.
 	 */
 	public function testShouldDoAsExpected($config, $expected) {
 		$this->options->shouldReceive('get')->with('manual_preload', 0)->andReturn($config['manual_preload']);
+		$this->query->expects($expected['requeued'] ? $this->once() : $this->never())
+			->method('requeue_and_unlock')
+			->with($config['url']);
 
 		if ($expected['cleaned']) {
 			$this->clear_cache->shouldReceive('partial_clean')->once()->with([$config['url']], true);

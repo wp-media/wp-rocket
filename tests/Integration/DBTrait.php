@@ -38,6 +38,9 @@ trait DBTrait {
 		if ( key_exists( 'status', $resource ) && 'completed' === $resource['status'] ) {
 			$resource_query->make_status_completed( $resource['url'], $resource['is_mobile'], $resource['hash'] );
 		}
+		if ( key_exists( 'status', $resource ) && 'failed' === $resource['status'] ) {
+			$resource_query->make_status_failed( $resource['url'], $resource['is_mobile'], '500', 'error' );
+		}
 		return $job_id;
 	}
 
