@@ -479,6 +479,9 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * @return string
 	 */
 	protected function format_url( string $url ): string {
+		// A fragment is no part of the file: without this, `style.css#x.json` resolves to `style.css` itself.
+		$url = explode( '#', $url, 2 )[0];
+
 		return strtok( $url, '?' );
 	}
 
