@@ -78,7 +78,7 @@ class ConfigSubscriber implements Subscriber_Interface {
 	 * @return void
 	 */
 	public function regenerate_config_file() {
-		$cache_reject_uri = $this->match_pattern_with_permalink_structure( $this->options->get( 'cache_reject_uri', [] ) );
+		$cache_reject_uri = $this->match_pattern_with_permalink_structure( (array) $this->options->get( 'cache_reject_uri', [] ) );
 
 		$this->options->set( 'cache_reject_uri', $cache_reject_uri );
 		$this->options_api->set( 'settings', $this->options->get_options() );
@@ -103,6 +103,17 @@ class ConfigSubscriber implements Subscriber_Interface {
 		}
 
 		if ( $old_value['cache_reject_uri'] === $value['cache_reject_uri'] ) {
+			return $value;
+		}
+
+		// Saved outside the settings form (WP-CLI, update_option()), the patterns can be a string: one per line.
+		if ( is_string( $value['cache_reject_uri'] ) ) {
+			$value['cache_reject_uri'] = array_values(
+				array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $value['cache_reject_uri'] ) ) )
+			);
+		}
+
+		if ( ! is_array( $value['cache_reject_uri'] ) ) {
 			return $value;
 		}
 
