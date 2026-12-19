@@ -165,7 +165,18 @@ class Notices {
 		$message .= '<br>' . sprintf(
 			// translators: %1$s = opening link tag, %2$s = closing link tag.
 			__( 'To learn more about the process check our %1$sdocumentation%2$s.', 'rocket' ),
-			'<a href="' . esc_url( $beacon['url'] ) . '" data-beacon-article="' . esc_attr( $beacon['id'] ) . '" rel="noopener noreferrer" target="_blank">',
+			sprintf(
+				'<a href="%1$s" data-wap-prompt="%2$s" data-wpr_track_button="Documentation Link" data-wpr_track_context="General" rel="noopener noreferrer" target="_blank">',
+				esc_url( $beacon['url'] ),
+				esc_attr(
+					sprintf(
+						// translators: 1: settings tab name, 2: settings section name.
+						__( 'I need help with \'%1$s\' > \'%2$s\'', 'rocket' ),
+						'WP Rocket',
+						__( 'Remove Unused CSS', 'rocket' )
+					)
+				)
+			),
 			'</a>'
 		);
 

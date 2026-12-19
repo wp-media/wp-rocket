@@ -246,7 +246,7 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 			$more_info = sprintf(
 				// translators: %1$is = opening link tag, %2$s = closing link tag.
 				__( '%1$sMore Info%2$s', 'rocket' ),
-				'<a href="' . esc_url( $beacon['url'] ) . '" data-beacon-article="' . esc_attr( $beacon['id'] ) . '" rel="noopener noreferrer" target="_blank">',
+				'<a href="' . esc_url( $beacon['url'] ) . '"' . $this->get_more_info_attributes_html( $this->get_assistant_prompt( __( 'Content Delivery', 'rocket' ), __( 'RocketCDN', 'rocket' ) ) ) . ' rel="noopener noreferrer" target="_blank">',
 				'</a>'
 			);
 

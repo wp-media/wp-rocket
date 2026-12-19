@@ -1,19 +1,26 @@
-// WAP prompt: intercept "Need Help?" clicks that carry a pre-filled prompt.
+// WAP prompt: intercept "Need Help?" and "More info" clicks that carry a pre-filled prompt.
 document.addEventListener( 'click', function( e ) {
-    var btn = e.target && e.target.closest( '.wpr-infoAction--help[data-wap-prompt]' );
+    var btn = e.target && e.target.closest( '[data-wap-prompt]' );
     if ( ! btn ) {
         return;
     }
 
-    // Only intercept when the WAP column is mounted in the DOM.
+    // Modified and non-primary clicks on a link keep the link behavior, for example opening it in a new tab.
+    if ( 'A' === btn.tagName && ( e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ) ) {
+        return;
+    }
+
+    // Only intercept when the WAP column and its launcher are mounted. The launcher is built by
+    // wap-chat.js, so without it (script blocked or failed) the click keeps its default behavior.
     var columnEl = document.querySelector( '[data-wap-chat-column="wp-rocket-support"]' );
-    if ( ! columnEl ) {
+    var launcher = columnEl && columnEl.querySelector( '.wap-chat-column__launcher' );
+    if ( ! launcher ) {
         return;
     }
 
     // Stopping the click below keeps main.js from tracking it, so track it here, as main.js does.
     if ( typeof window.wprTrackHelpButton === 'function' ) {
-        window.wprTrackHelpButton( 'Need Help', btn.getAttribute( 'data-wpr_track_context' ) || 'General' );
+        window.wprTrackHelpButton( btn.getAttribute( 'data-wpr_track_button' ) || 'Need Help', btn.getAttribute( 'data-wpr_track_context' ) || 'General' );
     }
 
     e.preventDefault();
@@ -24,8 +31,7 @@ document.addEventListener( 'click', function( e ) {
         return;
     }
 
-    var launcher = columnEl.querySelector( '.wap-chat-column__launcher' );
-    if ( launcher && ! launcher.hidden ) {
+    if ( ! launcher.hidden ) {
         launcher.click();
     }
 
