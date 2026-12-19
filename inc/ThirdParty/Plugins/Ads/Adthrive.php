@@ -77,12 +77,16 @@ class Adthrive implements Subscriber_Interface {
 	 *
 	 * @since 3.9.3
 	 *
-	 * @param array $value     The new, unserialized option value.
-	 * @param array $old_value The old option value.
+	 * @param mixed $value     The new, unserialized option value.
+	 * @param mixed $old_value The old option value.
 	 *
-	 * @return array
+	 * @return mixed
 	 */
-	public function maybe_add_delay_js_exclusion( $value, $old_value ): array {
+	public function maybe_add_delay_js_exclusion( $value, $old_value ) {
+		if ( ! is_array( $value ) ) {
+			return $value;
+		}
+
 		if ( ! is_plugin_active( 'adthrive-ads/adthrive-ads.php' ) ) {
 			return $value;
 		}

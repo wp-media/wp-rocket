@@ -127,4 +127,34 @@ return [
 			'cdn'                   => 0,
 		],
 	],
+	'testShouldReturnSameWhenValueIsFalse' => [
+		'config'   => [
+			'value'     => false,
+			'old_value' => [
+				'minify_concatenate_js' => 1,
+				'delay_js'              => 0,
+			],
+		],
+		'expected' => false,
+	],
+	'testShouldReturnSameWhenValueIsNull' => [
+		'config'   => [
+			'value'     => null,
+			'old_value' => [
+				'minify_concatenate_js' => 1,
+				'delay_js'              => 0,
+			],
+		],
+		'expected' => null,
+	],
+	'testShouldReturnSameWhenValueIsString' => [
+		'config'   => [
+			'value'     => 'abc',
+			'old_value' => [
+				'minify_concatenate_js' => 1,
+				'delay_js'              => 0,
+			],
+		],
+		'expected' => 'abc',
+	],
 ];

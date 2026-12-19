@@ -205,4 +205,15 @@ class Test_SanitizeCallback extends TestCase {
 			'core notice queued in this request'      => [ [ $core_notice ], false, false ],
 		];
 	}
+
+	/**
+	 * @dataProvider nonArrayInputProvider
+	 */
+	public function testShouldReturnNonArrayValueUnchanged( $config, $expected ) {
+		$this->assertSame( $expected, $this->settings->sanitize_callback( $config['value'] ) );
+	}
+
+	public function nonArrayInputProvider() {
+		return $this->getTestData( __DIR__, 'non-array-input' );
+	}
 }

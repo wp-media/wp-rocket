@@ -605,12 +605,16 @@ class Subscriber implements Subscriber_Interface {
 	/**
 	 * Change the authentication.
 	 *
-	 * @param array $value     An array of previous values for the settings.
+	 * @param mixed $value     An array of previous values for the settings.
 	 * @param array $old_value An array of submitted values for the settings.
 	 *
 	 * @return mixed
 	 */
 	public function change_auth( $value, $old_value ) {
+		if ( ! is_array( $value ) ) {
+			return $value;
+		}
+
 		$auth = $this->auth_factory->create( $value );
 		$this->cloudflare->change_auth( $auth );
 		return $value;
@@ -654,14 +658,14 @@ class Subscriber implements Subscriber_Interface {
 	/**
 	 * Display the error notice.
 	 *
-	 * @param array $value     An array of previous values for the settings.
+	 * @param mixed $value     An array of previous values for the settings.
 	 * @param array $old_value An array of submitted values for the settings.
 	 *
 	 * @return mixed
 	 */
 	public function display_settings_notice( $value, $old_value ) {
 
-		if ( ! key_exists( 'cloudflare_zone_id', $value ) ) {
+		if ( ! is_array( $value ) || ! key_exists( 'cloudflare_zone_id', $value ) ) {
 			return $value;
 		}
 

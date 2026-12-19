@@ -110,12 +110,16 @@ class Settings {
 	 *
 	 * @since 3.9
 	 *
-	 * @param array $value     The new, unserialized option value.
-	 * @param array $old_value The old option value.
+	 * @param mixed $value     The new, unserialized option value.
+	 * @param mixed $old_value The old option value.
 	 *
-	 * @return array
+	 * @return mixed
 	 */
-	public function maybe_disable_combine_js( $value, $old_value ): array {
+	public function maybe_disable_combine_js( $value, $old_value ) {
+		if ( ! is_array( $value ) ) {
+			return $value;
+		}
+
 		if ( ! isset( $value['delay_js'], $value['minify_concatenate_js'] ) ) {
 			return $value;
 		}
