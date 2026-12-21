@@ -1,52 +1,100 @@
-<section class="wpr-auto-config" id="wpr-auto-config" data-wpr-ac="root">
-	<h3>Auto-config test</h3>
+<div class="wpr-ai-test" id="wpr-auto-config" data-wpr-ac="root" data-screen="launcher" data-state="{&quot;available&quot;:true,&quot;saved&quot;:false,&quot;consent&quot;:false,&quot;excluded&quot;:[&quot;optimize_css_delivery&quot;,&quot;delay_js_execution_safe_mode&quot;,&quot;minify_concatenate_js&quot;,&quot;plugin_imagify&quot;,&quot;plugin_rocketcdn&quot;,&quot;delay_js&quot;,&quot;remove_unused_css&quot;],&quot;labels&quot;:{&quot;lazyload&quot;:&quot;LazyLoad for images&quot;,&quot;lazyload_iframes&quot;:&quot;LazyLoad for iframes and videos&quot;,&quot;lazyload_youtube&quot;:&quot;Replace YouTube iframe with preview image&quot;,&quot;lazyload_css_bg_img&quot;:&quot;LazyLoad for CSS background images&quot;,&quot;image_dimensions&quot;:&quot;Add missing image dimensions&quot;,&quot;host_fonts_locally&quot;:&quot;Self-host Google Fonts&quot;,&quot;auto_preload_fonts&quot;:&quot;Preload fonts&quot;,&quot;defer_all_js&quot;:&quot;Load JavaScript deferred&quot;,&quot;delay_js&quot;:&quot;Delay JavaScript execution&quot;,&quot;remove_unused_css&quot;:&quot;Remove unused CSS&quot;,&quot;minify_css&quot;:&quot;Minify CSS files&quot;,&quot;minify_js&quot;:&quot;Minify JavaScript files&quot;},&quot;durations&quot;:{&quot;1&quot;:&quot;~2 min&quot;,&quot;2&quot;:&quot;~6 min&quot;,&quot;3&quot;:&quot;~4 min&quot;},&quot;job&quot;:null}">
+	<div class="wpr-ai-test__launcher" data-wpr-ac="cta" >
+		<img class="wpr-ai-test__launcher-icon" src="http://example.org/wp-content/plugins/wp-rocket/assets/img/wpr-ai-test-lightbulb.svg" width="32" height="32" alt="">
+		<div class="wpr-ai-test__launcher-text">
+			<p class="wpr-ai-test__launcher-title">
+				Boost your performance score by 30% on average.				<span class="wpr-ai-test__badge">Beta</span>
+			</p>
+			<p class="wpr-ai-test__launcher-description">WP Rocket AI tests every recommendation on your site, and you choose what to save.</p>
+							<p class="wpr-ai-test__note">During the test, WP Rocket AI turns settings on and off on your site through a temporary application password created for your account. Your settings are restored at the end.</p>
+									</div>
+				<span class="wpr-ai-test__start wpr-btn-with-tool-tip" >
+			<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="start" aria-describedby="wpr-ai-test-start-tip"  disabled='disabled'>Unlock full performance</button>
+											<span class="wpr-tooltip" id="wpr-ai-test-start-tip" role="tooltip" data-wpr-ac="start-tip" >
+					<span class="wpr-tooltip-content" data-wpr-ac="start-tip-text">There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.</span>
+				</span>
+					</span>
+	</div>
 
-			<p class="wpr-auto-config__warning">
-			<strong>Warning:</strong>
-			a test really changes the WP Rocket options of this site and affects visitors until it ends. A test that lasts more than 1 hour cannot restore the site. If you deactivate WP Rocket during a test, the options are not restored.		</p>
+			<div class="wpr-ai-test__card" data-wpr-ac="test" hidden>
+			<div class="wpr-ai-test__head">
+				<span class="wpr-ai-test__head-icon" data-wpr-ac="head-icon" aria-hidden="true"></span>
+				<p class="wpr-ai-test__head-title" data-wpr-ac="head-title" role="status" aria-live="polite"></p>
+				<a class="wpr-ai-test__button wpr-ai-test__button--neutral wpr-ai-test__button--small" data-wpr-ac="log" href="#" target="_blank" rel="noopener noreferrer" hidden>See log</a>
+			</div>
 
-		<p>
-			<label>
-				<input type="checkbox" data-wpr-ac="consent" >
-				I agree that the service uses my account, through a temporary application password, to change the options during the test.			</label>
-		</p>
+			<ol class="wpr-ai-test__steps">
+									<li class="wpr-ai-test__step is-pending" data-wpr-ac="ui-step-1">
+						<div class="wpr-ai-test__step-head">
+							<span class="wpr-ai-test__step-icon" aria-hidden="true"></span>
+							<div class="wpr-ai-test__step-text">
+								<p class="wpr-ai-test__step-title">
+									<span class="wpr-ai-test__step-number">1.</span>
+									<span>Analyze the website</span>
+								</p>
+								<p class="wpr-ai-test__step-description">We analyze your main pages as they are today, so any regression caused by a new setting can be spotted later.</p>
+							</div>
+							<span class="wpr-ai-test__step-status" data-wpr-ac="ui-step-status"></span>
+						</div>
+											</li>
+									<li class="wpr-ai-test__step is-pending" data-wpr-ac="ui-step-2">
+						<div class="wpr-ai-test__step-head">
+							<span class="wpr-ai-test__step-icon" aria-hidden="true"></span>
+							<div class="wpr-ai-test__step-text">
+								<p class="wpr-ai-test__step-title">
+									<span class="wpr-ai-test__step-number">2.</span>
+									<span>Enable and analyze settings</span>
+								</p>
+								<p class="wpr-ai-test__step-description">Each setting is turned on, then we compare your pages with their initial state. Your visitors may notice changes during this step.</p>
+							</div>
+							<span class="wpr-ai-test__step-status" data-wpr-ac="ui-step-status"></span>
+						</div>
+											</li>
+									<li class="wpr-ai-test__step is-pending" data-wpr-ac="ui-step-3">
+						<div class="wpr-ai-test__step-head">
+							<span class="wpr-ai-test__step-icon" aria-hidden="true"></span>
+							<div class="wpr-ai-test__step-text">
+								<p class="wpr-ai-test__step-title">
+									<span class="wpr-ai-test__step-number">3.</span>
+									<span>Fine-tune settings</span>
+								</p>
+								<p class="wpr-ai-test__step-description">For settings that caused a regression, we look for exclusions that let them work without breaking your pages.</p>
+							</div>
+							<span class="wpr-ai-test__step-status" data-wpr-ac="ui-step-status"></span>
+						</div>
+											</li>
+									<li class="wpr-ai-test__step is-pending" data-wpr-ac="ui-step-4">
+						<div class="wpr-ai-test__step-head">
+							<span class="wpr-ai-test__step-icon" aria-hidden="true"></span>
+							<div class="wpr-ai-test__step-text">
+								<p class="wpr-ai-test__step-title">
+									<span class="wpr-ai-test__step-number">4.</span>
+									<span>Save settings</span>
+								</p>
+								<p class="wpr-ai-test__step-description">Select the settings you want to save.</p>
+							</div>
+							<span class="wpr-ai-test__step-status" data-wpr-ac="ui-step-status"></span>
+						</div>
+													<div class="wpr-ai-test__step-body" data-wpr-ac="settings-body" hidden>
+								<div class="wpr-table-list wpr-ai-test__settings">
+	<div class="wpr-table-list__row wpr-ai-test__setting is-coming-soon">
+				<div class="wpr-table-list__cell">
+				<label class="wpr-ai-test__check"><input type="checkbox" disabled><span class="wpr-ai-test__setting-name">Delay JavaScript execution</span></label>			</div>
+					<div class="wpr-table-list__actions">
+				<span class="wpr-ai-test__setting-status is-coming-soon">Coming soon</span>			</div>
+			</div></div>							</div>
+											</li>
+							</ol>
 
-		
-		<p>
-			<label for="wpr-auto-config-options"><strong>Options to test</strong></label><br>
-			<textarea id="wpr-auto-config-options" data-wpr-ac="options" rows="8" cols="60" spellcheck="false">minify_css</textarea><br>
-			<span class="description">One option per line, or separated by commas. Leave it empty to test everything the service recommends.</span>
-		</p>
-		<ul data-wpr-ac="service-options" hidden></ul>
+			<div class="wpr-ai-test__footer" data-wpr-ac="save-wrap" hidden>
+				<button type="button" class="wpr-ai-test__button wpr-ai-test__button--brand" data-wpr-ac="save">Save settings</button>
+			</div>
 
-		<p>
-			Pages to test: up to 5, chosen when the test starts: the homepage, the shop and contact-form pages the site has, the first menu page, then one post, one page and one archive. The exact list is shown with the job.		</p>
-
-		
-		<p>
-			<button type="button" class="wpr-button" data-wpr-ac="start">Start the test</button>
-			<button type="button" class="wpr-button" data-wpr-ac="refresh">Refresh</button>
-			<button type="button" class="wpr-button" data-wpr-ac="cancel">Cancel the test</button>
-		</p>
-
-		<div data-wpr-ac="status" role="status" aria-live="polite"></div>
-		<p data-wpr-ac="job-id"></p>
-
-		<h4>Last tests</h4>
-		<table class="widefat striped">
-			<thead>
-				<tr>
-					<th scope="col">Job</th>
-					<th scope="col">Started</th>
-					<th scope="col">State</th>
-					<th scope="col">Pages</th>
-					<th scope="col">Step</th>
-					<th scope="col">Summary</th>
-					<th scope="col">Log</th>
-				</tr>
-			</thead>
-			<tbody data-wpr-ac="jobs">
-							</tbody>
-		</table>
-		<p data-wpr-ac="no-jobs" >No test yet.</p>
-	</section>
+			<div class="wpr-ai-test__footer" data-wpr-ac="cancel-wrap" hidden>
+				<button type="button" class="wpr-ai-test__button wpr-ai-test__button--neutral" data-wpr-ac="cancel">Cancel</button>
+			</div>
+		</div>
+	
+	<p class="wpr-ai-test__status" data-wpr-ac="status" role="status" aria-live="polite"></p>
+	<ul class="wpr-ai-test__service-options" data-wpr-ac="service-options" hidden></ul>
+</div>

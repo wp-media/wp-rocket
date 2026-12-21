@@ -8,6 +8,7 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
 use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\DashboardBlock;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\OptionList;
 use WP_Rocket\Tests\Integration\CapTrait;
 use WP_Rocket\Tests\Integration\TestCase;
 
@@ -103,7 +104,7 @@ class RenderTest extends TestCase {
 	/**
 	 * Prints the dashboard block with collaborators outside this feature mocked, as the dashboard test does.
 	 */
-	private function dashboard_html(): string {
+	private function dashboard_block(): DashboardBlock {
 		$config = Mockery::mock( Config::class );
 		$config->shouldReceive( 'is_available' )->andReturn( true );
 		$config->shouldReceive( 'missing' )->andReturn( [] );
@@ -117,14 +118,19 @@ class RenderTest extends TestCase {
 		$overrides = Mockery::mock( Overrides::class );
 		$overrides->shouldReceive( 'remove_hidden' )->andReturnArg( 0 );
 
-		$block = new DashboardBlock(
+		return new DashboardBlock(
 			$this->auto_config_container()->get( 'template_path' ) . '/settings/',
 			$config,
 			$this->auto_config_container()->get( 'auto_config_job_store' ),
 			$this->auto_config_container()->get( 'auto_config_credentials' ),
 			$data_manager,
-			$overrides
+			new OptionList( $data_manager, $overrides )
 		);
+
+	}
+
+	private function dashboard_html(): string {
+		$block = $this->dashboard_block();
 
 		ob_start();
 		$block->render();
@@ -318,12 +324,17 @@ class RenderTest extends TestCase {
 	}
 
 	public function testTheDashboardLogAddressShouldKeepThePrettyJsonOutput() {
-		$this->store( $this->two_jobs() );
+		$job              = $this->two_jobs()[1];
+		$job['state']     = JobStore::RUNNING;
+		$this->store( [ $job ] );
 
-		$html = $this->dashboard_html();
+		$data = $this->dashboard_block()->get_data();
 
-		$this->assertSame( 2, substr_count( $html, 'Open log' ) );
-		$this->assertDoesNotMatchRegularExpression( '/format(=|%3D)/i', $html );
+		$this->assertNotNull( $data['active_job'] );
+		$this->assertMatchesRegularExpression( '#auto-config(?:/|%2F)jobs(?:/|%2F)' . self::JOB_B . '(?:/|%2F)log#', $data['active_job']['log_url'] );
+		$this->assertStringContainsString( '_wpnonce=', $data['active_job']['log_url'] );
+		$this->assertDoesNotMatchRegularExpression( '/format(=|%3D)/i', wp_json_encode( $data ) );
+		$this->assertDoesNotMatchRegularExpression( '/format(=|%3D)/i', $this->dashboard_html() );
 	}
 
 	public function testTheDashboardShouldStayHookedAsBefore() {
