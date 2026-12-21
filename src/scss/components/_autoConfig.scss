@@ -1,0 +1,590 @@
+// main: ../main.scss
+
+/**
+ * Beta "Test all recommendations" block, in the dashboard Recommendations section (Figma "Test Launcher",
+ * "Test card", "Test Step" and "Check Row").
+ */
+
+// While the test card shows, it replaces the content of the Recommendations section below its header.
+.wpr-dash-recs:has(> .wpr-ai-test[data-screen="test"]) > :not(.wpr-dash-section-header):not(.wpr-ai-test) {
+	display: none;
+}
+
+.wpr-ai-test {
+	margin-bottom: $space * 2;
+
+	// The parts below set a display, which would win over the hidden attribute.
+	[hidden] {
+		display: none;
+	}
+
+	// Printed after the Recommendations section when that section is not there.
+	.wpr-dash-recs ~ & {
+		margin-bottom: $space * 4;
+	}
+
+	&[data-screen="test"] {
+		// The test card sits 8px under the section header, the launcher 16px.
+		margin-top: -$space;
+	}
+
+	// Buttons ("Button" Call to action / Neutral).
+	&__button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		box-sizing: border-box;
+		height: $space * 5;
+		padding: 6px 12px;
+		border: 0;
+		border-radius: 4px;
+		@include font-size(14, 21);
+		font-weight: 600;
+		white-space: nowrap;
+		text-decoration: none;
+		cursor: pointer;
+		@include transition(filter, 200ms);
+
+		&:hover {
+			filter: brightness(0.95);
+		}
+
+		&:focus-visible {
+			outline: 2px solid $cSurfacePrimary;
+			outline-offset: 2px;
+		}
+
+		&:disabled {
+			opacity: 0.5;
+			filter: none;
+			cursor: not-allowed;
+		}
+
+		&--brand {
+			background: $cOrange;
+			color: $cWhite;
+
+			&:hover,
+			&:focus {
+				color: $cWhite;
+			}
+		}
+
+		&--neutral {
+			border: 1px solid $cGreyLighter2;
+			background: $cWhite;
+			color: $cTextPrimary;
+
+			&:hover,
+			&:focus {
+				color: $cTextPrimary;
+			}
+		}
+
+		&--small {
+			height: $space * 4;
+		}
+	}
+
+	// Launcher.
+	&__launcher {
+		display: flex;
+		align-items: center;
+		gap: $space * 3;
+		padding: $space * 2;
+		border: 1px solid $cGreyLighter1;
+		border-radius: 4px;
+		background: $cGreyLight3;
+
+		@include respond-to('xs') {
+			flex-direction: column;
+			align-items: stretch;
+			gap: $space * 2;
+		}
+	}
+
+	&__launcher-icon {
+		flex-shrink: 0;
+		align-self: center;
+		width: $space * 4;
+		height: $space * 4;
+		margin-inline-end: -$space; // 16px to the text, inside the 24px row gap.
+
+		@include respond-to('xs') {
+			align-self: flex-start;
+			margin-inline-end: 0;
+		}
+	}
+
+	&__launcher-text {
+		flex: 1;
+		min-width: 0;
+	}
+
+	&__launcher-title {
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: $space;
+		@include font-size(14, 21);
+		font-weight: 600;
+		color: $cTextPrimary;
+	}
+
+	&__badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 2px calc($space / 2);
+		border-radius: 2px;
+		background: $cSurfacePrimary;
+		@include font-size(9, 12);
+		font-weight: 600;
+		color: $cWhite;
+	}
+
+	&__launcher-description {
+		margin: 0;
+		@include font-size(13, 20);
+		color: $cTextSecondary;
+	}
+
+	&__note {
+		margin: calc($space / 2) 0 0;
+		@include font-size(12, 16);
+		color: $cGreyLighter3;
+	}
+
+	// Start, with the shared tooltip shown while the recommendations load (like the disabled "Add Page" button).
+	&__start {
+		flex-shrink: 0;
+
+		.wpr-tooltip {
+			left: auto;
+			inset-inline-end: 0;
+			top: 100%;
+			width: $space * 35;
+			white-space: normal;
+			text-align: start;
+
+			&::before {
+				left: auto;
+				inset-inline-end: $space * 2;
+			}
+		}
+
+		// After a save: tooltip above the disabled button, shown on hover and when the wrapper has the focus.
+		// Figma 13624:44720: 192px wide, 12px padding, 11/16 semibold, 6px arrow 8px from the end.
+		.wpr-ai-test__saved-tip {
+			top: auto;
+			bottom: 100%;
+			box-sizing: border-box;
+			width: $space * 24;
+			margin: 0 0 ($space + 2px);
+			padding: $space * 1.5;
+			background-color: $cSurfaceInverse;
+			@include font-size(11, 16);
+			font-weight: 600;
+
+			&::before {
+				top: auto;
+				bottom: -6px;
+				inset-inline-end: $space;
+				border-top: 6px solid $cSurfaceInverse;
+				border-bottom: 0;
+			}
+		}
+
+		&:focus-within .wpr-ai-test__saved-tip {
+			visibility: visible;
+			opacity: 1;
+		}
+
+		@include respond-to('xs') {
+			display: flex;
+			flex-direction: column;
+		}
+	}
+
+	// Test card.
+	&__card {
+		overflow: hidden;
+		border: 1px solid $cGreyLighter1;
+		border-radius: 4px;
+		background: $cWhite;
+	}
+
+	&__head {
+		display: flex;
+		align-items: center;
+		gap: $space * 2;
+		padding: $space * 2;
+		border-bottom: 1px solid $cGreyLighter1;
+		background: $cGreyLight3;
+
+		.wpr-ai-test__button {
+			margin-inline-start: $space;
+		}
+	}
+
+	&__head-icon {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: $space * 4;
+		height: $space * 4;
+
+		&.is-done {
+			height: 41px;
+		}
+
+		&::before {
+			content: "";
+			display: block;
+			background-color: currentColor;
+			-webkit-mask-size: contain;
+			mask-size: contain;
+			-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+			-webkit-mask-position: center;
+			mask-position: center;
+		}
+
+		&.is-running {
+			color: $cOrange;
+
+			&::before {
+				width: $space * 3;
+				height: $space * 3;
+				-webkit-mask-image: url("../img/wpr-ai-test-loader-lg.svg");
+				mask-image: url("../img/wpr-ai-test-loader-lg.svg");
+				animation: wpr-ai-test-spin 1.2s linear infinite;
+			}
+		}
+
+		&.is-done {
+			color: $cGreenDark2;
+
+			&::before {
+				width: $space * 4;
+				height: $space * 4;
+				-webkit-mask-image: url("../img/wpr-ai-test-check-lg.svg");
+				mask-image: url("../img/wpr-ai-test-check-lg.svg");
+			}
+		}
+	}
+
+	&__head-title {
+		margin: 0;
+		flex: 1;
+		min-width: 0;
+		@include font-size(14, 21);
+		font-weight: 600;
+		color: $cTextPrimary;
+	}
+
+	// Steps.
+	&__steps {
+		margin: 0;
+		padding: $space 0;
+		list-style: none;
+	}
+
+	&__step {
+		margin: 0;
+		padding: $space 0;
+	}
+
+	&__step-head {
+		display: flex;
+		align-items: flex-start;
+		gap: $space;
+		padding: 0 $space * 2;
+
+		@include respond-to('xs') {
+			flex-wrap: wrap;
+		}
+	}
+
+	&__step-icon {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: $space * 4;
+		height: 21px;
+
+		.is-running > .wpr-ai-test__step-head > &,
+		.is-done > .wpr-ai-test__step-head > & {
+			&::before {
+				content: "";
+				display: block;
+				width: 20px;
+				height: 20px;
+				background-color: currentColor;
+				-webkit-mask-size: contain;
+				mask-size: contain;
+				-webkit-mask-repeat: no-repeat;
+				mask-repeat: no-repeat;
+				-webkit-mask-position: center;
+				mask-position: center;
+			}
+		}
+
+		.is-running > .wpr-ai-test__step-head > & {
+			color: $cOrange;
+
+			&::before {
+				-webkit-mask-image: url("../img/wpr-ai-test-loader.svg");
+				mask-image: url("../img/wpr-ai-test-loader.svg");
+				animation: wpr-ai-test-spin 1.2s linear infinite;
+			}
+		}
+
+		.is-done > .wpr-ai-test__step-head > & {
+			color: $cGreenDark2;
+
+			&::before {
+				-webkit-mask-image: url("../img/wpr-ai-test-check.svg");
+				mask-image: url("../img/wpr-ai-test-check.svg");
+			}
+		}
+	}
+
+	&__step-text {
+		flex: 1;
+		min-width: 0;
+		padding-inline-end: $space;
+		overflow-wrap: break-word;
+	}
+
+	&__step-title {
+		margin: 0;
+		display: flex;
+		gap: calc($space / 2);
+		@include font-size(14, 21);
+		font-weight: 600;
+		color: $cTextPrimary;
+	}
+
+	&__step-number {
+		flex-shrink: 0;
+		min-width: 12px;
+		white-space: nowrap;
+	}
+
+	&__step-description {
+		margin: 0;
+		@include font-size(13, 20);
+		color: $cTextSecondary;
+	}
+
+	&__step-status {
+		flex-shrink: 0;
+		@include font-size(13, 20);
+		color: $cGreyLighter3;
+		white-space: nowrap;
+
+		@include respond-to('xs') {
+			flex-basis: 100%;
+			padding-inline-start: $space * 5;
+		}
+	}
+
+	// Step 4 settings ("Check Row"), built on the table list component.
+	&__step-body {
+		padding: $space $space * 2 $space $space * 7;
+
+		@include respond-to('xs') {
+			padding-inline-start: $space * 2;
+		}
+	}
+
+	&__settings {
+		overflow: hidden;
+		border: 1px solid $cGreyLighter1;
+		border-radius: 2px;
+		background: $cWhite;
+
+		.wpr-table-list__row {
+			gap: 12px;
+			box-sizing: border-box;
+			min-height: 46px;
+			padding: $space 14px;
+			border: 0;
+			border-radius: 0;
+			background: $cWhite;
+			@include font-size(13, 20);
+			color: $cTextPrimary;
+
+			+ .wpr-table-list__row {
+				border-top: 1px solid $cGreyLighter1;
+			}
+
+			@include respond-to('xs') {
+				flex-wrap: wrap;
+				gap: calc($space / 2) 12px;
+
+				.wpr-table-list__cell {
+					flex-basis: 100%;
+				}
+			}
+		}
+	}
+
+	// Checkbox and name of a tested setting ("Check Row").
+	&__check {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 0;
+		cursor: pointer;
+
+		input[type="checkbox"] {
+			appearance: none;
+			-webkit-appearance: none;
+			display: grid;
+			flex-shrink: 0;
+			place-content: center;
+			box-sizing: border-box;
+			width: 20px;
+			height: 20px;
+			margin: 0;
+			border: 1px solid $cGreyLighter2;
+			border-radius: 4px;
+			background: $cWhite;
+			box-shadow: none;
+			cursor: inherit;
+
+			&::before {
+				content: "";
+				width: 14px;
+				height: 14px;
+				margin: 0;
+				background-color: $cWhite;
+				-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+				transform: scale(0);
+			}
+
+			&:checked {
+				border-color: $cSurfacePrimary;
+				background: $cSurfacePrimary;
+
+				&::before {
+					transform: scale(1);
+				}
+			}
+
+			&:focus-visible {
+				outline: 2px solid $cSurfacePrimary;
+				outline-offset: 2px;
+			}
+
+			&:disabled {
+				opacity: 0.5;
+				cursor: not-allowed;
+			}
+		}
+	}
+
+	&__setting-name {
+		font-weight: 500;
+		overflow-wrap: break-word;
+
+		.is-coming-soon &,
+		.is-off & {
+			opacity: 0.5;
+		}
+	}
+
+	&__setting-status {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		@include font-size(11, 16);
+		font-weight: 600;
+		white-space: nowrap;
+
+		&::before {
+			content: "";
+			flex-shrink: 0;
+			width: $space;
+			height: $space;
+			border-radius: 4px;
+			background: currentColor;
+		}
+
+		&.is-enabled {
+			color: $cGreenDark2;
+		}
+
+		&.is-enabled_unverified,
+		&.is-could_not_verify {
+			color: $cOrange;
+		}
+
+		&.is-disabled {
+			color: $cRed;
+		}
+
+		&.is-coming-soon {
+			color: $cTextSecondary;
+
+			&::before {
+				background: $cTextDisabled;
+			}
+		}
+	}
+
+	// Launcher after a save: Start is faded and cannot be used again.
+	&__launcher.is-saved &__button--brand {
+		opacity: 0.5;
+	}
+
+	// Footer.
+	&__footer {
+		display: flex;
+		justify-content: flex-end;
+		gap: $space;
+		padding: 12px $space * 2;
+		border-top: 1px solid $cGreyLighter1;
+		background: $cGreyLight3;
+	}
+
+	// Messages of the actions.
+	&__status {
+		margin: 0;
+		@include font-size(13, 20);
+		color: $cTextSecondary;
+
+		&:not(:empty) {
+			margin-top: $space;
+		}
+	}
+
+	&__status-line {
+		display: block;
+	}
+
+	&__service-options {
+		margin: $space 0 0;
+		@include font-size(13, 20);
+		color: $cTextSecondary;
+	}
+}
+
+@keyframes wpr-ai-test-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wpr-ai-test__head-icon.is-running::before,
+	.wpr-ai-test .is-running > .wpr-ai-test__step-head > .wpr-ai-test__step-icon::before {
+		animation: none;
+	}
+}

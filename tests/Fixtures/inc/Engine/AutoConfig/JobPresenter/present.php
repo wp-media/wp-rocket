@@ -83,6 +83,32 @@ return [
 			'screen_message' => 'The test is finished.',
 		],
 	],
+	'testEachSettingShouldSayWhetherSaveCanSwitchItOff' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'succeeded',
+					'settings'      => [
+						[ 'option' => 'minify_css', 'status' => 'enabled' ],
+						[ 'option' => 'lazyload', 'status' => 'enabled_unverified' ],
+						[ 'option' => 'lazyload_iframes', 'status' => 'disabled' ],
+						[ 'option' => 'delay_js', 'status' => 'enabled' ],
+						[ 'option' => 'consumer_key', 'status' => 'enabled' ],
+					],
+				]
+			),
+		],
+		'expected' => [
+			'settings' => [
+				[ 'option' => 'minify_css', 'status' => 'enabled', 'toggleable' => true ],
+				[ 'option' => 'lazyload', 'status' => 'enabled_unverified', 'toggleable' => true ],
+				[ 'option' => 'lazyload_iframes', 'status' => 'disabled', 'toggleable' => false ],
+				[ 'option' => 'delay_js', 'status' => 'enabled', 'toggleable' => false ],
+				[ 'option' => 'consumer_key', 'status' => 'enabled', 'toggleable' => false ],
+			],
+		],
+	],
 	'testAFinishedJobThatTestedNothingShouldSayThereWasNothingToTest' => [
 		'config'   => [
 			'job' => $job(

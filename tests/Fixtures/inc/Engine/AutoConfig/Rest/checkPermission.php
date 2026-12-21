@@ -25,6 +25,14 @@ return [
 		'config'   => [ 'user' => 'none', 'method' => 'POST', 'path' => '/jobs/{job}/cancel', 'params' => [] ],
 		'expected' => [ 'status' => 401 ],
 	],
+	'testShouldRefuseALoggedOutVisitorOnSave' => [
+		'config'   => [ 'user' => 'none', 'method' => 'POST', 'path' => '/jobs/{job}/save', 'params' => [] ],
+		'expected' => [ 'status' => 401 ],
+	],
+	'testShouldRefuseAUserWithoutTheCapabilityOnSave' => [
+		'config'   => [ 'user' => 'editor', 'method' => 'POST', 'path' => '/jobs/{job}/save', 'params' => [] ],
+		'expected' => [ 'status' => 403 ],
+	],
 	'testShouldRefuseAUserWithoutTheCapabilityOnConsent' => [
 		'config'   => [ 'user' => 'editor', 'method' => 'POST', 'path' => '/consent', 'params' => [ 'consent' => '1' ] ],
 		'expected' => [ 'status' => 403 ],

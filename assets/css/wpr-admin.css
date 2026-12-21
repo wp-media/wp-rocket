@@ -782,6 +782,67 @@ a:focus, button:focus {
 
 /*-----------------------------------------------*\
 
+    Logs page (Tools > Logs): the tests run on the site
+
+\*-----------------------------------------------*/
+.wpr-Logs-list {
+  margin: 24px 0 0;
+  padding: 0 16px;
+  list-style: none;
+  background: #F9FAFB;
+  border: 1px solid #E2E5E9;
+  border-radius: 4px;
+}
+.wpr-Logs-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 15px 0;
+}
+.wpr-Logs-item + .wpr-Logs-item {
+  border-top: 1px solid #E2E5E9;
+}
+.wpr-Logs-icon {
+  flex: 0 0 auto;
+  color: #F56640;
+}
+.wpr-Logs-date {
+  flex: 1 1 auto;
+  font-size: 0.875rem;
+  line-height: 1.4285714286;
+  color: #0C0F1F;
+}
+.wpr-Logs-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  line-height: 1.2857142857;
+  font-weight: 600;
+  color: #121116;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #D4D9DD;
+  border-radius: 4px;
+  transition: all 200ms ease-out;
+  -webkit-transition: all 200ms ease-out;
+}
+.wpr-Logs-open:hover, .wpr-Logs-open:focus {
+  color: #121116;
+  background: #F9FAFB;
+  border-color: #738191;
+}
+.wpr-Logs-note {
+  margin: 16px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.3846153846;
+  color: #464F59;
+}
+
+/*-----------------------------------------------*\
+
     Dashboard: main column + sidebar column
 
 \*-----------------------------------------------*/
@@ -6892,67 +6953,6 @@ div.wpr-tutorial-item {
 
 /*-----------------------------------------------*\
 
-    Logs page (Tools > Logs): the tests run on the site
-
-\*-----------------------------------------------*/
-.wpr-Logs-list {
-  margin: 24px 0 0;
-  padding: 0 16px;
-  list-style: none;
-  background: #F9FAFB;
-  border: 1px solid #E2E5E9;
-  border-radius: 4px;
-}
-.wpr-Logs-item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 0;
-  padding: 15px 0;
-}
-.wpr-Logs-item + .wpr-Logs-item {
-  border-top: 1px solid #E2E5E9;
-}
-.wpr-Logs-icon {
-  flex: 0 0 auto;
-  color: #F56640;
-}
-.wpr-Logs-date {
-  flex: 1 1 auto;
-  font-size: 0.875rem;
-  line-height: 1.4285714286;
-  color: #0C0F1F;
-}
-.wpr-Logs-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 12px;
-  font-size: 0.875rem;
-  line-height: 1.2857142857;
-  font-weight: 600;
-  color: #121116;
-  text-decoration: none;
-  background: #fff;
-  border: 1px solid #D4D9DD;
-  border-radius: 4px;
-  transition: all 200ms ease-out;
-  -webkit-transition: all 200ms ease-out;
-}
-.wpr-Logs-open:hover, .wpr-Logs-open:focus {
-  color: #121116;
-  background: #F9FAFB;
-  border-color: #738191;
-}
-.wpr-Logs-note {
-  margin: 16px 0 0;
-  font-size: 0.8125rem;
-  line-height: 1.3846153846;
-  color: #464F59;
-}
-
-/*-----------------------------------------------*\
-
     Dashboard sidebar: license and promo banners
 
     The banner templates keep their horizontal markup and layout (_Renewals.scss, _Promotion.scss).
@@ -7364,6 +7364,514 @@ div.wpr-tutorial-item {
   cursor: not-allowed;
 }
 
+/**
+ * Beta "Test all recommendations" block, in the dashboard Recommendations section (Figma "Test Launcher",
+ * "Test card", "Test Step" and "Check Row").
+ */
+.wpr-dash-recs:has(> .wpr-ai-test[data-screen=test]) > :not(.wpr-dash-section-header):not(.wpr-ai-test) {
+  display: none;
+}
+
+.wpr-ai-test {
+  margin-bottom: 16px;
+}
+.wpr-ai-test [hidden] {
+  display: none;
+}
+.wpr-dash-recs ~ .wpr-ai-test {
+  margin-bottom: 32px;
+}
+.wpr-ai-test[data-screen=test] {
+  margin-top: -8px;
+}
+.wpr-ai-test__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 200ms ease-out;
+  -webkit-transition: filter 200ms ease-out;
+}
+.wpr-ai-test__button:hover {
+  filter: brightness(0.95);
+}
+.wpr-ai-test__button:focus-visible {
+  outline: 2px solid #182352;
+  outline-offset: 2px;
+}
+.wpr-ai-test__button:disabled {
+  opacity: 0.5;
+  filter: none;
+  cursor: not-allowed;
+}
+.wpr-ai-test__button--brand {
+  background: #F56640;
+  color: #fff;
+}
+.wpr-ai-test__button--brand:hover, .wpr-ai-test__button--brand:focus {
+  color: #fff;
+}
+.wpr-ai-test__button--neutral {
+  border: 1px solid #D4D9DD;
+  background: #fff;
+  color: #0C0F1F;
+}
+.wpr-ai-test__button--neutral:hover, .wpr-ai-test__button--neutral:focus {
+  color: #0C0F1F;
+}
+.wpr-ai-test__button--small {
+  height: 32px;
+}
+.wpr-ai-test__launcher {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px;
+  border: 1px solid #E2E5E9;
+  border-radius: 4px;
+  background: #F9FAFB;
+}
+@media (max-width: 783px) {
+  .wpr-ai-test__launcher {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+}
+.wpr-ai-test__launcher-icon {
+  flex-shrink: 0;
+  align-self: center;
+  width: 32px;
+  height: 32px;
+  margin-inline-end: -8px;
+}
+@media (max-width: 783px) {
+  .wpr-ai-test__launcher-icon {
+    align-self: flex-start;
+    margin-inline-end: 0;
+  }
+}
+.wpr-ai-test__launcher-text {
+  flex: 1;
+  min-width: 0;
+}
+.wpr-ai-test__launcher-title {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #0C0F1F;
+}
+.wpr-ai-test__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 4px;
+  border-radius: 2px;
+  background: #182352;
+  font-size: 0.5625rem;
+  line-height: 1.3333333333;
+  font-weight: 600;
+  color: #fff;
+}
+.wpr-ai-test__launcher-description {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5384615385;
+  color: #464F59;
+}
+.wpr-ai-test__note {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.3333333333;
+  color: #738191;
+}
+.wpr-ai-test__start {
+  flex-shrink: 0;
+}
+.wpr-ai-test__start .wpr-tooltip {
+  left: auto;
+  inset-inline-end: 0;
+  top: 100%;
+  width: 280px;
+  white-space: normal;
+  text-align: start;
+}
+.wpr-ai-test__start .wpr-tooltip::before {
+  left: auto;
+  inset-inline-end: 16px;
+}
+.wpr-ai-test__start .wpr-ai-test__saved-tip {
+  top: auto;
+  bottom: 100%;
+  box-sizing: border-box;
+  width: 192px;
+  margin: 0 0 10px;
+  padding: 12px;
+  background-color: #1b1f2e;
+  font-size: 0.6875rem;
+  line-height: 1.4545454545;
+  font-weight: 600;
+}
+.wpr-ai-test__start .wpr-ai-test__saved-tip::before {
+  top: auto;
+  bottom: -6px;
+  inset-inline-end: 8px;
+  border-top: 6px solid #1b1f2e;
+  border-bottom: 0;
+}
+.wpr-ai-test__start:focus-within .wpr-ai-test__saved-tip {
+  visibility: visible;
+  opacity: 1;
+}
+@media (max-width: 783px) {
+  .wpr-ai-test__start {
+    display: flex;
+    flex-direction: column;
+  }
+}
+.wpr-ai-test__card {
+  overflow: hidden;
+  border: 1px solid #E2E5E9;
+  border-radius: 4px;
+  background: #fff;
+}
+.wpr-ai-test__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-bottom: 1px solid #E2E5E9;
+  background: #F9FAFB;
+}
+.wpr-ai-test__head .wpr-ai-test__button {
+  margin-inline-start: 8px;
+}
+.wpr-ai-test__head-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+.wpr-ai-test__head-icon.is-done {
+  height: 41px;
+}
+.wpr-ai-test__head-icon::before {
+  content: "";
+  display: block;
+  background-color: currentColor;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+.wpr-ai-test__head-icon.is-running {
+  color: #F56640;
+}
+.wpr-ai-test__head-icon.is-running::before {
+  width: 24px;
+  height: 24px;
+  -webkit-mask-image: url("../img/wpr-ai-test-loader-lg.svg");
+  mask-image: url("../img/wpr-ai-test-loader-lg.svg");
+  animation: wpr-ai-test-spin 1.2s linear infinite;
+}
+.wpr-ai-test__head-icon.is-done {
+  color: #31A670;
+}
+.wpr-ai-test__head-icon.is-done::before {
+  width: 32px;
+  height: 32px;
+  -webkit-mask-image: url("../img/wpr-ai-test-check-lg.svg");
+  mask-image: url("../img/wpr-ai-test-check-lg.svg");
+}
+.wpr-ai-test__head-title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #0C0F1F;
+}
+.wpr-ai-test__steps {
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+}
+.wpr-ai-test__step {
+  margin: 0;
+  padding: 8px 0;
+}
+.wpr-ai-test__step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 16px;
+}
+@media (max-width: 783px) {
+  .wpr-ai-test__step-head {
+    flex-wrap: wrap;
+  }
+}
+.wpr-ai-test__step-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 21px;
+}
+.is-running > .wpr-ai-test__step-head > .wpr-ai-test__step-icon::before, .is-done > .wpr-ai-test__step-head > .wpr-ai-test__step-icon::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+.is-running > .wpr-ai-test__step-head > .wpr-ai-test__step-icon {
+  color: #F56640;
+}
+.is-running > .wpr-ai-test__step-head > .wpr-ai-test__step-icon::before {
+  -webkit-mask-image: url("../img/wpr-ai-test-loader.svg");
+  mask-image: url("../img/wpr-ai-test-loader.svg");
+  animation: wpr-ai-test-spin 1.2s linear infinite;
+}
+.is-done > .wpr-ai-test__step-head > .wpr-ai-test__step-icon {
+  color: #31A670;
+}
+.is-done > .wpr-ai-test__step-head > .wpr-ai-test__step-icon::before {
+  -webkit-mask-image: url("../img/wpr-ai-test-check.svg");
+  mask-image: url("../img/wpr-ai-test-check.svg");
+}
+.wpr-ai-test__step-text {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: 8px;
+  overflow-wrap: break-word;
+}
+.wpr-ai-test__step-title {
+  margin: 0;
+  display: flex;
+  gap: 4px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #0C0F1F;
+}
+.wpr-ai-test__step-number {
+  flex-shrink: 0;
+  min-width: 12px;
+  white-space: nowrap;
+}
+.wpr-ai-test__step-description {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5384615385;
+  color: #464F59;
+}
+.wpr-ai-test__step-status {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5384615385;
+  color: #738191;
+  white-space: nowrap;
+}
+@media (max-width: 783px) {
+  .wpr-ai-test__step-status {
+    flex-basis: 100%;
+    padding-inline-start: 40px;
+  }
+}
+.wpr-ai-test__step-body {
+  padding: 8px 16px 8px 56px;
+}
+@media (max-width: 783px) {
+  .wpr-ai-test__step-body {
+    padding-inline-start: 16px;
+  }
+}
+.wpr-ai-test__settings {
+  overflow: hidden;
+  border: 1px solid #E2E5E9;
+  border-radius: 2px;
+  background: #fff;
+}
+.wpr-ai-test__settings .wpr-table-list__row {
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.5384615385;
+  color: #0C0F1F;
+}
+.wpr-ai-test__settings .wpr-table-list__row + .wpr-table-list__row {
+  border-top: 1px solid #E2E5E9;
+}
+@media (max-width: 783px) {
+  .wpr-ai-test__settings .wpr-table-list__row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .wpr-ai-test__settings .wpr-table-list__row .wpr-table-list__cell {
+    flex-basis: 100%;
+  }
+}
+.wpr-ai-test__check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  cursor: pointer;
+}
+.wpr-ai-test__check input[type=checkbox] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  flex-shrink: 0;
+  place-content: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid #D4D9DD;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: none;
+  cursor: inherit;
+}
+.wpr-ai-test__check input[type=checkbox]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  background-color: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  transform: scale(0);
+}
+.wpr-ai-test__check input[type=checkbox]:checked {
+  border-color: #182352;
+  background: #182352;
+}
+.wpr-ai-test__check input[type=checkbox]:checked::before {
+  transform: scale(1);
+}
+.wpr-ai-test__check input[type=checkbox]:focus-visible {
+  outline: 2px solid #182352;
+  outline-offset: 2px;
+}
+.wpr-ai-test__check input[type=checkbox]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.wpr-ai-test__setting-name {
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+.is-coming-soon .wpr-ai-test__setting-name, .is-off .wpr-ai-test__setting-name {
+  opacity: 0.5;
+}
+.wpr-ai-test__setting-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6875rem;
+  line-height: 1.4545454545;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wpr-ai-test__setting-status::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.wpr-ai-test__setting-status.is-enabled {
+  color: #31A670;
+}
+.wpr-ai-test__setting-status.is-enabled_unverified, .wpr-ai-test__setting-status.is-could_not_verify {
+  color: #F56640;
+}
+.wpr-ai-test__setting-status.is-disabled {
+  color: #D33F49;
+}
+.wpr-ai-test__setting-status.is-coming-soon {
+  color: #464F59;
+}
+.wpr-ai-test__setting-status.is-coming-soon::before {
+  background: #A8B0BA;
+}
+.wpr-ai-test__launcher.is-saved .wpr-ai-test__button--brand {
+  opacity: 0.5;
+}
+.wpr-ai-test__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #E2E5E9;
+  background: #F9FAFB;
+}
+.wpr-ai-test__status {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5384615385;
+  color: #464F59;
+}
+.wpr-ai-test__status:not(:empty) {
+  margin-top: 8px;
+}
+.wpr-ai-test__status-line {
+  display: block;
+}
+.wpr-ai-test__service-options {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5384615385;
+  color: #464F59;
+}
+
+@keyframes wpr-ai-test-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wpr-ai-test__head-icon.is-running::before,
+  .wpr-ai-test .is-running > .wpr-ai-test__step-head > .wpr-ai-test__step-icon::before {
+    animation: none;
+  }
+}
 /*-----------------------------------------------*\
 
     Custom checkbox

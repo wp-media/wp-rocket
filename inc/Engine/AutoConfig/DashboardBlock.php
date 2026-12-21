@@ -5,7 +5,6 @@ namespace WP_Rocket\Engine\AutoConfig;
 
 use WP_Rocket\Abstract_Render;
 use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\DataManager;
-use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
 
 /**
  * Dashboard block of the test: builds what the view shows and renders it.
@@ -14,18 +13,11 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\Overrides\Overrides;
  */
 class DashboardBlock extends Abstract_Render {
 	/**
-	 * Options left out of the prefilled list: the ones the service refuses, and the ones not offered for now.
+	 * Options that may be listed as "Coming soon" in the last step of the test, when OptionList still leaves them out of
+	 * the test (an option the rocket_auto_config_coming_soon_options filter removes is tested, so it is not listed).
 	 */
-	const REFUSED_OPTIONS = [
-		// Refused by the service.
-		'optimize_css_delivery',
-		'delay_js_execution_safe_mode',
-		'minify_concatenate_js',
-		// Not offered for now.
+	const LISTED_COMING_SOON = [
 		'delay_js',
-		'remove_unused_css',
-		'plugin_imagify',
-		'plugin_rocketcdn',
 	];
 
 	/**
@@ -57,11 +49,11 @@ class DashboardBlock extends Abstract_Render {
 	private $data_manager;
 
 	/**
-	 * Recommendation overrides registry.
+	 * Options to test.
 	 *
-	 * @var Overrides
+	 * @var OptionList
 	 */
-	private $overrides;
+	private $option_list;
 
 	/**
 	 * Constructor.
@@ -71,16 +63,16 @@ class DashboardBlock extends Abstract_Render {
 	 * @param JobStore    $store         Job store.
 	 * @param Credentials $credentials   Credentials.
 	 * @param DataManager $data_manager  Recommendations data manager.
-	 * @param Overrides   $overrides     Recommendation overrides registry.
+	 * @param OptionList  $option_list   Options to test.
 	 */
-	public function __construct( string $template_path, Config $config, JobStore $store, Credentials $credentials, DataManager $data_manager, Overrides $overrides ) {
+	public function __construct( string $template_path, Config $config, JobStore $store, Credentials $credentials, DataManager $data_manager, OptionList $option_list ) {
 		parent::__construct( $template_path );
 
 		$this->config       = $config;
 		$this->store        = $store;
 		$this->credentials  = $credentials;
 		$this->data_manager = $data_manager;
-		$this->overrides    = $overrides;
+		$this->option_list  = $option_list;
 	}
 
 	/**
@@ -100,16 +92,21 @@ class DashboardBlock extends Abstract_Render {
 	public function get_data(): array {
 		$available = $this->config->is_available();
 		$active    = $this->store->active();
+		$jobs      = $this->store->all();
+		$last      = end( $jobs );
 
 		return [
-			'available'       => $available,
-			'unavailable'     => $available ? [] : array_values( array_filter( [ $this->config->unavailable_reason() ] ) ),
-			'max_targets'     => TargetSelector::MAX_TARGETS,
-			'consent'         => $this->credentials->has_consent( get_current_user_id() ),
-			'options_text'    => implode( "\n", $this->get_prefill_options() ),
-			'recommendations' => $this->get_recommendations_message(),
-			'jobs'            => array_reverse( JobPresenter::present_all( $this->store->all() ) ),
-			'pending_start'   => $this->get_pending_start_message( $active ),
+			'available'     => $available,
+			'unavailable'   => $available ? [] : array_values( array_filter( [ $this->config->unavailable_reason() ] ) ),
+			'consent'       => $this->credentials->has_consent( get_current_user_id() ),
+			'labels'        => $this->get_option_labels(),
+			'coming_soon'   => array_values( array_intersect( self::LISTED_COMING_SOON, $this->option_list->get_coming_soon_options() ) ),
+			'excluded'      => $this->option_list->get_excluded_options(),
+			'start_tip'     => $available ? $this->get_start_tip() : '',
+			'durations'     => StepMap::durations(),
+			'active_job'    => $this->get_screen_job( $active, $jobs ),
+			'saved'         => is_array( $last ) && JobStore::FINAL === ( $last['state'] ?? '' ) && ! empty( $last['saved'] ),
+			'pending_start' => $this->get_pending_start_message( $active ),
 		];
 	}
 
@@ -122,67 +119,148 @@ class DashboardBlock extends Abstract_Render {
 	 */
 	public function get_strings(): array {
 		return [
-			'working'              => __( 'Working...', 'rocket' ),
-			'open_log'             => __( 'Open log', 'rocket' ),
-			'service_not_accepted' => __( 'The service did not accept:', 'rocket' ),
-			// translators: %s = step of the job.
-			'step'                 => __( 'step: %s', 'rocket' ),
-			// translators: %s = id of the job.
-			'job_id'               => __( 'Job id: %s', 'rocket' ),
+			'service_not_accepted'       => __( 'The service did not accept:', 'rocket' ),
 			// translators: %d = number of seconds.
-			'retry_after'          => __( 'Try again in %d seconds.', 'rocket' ),
-			'unexpected_answer'    => __( 'The server gave an answer that cannot be read.', 'rocket' ),
-			'request_failed'       => __( 'The request failed. Check the connection and try again.', 'rocket' ),
+			'retry_after'                => __( 'Try again in %d seconds.', 'rocket' ),
+			'unexpected_answer'          => __( 'The server gave an answer that cannot be read.', 'rocket' ),
+			'request_failed'             => __( 'The request failed. Check the connection and try again.', 'rocket' ),
+			'start_waiting'              => __( 'We are analyzing your site to find its recommendations. You can start the test once they are ready.', 'rocket' ),
+			'start_nothing'              => __( 'There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.', 'rocket' ),
+			'title_running'              => __( 'Testing all recommendations', 'rocket' ),
+			'title_finished'             => __( 'All recommendations have been tested', 'rocket' ),
+			// translators: %s = average duration of the step, such as "~5 min".
+			'step_in_progress'           => __( 'In progress (%s)', 'rocket' ),
+			'step_in_progress_short'     => __( 'In progress', 'rocket' ),
+			'step_skipped'               => __( 'Skipped', 'rocket' ),
+			'setting_enabled'            => __( 'Safe to use', 'rocket' ),
+			'setting_enabled_unverified' => __( 'Safe to use (not fully verified)', 'rocket' ),
+			'setting_disabled'           => __( 'Not safe to use', 'rocket' ),
+			'setting_could_not_verify'   => __( 'Could not be tested', 'rocket' ),
+			'save_settings'              => __( 'Save settings', 'rocket' ),
+			'save_failed'                => __( 'Your settings could not be saved. Try again.', 'rocket' ),
 		];
 	}
 
 	/**
-	 * Lists the recommended options to prefill: the visible recommendations, without the options in REFUSED_OPTIONS.
-	 *
-	 * @return string[]
-	 */
-	public function get_prefill_options(): array {
-		$data = $this->data_manager->get_recommendations();
-
-		if ( ! is_array( $data ) ) {
-			return [];
-		}
-
-		$slugs = [];
-
-		foreach ( $this->overrides->remove_hidden( (array) ( $data['recommendations'] ?? [] ) ) as $recommendation ) {
-			$slug = (string) ( $recommendation['option_slug'] ?? '' );
-
-			if ( '' === $slug || in_array( $slug, self::REFUSED_OPTIONS, true ) ) {
-				continue;
-			}
-
-			$slugs[] = $slug;
-		}
-
-		return array_values( array_unique( $slugs ) );
-	}
-
-	/**
-	 * Says in plain text why the prefilled list may be empty, or gives an empty string when the recommendations are ready.
+	 * Says why Start waits, or gives an empty string when it can start: the recommendations are still loading, or none
+	 * of them can be tested.
 	 *
 	 * @return string
 	 */
-	public function get_recommendations_message(): string {
-		if ( ! $this->data_manager->has_tracked_pages() ) {
-			return __( 'The recommendations are not available: no page is tracked by Rocket Insights yet.', 'rocket' );
+	private function get_start_tip(): string {
+		$strings = $this->get_strings();
+
+		if ( $this->data_manager->has_tracked_pages() && in_array( $this->data_manager->get_status(), [ 'expired', 'pending', 'loading' ], true ) ) {
+			return $strings['start_waiting'];
 		}
 
-		switch ( $this->data_manager->get_status() ) {
-			case 'completed':
-				return '';
-			case 'expired':
-				return __( 'The recommendations are not available: they were not generated for the language of this user, or they expired.', 'rocket' );
-			case 'failed':
-				return __( 'The recommendations failed to load, so the options field is empty.', 'rocket' );
-			default:
-				return __( 'The recommendations are still loading, so the options field may be empty.', 'rocket' );
+		return [] === $this->option_list->get_prefill_options() ? $strings['start_nothing'] : '';
+	}
+
+	/**
+	 * Maps each option to its name, to name the tested settings: its setting name, or else the title of its recommendation.
+	 *
+	 * The setting name wins so a setting keeps one name, whether the recommendations are loaded or not.
+	 *
+	 * @return array<string, string>
+	 */
+	public function get_option_labels(): array {
+		$labels = $this->get_default_labels();
+		$data   = $this->data_manager->get_recommendations();
+
+		if ( ! is_array( $data ) ) {
+			return $labels;
 		}
+
+		foreach ( (array) ( $data['recommendations'] ?? [] ) as $recommendation ) {
+			$slug  = (string) ( $recommendation['option_slug'] ?? '' );
+			$title = (string) ( $recommendation['title'] ?? '' );
+
+			if ( '' !== $slug && '' !== $title && ! isset( $labels[ $slug ] ) ) {
+				$labels[ $slug ] = $title;
+			}
+		}
+
+		return $labels;
+	}
+
+	/**
+	 * Names the options the service tests, for when Rocket Insights has no recommendation to take the title from.
+	 *
+	 * @return array<string, string>
+	 */
+	private function get_default_labels(): array {
+		return [
+			'lazyload'            => __( 'LazyLoad for images', 'rocket' ),
+			'lazyload_iframes'    => __( 'LazyLoad for iframes and videos', 'rocket' ),
+			'lazyload_youtube'    => __( 'Replace YouTube iframe with preview image', 'rocket' ),
+			'lazyload_css_bg_img' => __( 'LazyLoad for CSS background images', 'rocket' ),
+			'image_dimensions'    => __( 'Add missing image dimensions', 'rocket' ),
+			'host_fonts_locally'  => __( 'Self-host Google Fonts', 'rocket' ),
+			'auto_preload_fonts'  => __( 'Preload fonts', 'rocket' ),
+			'defer_all_js'        => __( 'Load JavaScript deferred', 'rocket' ),
+			'delay_js'            => __( 'Delay JavaScript execution', 'rocket' ),
+			'remove_unused_css'   => __( 'Remove unused CSS', 'rocket' ),
+			'minify_css'          => __( 'Minify CSS files', 'rocket' ),
+			'minify_js'           => __( 'Minify JavaScript files', 'rocket' ),
+		];
+	}
+
+	/**
+	 * Gives the job the Beta screen shows: the active job, or else the last job when it finished and was not saved.
+	 *
+	 * A job without a service job id is left out: it cannot be followed. A failed or cancelled job is left out too, so
+	 * the Start button is back, except a job whose settings may not have been restored: the launcher keeps its warning.
+	 *
+	 * @param array|null $active Active job.
+	 * @param array[]    $jobs   Kept jobs, oldest first.
+	 *
+	 * @return array|null The screen fields of the job, or null when there is none to show.
+	 */
+	private function get_screen_job( ?array $active, array $jobs ): ?array {
+		$job = $active;
+
+		if ( null === $job ) {
+			$last = end( $jobs );
+			$job  = is_array( $last ) && JobStore::FINAL === ( $last['state'] ?? '' ) && empty( $last['saved'] ) ? $last : null;
+		}
+
+		if ( null === $job || '' === (string) ( $job['id'] ?? '' ) ) {
+			return null;
+		}
+
+		$job = JobPresenter::present( $job );
+
+		if ( null === $active && ! $this->is_kept_on_screen( $job ) ) {
+			return null;
+		}
+
+		return [
+			'id'             => $job['id'],
+			'state'          => $job['state'],
+			'screen_state'   => $job['screen_state'],
+			'screen_message' => $job['screen_message'],
+			'ui_steps'       => $job['ui_steps'] ?? [],
+			'settings'       => $job['settings'] ?? [],
+			'log_url'        => $job['log_url'],
+			'saveable'       => $this->store->is_saveable( $job ),
+		];
+	}
+
+	/**
+	 * Whether a presented job that is no longer active stays on screen: a finished one, or one that failed while
+	 * putting the settings back, whose warning must stay.
+	 *
+	 * @param array $job Presented job.
+	 *
+	 * @return bool
+	 */
+	private function is_kept_on_screen( array $job ): bool {
+		if ( StepMap::SCREEN_FINISHED === $job['screen_state'] ) {
+			return true;
+		}
+
+		return StepMap::SCREEN_FAILED === $job['screen_state'] && StepMap::FINALIZE_FAILED === (string) ( $job['error'] ?? '' );
 	}
 
 	/**

@@ -25,12 +25,12 @@ class Start extends TestCase {
 
 		if ( isset( $expected['exception'] ) ) {
 			$this->expectException( $expected['exception'] );
-			$this->actions->start( 7, 'admin', '' );
+			$this->actions->start( 7, 'admin' );
 
 			return;
 		}
 
-		$response = $this->actions->start( 7, 'admin', $config['options_text'] ?? '' );
+		$response = $this->actions->start( 7, 'admin' );
 
 		$start_contexts = $expected['start_contexts'] ?? null;
 
