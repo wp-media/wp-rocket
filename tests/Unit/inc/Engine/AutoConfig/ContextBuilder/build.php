@@ -63,6 +63,7 @@ class Build extends TestCase {
 		Functions\when( 'get_bloginfo' )->justReturn( '6.8.1' );
 		Functions\when( 'wp_get_theme' )->justReturn( $theme );
 		Functions\when( 'rocket_get_constant' )->justReturn( '3.25-alpha2' );
+		Functions\when( 'is_multisite' )->justReturn( false );
 		Functions\when( 'wp_get_active_and_valid_plugins' )->justReturn( [ '/plugins/a/a.php', '/plugins/b/b.php' ] );
 
 		$read = [];
@@ -131,5 +132,42 @@ class Build extends TestCase {
 
 		$this->assertSame( [ 'startedBy', 'versions', 'plugins' ], array_keys( $context ) );
 		$this->assertSame( [ 'userId', 'role' ], array_keys( $context['startedBy'] ) );
+	}
+
+	private function plugin_names_with( bool $multisite, array $network_files ): array {
+		Functions\when( 'is_multisite' )->justReturn( $multisite );
+		Functions\when( 'wp_get_active_and_valid_plugins' )->justReturn( [ '/plugins/b/b.php', '/plugins/c/c.php' ] );
+		Functions\when( 'get_plugin_data' )->alias(
+			function ( $file ) {
+				return [
+					'Name'    => 'Plugin ' . basename( $file, '.php' ),
+					'Version' => '1.0',
+				];
+			}
+		);
+
+		if ( $multisite ) {
+			Functions\when( 'wp_get_active_network_plugins' )->justReturn( $network_files );
+		} else {
+			Functions\expect( 'wp_get_active_network_plugins' )->never();
+		}
+
+		$builder = \Mockery::mock( \WP_Rocket\Engine\AutoConfig\ContextBuilder::class )->makePartial()->shouldAllowMockingProtectedMethods();
+
+		$method = new \ReflectionMethod( $builder, 'get_raw_plugins' );
+		$method->setAccessible( true );
+
+		return array_column( $method->invoke( $builder ), 'name' );
+	}
+
+	public function testOnAMultisiteTheNetworkPluginsShouldBeListedFirstWithoutDuplicates() {
+		$this->assertSame(
+			[ 'Plugin a', 'Plugin b', 'Plugin c' ],
+			$this->plugin_names_with( true, [ '/plugins/a/a.php', '/plugins/b/b.php' ] )
+		);
+	}
+
+	public function testWithoutMultisiteTheNetworkPluginsShouldNotBeAsked() {
+		$this->assertSame( [ 'Plugin b', 'Plugin c' ], $this->plugin_names_with( false, [] ) );
 	}
 }

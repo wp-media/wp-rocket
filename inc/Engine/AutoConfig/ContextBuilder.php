@@ -367,7 +367,9 @@ class ContextBuilder {
 	}
 
 	/**
-	 * Gives the raw name and version of the active plugins: those of the site and, on a network, those activated for it.
+	 * Gives the raw name and version of the active plugins.
+	 *
+	 * Lists the network-activated plugins first (on a multisite network only), then the ones activated on the site, each file once.
 	 *
 	 * @return array<int, array{name: string, version: string}>
 	 */
@@ -376,9 +378,17 @@ class ContextBuilder {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
+		$files = [];
+
+		// wp_get_active_and_valid_plugins() leaves the network-activated plugins out.
+		if ( is_multisite() && function_exists( 'wp_get_active_network_plugins' ) ) {
+			$files = (array) wp_get_active_network_plugins();
+		}
+
+		$files   = array_values( array_unique( array_merge( $files, wp_get_active_and_valid_plugins() ) ) );
 		$plugins = [];
 
-		foreach ( wp_get_active_and_valid_plugins() as $file ) {
+		foreach ( $files as $file ) {
 			// No markup and no translation: the header is read as written in the file.
 			$data = get_plugin_data( $file, false, false );
 
