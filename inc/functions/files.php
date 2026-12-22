@@ -678,13 +678,48 @@ function rocket_clean_files( $urls, $filesystem = null, $run_actions = true ) {
 				// Query string pages are cached in their own directory, where the question mark is replaced with a hash.
 				$entry = $dir . $parsed_url['path'] . $query_dir;
 
+				// Never leave the cache folder of the host. Its real path is the base, so a symlinked folder (RAM disk) keeps working.
+				if ( _rocket_has_dot_segment( $parsed_url['path'] ) || ! _rocket_is_path_inside( $entry, $dir ) ) {
+					Logger::debug(
+						'Cache purge refused: the path leaves the cache folder.',
+						[
+							'rocket_clean_files',
+							'url' => $original_url,
+						]
+					);
+
+					continue;
+				}
+
 				// For regex we use it for file names only, and it should include the * character.
 				if ( str_contains( $entry, '*' ) ) {
-					$regex_part    = basename( $entry );
-					$search_dir    = str_replace( $regex_part, '', $entry );
+					$regex_part = basename( $entry );
+					$search_dir = trailingslashit( dirname( $entry ) );
+
+					// The wildcard is only allowed in the file name, and the folder to search has to stay in the cache too.
+					if ( str_contains( $search_dir, '*' ) || ! _rocket_is_path_inside( $search_dir, $dir ) ) {
+						Logger::debug(
+							'Cache purge refused: the folder to search leaves the cache folder.',
+							[
+								'rocket_clean_files',
+								'url' => $original_url,
+							]
+						);
+
+						continue;
+					}
+
 					$matched_files = _rocket_get_dir_files_by_regex( $search_dir, '#' . $regex_part . '#i' );
 					foreach ( $matched_files as $item ) {
 						$current_file = $item->getPath() . DIRECTORY_SEPARATOR . $item->getFilename();
+
+						// Never follow a symlink: its target can be outside the cache.
+						if ( is_link( $current_file ) ) {
+							wp_delete_file( $current_file );
+							$cleared = true;
+							continue;
+						}
+
 						if ( $filesystem->exists( $current_file ) ) {
 							$filesystem->delete( $current_file );
 							$cleared = true;
@@ -701,7 +736,10 @@ function rocket_clean_files( $urls, $filesystem = null, $run_actions = true ) {
 				}
 
 				if ( $filesystem->is_dir( $entry ) ) {
-					rocket_rrmdir( $entry, [], $filesystem );
+					// Nothing was deleted when the folder is refused, so don't report it as cleared.
+					if ( false === rocket_rrmdir( $entry, [], $filesystem ) ) {
+						continue;
+					}
 				} else {
 					$filesystem->delete( $entry );
 				}
@@ -1165,9 +1203,46 @@ function rocket_clean_cache_dir() {
  * @param string                    $dir              File/Directory to delete.
  * @param array                     $dirs_to_preserve Optional. Dirs that should not be deleted.
  * @param WP_Filesystem_Direct|null $filesystem       Optional. Instance of filesystem handler.
+ *
+ * @return bool|null False when the path is outside WP Rocket folders and nothing was deleted.
  */
 function rocket_rrmdir( $dir, array $dirs_to_preserve = [], $filesystem = null ) {
 	$dir = untrailingslashit( $dir );
+
+	// Only delete inside WP Rocket folders.
+	$allowed  = false;
+	$in_roots = false;
+
+	// The cache root is wp-content/cache/: the host folders are below WP_ROCKET_CACHE_PATH (cache/wp-rocket/), which can be a symlink itself.
+	foreach ( [ 'WP_ROCKET_CACHE_ROOT_PATH', 'WP_ROCKET_CACHE_PATH', 'WP_ROCKET_CONFIG_PATH' ] as $root_constant ) {
+		$root = (string) rocket_get_constant( $root_constant );
+
+		if ( _rocket_is_path_inside( $dir, $root ) || ( 'WP_ROCKET_CACHE_PATH' === $root_constant && _rocket_is_symlinked_host_path( $dir, $root ) ) ) {
+			$allowed = true;
+			break;
+		}
+
+		$in_roots = $in_roots || _rocket_is_path_inside( $dir, $root, false );
+	}
+
+	if ( ! $allowed && $in_roots && is_link( $dir ) ) {
+		// A symlink in a WP Rocket folder pointing elsewhere, other than this site's folder: remove the link, never follow it.
+		wp_delete_file( $dir );
+
+		return false;
+	}
+
+	if ( ! $allowed ) {
+		Logger::debug(
+			'Delete refused: the path is outside WP Rocket folders.',
+			[
+				'rocket_rrmdir',
+				'path' => $dir,
+			]
+		);
+
+		return false;
+	}
 
 	if ( empty( $filesystem ) ) {
 		$filesystem = rocket_direct_filesystem();
@@ -1230,6 +1305,12 @@ function rocket_rrmdir( $dir, array $dirs_to_preserve = [], $filesystem = null )
 	}
 
 	foreach ( $entries as $entry ) {
+		// A symlink is only unlinked, never followed: its target can be outside WP Rocket folders.
+		if ( is_link( $entry ) ) {
+			wp_delete_file( $entry );
+			continue;
+		}
+
 		// If not a directory, delete it.
 		if ( ! $filesystem->is_dir( $entry ) ) {
 			$filesystem->delete( $entry );
@@ -1609,6 +1690,135 @@ function _rocket_is_windows_fs( $hard_reset = false ) { // phpcs:ignore WordPres
  */
 function _rocket_get_wp_rocket_cache_path() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
 	return _rocket_normalize_path( rocket_get_constant( 'WP_ROCKET_CACHE_PATH' ) );
+}
+
+/**
+ * Checks if a path contains a "." or ".." segment.
+ *
+ * @since  3.24.5
+ * @access private
+ *
+ * @param string $path Path to check.
+ *
+ * @return bool
+ */
+function _rocket_has_dot_segment( $path ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
+	foreach ( preg_split( '#[/\\\\]#', (string) $path ) as $segment ) {
+		if ( '.' === $segment || '..' === $segment ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Checks if a path is the base directory or inside it.
+ *
+ * Compares the real paths when both exist, so a symlinked cache directory keeps working.
+ * Otherwise (missing path, stream wrapper, or $resolve_links false), compares the paths as strings and rejects dot segments.
+ *
+ * @since  3.24.5
+ * @access private
+ *
+ * @param string $path          Path to check.
+ * @param string $base          Base directory.
+ * @param bool   $resolve_links Optional. Whether to compare the real paths. Default true.
+ *
+ * @return bool
+ */
+function _rocket_is_path_inside( $path, $base, $resolve_links = true ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
+	if ( '' === (string) $path || '' === (string) $base ) {
+		return false;
+	}
+
+	// A null byte can't be part of a path: realpath() throws a ValueError on it with PHP 8.
+	if ( str_contains( (string) $path, "\0" ) || str_contains( (string) $base, "\0" ) ) {
+		return false;
+	}
+
+	$real_path = $resolve_links ? realpath( $path ) : false;
+	$real_base = $resolve_links ? realpath( $base ) : false;
+
+	if ( false !== $real_path && false !== $real_base ) {
+		$path = $real_path;
+		$base = $real_base;
+	}
+
+	$path = rtrim( str_replace( '\\', '/', $path ), '/' ) . '/';
+	$base = rtrim( str_replace( '\\', '/', $base ), '/' ) . '/';
+
+	if ( 0 !== strpos( $path, $base ) ) {
+		return false;
+	}
+
+	return ! _rocket_has_dot_segment( substr( $path, strlen( $base ) ) );
+}
+
+/**
+ * Checks if a path is inside this site's folder of a base directory, when that folder is a symlink to another disk.
+ *
+ * Only the first folder below the base can be the symlink, and its name has to be one WP Rocket creates:
+ * the site host (example.org) or a user cache folder (example.org-<user>-<secret_cache_key>, lowercase).
+ * The path must stay inside the target of that folder.
+ *
+ * @since  3.24.5
+ * @access private
+ *
+ * @param string $path Path to check.
+ * @param string $base Base directory.
+ *
+ * @return bool
+ */
+function _rocket_is_symlinked_host_path( $path, $base ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
+	if ( ! _rocket_is_path_inside( $path, $base, false ) ) {
+		return false;
+	}
+
+	$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+
+	if ( '' === $host ) {
+		return false;
+	}
+
+	$relative = ltrim( substr( rtrim( str_replace( '\\', '/', $path ), '/' ) . '/', strlen( rtrim( str_replace( '\\', '/', $base ), '/' ) . '/' ) ), '/' );
+	$first    = strstr( $relative, '/', true );
+
+	if ( false === $first || '' === $first ) {
+		return false;
+	}
+
+	// The host folder, with dots replaced when the rocket_url_no_dots filter is on.
+	$hosts = [ $host, str_replace( '.', '_', $host ) ];
+
+	if ( ! in_array( $first, $hosts, true ) ) {
+		$secret = strtolower( (string) get_rocket_option( 'secret_cache_key' ) );
+		$match  = false;
+
+		// User cache folder: <host>-<user>-<secret_cache_key>.
+		if ( '' !== $secret ) {
+			foreach ( $hosts as $folder_host ) {
+				$prefix = strtolower( $folder_host ) . '-';
+				$suffix = '-' . $secret;
+				$length = strlen( $first );
+
+				if (
+					$length > strlen( $prefix ) + strlen( $suffix )
+					&& 0 === strpos( strtolower( $first ), $prefix )
+					&& substr( strtolower( $first ), -strlen( $suffix ) ) === $suffix
+				) {
+					$match = true;
+					break;
+				}
+			}
+		}
+
+		if ( ! $match ) {
+			return false;
+		}
+	}
+
+	return _rocket_is_path_inside( $path, rtrim( $base, '/\\' ) . '/' . $first );
 }
 
 /**
