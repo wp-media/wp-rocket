@@ -14,6 +14,13 @@ use WP_Rocket\Admin\Options_Data;
  */
 class LogAction {
 	/**
+	 * Format of the readable log.
+	 *
+	 * @var string
+	 */
+	const FORMAT_TEXT = 'text';
+
+	/**
 	 * Job store.
 	 *
 	 * @var JobStore
@@ -46,13 +53,6 @@ class LogAction {
 		$this->client  = $client;
 		$this->options = $options;
 	}
-
-	/**
-	 * Format of the readable log.
-	 *
-	 * @var string
-	 */
-	const FORMAT_TEXT = 'text';
 
 	/**
 	 * Builds the answer for a job.

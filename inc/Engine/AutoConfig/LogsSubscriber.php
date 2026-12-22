@@ -38,7 +38,8 @@ class LogsSubscriber implements Subscriber_Interface {
 	}
 
 	/**
-	 * Adds the Logs item to the settings menu, for the users who can manage the options.
+	 * Adds the Logs item to the settings menu, for the users who can manage the options and only with a valid license,
+	 * as the page content is printed only then.
 	 *
 	 * @param array $navigation Items of the menu.
 	 *
@@ -47,7 +48,7 @@ class LogsSubscriber implements Subscriber_Interface {
 	public function add_menu_item( $navigation ): array {
 		$navigation = (array) $navigation;
 
-		if ( ! current_user_can( 'rocket_manage_options' ) ) {
+		if ( ! current_user_can( 'rocket_manage_options' ) || ! rocket_valid_key() ) {
 			return $navigation;
 		}
 

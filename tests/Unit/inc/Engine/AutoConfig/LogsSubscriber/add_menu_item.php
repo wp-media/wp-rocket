@@ -17,6 +17,8 @@ class AddMenuItem extends TestCase {
 	public function testShouldReturnExpected( $config, $expected ) {
 		Functions\expect( 'current_user_can' )->once()->with( 'rocket_manage_options' )->andReturn( $config['capable'] );
 
+		Functions\when( 'rocket_valid_key' )->justReturn( $config['valid_key'] );
+
 		$this->assertSame( $expected, $this->subscriber->add_menu_item( $config['navigation'] ) );
 	}
 }

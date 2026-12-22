@@ -73,6 +73,26 @@ class RenderTest extends TestCase {
 		return apply_filters( 'rocket_container', null );
 	}
 
+	/**
+	 * Sets a license that looks valid to rocket_valid_key(), without any real value.
+	 */
+	private function set_valid_license(): void {
+		$license = [
+			'pre_get_rocket_option_consumer_email' => 'owner@example.com',
+			'pre_get_rocket_option_consumer_key'   => '12345678',
+			'pre_get_rocket_option_secret_key'     => hash( 'crc32', 'owner@example.com' ),
+		];
+
+		foreach ( $license as $hook => $value ) {
+			add_filter(
+				$hook,
+				function () use ( $value ) {
+					return $value;
+				}
+			);
+		}
+	}
+
 	private function store( array $jobs ): void {
 		update_option( JobStore::OPTION, $jobs, false ); // @phpstan-ignore custom.rules.discourageOptionUsage
 	}
@@ -146,12 +166,20 @@ class RenderTest extends TestCase {
 	}
 
 	public function testTheMenuShouldListLogsInTheToolsGroup() {
+		$this->set_valid_license();
+
 		$navigation = apply_filters( 'rocket_settings_menu_navigation', [] );
 
 		$this->assertSame( 'logs', $navigation['logs']['id'] );
 		$this->assertSame( 'tools', $navigation['logs']['group'] );
 		$this->assertSame( 'Logs', $navigation['logs']['title'] );
 		$this->assertSame( 'History of your tests', $navigation['logs']['menu_description'] );
+	}
+
+	public function testTheMenuShouldNotListLogsWithoutAValidLicense() {
+		$navigation = apply_filters( 'rocket_settings_menu_navigation', [] );
+
+		$this->assertArrayNotHasKey( 'logs', $navigation );
 	}
 
 	public function testTheToolsGroupShouldListLogsAfterAddons() {
@@ -171,21 +199,7 @@ class RenderTest extends TestCase {
 			]
 		);
 
-		// A license that looks valid to rocket_valid_key(), without any real value.
-		$license = [
-			'pre_get_rocket_option_consumer_email' => 'owner@example.com',
-			'pre_get_rocket_option_consumer_key'   => '12345678',
-			'pre_get_rocket_option_secret_key'     => hash( 'crc32', 'owner@example.com' ),
-		];
-
-		foreach ( $license as $hook => $value ) {
-			add_filter(
-				$hook,
-				function () use ( $value ) {
-					return $value;
-				}
-			);
-		}
+		$this->set_valid_license();
 
 		ob_start();
 		$render->render_navigation();

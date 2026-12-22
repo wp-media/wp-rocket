@@ -15,6 +15,7 @@ return [
 	'testShouldAddLogsToTheToolsGroupForAUserWhoCanManageTheOptions' => [
 		'config'   => [
 			'capable'    => true,
+			'valid_key'  => true,
 			'navigation' => $navigation,
 		],
 		'expected' => array_merge(
@@ -32,6 +33,15 @@ return [
 	'testShouldReturnTheNavigationUntouchedForOtherUsers' => [
 		'config'   => [
 			'capable'    => false,
+			'valid_key'  => true,
+			'navigation' => $navigation,
+		],
+		'expected' => $navigation,
+	],
+	'testShouldReturnTheNavigationUntouchedWithoutAValidLicense' => [
+		'config'   => [
+			'capable'    => true,
+			'valid_key'  => false,
 			'navigation' => $navigation,
 		],
 		'expected' => $navigation,
