@@ -24,6 +24,13 @@ class Test_HandleRocketcdnCheckoutParameter extends AdminTestCase {
 	private $original_get;
 
 	/**
+	 * Original request URI.
+	 *
+	 * @var string|null
+	 */
+	private $original_request_uri;
+
+	/**
 	 * DataManagerSubscriber instance.
 	 *
 	 * @var \WP_Rocket\Engine\CDN\RocketCDN\DataManagerSubscriber
@@ -60,6 +67,8 @@ class Test_HandleRocketcdnCheckoutParameter extends AdminTestCase {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Test setup, not processing form data.
 		$this->original_get = $_GET;
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Saved as is to be restored.
+		$this->original_request_uri = $_SERVER['REQUEST_URI'] ?? null;
 
 		// Clean state.
 		delete_option( 'rocketcdn_user_token' );
@@ -84,6 +93,13 @@ class Test_HandleRocketcdnCheckoutParameter extends AdminTestCase {
 	 */
 	public function tear_down() {
 		$_GET = $this->original_get;
+
+		if ( null === $this->original_request_uri ) {
+			unset( $_SERVER['REQUEST_URI'] );
+		} else {
+			$_SERVER['REQUEST_URI'] = $this->original_request_uri;
+		}
+
 		delete_option( 'rocketcdn_user_token' );
 		delete_transient( 'wp_rocket_customer_data' );
 		delete_transient( 'rocketcdn_purchase_tracked' );
@@ -122,6 +138,17 @@ class Test_HandleRocketcdnCheckoutParameter extends AdminTestCase {
 		} else {
 			unset( $_GET['rocketcdn_checkout'] );
 		}
+
+		$request_uri = '/wp-admin/options-general.php?page=wprocket&rocketcdn_checkout=true';
+
+		if ( isset( $config['source'] ) ) {
+			$_GET['rocketcdn_source'] = $config['source'];
+			$request_uri             .= '&rocketcdn_source=' . $config['source'];
+		} else {
+			unset( $_GET['rocketcdn_source'] );
+		}
+
+		$_SERVER['REQUEST_URI'] = $request_uri;
 
 		// Set up existing token if needed.
 		if ( isset( $config['existing_token'] ) ) {
@@ -202,7 +229,25 @@ class Test_HandleRocketcdnCheckoutParameter extends AdminTestCase {
 		// The method always ends in a redirect (wp_die() in test env), so catch it locally
 		// instead of using expectException(): that would unwind the stack past every
 		// assertion below before it runs, silently making them all dead code.
-		$redirected = false;
+		$redirected     = false;
+		$redirect_url   = null;
+		$tracked_source = null;
+
+		// Returning an empty location prevents headers from being sent.
+		$capture_redirect = function ( $location ) use ( &$redirect_url ) {
+			$redirect_url = $location;
+
+			return '';
+		};
+
+		$capture_source = function ( $event_name, $event_data ) use ( &$tracked_source ) {
+			if ( 'RocketCDN Pro Activated' === $event_name ) {
+				$tracked_source = $event_data['source'];
+			}
+		};
+
+		add_filter( 'wp_redirect', $capture_redirect );
+		add_action( 'rocket_mixpanel_track_event', $capture_source, 10, 2 );
 
 		try {
 			$this->subscriber->handle_rocketcdn_checkout_parameter();
@@ -210,11 +255,22 @@ class Test_HandleRocketcdnCheckoutParameter extends AdminTestCase {
 			$redirected = true;
 		}
 
+		remove_filter( 'wp_redirect', $capture_redirect );
+		remove_action( 'rocket_mixpanel_track_event', $capture_source, 10 );
+
 		if ( isset( $expected['expects_redirect'] ) && $expected['expects_redirect'] ) {
 			$this->assertTrue( $redirected, 'Expected handle_rocketcdn_checkout_parameter() to redirect.' );
 		}
 
 		// Assert results based on expected outcome.
+		if ( isset( $expected['redirect_url'] ) ) {
+			$this->assertSame( $expected['redirect_url'], $redirect_url );
+		}
+
+		if ( isset( $expected['tracked_source'] ) ) {
+			$this->assertSame( $expected['tracked_source'], $tracked_source );
+		}
+
 		if ( isset( $expected['token_stored'] ) && false === $expected['token_stored'] ) {
 			$this->assertFalse( get_option( 'rocketcdn_user_token' ) );
 		}
