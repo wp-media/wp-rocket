@@ -105,11 +105,17 @@ class Restorer {
 	 *
 	 * @param array $values Values to write, keyed by setting.
 	 *
-	 * @return array{ok: bool, changed: bool, exact: bool} ok is false only when the row is unchanged and the database
-	 *                                                     reported an error; changed when the row read back differs;
-	 *                                                     exact when every value was read back as written.
+	 * @return array{ok: bool, changed: bool, exact: bool} ok is false when the row is missing or unreadable (before or
+	 *                                                     after the write), or unchanged with a database error;
+	 *                                                     changed when the row read back differs; exact when every
+	 *                                                     value was read back as written.
 	 */
 	public function write( array $values ): array {
+		$failed     = [
+			'ok'      => false,
+			'changed' => false,
+			'exact'   => false,
+		];
 		$name       = $this->options_api->get_option_name( 'settings' );
 		$registered = get_registered_settings();
 		$args       = $registered[ $name ] ?? null;
@@ -121,6 +127,11 @@ class Restorer {
 		try {
 			$before = $this->read_settings( $name );
 
+			// A missing row must not be recreated from the copy alone: every other setting would be lost.
+			if ( [] === $before ) {
+				return $failed;
+			}
+
 			$this->clear_db_error();
 			$this->options_api->set( 'settings', array_merge( $before, $values ) );
 			$error = $this->db_error();
@@ -130,6 +141,10 @@ class Restorer {
 			if ( null !== $args ) {
 				register_setting( $args['group'], $name, $args );
 			}
+		}
+
+		if ( [] === $after ) {
+			return $failed;
 		}
 
 		$exact = true;

@@ -17,7 +17,8 @@ use WP_Rocket\Tests\Integration\TestCase;
  * calls and reports "Settings saved." like the real one.
  *
  * A scenario 'config' holds the 'stored' settings row, the 'values' written, an 'older_error' left in $wpdb, and
- * whether a filter 'reverts' every key or the database 'fails' the write. Its 'expected' holds the 'result' of write()
+ * whether a filter 'reverts' every key, the database 'fails' the write, the row is 'deleted' before the write or
+ * reads 'empty' after it. Its 'expected' holds the 'result' of write()
  * and the 'stored' row after it.
  *
  * @group AdminOnly
@@ -72,6 +73,16 @@ class Test_Write extends TestCase {
 
 		$this->options_api->set( 'settings', $config['stored'] );
 
+		if ( ! empty( $config['deleted'] ) ) {
+			$this->options_api->delete( 'settings' );
+		}
+
+		if ( ! empty( $config['empty'] ) ) {
+			add_action( 'update_option_wp_rocket_settings', [ $this, 'empty_reads' ] );
+		}
+
+		$writes = did_action( 'update_option_wp_rocket_settings' ) + did_action( 'add_option_wp_rocket_settings' );
+
 		if ( ! empty( $config['reverts'] ) ) {
 			add_filter( 'pre_update_option_wp_rocket_settings', [ $this, 'revert' ], 10, 2 );
 		}
@@ -88,8 +99,16 @@ class Test_Write extends TestCase {
 		$result = $this->restorer->write( $config['values'] );
 
 		remove_filter( 'query', [ $this, 'fail_settings_update' ] );
+		$writes = did_action( 'update_option_wp_rocket_settings' ) + did_action( 'add_option_wp_rocket_settings' ) - $writes;
+		remove_action( 'update_option_wp_rocket_settings', [ $this, 'empty_reads' ] );
+		remove_filter( 'option_wp_rocket_settings', '__return_empty_array' );
 
 		$this->assertSame( $expected['result'], $result );
+
+		if ( isset( $expected['writes'] ) ) {
+			$this->assertSame( $expected['writes'], $writes );
+		}
+
 		// WP Rocket's own hooks add keys such as minify_js_key to the row: only the keys of the scenario are compared.
 		$this->assertSame( $expected['stored'], array_intersect_key( (array) $this->options_api->get( 'settings' ), $expected['stored'] ) );
 		$this->assertSame( 0, $this->sanitized, 'The settings-page sanitizer is skipped.' );
@@ -113,6 +132,13 @@ class Test_Write extends TestCase {
 		add_settings_error( 'general', 'settings_updated', 'Settings saved.', 'updated' );
 
 		return $input;
+	}
+
+	/**
+	 * Makes the row read empty from now on, as a row another request deleted would.
+	 */
+	public function empty_reads() {
+		add_filter( 'option_wp_rocket_settings', '__return_empty_array' );
 	}
 
 	/**

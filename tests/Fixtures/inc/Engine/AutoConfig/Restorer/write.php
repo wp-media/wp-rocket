@@ -60,4 +60,28 @@ return [
 			'stored' => $stored,
 		],
 	],
+	'testARowDeletedBeforeTheWriteShouldNotBeWrittenAndNotBeOk' => [
+		'config'   => [
+			'stored'  => $stored,
+			'values'  => [ 'lazyload' => 1 ],
+			'deleted' => true,
+		],
+		'expected' => [
+			'result' => [ 'ok' => false, 'changed' => false, 'exact' => false ],
+			'stored' => [],
+			'writes' => 0,
+		],
+	],
+	'testARowReadEmptyAfterTheWriteShouldNotBeOk' => [
+		'config'   => [
+			'stored' => $stored,
+			'values' => [ 'lazyload' => 1 ],
+			'empty'  => true,
+		],
+		'expected' => [
+			'result' => [ 'ok' => false, 'changed' => false, 'exact' => false ],
+			'stored' => [],
+			'writes' => 1,
+		],
+	],
 ];
