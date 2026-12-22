@@ -89,7 +89,7 @@ return [
 						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/wp-content/themes/twentytwenty/assets/script.js?ver={{mtime}}"></script>
 						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/wp-content/plugins/hello-dolly/script.js?ver={{mtime}}"></script>
 						<script type="text/javascript" src="http://example.org' . $jquery_path . '"></script>
-						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/bootstrap.js?ver={{mtime}}"></script>
+						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js?ver={{mtime}}"></script>
 					</head>
 					<body>
 					</body>
@@ -99,8 +99,8 @@ return [
 					'wp-content/cache/min/1/wp-content/themes/twentytwenty/assets/script.js.gz',
 					'wp-content/cache/min/1/wp-content/plugins/hello-dolly/script.js',
 					'wp-content/cache/min/1/wp-content/plugins/hello-dolly/script.js.gz',
-					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/bootstrap.js',
-					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/bootstrap.js.gz',
+					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js',
+					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js.gz',
 				],
 			],
 			'settings' => [
@@ -129,19 +129,19 @@ return [
 				'html'  => '<html>
 					<head>
 						<title>Sample Page</title>
-						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/bootstrap.js?ver={{mtime}}" integrity="notvalid"></script>
+						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js?ver={{mtime}}" integrity="notvalid"></script>
 						<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js" integrity="notvalidalgorithm-hashed"></script>
 						<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js" integrity="sha384-notvalidhash"></script>
-						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/7d8d46808f866b126d867721c6fde86d/bootstrap.js?ver={{mtime}}"></script>
+						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/7d8d46808f866b126d867721c6fde86d/ajax/libs/twitter-bootstrap/4.5.1/js/bootstrap.js?ver={{mtime}}"></script>
 					</head>
 					<body>
 					</body>
 				</html>',
 				'files' => [
-					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/bootstrap.js',
-					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/bootstrap.js.gz',
-					'wp-content/cache/min/1/3rd-party/7d8d46808f866b126d867721c6fde86d/bootstrap.js',
-					'wp-content/cache/min/1/3rd-party/7d8d46808f866b126d867721c6fde86d/bootstrap.js.gz',
+					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js',
+					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js.gz',
+					'wp-content/cache/min/1/3rd-party/7d8d46808f866b126d867721c6fde86d/ajax/libs/twitter-bootstrap/4.5.1/js/bootstrap.js',
+					'wp-content/cache/min/1/3rd-party/7d8d46808f866b126d867721c6fde86d/ajax/libs/twitter-bootstrap/4.5.1/js/bootstrap.js.gz',
 				],
 			],
 			'settings' => [
@@ -707,14 +707,14 @@ return [
 				'html'  => '<html>
 					<head>
 						<title>Sample Page</title>
-						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/299807991633e91007070c32225ec8de/bootstrap.js?ver={{mtime}}"></script>
+						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/299807991633e91007070c32225ec8de/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.js?ver={{mtime}}"></script>
 					</head>
 					<body>
 					</body>
 				</html>',
 				'files' => [
-					'wp-content/cache/min/1/3rd-party/299807991633e91007070c32225ec8de/bootstrap.js',
-					'wp-content/cache/min/1/3rd-party/299807991633e91007070c32225ec8de/bootstrap.js.gz',
+					'wp-content/cache/min/1/3rd-party/299807991633e91007070c32225ec8de/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.js',
+					'wp-content/cache/min/1/3rd-party/299807991633e91007070c32225ec8de/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.js.gz',
 				],
 			],
 			'settings' => [
