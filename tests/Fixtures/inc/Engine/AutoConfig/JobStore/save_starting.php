@@ -38,6 +38,27 @@ return [
 			'autoload' => false,
 		],
 	],
+	'testShouldKeepTheRefOfTheJob' => [
+		'config'   => [
+			'saves' => 1,
+			'ref'   => '0f8fad5b-d9cb-469f-a165-70867728950e',
+		],
+		'expected' => [
+			'count'    => 1,
+			'user_ids' => [ 0 => 1 ],
+			'ref'      => '0f8fad5b-d9cb-469f-a165-70867728950e',
+			'autoload' => false,
+		],
+	],
+	'testShouldHaveAnEmptyRefWithoutTheArgument' => [
+		'config'   => [ 'saves' => 1 ],
+		'expected' => [
+			'count'    => 1,
+			'user_ids' => [ 0 => 1 ],
+			'ref'      => '',
+			'autoload' => false,
+		],
+	],
 	'testShouldHaveNoTargetsByDefault' => [
 		'config'   => [ 'saves' => 1 ],
 		'expected' => [

@@ -18,6 +18,7 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_credentials_subscriber',
 		'auto_config_client',
 		'auto_config_job_store',
+		'auto_config_snapshot',
 		'auto_config_input_parser',
 		'auto_config_page_resolver',
 		'auto_config_plugin_pages',
@@ -64,6 +65,13 @@ class ServiceProvider extends AbstractServiceProvider {
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_job_store', JobStore::class );
+		$this->getContainer()->addShared( 'auto_config_snapshot', Snapshot::class )
+			->addArguments(
+				[
+					'options_api',
+					'abilities_allowed_options',
+				]
+			);
 		$this->getContainer()->addShared( 'auto_config_credentials_subscriber', CredentialsSubscriber::class )
 			->addArgument( 'auto_config_credentials' );
 		$this->getContainer()->addShared( 'auto_config_input_parser', InputParser::class );

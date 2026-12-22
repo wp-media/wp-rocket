@@ -129,6 +129,13 @@ class JobStore {
 	const PLUGIN_RESTORED_VALUES = [ 'full', 'partial' ];
 
 	/**
+	 * Shape of a job's ref, the link to its settings copy (Snapshot): the output of wp_generate_uuid4().
+	 *
+	 * @var string
+	 */
+	const REF_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';
+
+	/**
 	 * Options a customer can switch off with Save: the tested options a job can keep on, a fixed list so a row of the
 	 * service never names the setting that gets written.
 	 *
@@ -337,6 +344,27 @@ class JobStore {
 	}
 
 	/**
+	 * Gets a job by its ref, the link to its settings copy.
+	 *
+	 * @param string $ref Job ref.
+	 *
+	 * @return array|null Null for an empty ref or when no job has it.
+	 */
+	public function find_by_ref( string $ref ): ?array {
+		if ( '' === $ref ) {
+			return null;
+		}
+
+		foreach ( $this->read() as $job ) {
+			if ( $ref === $job['ref'] ) {
+				return $job;
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Gets the newest kept job.
 	 *
 	 * @return array|null
@@ -477,10 +505,11 @@ class JobStore {
 	 * @param string   $service_url Service address used.
 	 * @param int|null $now         Current time, for tests.
 	 * @param array    $targets     Pages the test covers, each one `array{id: string, url: string}`.
+	 * @param string   $ref         Link to the settings copy taken for this job, empty when there is none.
 	 *
 	 * @return void
 	 */
-	public function save_starting( int $user_id, string $service_url, ?int $now = null, array $targets = [] ): void {
+	public function save_starting( int $user_id, string $service_url, ?int $now = null, array $targets = [], string $ref = '' ): void {
 		$jobs   = $this->read();
 		$jobs[] = [
 			'id'          => '',
@@ -492,6 +521,7 @@ class JobStore {
 			'error'       => '',
 			'summary'     => null,
 			'targets'     => $targets,
+			'ref'         => $ref,
 		];
 
 		$this->write( $jobs );
@@ -833,6 +863,7 @@ class JobStore {
 		}
 
 		$plugin_restored = $job['plugin_restored'] ?? '';
+		$ref             = $job['ref'] ?? '';
 
 		return [
 			'id'              => (string) ( $job['id'] ?? '' ),
@@ -849,6 +880,7 @@ class JobStore {
 			'targets'         => $this->clean_targets( $job['targets'] ?? [] ),
 			'saved'           => ! empty( $job['saved'] ),
 			'plugin_restored' => in_array( $plugin_restored, self::PLUGIN_RESTORED_VALUES, true ) ? $plugin_restored : '',
+			'ref'             => is_string( $ref ) && 1 === preg_match( self::REF_PATTERN, $ref ) ? $ref : '',
 		];
 	}
 

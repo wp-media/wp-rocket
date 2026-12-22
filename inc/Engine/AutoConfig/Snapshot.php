@@ -1,0 +1,182 @@
+<?php
+declare(strict_types=1);
+
+namespace WP_Rocket\Engine\AutoConfig;
+
+use WP_Rocket\Admin\Options;
+use WP_Rocket\Engine\Abilities\Options\AllowedOptions;
+
+/**
+ * Copy of the settings the test may change, taken at Start so the plugin can put them back if the service cannot.
+ *
+ * One record in its own option, never autoloaded: { ref: string, taken: int, values: array, attempts: int }. `ref`
+ * links it to its job (JobStore `ref`), `taken` is when it was saved, `values` holds the allowlisted settings only
+ * (AllowedOptions, minus DENYLIST: never a licence or API key), and `attempts` counts the failed restore writes.
+ * A copy is never overwritten: it is deleted once it is restored or no longer needed.
+ */
+class Snapshot {
+	/**
+	 * Option name, without the WP Rocket prefix of the options API.
+	 *
+	 * @var string
+	 */
+	const OPTION = 'auto_config_snapshot';
+
+	/**
+	 * Settings never copied, even when the rocket_mcp_options_allowlist filter adds them: secrets and API keys.
+	 *
+	 * @var string[]
+	 */
+	const DENYLIST = [
+		'consumer_key',
+		'consumer_email',
+		'secret_key',
+		'secret_cache_key',
+		'cloudflare_api_key',
+		'cloudflare_email',
+		'cloudflare_zone_id',
+		'sucury_waf_api_key',
+	];
+
+	/**
+	 * Options API.
+	 *
+	 * @var Options
+	 */
+	private $options_api;
+
+	/**
+	 * Settings the service may change.
+	 *
+	 * @var AllowedOptions
+	 */
+	private $allowed_options;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Options        $options_api     Options API.
+	 * @param AllowedOptions $allowed_options Settings the service may change.
+	 */
+	public function __construct( Options $options_api, AllowedOptions $allowed_options ) {
+		$this->options_api     = $options_api;
+		$this->allowed_options = $allowed_options;
+	}
+
+	/**
+	 * Saves a copy of the current values of the allowlisted settings, in a new option that is not autoloaded.
+	 *
+	 * @param string $ref Reference of the job the copy belongs to.
+	 * @param int    $now Current time.
+	 *
+	 * @return bool False when the reference is empty, a copy already exists or the write failed.
+	 */
+	public function take( string $ref, int $now ): bool {
+		if ( '' === $ref ) {
+			return false;
+		}
+
+		$settings = (array) $this->options_api->get( 'settings', [] );
+		$values   = [];
+
+		foreach ( $this->allowed_options->get() as $key ) {
+			if ( ! in_array( $key, self::DENYLIST, true ) && array_key_exists( $key, $settings ) ) {
+				$values[ $key ] = $settings[ $key ];
+			}
+		}
+
+		// A stale cache could hide an existing copy, and add_option() would then overwrite it.
+		$this->forget_cache();
+
+		return add_option(
+			$this->options_api->get_option_name( self::OPTION ),
+			[
+				'ref'      => $ref,
+				'taken'    => $now,
+				'values'   => $values,
+				'attempts' => 0,
+			],
+			'',
+			false
+		);
+	}
+
+	/**
+	 * Reads the copy, bypassing the object cache. A record with a wrong shape, or taken more than
+	 * JobStore::STALE_AFTER in the future (a clock set back), is corrupt: it is deleted.
+	 *
+	 * @param int|null $now Current time, for tests.
+	 *
+	 * @return array|null The record, or null when there is none.
+	 */
+	public function get( ?int $now = null ): ?array {
+		$this->forget_cache();
+
+		$record = $this->options_api->get( self::OPTION, null );
+
+		if ( null === $record || false === $record ) {
+			return null;
+		}
+
+		if ( ! $this->is_valid( $record ) || $record['taken'] > ( $now ?? time() ) + JobStore::STALE_AFTER ) {
+			$this->delete();
+
+			return null;
+		}
+
+		return $record;
+	}
+
+	/**
+	 * Deletes the copy.
+	 *
+	 * @return void
+	 */
+	public function delete(): void {
+		$this->options_api->delete( self::OPTION );
+	}
+
+	/**
+	 * Counts one more failed restore write. The existing row is updated, so it stays not autoloaded.
+	 *
+	 * @return int Failed writes so far, 0 when there is no copy.
+	 */
+	public function record_failure(): int {
+		$record = $this->get();
+
+		if ( null === $record ) {
+			return 0;
+		}
+
+		++$record['attempts'];
+
+		$this->options_api->set( self::OPTION, $record );
+
+		return $record['attempts'];
+	}
+
+	/**
+	 * Checks the shape of a stored record.
+	 *
+	 * @param mixed $record Stored value.
+	 *
+	 * @return bool
+	 */
+	private function is_valid( $record ): bool {
+		return is_array( $record )
+			&& is_string( $record['ref'] ?? null )
+			&& is_int( $record['taken'] ?? null )
+			&& is_array( $record['values'] ?? null )
+			&& is_int( $record['attempts'] ?? null );
+	}
+
+	/**
+	 * Drops the copy from the object cache, so the next read goes to the database.
+	 *
+	 * @return void
+	 */
+	private function forget_cache(): void {
+		wp_cache_delete( $this->options_api->get_option_name( self::OPTION ), 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+	}
+}

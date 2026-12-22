@@ -33,6 +33,7 @@ class Test_Uninstall extends FilesystemTestCase {
 		'wpr_rucss_used_css_upgrade_lock'   => null,
 		'rocket_auto_config_jobs'           => null,
 		'rocket_auto_config_lock'           => null,
+		'wp_rocket_auto_config_snapshot'    => null,
 	];
 
 	protected static $transients = [

@@ -54,6 +54,7 @@ class WPRocketUninstall {
 		'wpr_rucss_used_css_upgrade_lock',
 		'rocket_auto_config_jobs',
 		'rocket_auto_config_lock',
+		'wp_rocket_auto_config_snapshot',
 	];
 
 	/**

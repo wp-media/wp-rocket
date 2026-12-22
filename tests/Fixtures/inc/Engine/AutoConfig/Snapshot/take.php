@@ -1,0 +1,86 @@
+<?php
+
+$ref      = '0f8fad5b-d9cb-469f-a165-70867728950e';
+$settings = [
+	'lazyload'          => 1,
+	'minify_css'        => 0,
+	'cache_logged_user' => 1,
+	'consumer_key'      => 'SECRET-KEY',
+	'consumer_email'    => 'owner@example.com',
+	'cloudflare_api_key' => 'SECRET-CF',
+];
+$existing = [
+	'ref'      => '1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed',
+	'taken'    => 500,
+	'values'   => [ 'lazyload' => 0 ],
+	'attempts' => 1,
+];
+
+return [
+	'testShouldCopyOnlyTheAllowlistedSettingsWithoutAutoload' => [
+		'config'   => [
+			'settings'  => $settings,
+			'allowlist' => [ 'lazyload', 'minify_css', 'delay_js' ],
+			'ref'       => $ref,
+			'now'       => 1000,
+		],
+		'expected' => [
+			'result'   => true,
+			'stored'   => [
+				'ref'      => $ref,
+				'taken'    => 1000,
+				'values'   => [ 'lazyload' => 1, 'minify_css' => 0 ],
+				'attempts' => 0,
+			],
+			'autoload' => false,
+			'calls'    => [
+				'cache_delete:options:wp_rocket_auto_config_snapshot',
+				'cache_delete:options:notoptions',
+				'add:wp_rocket_auto_config_snapshot',
+			],
+		],
+	],
+	'testShouldNeverCopyADenylistedSettingTheFilterAdds' => [
+		'config'   => [
+			'settings'  => $settings,
+			'allowlist' => [ 'lazyload', 'consumer_key', 'consumer_email', 'cloudflare_api_key', 42 ],
+			'ref'       => $ref,
+			'now'       => 1000,
+		],
+		'expected' => [
+			'result' => true,
+			'stored' => [
+				'ref'      => $ref,
+				'taken'    => 1000,
+				'values'   => [ 'lazyload' => 1 ],
+				'attempts' => 0,
+			],
+		],
+	],
+	'testShouldNeverOverwriteACopy' => [
+		'config'   => [
+			'settings'  => $settings,
+			'allowlist' => [ 'lazyload' ],
+			'stored'    => $existing,
+			'ref'       => $ref,
+			'now'       => 1000,
+		],
+		'expected' => [
+			'result' => false,
+			'stored' => $existing,
+		],
+	],
+	'testShouldRefuseAnEmptyRef' => [
+		'config'   => [
+			'settings'  => $settings,
+			'allowlist' => [ 'lazyload' ],
+			'ref'       => '',
+			'now'       => 1000,
+		],
+		'expected' => [
+			'result' => false,
+			'stored' => null,
+			'calls'  => [],
+		],
+	],
+];
