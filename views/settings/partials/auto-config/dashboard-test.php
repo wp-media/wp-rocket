@@ -7,6 +7,8 @@
  * @param array $data {
  *     @type bool     $available       Whether the test can run on this site.
  *     @type string[] $unavailable     Why it cannot run. Empty when the block is hidden.
+ *     @type bool     $has_active      Whether a test is active. While one is, the block keeps its status, Refresh,
+ *                                     Cancel and job list even when a new test cannot start.
  *     @type int      $max_targets     Maximum of pages the plugin chooses to test.
  *     @type bool     $consent         Whether the current user already gave the consent.
  *     @type string   $options_text    Prefilled options, one per line.
@@ -21,6 +23,8 @@ defined( 'ABSPATH' ) || exit;
 if ( ! $data['available'] && [] === $data['unavailable'] ) {
 	return;
 }
+
+$rocket_ac_has_active = ! empty( $data['has_active'] );
 ?>
 <section class="wpr-auto-config" id="wpr-auto-config" data-wpr-ac="root">
 	<h3><?php esc_html_e( 'Auto-config test', 'rocket' ); ?></h3>
@@ -32,19 +36,27 @@ if ( ! $data['available'] && [] === $data['unavailable'] ) {
 				<li><?php echo esc_html( $rocket_ac_reason ); ?></li>
 			<?php endforeach; ?>
 		</ul>
-	<?php else : ?>
+	<?php endif; ?>
+
+	<?php if ( $data['available'] ) : ?>
 		<p class="wpr-auto-config__warning">
 			<strong><?php esc_html_e( 'Warning:', 'rocket' ); ?></strong>
 			<?php esc_html_e( 'a test really changes the WP Rocket options of this site and affects visitors until it ends. A test that lasts more than 1 hour cannot restore the site. If you deactivate WP Rocket during a test, the options are not restored.', 'rocket' ); ?>
 		</p>
+	<?php elseif ( $rocket_ac_has_active ) : ?>
+		<p data-wpr-ac="active-only"><?php esc_html_e( 'A test is still active: you can follow it and cancel it here.', 'rocket' ); ?></p>
+	<?php endif; ?>
 
+	<?php if ( $data['available'] || $rocket_ac_has_active ) : ?>
 		<p>
 			<label>
 				<input type="checkbox" data-wpr-ac="consent" <?php checked( $data['consent'] ); ?>>
 				<?php esc_html_e( 'I agree that the service uses my account, through a temporary application password, to change the options during the test.', 'rocket' ); ?>
 			</label>
 		</p>
+	<?php endif; ?>
 
+	<?php if ( $data['available'] ) : ?>
 		<?php if ( '' !== $data['recommendations'] ) : ?>
 			<p data-wpr-ac="recommendations"><?php echo esc_html( $data['recommendations'] ); ?></p>
 		<?php endif; ?>
@@ -67,13 +79,17 @@ if ( ! $data['available'] && [] === $data['unavailable'] ) {
 			);
 			?>
 		</p>
+	<?php endif; ?>
 
+	<?php if ( $data['available'] || $rocket_ac_has_active ) : ?>
 		<?php if ( '' !== $data['pending_start'] ) : ?>
 			<p data-wpr-ac="pending-start"><?php echo esc_html( $data['pending_start'] ); ?></p>
 		<?php endif; ?>
 
 		<p>
-			<button type="button" class="wpr-button" data-wpr-ac="start"><?php esc_html_e( 'Start the test', 'rocket' ); ?></button>
+			<?php if ( $data['available'] ) : ?>
+				<button type="button" class="wpr-button" data-wpr-ac="start"><?php esc_html_e( 'Start the test', 'rocket' ); ?></button>
+			<?php endif; ?>
 			<button type="button" class="wpr-button" data-wpr-ac="refresh"><?php esc_html_e( 'Refresh', 'rocket' ); ?></button>
 			<button type="button" class="wpr-button" data-wpr-ac="cancel"><?php esc_html_e( 'Cancel the test', 'rocket' ); ?></button>
 		</p>

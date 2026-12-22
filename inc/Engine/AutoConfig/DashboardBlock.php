@@ -103,13 +103,16 @@ class DashboardBlock extends Abstract_Render {
 
 		return [
 			'available'       => $available,
+			// A test that runs when the site stops qualifying (licence expired, a requirement gone) must stay visible and
+			// cancellable: only starting a new one needs the requirements.
+			'has_active'      => null !== $active,
 			'unavailable'     => $available ? [] : array_values( array_filter( [ $this->config->unavailable_reason() ] ) ),
 			'max_targets'     => TargetSelector::MAX_TARGETS,
 			'consent'         => $this->credentials->has_consent( get_current_user_id() ),
 			'options_text'    => implode( "\n", $this->get_prefill_options() ),
 			'recommendations' => $this->get_recommendations_message(),
 			'jobs'            => array_reverse( JobPresenter::present_all( $this->store->all() ) ),
-			'pending_start'   => $this->get_pending_start_message( $active ),
+			'pending_start'   => $this->get_pending_start_message( $active, $available ),
 		];
 	}
 
@@ -189,18 +192,19 @@ class DashboardBlock extends Abstract_Render {
 	 * Says what to do while a job without a service job id is kept, or gives an empty string. The user who started it
 	 * can press Start again to find it; the others wait until it is abandoned.
 	 *
-	 * @param array|null $active Active job.
+	 * @param array|null $active    Active job.
+	 * @param bool       $can_start Whether Start is shown: without it, nobody is told to press it.
 	 *
 	 * @return string
 	 */
-	private function get_pending_start_message( ?array $active ): string {
+	private function get_pending_start_message( ?array $active, bool $can_start = true ): string {
 		if ( null === $active || '' !== $active['id'] || empty( $active['started'] ) ) {
 			return '';
 		}
 
 		$available_at = wp_date( 'H:i', $active['started'] + JobStore::STALE_AFTER );
 
-		if ( (int) ( $active['user_id'] ?? 0 ) === get_current_user_id() ) {
+		if ( $can_start && (int) ( $active['user_id'] ?? 0 ) === get_current_user_id() ) {
 			return sprintf(
 				// translators: %s = time of day.
 				__( 'The start timed out, so a test may be running. Press Start again to find it: it does not start a second test. Otherwise, Start is available to other users again at %s.', 'rocket' ),

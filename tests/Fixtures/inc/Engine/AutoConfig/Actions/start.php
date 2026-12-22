@@ -104,6 +104,36 @@ $failed = function ( $kind, $fields, $options = [], $retry_after = 0 ) use ( $un
 	];
 };
 
+// A first start whose answer leaves it unknown whether the service created the job: kept, as after a timeout.
+$unknown = function ( $kind, $fields ) use ( $until_the_call, $starting ) {
+	return [
+		'config'   => [
+			'mocks' => array_merge(
+				$until_the_call( $starting ),
+				[
+					'client.start'            => [
+						'times'  => 1,
+						'return' => [
+							'result' => $kind,
+							'fields' => $fields,
+						],
+					],
+					'credentials.revoke_user' => [ 'times' => 0 ],
+					'credentials.revoke'      => [ 'times' => 0 ],
+					'store.drop_starting'     => [ 'times' => 0 ],
+					'store.set_running'       => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'          => false,
+			'code'             => $kind,
+			'message_contains' => 'Press Start again to find it',
+			'job.state'        => JobStore::STARTING,
+		],
+	];
+};
+
 $conflict_without_usable_id = function ( $id ) use ( $until_the_call ) {
 	return [
 		'config'   => [
@@ -472,10 +502,13 @@ return [
 	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with 401 unauthorized' => $failed( ClientResult::UNAUTHORIZED, [ 'http_status' => 401, 'message' => 'Secret.' ] ),
 	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with 429 busy'         => $failed( ClientResult::BUSY, [ 'http_status' => 429, 'message' => 'Busy.', 'retry_after' => 30 ], [], 30 ),
 	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with 503 busy'         => $failed( ClientResult::BUSY, [ 'http_status' => 503, 'message' => 'Down.', 'retry_after' => 60 ], [], 60 ),
-	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with network error'    => $failed( ClientResult::ERROR, [ 'message' => 'No route.' ] ),
 	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with refused'          => $failed( ClientResult::REFUSED, [ 'message' => 'No license.' ] ),
-	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with too large'        => $failed( ClientResult::TOO_LARGE, [ 'http_status' => 201, 'message' => 'Large.' ] ),
-	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with invalid response' => $failed( ClientResult::INVALID_RESPONSE, [ 'http_status' => 201, 'message' => 'Unreadable.' ] ),
+	'testAFailedStartShouldRevokeTheNewPasswordAndDropTheJob with 403 error'        => $failed( ClientResult::ERROR, [ 'http_status' => 403, 'message' => 'Forbidden.' ] ),
+	'testAnUnknownOutcomeShouldKeepThePasswordAndTheJob with network error'        => $unknown( ClientResult::ERROR, [ 'message' => 'No route.' ] ),
+	'testAnUnknownOutcomeShouldKeepThePasswordAndTheJob with 500 error'            => $unknown( ClientResult::ERROR, [ 'http_status' => 500, 'message' => 'Server error.' ] ),
+	'testAnUnknownOutcomeShouldKeepThePasswordAndTheJob with 502 error'            => $unknown( ClientResult::ERROR, [ 'http_status' => 502, 'message' => 'Bad gateway.' ] ),
+	'testAnUnknownOutcomeShouldKeepThePasswordAndTheJob with too large'            => $unknown( ClientResult::TOO_LARGE, [ 'http_status' => 201, 'message' => 'Large.' ] ),
+	'testAnUnknownOutcomeShouldKeepThePasswordAndTheJob with invalid response'     => $unknown( ClientResult::INVALID_RESPONSE, [ 'http_status' => 201, 'message' => 'Unreadable.' ] ),
 	'testAConflictShouldRevokeAndTrackTheExistingJob'                     => [
 		'config'   => [
 			'mocks' => array_merge(

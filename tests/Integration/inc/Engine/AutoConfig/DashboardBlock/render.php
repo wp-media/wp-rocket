@@ -89,6 +89,37 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'requires HTTPS', $html );
 		$this->assertStringNotContainsString( 'data-wpr-ac="start"', $html );
 		$this->assertStringNotContainsString( '<textarea', $html );
+		$this->assertStringNotContainsString( 'data-wpr-ac="cancel"', $html, 'Without an active test there is nothing to follow.' );
+	}
+
+	public function testShouldKeepFollowingAndCancellingAnActiveTestWhenUnavailable() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'          => self::JOB_ID,
+					'user_id'     => get_current_user_id(),
+					'service_url' => 'https://service.example.com',
+					'started'     => time(),
+					'state'       => JobStore::RUNNING,
+					'step'        => 'measuring',
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( false, [], 'The auto-config test needs an active WP Rocket licence that includes AI features.' ) );
+
+		$this->assertStringContainsString( 'needs an active WP Rocket licence', $html );
+		$this->assertStringContainsString( 'data-wpr-ac="active-only"', $html );
+		$this->assertStringContainsString( 'data-wpr-ac="consent"', $html );
+		$this->assertStringContainsString( 'data-wpr-ac="refresh"', $html );
+		$this->assertStringContainsString( 'data-wpr-ac="cancel"', $html );
+		$this->assertStringContainsString( 'data-wpr-ac="status"', $html );
+		$this->assertStringContainsString( 'data-job-id="' . self::JOB_ID . '"', $html );
+		$this->assertStringNotContainsString( 'data-wpr-ac="start"', $html );
+		$this->assertStringNotContainsString( '<textarea', $html );
+		$this->assertStringNotContainsString( 'more than 1 hour', $html );
 	}
 
 	public function testShouldPrintNothingWhenUnavailableWithoutAReason() {

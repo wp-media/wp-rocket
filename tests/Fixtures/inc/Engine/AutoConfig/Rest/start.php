@@ -150,6 +150,50 @@ return [
 			],
 		],
 	],
+	'testStartFailing_start_lost_ShouldAnswer409' => [
+		'config'   => [ 'params' => [] ],
+		'expected' => [
+			'status' => 409,
+			'action' => [
+				'method' => 'start',
+				'args'   => [ 7, 'admin', '' ],
+				'return' => [ 'success' => false, 'code' => 'start_lost' ],
+			],
+		],
+	],
+	'testStartFailing_start_expired_ShouldAnswer409' => [
+		'config'   => [ 'params' => [] ],
+		'expected' => [
+			'status' => 409,
+			'action' => [
+				'method' => 'start',
+				'args'   => [ 7, 'admin', '' ],
+				'return' => [ 'success' => false, 'code' => 'start_expired' ],
+			],
+		],
+	],
+	'testStartFailing_wap_grnd_issuer_unreachable_ShouldAnswer503' => [
+		'config'   => [ 'params' => [] ],
+		'expected' => [
+			'status' => 503,
+			'action' => [
+				'method' => 'start',
+				'args'   => [ 7, 'admin', '' ],
+				'return' => [ 'success' => false, 'code' => 'wap_grnd_issuer_unreachable' ],
+			],
+		],
+	],
+	'testStartFailing_auto_config_no_licence_ShouldAnswer503' => [
+		'config'   => [ 'params' => [] ],
+		'expected' => [
+			'status' => 503,
+			'action' => [
+				'method' => 'start',
+				'args'   => [ 7, 'admin', '' ],
+				'return' => [ 'success' => false, 'code' => 'auto_config_no_licence' ],
+			],
+		],
+	],
 	'testTheJobRowsOfAnAnswerShouldCarryTheLogAddress' => [
 		'config'   => [
 			'display' => true,

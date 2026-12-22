@@ -203,6 +203,11 @@ class Actions {
 			return $this->refresh( $job );
 		}
 
+		// Nothing was sent (no token, or the call was refused before it left): the job is not marked as a failed cancel.
+		if ( ClientResult::REFUSED === $result->kind() ) {
+			return $this->failure_from( $result, $job );
+		}
+
 		if ( ! $this->store->lock() ) {
 			return $this->failure(
 				'busy',
@@ -462,6 +467,22 @@ class Actions {
 			);
 		}
 
+		// The service may have created the job before this went wrong: keep the start and its password, as for a timeout.
+		if ( $this->is_unknown_outcome( $result ) ) {
+			$job = $this->store->active();
+
+			$response            = $this->failure_from( $result, $job );
+			$response['message'] = trim(
+				$response['message'] . ' ' . sprintf(
+					// translators: %s = time of day.
+					__( 'A test may be running. Press Start again to find it: it does not start a second test. Otherwise, Start is available to other users again at %s.', 'rocket' ),
+					null === $job ? '' : wp_date( 'H:i', $job['started'] + JobStore::STALE_AFTER )
+				)
+			);
+
+			return $response;
+		}
+
 		// Refused: the password made for this start is not used by any job. Other users' passwords are kept.
 		$this->credentials->revoke_user( $user_id );
 
@@ -479,6 +500,26 @@ class Actions {
 		$this->store->drop_starting();
 
 		return $this->failure_from( $result );
+	}
+
+	/**
+	 * Checks if an answer to Start leaves it unknown whether the service created the job: a connection error, a server
+	 * error other than 503 (a 503 is the service saying it is busy), or a success whose body cannot be read.
+	 *
+	 * @param ClientResult $result Answer of the service.
+	 *
+	 * @return bool
+	 */
+	private function is_unknown_outcome( ClientResult $result ): bool {
+		switch ( $result->kind() ) {
+			case ClientResult::INVALID_RESPONSE:
+			case ClientResult::TOO_LARGE:
+				return true;
+			case ClientResult::ERROR:
+				return 0 === $result->http_status() || $result->http_status() >= 500;
+			default:
+				return false;
+		}
 	}
 
 	/**

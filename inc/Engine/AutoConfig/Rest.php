@@ -42,6 +42,8 @@ class Rest extends WP_REST_Controller {
 		'error'                       => 502,
 		'refused'                     => 503,
 		'unavailable'                 => 503,
+		'start_lost'                  => 409,
+		'start_expired'               => 409,
 		'timeout'                     => 504,
 	];
 
@@ -378,7 +380,23 @@ class Rest extends WP_REST_Controller {
 			return new WP_REST_Response( $answer, $success_status );
 		}
 
-		return new WP_REST_Response( $answer, self::FAILURE_STATUS[ $answer['code'] ?? '' ] ?? 500 );
+		return new WP_REST_Response( $answer, $this->failure_status( (string) ( $answer['code'] ?? '' ) ) );
+	}
+
+	/**
+	 * Gives the HTTP status of a failure. A token error (from the library, wap_*, or from Token, auto_config_*) means
+	 * nothing reached the service, as a refused call: 503. Any other code that is not listed is unexpected: 500.
+	 *
+	 * @param string $code Code of the answer.
+	 *
+	 * @return int
+	 */
+	private function failure_status( string $code ): int {
+		if ( isset( self::FAILURE_STATUS[ $code ] ) ) {
+			return self::FAILURE_STATUS[ $code ];
+		}
+
+		return 0 === strpos( $code, 'wap_' ) || 0 === strpos( $code, 'auto_config_' ) ? 503 : 500;
 	}
 
 	/**

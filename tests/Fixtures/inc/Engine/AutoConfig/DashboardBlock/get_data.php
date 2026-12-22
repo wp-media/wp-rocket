@@ -11,6 +11,37 @@ return [
 			'unavailable' => [ 'Needs HTTPS.' ],
 		],
 	],
+	'testUnavailableWithAnActiveTestShouldSayATestIsActive' => [
+		'config'   => [
+			'available' => false,
+			'reason'    => 'Needs an active licence.',
+			'active'    => [ 'id' => 'CONFIG--01HZX0000000000000000000AA', 'started' => 3600, 'user_id' => 7 ],
+		],
+		'expected' => [
+			'available'     => false,
+			'unavailable'   => [ 'Needs an active licence.' ],
+			'has_active'    => true,
+			'pending_start' => '',
+		],
+	],
+	'testUnavailableWithAPendingStartShouldNotSayToPressStart' => [
+		'config'   => [
+			'available' => false,
+			'reason'    => 'Needs an active licence.',
+			'active'    => [ 'id' => '', 'started' => 3600, 'user_id' => 7 ],
+		],
+		'expected' => [
+			'has_active'             => true,
+			'pending_start_contains' => 'Start is available again at 02:00',
+		],
+	],
+	'testWithoutAnActiveTestShouldSayNoneIsActive' => [
+		'config'   => [
+			'available' => false,
+			'reason'    => 'Needs HTTPS.',
+		],
+		'expected' => [ 'has_active' => false ],
+	],
 	'testUnavailableShouldListNothingWhenThereIsNoReason' => [
 		'config'   => [
 			'available' => false,
