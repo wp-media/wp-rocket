@@ -23,6 +23,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * - 'written': the values write() receives, when not the copy's values.
  * - 'failures': what Snapshot::record_failure() returns.
  * - 'next_scheduled': what wp_next_scheduled() returns.
+ * - 'reads': how many times the copy is read, 1 by default.
  *
  * A scenario 'expected' holds the 'outcome', whether the copy was 'deleted', the 'marked' [ref, exact] pair or null,
  * and the cron 'events' calls in order ('clear', or 'schedule:<time>').
@@ -64,7 +65,7 @@ abstract class TestCase extends UnitTestCase {
 	 */
 	protected function arrange( array $config ): void {
 		// Each public entry point reads the copy once and passes it on.
-		$this->snapshot->shouldReceive( 'get' )->once()->andReturn( $config['snapshot'] ?? null );
+		$this->snapshot->shouldReceive( 'get' )->times( $config['reads'] ?? 1 )->andReturn( $config['snapshot'] ?? null );
 		$this->snapshot->shouldReceive( 'delete' )->andReturnUsing(
 			function () {
 				$this->deleted = true;

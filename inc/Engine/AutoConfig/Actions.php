@@ -377,11 +377,13 @@ class Actions {
 			return $this->failure( 'snapshot_failed', __( 'The test could not start because your current settings could not be saved first. Try again in a moment.', 'rocket' ) );
 		}
 
+		// Set at once, so a copy left by a request that dies before the job is saved is still put back.
+		$this->restorer->schedule_at( $now + JobStore::STALE_AFTER + MINUTE_IN_SECONDS );
+
 		// The pages are chosen once, here, so the list saved with the job is the one sent to the service.
 		$targets = $this->selector->select();
 
 		$this->store->save_starting( $user_id, $this->config->get_url(), $now, $targets, $ref );
-		$this->restorer->schedule_at( $now + JobStore::STALE_AFTER + MINUTE_IN_SECONDS );
 
 		$password = $this->credentials->mint( $user_id );
 

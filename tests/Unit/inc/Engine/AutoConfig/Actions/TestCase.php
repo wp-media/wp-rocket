@@ -24,6 +24,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * config, credentials, client, option_list, selector, store, snapshot or restorer. Each mock can hold:
  * - 'with': the arguments the call must receive.
  * - 'times': how many calls are expected, 0 for never.
+ * - 'ordered': true when the call must come after the earlier 'ordered' calls of the scenario, whatever the collaborator.
  * - 'return': the value returned; 'returns': the values returned by successive calls; 'throw': message of the exception thrown.
  * A returned ['result' => kind, 'fields' => [...]] becomes a ClientResult, a ['wp_error' => ['code', 'message']] a WP_Error.
  *
@@ -135,6 +136,10 @@ abstract class TestCase extends UnitTestCase {
 
 			if ( isset( $mock['times'] ) ) {
 				$expectation->times( $mock['times'] );
+			}
+
+			if ( ! empty( $mock['ordered'] ) ) {
+				$expectation->globally()->ordered();
 			}
 
 			if ( array_key_exists( 'throw', $mock ) ) {

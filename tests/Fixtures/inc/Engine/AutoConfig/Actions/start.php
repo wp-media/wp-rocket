@@ -39,7 +39,7 @@ $lock = [
 ];
 
 // A start going up to the call of the service, the job the start saved being the active one afterwards: the
-// settings are copied under the job's ref, then the job is saved with it and the restore event set, then the password.
+// settings are copied under the job's ref and the restore event set at once, then the job is saved, then the password.
 $until_the_call = function ( $active_after = null ) use ( $lock, $service, $targets, $ref ) {
 	return array_merge(
 		$lock,
@@ -54,26 +54,31 @@ $until_the_call = function ( $active_after = null ) use ( $lock, $service, $targ
 				'return' => true,
 			],
 			'snapshot.take'           => [
-				'times'  => 1,
-				'with'   => [ $ref, \Mockery::type( 'int' ) ],
-				'return' => true,
-			],
-			'selector.select'         => [
-				'times'  => 1,
-				'return' => $targets,
-			],
-			'store.save_starting'     => [
-				'times' => 1,
-				'with'  => [ 7, $service, \Mockery::type( 'int' ), $targets, $ref ],
+				'times'   => 1,
+				'with'    => [ $ref, \Mockery::type( 'int' ) ],
+				'return'  => true,
+				'ordered' => true,
 			],
 			'restorer.schedule_at'    => [
-				'times' => 1,
-				'with'  => [ \Mockery::type( 'int' ) ],
+				'times'   => 1,
+				'with'    => [ \Mockery::type( 'int' ) ],
+				'ordered' => true,
+			],
+			'selector.select'         => [
+				'times'   => 1,
+				'return'  => $targets,
+				'ordered' => true,
+			],
+			'store.save_starting'     => [
+				'times'   => 1,
+				'with'    => [ 7, $service, \Mockery::type( 'int' ), $targets, $ref ],
+				'ordered' => true,
 			],
 			'credentials.mint'    => [
-				'times'  => 1,
-				'with'   => [ 7 ],
-				'return' => 'the password',
+				'times'   => 1,
+				'with'    => [ 7 ],
+				'return'  => 'the password',
+				'ordered' => true,
 			],
 		]
 	);
