@@ -174,19 +174,8 @@ class Restorer {
 	public function settle( array $job, ?int $now = null ): string {
 		$now    = $now ?? time();
 		$record = $this->snapshot->get( $now );
-		$ref    = (string) ( $job['ref'] ?? '' );
 
-		if ( null === $record || '' === $ref || $ref !== $record['ref'] ) {
-			return self::DONE;
-		}
-
-		if ( ! empty( $job['saved'] ) || JobStore::is_restore_proven( $job ) ) {
-			$this->finish();
-
-			return self::DONE;
-		}
-
-		return $this->restore( $ref, $now );
+		return null === $record ? self::DONE : $this->settle_record( $job, $record, $now );
 	}
 
 	/**
@@ -199,34 +188,14 @@ class Restorer {
 	 * @return string DONE, CHANGED or FAILED.
 	 */
 	public function restore( string $ref, ?int $now = null ): string {
-		$now = $now ?? time();
-
-		if ( $this->delete_if_expired( $now ) ) {
-			return self::DONE;
-		}
-
+		$now    = $now ?? time();
 		$record = $this->snapshot->get( $now );
 
-		if ( null === $record || $ref !== $record['ref'] ) {
+		if ( null === $record || $this->delete_if_expired( $record, $now ) || $ref !== $record['ref'] ) {
 			return self::DONE;
 		}
 
-		$result = $this->write( $record['values'] );
-
-		if ( $result['ok'] ) {
-			$this->store->mark_plugin_restored( $ref, $result['exact'] );
-			$this->finish();
-
-			return $result['changed'] ? self::CHANGED : self::DONE;
-		}
-
-		if ( $this->snapshot->record_failure() < self::MAX_ATTEMPTS ) {
-			$this->schedule_at( $now + self::RETRY_AFTER );
-		} else {
-			wp_clear_scheduled_hook( self::HOOK );
-		}
-
-		return self::FAILED;
+		return $this->restore_record( $record, $now );
 	}
 
 	/**
@@ -240,17 +209,16 @@ class Restorer {
 	 * @return string DONE, CHANGED or FAILED. FAILED with no write once the attempts are used up.
 	 */
 	public function settle_snapshot( ?int $now = null ): string {
-		$now = $now ?? time();
-
-		if ( $this->delete_if_expired( $now ) ) {
-			return self::DONE;
-		}
-
+		$now    = $now ?? time();
 		$record = $this->snapshot->get( $now );
 
 		if ( null === $record ) {
 			wp_clear_scheduled_hook( self::HOOK );
 
+			return self::DONE;
+		}
+
+		if ( $this->delete_if_expired( $record, $now ) ) {
 			return self::DONE;
 		}
 
@@ -267,13 +235,13 @@ class Restorer {
 		}
 
 		if ( null !== $job ) {
-			return $this->settle( $job, $now );
+			return $this->settle_record( $job, $record, $now );
 		}
 
 		$due = $record['taken'] + JobStore::STALE_AFTER + MINUTE_IN_SECONDS;
 
 		if ( $now >= $due ) {
-			return $this->restore( $record['ref'], $now );
+			return $this->restore_record( $record, $now );
 		}
 
 		$this->schedule_at( $due );
@@ -289,20 +257,15 @@ class Restorer {
 	 * @return bool False only when the copy could not be written back: it is kept and Start must not take a new one.
 	 */
 	public function clear_leftover( ?int $now = null ): bool {
-		$now = $now ?? time();
-
-		if ( $this->delete_if_expired( $now ) ) {
-			return true;
-		}
-
+		$now    = $now ?? time();
 		$record = $this->snapshot->get( $now );
 
-		if ( null === $record ) {
+		if ( null === $record || $this->delete_if_expired( $record, $now ) ) {
 			return true;
 		}
 
 		$job     = $this->store->find_by_ref( $record['ref'] );
-		$outcome = null === $job ? $this->restore( $record['ref'], $now ) : $this->settle( $job, $now );
+		$outcome = null === $job ? $this->restore_record( $record, $now ) : $this->settle_record( $job, $record, $now );
 
 		return self::FAILED !== $outcome;
 	}
@@ -344,16 +307,71 @@ class Restorer {
 	}
 
 	/**
+	 * Settles a copy for a job: see settle().
+	 *
+	 * @param array $job    Kept job.
+	 * @param array $record The copy.
+	 * @param int   $now    Current time.
+	 *
+	 * @return string DONE, CHANGED or FAILED.
+	 */
+	private function settle_record( array $job, array $record, int $now ): string {
+		$ref = (string) ( $job['ref'] ?? '' );
+
+		if ( '' === $ref || $ref !== $record['ref'] ) {
+			return self::DONE;
+		}
+
+		if ( ! empty( $job['saved'] ) || JobStore::is_restore_proven( $job ) ) {
+			$this->finish();
+
+			return self::DONE;
+		}
+
+		return $this->restore_record( $record, $now );
+	}
+
+	/**
+	 * Writes a copy back: see restore().
+	 *
+	 * @param array $record The copy.
+	 * @param int   $now    Current time.
+	 *
+	 * @return string DONE, CHANGED or FAILED.
+	 */
+	private function restore_record( array $record, int $now ): string {
+		if ( $this->delete_if_expired( $record, $now ) ) {
+			return self::DONE;
+		}
+
+		$result = $this->write( $record['values'] );
+
+		if ( $result['ok'] ) {
+			$this->store->mark_plugin_restored( $record['ref'], $result['exact'] );
+			$this->finish();
+
+			return $result['changed'] ? self::CHANGED : self::DONE;
+		}
+
+		if ( $this->snapshot->record_failure() < self::MAX_ATTEMPTS ) {
+			$this->schedule_at( $now + self::RETRY_AFTER );
+		} else {
+			wp_clear_scheduled_hook( self::HOOK );
+		}
+
+		return self::FAILED;
+	}
+
+	/**
 	 * Deletes a copy older than MAX_SNAPSHOT_AGE, with no write.
 	 *
-	 * @param int $now Current time.
+	 * @param array $record The copy.
+	 * @param int   $now    Current time.
 	 *
-	 * @return bool True when a copy was deleted.
+	 * @return bool True when the copy was deleted.
 	 */
-	private function delete_if_expired( int $now ): bool {
-		$record = $this->snapshot->get( $now );
-
-		if ( null === $record || $now - $record['taken'] <= self::MAX_SNAPSHOT_AGE ) {
+	private function delete_if_expired( array $record, int $now ): bool {
+		if ( $now - $record['taken'] <= self::MAX_SNAPSHOT_AGE ) {
 			return false;
 		}
 

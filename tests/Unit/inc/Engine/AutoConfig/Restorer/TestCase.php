@@ -62,7 +62,8 @@ abstract class TestCase extends UnitTestCase {
 	 * @param array $config Scenario config.
 	 */
 	protected function arrange( array $config ): void {
-		$this->snapshot->shouldReceive( 'get' )->andReturn( $config['snapshot'] ?? null );
+		// Each public entry point reads the copy once and passes it on.
+		$this->snapshot->shouldReceive( 'get' )->once()->andReturn( $config['snapshot'] ?? null );
 		$this->snapshot->shouldReceive( 'delete' )->andReturnUsing(
 			function () {
 				$this->deleted = true;
