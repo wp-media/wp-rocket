@@ -69,6 +69,26 @@ return [
 		],
 		'expected' => [ 'outcome' => 'changed', 'deleted' => true, 'marked' => [ $ref, true ], 'events' => [ 'clear' ] ],
 	],
+	'testASettingAbsentAtStartShouldBeRemovedAndMarkAFullRestoreWhenGone' => [
+		'config'   => [
+			'now'      => $now,
+			'job'      => $job(),
+			'snapshot' => $copy( [ 'absent' => [ 'lazyload_css_bg_img', 'consumer_key' ] ] ),
+			'unset'    => [ 'lazyload_css_bg_img' ],
+			'write'    => $ok,
+		],
+		'expected' => [ 'outcome' => 'changed', 'deleted' => true, 'marked' => [ $ref, true ], 'events' => [ 'clear' ] ],
+	],
+	'testASettingAbsentAtStartThatStaysShouldMarkAPartialRestore' => [
+		'config'   => [
+			'now'      => $now,
+			'job'      => $job(),
+			'snapshot' => $copy( [ 'absent' => [ 'lazyload_css_bg_img' ] ] ),
+			'unset'    => [ 'lazyload_css_bg_img' ],
+			'write'    => [ 'ok' => true, 'changed' => true, 'exact' => false ],
+		],
+		'expected' => [ 'outcome' => 'changed', 'deleted' => true, 'marked' => [ $ref, false ], 'events' => [ 'clear' ] ],
+	],
 	'testAWriteThatLeftTheRowAsItWasShouldBeDone' => [
 		'config'   => [ 'now' => $now, 'job' => $job(), 'snapshot' => $copy(), 'write' => [ 'ok' => true, 'changed' => false, 'exact' => true ] ],
 		'expected' => [ 'outcome' => 'done', 'deleted' => true, 'marked' => [ $ref, true ], 'events' => [ 'clear' ] ],

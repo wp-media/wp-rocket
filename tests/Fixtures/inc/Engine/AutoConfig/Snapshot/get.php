@@ -27,6 +27,36 @@ return [
 			'kept'   => true,
 		],
 	],
+	'testShouldGiveACopyWithTheAbsentSettings' => [
+		'config'   => [
+			'stored' => array_merge( $valid, [ 'absent' => [ 'lazyload_css_bg_img' ] ] ),
+			'now'    => 1000,
+		],
+		'expected' => [
+			'result' => array_merge( $valid, [ 'absent' => [ 'lazyload_css_bg_img' ] ] ),
+			'kept'   => true,
+		],
+	],
+	'testAWrongTypeAbsentShouldBeDeleted' => [
+		'config'   => [
+			'stored' => array_merge( $valid, [ 'absent' => 'lazyload_css_bg_img' ] ),
+			'now'    => 1000,
+		],
+		'expected' => [
+			'result' => null,
+			'kept'   => false,
+		],
+	],
+	'testANonStringAbsentSettingShouldBeDeleted' => [
+		'config'   => [
+			'stored' => array_merge( $valid, [ 'absent' => [ [ 'lazyload' ] ] ] ),
+			'now'    => 1000,
+		],
+		'expected' => [
+			'result' => null,
+			'kept'   => false,
+		],
+	],
 	'testAWrongTypeRefShouldBeDeleted' => [
 		'config'   => [
 			'stored' => array_merge( $valid, [ 'ref' => 12 ] ),

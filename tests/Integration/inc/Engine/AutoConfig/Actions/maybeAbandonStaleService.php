@@ -178,6 +178,7 @@ class Test_MaybeAbandonStaleService extends TestCase {
 					'ref'      => self::REF,
 					'taken'    => $job['started'],
 					'values'   => $config['copy'],
+					'absent'   => $config['absent'] ?? [],
 					'attempts' => 0,
 				],
 				'',
@@ -206,6 +207,10 @@ class Test_MaybeAbandonStaleService extends TestCase {
 			$this->assertSame( $expected['changed'], $changed );
 			$this->assertSame( $expected['settings'], array_intersect_key( $settings, $expected['settings'] ) );
 			$this->assertSame( $expected['plugin_restored'], $jobs[0]['plugin_restored'] );
+
+			foreach ( $expected['missing'] ?? [] as $key ) {
+				$this->assertArrayNotHasKey( $key, $settings );
+			}
 			$this->assertNull( $this->options_api->get( Snapshot::OPTION, null ), 'The copy is deleted.' );
 			$this->assertFalse( wp_next_scheduled( Restorer::HOOK ), 'No restore event is left.' );
 		} else {

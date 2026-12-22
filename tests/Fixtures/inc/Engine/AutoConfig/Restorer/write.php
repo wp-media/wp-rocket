@@ -96,4 +96,29 @@ return [
 			'writes' => 0,
 		],
 	],
+	'testASettingAbsentAtStartShouldBeRemovedAgain' => [
+		'config'   => [
+			'stored' => array_merge( $stored, [ 'lazyload_css_bg_img' => 1 ] ),
+			'values' => [ 'lazyload' => 1 ],
+			'unset'  => [ 'lazyload_css_bg_img' ],
+		],
+		'expected' => [
+			'result'  => [ 'ok' => true, 'changed' => true, 'exact' => true ],
+			'stored'  => [ 'lazyload' => 1, 'lazyload_iframes' => 1, 'lazyload_youtube' => 0 ],
+			'missing' => [ 'lazyload_css_bg_img' ],
+			'writes'  => 1,
+		],
+	],
+	'testASettingAbsentAtStartThatComesBackShouldNotBeExact' => [
+		'config'   => [
+			'stored' => array_merge( $stored, [ 'lazyload_css_bg_img' => 1 ] ),
+			'values' => [ 'lazyload' => 1 ],
+			'unset'  => [ 'lazyload_css_bg_img' ],
+			'readds' => true,
+		],
+		'expected' => [
+			'result' => [ 'ok' => true, 'changed' => true, 'exact' => false ],
+			'stored' => [ 'lazyload' => 1, 'lazyload_css_bg_img' => 1 ],
+		],
+	],
 ];

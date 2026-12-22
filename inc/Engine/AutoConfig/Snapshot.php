@@ -9,7 +9,8 @@ use WP_Rocket\Engine\Abilities\Options\AllowedOptions;
 /**
  * Copy of the settings the test may change, taken at Start so the plugin can put them back if the service cannot.
  *
- * One record, never autoloaded nor overwritten: { ref (JobStore `ref`), taken, values, attempts (failed writes) }.
+ * One record, never autoloaded nor overwritten: { ref (JobStore `ref`), taken, values, absent (allowlisted settings
+ * missing from the row), attempts (failed writes) }.
  */
 class Snapshot {
 	/**
@@ -88,10 +89,18 @@ class Snapshot {
 		 */
 		$allowlist = $this->allowed_options->get();
 		$values    = [];
+		$absent    = [];
 
 		foreach ( $allowlist as $key ) {
-			if ( is_string( $key ) && ! in_array( $key, self::DENYLIST, true ) && array_key_exists( $key, $settings ) ) {
+			if ( ! is_string( $key ) || in_array( $key, self::DENYLIST, true ) ) {
+				continue;
+			}
+
+			// A setting missing from the row (never saved) is removed again on restore, not left as the test set it.
+			if ( array_key_exists( $key, $settings ) ) {
 				$values[ $key ] = $settings[ $key ];
+			} else {
+				$absent[] = $key;
 			}
 		}
 
@@ -104,6 +113,7 @@ class Snapshot {
 				'ref'      => $ref,
 				'taken'    => $now,
 				'values'   => $values,
+				'absent'   => $absent,
 				'attempts' => 0,
 			],
 			'',
@@ -186,7 +196,7 @@ class Snapshot {
 	}
 
 	/**
-	 * Checks the shape of a stored record.
+	 * Checks the shape of a stored record. `absent` is optional: older copies have none.
 	 *
 	 * @param mixed $record Stored value.
 	 *
@@ -197,7 +207,8 @@ class Snapshot {
 			&& is_string( $record['ref'] ?? null )
 			&& is_int( $record['taken'] ?? null )
 			&& is_array( $record['values'] ?? null )
-			&& is_int( $record['attempts'] ?? null );
+			&& is_int( $record['attempts'] ?? null )
+			&& ( ! array_key_exists( 'absent', $record ) || ( is_array( $record['absent'] ) && array_filter( $record['absent'], 'is_string' ) === $record['absent'] ) );
 	}
 
 	/**

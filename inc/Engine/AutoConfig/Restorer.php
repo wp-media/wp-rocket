@@ -100,14 +100,15 @@ class Restorer {
 	 * The sanitizer validates a submitted settings form and reports "Settings saved."; the copy holds stored values,
 	 * so the setting is unregistered for the write and registered again with the same arguments.
 	 *
-	 * @param array $values Values to write, keyed by setting.
+	 * @param array    $values Values to write, keyed by setting.
+	 * @param string[] $remove Settings to remove from the row.
 	 *
 	 * @return array{ok: bool, changed: bool, exact: bool} ok is false when the row is missing or unreadable (before or
 	 *                                                     after the write), or unchanged with a database error;
 	 *                                                     changed when the row read back differs; exact when every
-	 *                                                     value was read back as written.
+	 *                                                     value was read back as written and every removed key is gone.
 	 */
-	public function write( array $values ): array {
+	public function write( array $values, array $remove = [] ): array {
 		$failed     = [
 			'ok'      => false,
 			'changed' => false,
@@ -130,7 +131,7 @@ class Restorer {
 			}
 
 			$this->clear_db_error();
-			$this->options_api->set( 'settings', array_merge( $before, $values ) );
+			$this->options_api->set( 'settings', array_diff_key( array_merge( $before, $values ), array_flip( $remove ) ) );
 			$error = $this->db_error();
 
 			$after = $this->read_settings( $name );
@@ -144,7 +145,7 @@ class Restorer {
 			return $failed;
 		}
 
-		$exact = true;
+		$exact = [] === array_intersect_key( $after, array_flip( $remove ) );
 
 		foreach ( $values as $key => $value ) {
 			if ( ! array_key_exists( $key, $after ) || $after[ $key ] !== $value ) {
@@ -341,8 +342,11 @@ class Restorer {
 			return self::DONE;
 		}
 
-		// The copy may come from a build with a shorter denylist: a secret is never written back.
-		$result = $this->write( array_diff_key( $record['values'], array_flip( Snapshot::DENYLIST ) ) );
+		// The copy may come from a build with a shorter denylist: a secret is never written back nor removed.
+		$result = $this->write(
+			array_diff_key( $record['values'], array_flip( Snapshot::DENYLIST ) ),
+			array_values( array_diff( $record['absent'] ?? [], Snapshot::DENYLIST ) )
+		);
 
 		if ( $result['ok'] ) {
 			$this->store->mark_plugin_restored( $record['ref'], $result['exact'] );

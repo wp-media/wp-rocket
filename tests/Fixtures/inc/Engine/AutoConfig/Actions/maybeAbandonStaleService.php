@@ -98,6 +98,26 @@ return [
 			'plugin_restored' => 'full',
 		],
 	],
+	'testASettingAbsentAtStartAndTurnedOnByTheTestShouldBeRemovedAgain' => [
+		'config'   => [
+			'http'     => [
+				'status' => 200,
+				'body'   => [ 'state' => 'running' ],
+			],
+			'settings' => [ 'lazyload' => 1, 'lazyload_css_bg_img' => 1 ],
+			'copy'     => [ 'lazyload' => 0 ],
+			'absent'   => [ 'lazyload_css_bg_img' ],
+		],
+		'expected' => [
+			'state'           => 'abandoned',
+			'requests'        => 1,
+			'revokes'         => 1,
+			'changed'         => true,
+			'settings'        => [ 'lazyload' => 0 ],
+			'missing'         => [ 'lazyload_css_bg_img' ],
+			'plugin_restored' => 'full',
+		],
+	],
 	'testAJobTheServiceProvedRestoredShouldOnlyDropTheCopy'         => [
 		'config'   => [
 			'http'     => [

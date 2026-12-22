@@ -16,10 +16,11 @@ use WP_Rocket\Tests\Integration\TestCase;
  * The settings are registered with a spy sanitizer standing for WP Rocket's settings-page sanitizer: it counts its
  * calls and reports "Settings saved." like the real one.
  *
- * A scenario 'config' holds the 'stored' settings row, the 'values' written, an 'older_error' left in $wpdb, and
+ * A scenario 'config' holds the 'stored' settings row, the 'values' written, the keys to 'unset', an 'older_error' left
+ * in $wpdb, whether a filter 'readds' an unset key, and
  * whether a filter 'reverts' every key, the database 'fails' the write, the row is 'deleted' before the write, holds
  * a 'scalar' or reads 'empty' after it. Its 'expected' holds the 'result' of write(), the 'stored' keys of the row after it or the
- * exact 'row' (null when missing), and the number of 'writes'.
+ * exact 'row' (null when missing), the keys 'missing' from the row after it, and the number of 'writes'.
  *
  * @group AdminOnly
  * @group AutoConfig
@@ -90,6 +91,10 @@ class Test_Write extends TestCase {
 
 		$writes = did_action( 'update_option_wp_rocket_settings' ) + did_action( 'add_option_wp_rocket_settings' );
 
+		if ( ! empty( $config['readds'] ) ) {
+			add_filter( 'pre_update_option_wp_rocket_settings', [ $this, 'readd' ] );
+		}
+
 		if ( ! empty( $config['reverts'] ) ) {
 			add_filter( 'pre_update_option_wp_rocket_settings', [ $this, 'revert' ], 10, 2 );
 		}
@@ -103,9 +108,10 @@ class Test_Write extends TestCase {
 		$GLOBALS['wp_settings_errors'] = [];
 		$wpdb->last_error             = $config['older_error'] ?? '';
 
-		$result = $this->restorer->write( $config['values'] );
+		$result = $this->restorer->write( $config['values'], $config['unset'] ?? [] );
 
 		remove_filter( 'query', [ $this, 'fail_settings_update' ] );
+		remove_filter( 'pre_update_option_wp_rocket_settings', [ $this, 'readd' ] );
 		$writes = did_action( 'update_option_wp_rocket_settings' ) + did_action( 'add_option_wp_rocket_settings' ) - $writes;
 		remove_action( 'update_option_wp_rocket_settings', [ $this, 'empty_reads' ] );
 		remove_filter( 'option_wp_rocket_settings', '__return_empty_array' );
@@ -122,6 +128,11 @@ class Test_Write extends TestCase {
 			// WP Rocket's own hooks add keys such as minify_js_key to the row: only the keys of the scenario are compared.
 			$this->assertSame( $expected['stored'], array_intersect_key( (array) $this->options_api->get( 'settings' ), $expected['stored'] ) );
 		}
+
+		foreach ( $expected['missing'] ?? [] as $key ) {
+			$this->assertArrayNotHasKey( $key, (array) $this->options_api->get( 'settings' ) );
+		}
+
 		$this->assertSame( 0, $this->sanitized, 'The settings-page sanitizer is skipped.' );
 		$this->assertSame( [], get_settings_errors(), 'No "Settings saved." notice.' );
 
@@ -143,6 +154,17 @@ class Test_Write extends TestCase {
 		add_settings_error( 'general', 'settings_updated', 'Settings saved.', 'updated' );
 
 		return $input;
+	}
+
+	/**
+	 * Puts lazyload_css_bg_img back in the row, as another plugin could.
+	 *
+	 * @param mixed $value New value.
+	 *
+	 * @return mixed
+	 */
+	public function readd( $value ) {
+		return array_merge( (array) $value, [ 'lazyload_css_bg_img' => 1 ] );
 	}
 
 	/**
