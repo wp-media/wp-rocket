@@ -1,11 +1,11 @@
 <?php
-declare(strict_types=1);
-
 /**
  * Handle the lazyload required assets: inline CSS and JS
  *
  * @package WP_Rocket\Dependencies\RocketLazyload
  */
+
+declare(strict_types=1);
 
 namespace WP_Rocket\Dependencies\RocketLazyload;
 
@@ -27,7 +27,7 @@ class Assets {
 	/**
 	 * Gets the inline lazyload script configuration
 	 *
-	 * @param array<string, int> $args Array of arguments to populate the lazyload script options.
+	 * @param array{elements?: array<string>, threshold?: int, options?: array<string, string|int>} $args Array of arguments to populate the lazyload script options.
 	 * @return string
 	 */
 	public function getInlineLazyloadScript( $args = [] ) {
