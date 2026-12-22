@@ -177,26 +177,6 @@ class Restorer {
 	}
 
 	/**
-	 * Writes the copy back. On success, the job records it and the copy is deleted; on failure, a retry is scheduled
-	 * until MAX_ATTEMPTS writes failed, and the copy is kept.
-	 *
-	 * @param string   $ref Ref of the copy.
-	 * @param int|null $now Current time, for tests.
-	 *
-	 * @return string DONE, CHANGED or FAILED.
-	 */
-	public function restore( string $ref, ?int $now = null ): string {
-		$now    = $now ?? time();
-		$record = $this->snapshot->get( $now );
-
-		if ( null === $record || $this->delete_if_expired( $record, $now ) || $ref !== $record['ref'] ) {
-			return self::DONE;
-		}
-
-		return $this->restore_record( $record, $now );
-	}
-
-	/**
 	 * Handles whatever copy is kept, from the cron event or a settings page load.
 	 *
 	 * A copy whose job is still active waits for the job to go stale; a copy whose job is over is settled; a copy with
@@ -287,20 +267,11 @@ class Restorer {
 	}
 
 	/**
-	 * Deletes the copy of a test that could not start, and its event.
+	 * Deletes the copy and its event: once nothing is left to restore, or for a test that could not start.
 	 *
 	 * @return void
 	 */
 	public function discard(): void {
-		$this->finish();
-	}
-
-	/**
-	 * Deletes the copy and its event once nothing is left to restore.
-	 *
-	 * @return void
-	 */
-	private function finish(): void {
 		$this->snapshot->delete();
 		wp_clear_scheduled_hook( self::HOOK );
 	}
@@ -323,7 +294,7 @@ class Restorer {
 		}
 
 		if ( ! empty( $job['saved'] ) || JobStore::is_restore_proven( $job ) ) {
-			$this->finish();
+			$this->discard();
 
 			return self::DONE;
 		}
@@ -332,8 +303,9 @@ class Restorer {
 	}
 
 	/**
-	 * Writes a copy back: see restore(). Failed writes are RETRY_AFTER apart: before the next try, nothing is written
-	 * and the event is kept at that time.
+	 * Writes a copy back. On success, the job records it and the copy is deleted; on failure, a retry is scheduled
+	 * until MAX_ATTEMPTS writes failed, and the copy is kept. Failed writes are RETRY_AFTER apart: before the next
+	 * try, nothing is written and the event is kept at that time.
 	 *
 	 * @param array $record The copy.
 	 * @param int   $now    Current time.
@@ -362,7 +334,7 @@ class Restorer {
 
 		if ( $result['ok'] ) {
 			$this->store->mark_plugin_restored( $record['ref'], $result['exact'] );
-			$this->finish();
+			$this->discard();
 
 			return $result['changed'] ? self::CHANGED : self::DONE;
 		}
@@ -391,7 +363,7 @@ class Restorer {
 			return false;
 		}
 
-		$this->finish();
+		$this->discard();
 
 		return true;
 	}
