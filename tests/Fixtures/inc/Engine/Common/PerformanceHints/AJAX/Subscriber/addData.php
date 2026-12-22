@@ -293,7 +293,7 @@ return [
 			'error' => 'not allowed',
 		],
 	],
-	'testShouldStoreNothingForBgImageWithNonImageEntries' => $stored_case(
+	'testShouldDropFontsApiAndEmptyBgImageEntries' => $stored_case(
 		'http://example.org/beacon-bg-non-image',
 		[
 			[
@@ -307,7 +307,14 @@ return [
 				],
 			],
 		],
-		'not found'
+		wp_json_encode(
+			(object) [
+				'type'   => 'bg-img',
+				// Background images aren't filtered by extension: PHP image endpoints are valid.
+				'bg_set' => [ (object) [ 'src' => 'http://example.org/wp-content/uploads/script.php' ] ],
+				'src'    => '',
+			]
+		)
 	),
 	'testShouldStoreNothingWhenSanitizingCompletesAReference' => $stored_case(
 		'http://example.org/beacon-reference',
