@@ -28,6 +28,13 @@ class Credentials {
 	const CONSENT_META = 'rocket_auto_config_consent';
 
 	/**
+	 * User meta where the library keeps the user reference it sends to wp-rocket.me (UserRef::meta_key( PRODUCT )).
+	 *
+	 * @var string
+	 */
+	const USER_REF_META = 'wap_client_user_ref_wprocket-ai-config';
+
+	/**
 	 * Application Password manager, created on first use.
 	 *
 	 * @var AppPasswordManager|null
@@ -155,9 +162,11 @@ class Credentials {
 			return $response;
 		}
 
-		if ( metadata_exists( 'user', $user->ID, self::CONSENT_META ) ) {
-			delete_user_meta( $user->ID, self::CONSENT_META );
-			$response['items_removed'] = true;
+		foreach ( [ self::CONSENT_META, self::USER_REF_META ] as $meta_key ) {
+			if ( metadata_exists( 'user', $user->ID, $meta_key ) ) {
+				delete_user_meta( $user->ID, $meta_key );
+				$response['items_removed'] = true;
+			}
 		}
 
 		return $response;

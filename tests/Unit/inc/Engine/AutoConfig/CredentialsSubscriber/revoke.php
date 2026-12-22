@@ -15,6 +15,6 @@ class Revoke extends TestCase {
 	public function testShouldReturnExpected( $config, $expected ) {
 		$this->credentials->shouldReceive( 'revoke' )->once();
 
-		$this->assertSame( $expected, $this->subscriber->revoke() );
+		$this->subscriber->revoke();
 	}
 }

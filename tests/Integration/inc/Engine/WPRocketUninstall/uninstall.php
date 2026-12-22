@@ -150,6 +150,7 @@ class Test_Uninstall extends FilesystemTestCase {
 		}
 
 		delete_metadata( 'user', 0, 'wap_client_user_ref_wprocket', '', true );
+		delete_metadata( 'user', 0, 'wap_client_user_ref_wprocket-ai-config', '', true );
 		delete_metadata( 'user', 0, 'wap_client_user_ref_otherproduct', '', true );
 		wp_clear_scheduled_hook( 'wap_client_revoke_expired_app_passwords', [ 'imagify' ] );
 
@@ -233,13 +234,14 @@ class Test_Uninstall extends FilesystemTestCase {
 	}
 
 	/**
-	 * Only the WP Rocket chat reference is deleted; other products' references stay.
+	 * Only the WP Rocket references (chat and AI configurator) are deleted; other products' references stay.
 	 */
 	public function testShouldDeleteOnlyTheWprocketUserRefMeta() {
 		$user_ids = self::factory()->user->create_many( 2 );
 
 		foreach ( $user_ids as $user_id ) {
 			update_user_meta( $user_id, 'wap_client_user_ref_wprocket', str_repeat( 'a', 32 ) );
+			update_user_meta( $user_id, 'wap_client_user_ref_wprocket-ai-config', str_repeat( 'c', 32 ) );
 			update_user_meta( $user_id, 'wap_client_user_ref_otherproduct', str_repeat( 'b', 32 ) );
 		}
 
@@ -267,6 +269,7 @@ class Test_Uninstall extends FilesystemTestCase {
 
 		foreach ( $user_ids as $user_id ) {
 			$this->assertSame( '', get_user_meta( $user_id, 'wap_client_user_ref_wprocket', true ) );
+			$this->assertSame( '', get_user_meta( $user_id, 'wap_client_user_ref_wprocket-ai-config', true ) );
 			$this->assertSame( str_repeat( 'b', 32 ), get_user_meta( $user_id, 'wap_client_user_ref_otherproduct', true ) );
 		}
 	}

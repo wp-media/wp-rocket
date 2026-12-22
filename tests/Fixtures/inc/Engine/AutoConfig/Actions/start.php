@@ -142,6 +142,43 @@ $conflict_without_usable_id = function ( $id ) use ( $until_the_call ) {
 	];
 };
 
+// A start pressed again after a timeout whose resend gets no answer about the job: the start and its password are kept.
+$retry_without_answer = function ( $kind, $fields ) use ( $lock, $starting, $targets ) {
+	return [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => array_merge( $starting, [ 'targets' => $targets ] ) ],
+					'token.for_start'         => [
+						'times'  => 1,
+						'return' => 'the cached token',
+					],
+					'client.start'            => [
+						'times'  => 1,
+						'return' => [
+							'result' => $kind,
+							'fields' => $fields,
+						],
+					],
+					'credentials.revoke_user' => [ 'times' => 0 ],
+					'credentials.revoke'      => [ 'times' => 0 ],
+					'token.forget'            => [ 'times' => 0 ],
+					'store.drop_starting'     => [ 'times' => 0 ],
+					'store.set_running'       => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'          => false,
+			'code'             => $kind,
+			'message_contains' => 'press Start again to find it',
+			'job.state'        => JobStore::STARTING,
+		],
+	];
+};
+
 $refused_before_the_lock = [
 	'store.lock'       => [ 'times' => 0 ],
 	'selector.select'  => [ 'times' => 0 ],
@@ -660,6 +697,59 @@ return [
 		'expected' => [
 			'success'          => false,
 			'message_contains' => 'could not be reached',
+		],
+	],
+	'testStartAgainGettingNoAnswerShouldKeepThePendingStart with 429 busy'      => $retry_without_answer( ClientResult::BUSY, [ 'http_status' => 429, 'message' => 'Busy.', 'retry_after' => 30 ] ),
+	'testStartAgainGettingNoAnswerShouldKeepThePendingStart with 503 busy'      => $retry_without_answer( ClientResult::BUSY, [ 'http_status' => 503, 'message' => 'Down.' ] ),
+	'testStartAgainGettingNoAnswerShouldKeepThePendingStart with network error' => $retry_without_answer( ClientResult::ERROR, [ 'message' => 'No route.' ] ),
+	'testStartAgainGettingNoAnswerShouldKeepThePendingStart with refused'       => $retry_without_answer( ClientResult::REFUSED, [ 'message' => 'Not sent.' ] ),
+	'testStartAgainGettingNoAnswerShouldKeepThePendingStart with bad answer'    => $retry_without_answer( ClientResult::INVALID_RESPONSE, [ 'http_status' => 201, 'message' => 'Unreadable.' ] ),
+	'testStartAgainWithoutTheCachedTokenShouldNotMintANewPassword'        => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => array_merge( $starting, [ 'targets' => $targets ] ) ],
+					'token.has_cached_start'  => [
+						'times'  => 1,
+						'with'   => [ 7 ],
+						'return' => false,
+					],
+					'token.for_start'         => [ 'times' => 0 ],
+					'token.forget'            => [ 'times' => 0 ],
+					'client.start'            => [ 'times' => 0 ],
+					'credentials.revoke_user' => [ 'times' => 0 ],
+					'store.drop_starting'     => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'          => false,
+			'code'             => 'start_expired',
+			'message_contains' => 'Start is available again at 14:46',
+			'job.state'        => JobStore::STARTING,
+		],
+	],
+	'testStartWithoutConsentShouldTouchNothingEvenWithACachedToken'       => [
+		'config'   => [
+			'mocks' => array_merge(
+				$refused_before_the_lock,
+				[
+					'credentials.has_consent' => [
+						'times'  => 1,
+						'with'   => [ 7 ],
+						'return' => false,
+					],
+					'store.stale_jobs'        => [ 'times' => 0 ],
+					'client.start'            => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success'          => false,
+			'code'             => 'wap_client_consent_required',
+			'message_contains' => 'consent box',
 		],
 	],
 	'testAPendingStartOfAnotherUserShouldStillBlockTheStart'              => [

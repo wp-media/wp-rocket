@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace WP_Rocket\Engine\AutoConfig;
 
 use WP_Rocket\Admin\Options_Data;
+use WP_Rocket\Dependencies\GroupOne\WapClient\TokenManager;
 use WP_Rocket\Dependencies\GroupOne\WapClient\WapClient;
 use WP_Error;
 
@@ -81,12 +82,26 @@ class Token {
 	/**
 	 * Gets a token to read or cancel a job: it carries no Application Password, so none is created or replaced.
 	 *
-	 * @param int $user_id Current user.
+	 * @param int    $user_id    User the token is asked for.
+	 * @param string $user_login Login of that user. Needed when it is not the current user: without it, the library
+	 *                           asks as the current user.
 	 *
 	 * @return string|WP_Error The token, or the library's error.
 	 */
-	public function for_read( int $user_id ) {
-		return $this->get( $user_id, false );
+	public function for_read( int $user_id, string $user_login = '' ) {
+		return $this->get( $user_id, false, $user_login );
+	}
+
+	/**
+	 * Checks if the library still caches a usable start token for the user: one for_start() would serve without
+	 * minting a new Application Password.
+	 *
+	 * @param int $user_id User ID.
+	 *
+	 * @return bool
+	 */
+	public function has_cached_start( int $user_id ): bool {
+		return null !== ( new TokenManager() )->cached( $user_id, Credentials::PRODUCT );
 	}
 
 	/**
@@ -128,12 +143,13 @@ class Token {
 	/**
 	 * Asks the library for a token.
 	 *
-	 * @param int  $user_id     User ID.
-	 * @param bool $credentials Whether the token carries the Application Password.
+	 * @param int    $user_id     User ID.
+	 * @param bool   $credentials Whether the token carries the Application Password.
+	 * @param string $user_login  Login of the user, empty for the current user's.
 	 *
 	 * @return string|WP_Error
 	 */
-	private function get( int $user_id, bool $credentials ) {
+	private function get( int $user_id, bool $credentials, string $user_login = '' ) {
 		$server_url = $this->config->get_url();
 
 		if ( '' === $server_url ) {
@@ -159,6 +175,10 @@ class Token {
 			'jti_tag'       => self::JTI_TAG,
 			'credentials'   => $credentials,
 		];
+
+		if ( '' !== $user_login ) {
+			$args['user_login'] = $user_login;
+		}
 
 		if ( $credentials ) {
 			$args['password_label'] = __( 'WP Rocket auto-config test', 'rocket' );

@@ -21,7 +21,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  *
  * A scenario 'config' holds 'mocks', keyed 'collaborator.method' with the collaborator being
  * config, credentials, client, selector, store or token. By default the token gives READ_TOKEN for reads and the
- * current user is 7. Each mock can hold:
+ * current user is 7, who has consent and a cached start token; users 7 (admin) and 8 (editor) exist. Each mock can hold:
  * - 'with': the arguments the call must receive.
  * - 'times': how many calls are expected, 0 for never.
  * - 'return': the value returned; 'returns': the values returned by successive calls; 'throw': message of the exception thrown.
@@ -93,8 +93,29 @@ abstract class TestCase extends UnitTestCase {
 		$this->actions        = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, new InputParser(), $this->selector, $this->token );
 
 		Functions\when( 'get_current_user_id' )->justReturn( 7 );
+		// Users 7 (admin) and 8 (editor) exist; any other id is a deleted user.
+		Functions\when( 'get_userdata' )->alias(
+			function ( $id ) {
+				$logins = [
+					7 => 'admin',
+					8 => 'editor',
+				];
+
+				if ( ! isset( $logins[ $id ] ) ) {
+					return false;
+				}
+
+				return (object) [
+					'ID'         => $id,
+					'user_login' => $logins[ $id ],
+				];
+			}
+		);
 		$this->token->shouldReceive( 'for_read' )->with( 7 )->andReturn( self::READ_TOKEN )->byDefault();
+		$this->token->shouldReceive( 'for_read' )->with( 7, 'admin' )->andReturn( self::READ_TOKEN )->byDefault();
 		$this->token->shouldReceive( 'forget' )->byDefault();
+		$this->token->shouldReceive( 'has_cached_start' )->andReturn( true )->byDefault();
+		$this->credentials->shouldReceive( 'has_consent' )->andReturn( true )->byDefault();
 
 		$this->service_config->shouldReceive( 'is_available' )->andReturn( true )->byDefault();
 		$this->service_config->shouldReceive( 'get_url' )->andReturn( self::SERVICE )->byDefault();

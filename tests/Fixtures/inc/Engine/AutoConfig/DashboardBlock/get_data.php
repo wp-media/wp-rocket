@@ -63,6 +63,13 @@ return [
 		],
 		'expected' => [ 'pending_start_contains' => 'Start is available again at 02:00' ],
 	],
+	'testShouldTellTheUserWhoStartedToPressStartAgainAfterATimedOutStart' => [
+		'config'   => [
+			'available' => true,
+			'active'    => [ 'id' => '', 'started' => 3600, 'user_id' => 7 ],
+		],
+		'expected' => [ 'pending_start_contains' => 'Press Start again to find it: it does not start a second test. Otherwise, Start is available to other users again at 02:00' ],
+	],
 	'testShouldNotAnnounceATimedOutStartForAJobWithAServiceId' => [
 		'config'   => [
 			'available' => true,

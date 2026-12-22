@@ -18,7 +18,7 @@ class Get extends TestCase {
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
 	 *
-	 * @param array $config   Scenario config, with 'method' (for_start or for_read).
+	 * @param array $config   Scenario config, with 'method' (for_start or for_read) and an optional 'user_login'.
 	 * @param array $expected Expected 'args' sent to the library, or 'error' code returned without calling it.
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
@@ -30,7 +30,8 @@ class Get extends TestCase {
 			$wap_client->shouldReceive( 'get_grnd_token' )->once()->with( $expected['args'] )->andReturn( 'header.payload.signature' );
 		}
 
-		$result = $this->makeToken( $config )->{$config['method']}( 7 );
+		$token  = $this->makeToken( $config );
+		$result = isset( $config['user_login'] ) ? $token->{$config['method']}( 7, $config['user_login'] ) : $token->{$config['method']}( 7 );
 
 		if ( isset( $expected['error'] ) ) {
 			$this->assertInstanceOf( \WP_Error::class, $result );

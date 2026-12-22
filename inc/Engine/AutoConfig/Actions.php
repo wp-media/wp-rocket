@@ -139,6 +139,11 @@ class Actions {
 			return $this->failure( 'invalid_options', $options['error'] );
 		}
 
+		// The library checks consent only when it mints a start token, so a retry resending the cached one would skip it.
+		if ( ! $this->credentials->has_consent( $user_id ) ) {
+			return $this->failure( 'wap_client_consent_required', __( 'Tick the consent box and start again.', 'rocket' ) );
+		}
+
 		// A test that ended while nobody looked is settled first, so its result is kept.
 		if ( ! $this->settle_stale() || ! $this->store->lock() ) {
 			return $this->failure( 'busy', __( 'Another request is working on this test. Wait a moment and try again.', 'rocket' ) );
@@ -282,15 +287,23 @@ class Actions {
 	 */
 	private function ask_stale( array $stale ): array {
 		$answers = [];
-		$token   = null;
+		$tokens  = [];
 
 		foreach ( $stale as $job ) {
 			if ( '' === $job['id'] ) {
 				continue;
 			}
 
-			// One token for all of them, asked for only once a job has an id.
-			$token  = $token ?? $this->token->for_read( get_current_user_id() );
+			// Asked as the user who started the job, who gave consent: the admin opening the page may not have.
+			// One token per user, asked for only once a job has an id.
+			$user = get_userdata( (int) ( $job['user_id'] ?? 0 ) );
+			$key  = $user ? (int) $user->ID : 0;
+
+			if ( ! array_key_exists( $key, $tokens ) ) {
+				$tokens[ $key ] = $user ? $this->token->for_read( (int) $user->ID, (string) $user->user_login ) : $this->token->for_read( get_current_user_id() );
+			}
+
+			$token  = $tokens[ $key ];
 			$result = is_wp_error( $token ) ? $this->token_error( $token ) : $this->client->status( $job['service_url'], $job['id'], $token );
 
 			if ( $result->is_ok() ) {
@@ -374,6 +387,20 @@ class Actions {
 	 * @return array
 	 */
 	private function retry_start( array $job, int $user_id, string $user_login, array $options ): array {
+		// Without the cached token (flushed, or its password due for rotation), the library would mint a new password
+		// and revoke the one the first request carried, which a running job needs to restore the site.
+		if ( ! $this->token->has_cached_start( $user_id ) ) {
+			return $this->failure(
+				'start_expired',
+				sprintf(
+					// translators: %s = time of day.
+					__( 'The earlier start can no longer be sent again, and a test may still be running. Start is available again at %s.', 'rocket' ),
+					wp_date( 'H:i', (int) $job['started'] + JobStore::STALE_AFTER )
+				),
+				$job
+			);
+		}
+
 		$token = $this->token->for_start( $user_id );
 
 		if ( is_wp_error( $token ) ) {
@@ -390,6 +417,14 @@ class Actions {
 			$this->store->drop_starting();
 
 			return $this->failure( 'start_lost', __( 'The earlier start never reached the service, so no test is running. Start again.', 'rocket' ) );
+		}
+
+		// No answer about the job: the first request may have started one, so the start and its password are kept.
+		if ( in_array( $result->kind(), [ ClientResult::BUSY, ClientResult::ERROR, ClientResult::INVALID_RESPONSE, ClientResult::REFUSED ], true ) ) {
+			$response            = $this->failure_from( $result, $job );
+			$response['message'] = trim( $response['message'] . ' ' . __( 'A test may still be running: press Start again to find it.', 'rocket' ) );
+
+			return $response;
 		}
 
 		return $this->finish_start( $result, $user_id );

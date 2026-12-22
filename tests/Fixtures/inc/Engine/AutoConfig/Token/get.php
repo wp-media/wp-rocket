@@ -29,6 +29,13 @@ return [
 		'config'   => [ 'method' => 'for_read' ],
 		'expected' => [ 'args' => $rocket_ai_config_read_args ],
 	],
+	'readForAnotherUserPassesTheirLogin'       => [
+		'config'   => [
+			'method'     => 'for_read',
+			'user_login' => 'editor',
+		],
+		'expected' => [ 'args' => array_merge( $rocket_ai_config_read_args, [ 'user_login' => 'editor' ] ) ],
+	],
 	'licenceIsTrimmed'                         => [
 		'config'   => [
 			'method' => 'for_start',

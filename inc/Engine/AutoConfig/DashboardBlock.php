@@ -186,7 +186,8 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	 * Says when Start is available again while a job without a service job id is kept, or gives an empty string.
+	 * Says what to do while a job without a service job id is kept, or gives an empty string. The user who started it
+	 * can press Start again to find it; the others wait until it is abandoned.
 	 *
 	 * @param array|null $active Active job.
 	 *
@@ -197,10 +198,20 @@ class DashboardBlock extends Abstract_Render {
 			return '';
 		}
 
+		$available_at = wp_date( 'H:i', $active['started'] + JobStore::STALE_AFTER );
+
+		if ( (int) ( $active['user_id'] ?? 0 ) === get_current_user_id() ) {
+			return sprintf(
+				// translators: %s = time of day.
+				__( 'The start timed out, so a test may be running. Press Start again to find it: it does not start a second test. Otherwise, Start is available to other users again at %s.', 'rocket' ),
+				$available_at
+			);
+		}
+
 		return sprintf(
 			// translators: %s = time of day.
 			__( 'The start timed out, so a test may be running. Start is available again at %s.', 'rocket' ),
-			wp_date( 'H:i', $active['started'] + JobStore::STALE_AFTER )
+			$available_at
 		);
 	}
 }
