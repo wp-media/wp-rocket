@@ -10,6 +10,7 @@
 	const POLL_INTERVAL = 20000;
 	const SCREEN_RUNNING = 'running';
 	const SCREEN_FINISHED = 'finished';
+	const ENDED_KEY = 'wpr_ac_ended_';
 	const UI_STEPS = [ 1, 2, 3, 4 ];
 	const UI_STATUSES = [ 'pending', 'running', 'done', 'skipped' ];
 
@@ -639,6 +640,8 @@
 			if ( state.job ) {
 				this.showJob( state.job );
 			}
+
+			this.showEndedMessage( !! state.job );
 		}
 
 		/**
@@ -696,6 +699,7 @@
 		 * Handles the end of the job this page was loaded with. The settings on the page were read while the test
 		 * ran, so the page reloads once to show them as stored and to draw step 4 from the server. A sessionStorage
 		 * key per job stops a second reload: then, or when sessionStorage is unavailable, the page asks for a reload.
+		 * The end messages are kept for the reloaded page, which may show no job (showEndedMessage()).
 		 *
 		 * @param {Object} job Presented job.
 		 *
@@ -712,6 +716,10 @@
 
 			try {
 				if ( ! window.sessionStorage.getItem( key ) ) {
+					window.sessionStorage.setItem(
+						ENDED_KEY + this.openedWhileRunning,
+						JSON.stringify( { screen_message: String( job.screen_message || '' ), restore_message: String( job.restore_message || '' ) } )
+					);
 					window.sessionStorage.setItem( key, '1' );
 					window.clearTimeout( this.timer );
 					window.location.reload();
@@ -723,6 +731,37 @@
 			}
 
 			return 'notice';
+		}
+
+		/**
+		 * Shows, once, the end messages kept before the automatic reload (endedWhileOpen()) when the reloaded page shows
+		 * no job, as for a failed or cancelled test whose settings are back. The kept messages are dropped either way.
+		 *
+		 * @param {boolean} shown Whether the page shows a job.
+		 */
+		showEndedMessage( shown ) {
+			let ended = null;
+
+			try {
+				for ( let index = window.sessionStorage.length - 1; index >= 0; index-- ) {
+					const key = window.sessionStorage.key( index );
+
+					if ( key && 0 === key.indexOf( ENDED_KEY ) ) {
+						ended = ended || window.sessionStorage.getItem( key );
+						window.sessionStorage.removeItem( key );
+					}
+				}
+
+				ended = shown || ! ended ? null : JSON.parse( ended );
+			} catch ( error ) {
+				// sessionStorage can be blocked, or the kept value unreadable: nothing to show then.
+				return;
+			}
+
+			if ( ended && 'object' === typeof ended ) {
+				this.view.showMessage( String( ended.screen_message || '' ) );
+				this.view.addMessage( String( ended.restore_message || '' ) );
+			}
 		}
 
 		/**
