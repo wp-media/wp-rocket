@@ -9,6 +9,7 @@ use WP_Rocket\Admin\Options;
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\Restorer;
 use WP_Rocket\Engine\AutoConfig\SaveAction;
+use WP_Rocket\Engine\AutoConfig\Snapshot;
 use WP_Rocket\Tests\Unit\TestCase;
 
 /**
@@ -27,8 +28,10 @@ use WP_Rocket\Tests\Unit\TestCase;
  * - 'runs': how many times Save is called (default 1).
  * - 'settle': what Restorer::settle() answers (default done).
  * - 'restored': the values the restore puts back before Save writes.
+ * - 'next_try_in': seconds until the next restore try of the kept copy, when there is a copy.
  *
- * Its 'expected' can hold 'settles', the number of Restorer::settle() calls. 'writes' counts the Restorer::write() calls:
+ * Its 'expected' can hold 'settles', the number of Restorer::settle() calls, and 'retry_after', the wait the answer
+ * gives (within a few seconds, the test reading the clock). 'writes' counts the Restorer::write() calls:
  * Save never writes the row itself.
  *
  * @group AutoConfig
@@ -113,7 +116,12 @@ class Test_Save extends TestCase {
 			$settle->times( $expected['settles'] );
 		}
 
-		$action = new SaveAction( $store, $options, $restorer );
+		$snapshot = Mockery::mock( Snapshot::class );
+		$snapshot->shouldReceive( 'get' )->andReturn(
+			isset( $config['next_try_in'] ) ? [ 'next_try' => time() + $config['next_try_in'] ] : null
+		);
+
+		$action = new SaveAction( $store, $options, $restorer, $snapshot );
 
 		$answer = [];
 
@@ -125,6 +133,13 @@ class Test_Save extends TestCase {
 		$this->assertSame( $expected['code'], $answer['code'] );
 		$this->assertSame( $expected['changed'], $answer['changed'] );
 		$this->assertCount( $expected['writes'], $this->writes );
+
+		if ( isset( $expected['retry_after'] ) ) {
+			$this->assertGreaterThan( $expected['retry_after'] - 5, $answer['retry_after'] );
+			$this->assertLessThanOrEqual( $expected['retry_after'], $answer['retry_after'] );
+		} else {
+			$this->assertArrayNotHasKey( 'retry_after', $answer );
+		}
 
 		if ( isset( $expected['written'] ) ) {
 			$this->assertSame( $expected['written'], $this->writes );

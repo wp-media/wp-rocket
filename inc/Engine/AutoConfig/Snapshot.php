@@ -201,7 +201,8 @@ class Snapshot {
 	}
 
 	/**
-	 * Checks the shape of a stored record. `absent` and `next_try` are optional: a new copy has no next try.
+	 * Checks the shape of a stored record. `absent` and `next_try` are optional: copies taken by earlier builds have
+	 * neither, and a copy has no next try until a restore write fails.
 	 *
 	 * @param mixed $record Stored value.
 	 *

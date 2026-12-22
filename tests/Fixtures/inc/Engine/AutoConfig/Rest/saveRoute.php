@@ -193,4 +193,21 @@ return [
 			'changed' => [],
 		],
 	],
+	'testSaveDuringTheRetryGapShouldSayHowLongToWait' => [
+		'config'   => [
+			'settings'    => $settings,
+			'rows'        => [ [ 'option' => 'lazyload', 'status' => 'enabled' ] ],
+			'copy'        => [ 'lazyload' => 0 ],
+			'next_try_in' => 120,
+			'rejected'    => [],
+			'saves'       => 1,
+		],
+		'expected' => [
+			'status'      => 409,
+			'code'        => 'restore_failed',
+			'retry_after' => 120,
+			'saved'       => false,
+			'changed'     => [],
+		],
+	],
 ];

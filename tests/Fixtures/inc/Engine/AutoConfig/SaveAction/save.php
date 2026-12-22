@@ -114,6 +114,10 @@ return [
 		'config'   => [ 'rows' => $rows, 'stored' => $on, 'settle' => 'failed', 'rejected' => [ 'lazyload' ] ],
 		'expected' => [ 'success' => false, 'code' => 'restore_failed', 'changed' => [], 'writes' => 0, 'unlocks' => 1, 'marks' => 0, 'settles' => 1, 'settings' => $on ],
 	],
+	'a restore waiting for its next try refuses Save and says how long to wait' => [
+		'config'   => [ 'rows' => $rows, 'stored' => $on, 'settle' => 'failed', 'next_try_in' => 120, 'rejected' => [ 'lazyload' ] ],
+		'expected' => [ 'success' => false, 'code' => 'restore_failed', 'changed' => [], 'writes' => 0, 'unlocks' => 1, 'marks' => 0, 'settles' => 1, 'retry_after' => 120, 'settings' => $on ],
+	],
 	'unknown job id' => [
 		'config'   => [ 'known' => false ],
 		'expected' => [ 'success' => false, 'code' => 'no_job', 'changed' => [], 'writes' => 0, 'unlocks' => 0, 'marks' => 0 ],

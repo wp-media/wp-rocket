@@ -32,16 +32,25 @@ class SaveAction {
 	private $restorer;
 
 	/**
+	 * Settings copy.
+	 *
+	 * @var Snapshot
+	 */
+	private $snapshot;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param JobStore $store       Job store.
 	 * @param Options  $options_api Options API.
 	 * @param Restorer $restorer    Restorer.
+	 * @param Snapshot $snapshot    Settings copy.
 	 */
-	public function __construct( JobStore $store, Options $options_api, Restorer $restorer ) {
+	public function __construct( JobStore $store, Options $options_api, Restorer $restorer, Snapshot $snapshot ) {
 		$this->store       = $store;
 		$this->options_api = $options_api;
 		$this->restorer    = $restorer;
+		$this->snapshot    = $snapshot;
 	}
 
 	/**
@@ -51,7 +60,8 @@ class SaveAction {
 	 * @param string[] $rejected Settings the customer unticked.
 	 *
 	 * @return array The shape of the answers of Actions, plus `changed` (the settings whose on/off state differs after
-	 *               this Save, as read back) and the job's `saveable` (whether Save is still offered).
+	 *               this Save, as read back), the job's `saveable` (whether Save is still offered) and, when the
+	 *               restore waits for its next try, `retry_after` in seconds.
 	 */
 	public function save( string $job_id, array $rejected ): array {
 		$job = JobStore::is_valid_id( $job_id ) ? $this->store->get( $job_id ) : null;
@@ -92,7 +102,15 @@ class SaveAction {
 
 		// The chosen state is written over the settings as they were before the test, never over test values.
 		if ( Restorer::FAILED === $this->restorer->settle( $job ) ) {
-			return $this->answer( false, 'restore_failed', __( 'Your settings could not be put back before saving, so nothing was saved. Try again in a moment.', 'rocket' ), $job );
+			$answer = $this->answer( false, 'restore_failed', __( 'Your settings could not be put back before saving, so nothing was saved. Try again in a moment.', 'rocket' ), $job );
+			$record = $this->snapshot->get();
+
+			// The next restore try is set by Restorer: the screen prints the wait.
+			if ( null !== $record && ( $record['next_try'] ?? 0 ) > time() ) {
+				$answer['retry_after'] = $record['next_try'] - time();
+			}
+
+			return $answer;
 		}
 
 		$job = $this->store->get( $job_id ) ?? $job;
@@ -164,7 +182,7 @@ class SaveAction {
 	}
 
 	/**
-	 * Reads the settings row past the object cache.
+	 * Reads the settings row past the object cache. Keep in sync with Restorer::read_settings().
 	 *
 	 * @return array The row, or [] when it is missing or not an array.
 	 */

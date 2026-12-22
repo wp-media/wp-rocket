@@ -710,14 +710,15 @@
 				return '';
 			}
 
-			const key = 'wpr_ac_reloaded_' + this.openedWhileRunning;
+			const jobId = this.openedWhileRunning;
+			const key = 'wpr_ac_reloaded_' + jobId;
 
 			this.openedWhileRunning = '';
 
 			try {
 				if ( ! window.sessionStorage.getItem( key ) ) {
 					window.sessionStorage.setItem(
-						ENDED_KEY + this.openedWhileRunning,
+						ENDED_KEY + jobId,
 						JSON.stringify( { screen_message: String( job.screen_message || '' ), restore_message: String( job.restore_message || '' ) } )
 					);
 					window.sessionStorage.setItem( key, '1' );
@@ -736,6 +737,7 @@
 		/**
 		 * Shows, once, the end messages kept before the automatic reload (endedWhileOpen()) when the reloaded page shows
 		 * no job, as for a failed or cancelled test whose settings are back. The kept messages are dropped either way.
+		 * The reloaded page does not know the job id then, so the keys are found by their prefix.
 		 *
 		 * @param {boolean} shown Whether the page shows a job.
 		 */
@@ -1005,7 +1007,10 @@
 					return;
 				}
 
-				this.view.showMessage( String( answer.message || this.strings.save_failed ) );
+				// The answer is already printed, with its retry_after line: only a missing message is filled in.
+				if ( ! answer.message ) {
+					this.view.showMessage( this.strings.save_failed || '' );
+				}
 			} );
 		}
 

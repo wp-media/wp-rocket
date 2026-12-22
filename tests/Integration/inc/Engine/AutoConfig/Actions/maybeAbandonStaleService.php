@@ -163,10 +163,10 @@ class Test_MaybeAbandonStaleService extends TestCase {
 	}
 
 	public function tear_down() {
-		$this->clear_jobs();
-		$this->options_api->delete( Snapshot::OPTION );
 		global $wpdb;
 
+		$this->clear_jobs();
+		$this->options_api->delete( Snapshot::OPTION );
 		remove_filter( 'query', [ $this, 'fail_settings_update' ] );
 		$wpdb->suppress_errors( false );
 		wp_clear_scheduled_hook( Restorer::HOOK );

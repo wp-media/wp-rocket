@@ -9,7 +9,8 @@ namespace WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\Rest;
  * A scenario 'config' holds the 'rows' of the stored final job (null for no job), the 'job_id' sent (default the
  * stored one), the 'rejected' keys and how many times Save is sent ('saves'). It can also hold the 'copy' of the
  * settings taken at Start for that job, whether the database 'fails' the settings writes, and whether the settings
- * row 'reads_empty' during Save (it keeps its stored value).
+ * row 'reads_empty' during Save (it keeps its stored value), and the seconds until the copy's next restore try
+ * ('next_try_in'). Its 'expected' can hold the 'retry_after' the answer gives.
  *
  * @uses \WP_Rocket\Engine\AutoConfig\SaveAction
  * @uses \WP_Rocket\Engine\AutoConfig\JobStore
@@ -69,8 +70,8 @@ class Test_SaveRoute extends TestCase {
 					'ref'      => self::REF,
 					'taken'    => time(),
 					'values'   => $config['copy'],
-					'attempts' => 0,
-				],
+					'attempts' => isset( $config['next_try_in'] ) ? 1 : 0,
+				] + ( isset( $config['next_try_in'] ) ? [ 'next_try' => time() + $config['next_try_in'] ] : [] ),
 				'',
 				false
 			);
@@ -101,6 +102,11 @@ class Test_SaveRoute extends TestCase {
 
 		if ( isset( $expected['message'] ) ) {
 			$this->assertSame( $expected['message'], $response->get_data()['message'] );
+		}
+
+		if ( isset( $expected['retry_after'] ) ) {
+			$this->assertGreaterThan( $expected['retry_after'] - 5, $response->get_data()['retry_after'] );
+			$this->assertLessThanOrEqual( $expected['retry_after'], $response->get_data()['retry_after'] );
 		}
 
 		if ( isset( $expected['saved'] ) ) {
