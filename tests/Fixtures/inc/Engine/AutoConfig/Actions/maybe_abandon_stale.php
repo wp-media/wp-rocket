@@ -75,7 +75,7 @@ return [
 		],
 		'expected' => [
 			'changed' => false,
-			'cleared' => 1,
+			'cleared' => 0,
 		],
 	],
 	'testNoCopyLeftAfterTheStaleJobsShouldNotTakeTheLockAgain'           => [
@@ -101,7 +101,7 @@ return [
 		],
 		'expected' => [
 			'changed' => true,
-			'cleared' => 1,
+			'cleared' => 0,
 		],
 	],
 	'testABusyLockWithoutACopyShouldScheduleNothing'                     => [
@@ -121,7 +121,7 @@ return [
 		],
 		'expected' => [
 			'changed' => false,
-			'cleared' => 1,
+			'cleared' => 0,
 		],
 	],
 	'testARestoreOfTheKeptCopyThatChangedTheRowShouldSaySo'              => [

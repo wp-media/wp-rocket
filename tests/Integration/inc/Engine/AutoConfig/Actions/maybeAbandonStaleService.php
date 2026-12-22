@@ -185,9 +185,11 @@ class Test_MaybeAbandonStaleService extends TestCase {
 
 		$this->store_jobs( [ $job ] );
 
+		$event = time() + HOUR_IN_SECONDS;
+
 		if ( ! isset( $config['copy'] ) ) {
-			// An event left without a copy is dropped.
-			wp_schedule_single_event( time() + HOUR_IN_SECONDS, Restorer::HOOK );
+			// Without a copy no lock is taken, so the event is left alone: a Start running at once may just have set it.
+			wp_schedule_single_event( $event, Restorer::HOOK );
 		}
 
 		$this->config = [ 'http' => $this->mocked_http( $config['http'] ?? null ) ];
@@ -203,9 +205,10 @@ class Test_MaybeAbandonStaleService extends TestCase {
 			$this->assertSame( $expected['settings'], array_intersect_key( $settings, $expected['settings'] ) );
 			$this->assertSame( $expected['plugin_restored'], $jobs[0]['plugin_restored'] );
 			$this->assertNull( $this->options_api->get( Snapshot::OPTION, null ), 'The copy is deleted.' );
+			$this->assertFalse( wp_next_scheduled( Restorer::HOOK ), 'No restore event is left.' );
+		} else {
+			$this->assertSame( $event, wp_next_scheduled( Restorer::HOOK ), 'The restore event is left alone.' );
 		}
-
-		$this->assertFalse( wp_next_scheduled( Restorer::HOOK ), 'No restore event is left.' );
 
 		$this->assertSame( $expected['state'], $jobs[0]['state'] );
 		$this->assertCount( $expected['requests'], $this->get_http_requests() );
