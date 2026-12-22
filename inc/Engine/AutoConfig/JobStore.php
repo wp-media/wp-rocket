@@ -744,22 +744,13 @@ class JobStore {
 	 * @return array[] The jobs it just moved: the caller revokes the password when this is not empty.
 	 */
 	public function abandon_stale( ?int $now = null ): array {
-		$now   = $now ?? time();
-		$jobs  = $this->read();
-		$moved = [];
+		$now = $now ?? time();
 
-		foreach ( $jobs as $index => $job ) {
-			if ( $this->is_stale( $job, $now ) ) {
-				$jobs[ $index ]['state'] = self::ABANDONED;
-				$moved[]                 = $jobs[ $index ];
+		return $this->abandon_where(
+			function ( array $job ) use ( $now ): bool {
+				return $this->is_stale( $job, $now );
 			}
-		}
-
-		if ( [] !== $moved ) {
-			$this->write( $jobs );
-		}
-
-		return $moved;
+		);
 	}
 
 	/**
@@ -768,11 +759,26 @@ class JobStore {
 	 * @return array[] The jobs it just moved.
 	 */
 	public function abandon_active(): array {
+		return $this->abandon_where(
+			function ( array $job ): bool {
+				return in_array( $job['state'], self::ACTIVE_STATES, true );
+			}
+		);
+	}
+
+	/**
+	 * Moves the jobs a test matches to abandoned, in one write.
+	 *
+	 * @param callable $matches Gets a job, returns true when it is abandoned.
+	 *
+	 * @return array[] The jobs it just moved.
+	 */
+	private function abandon_where( callable $matches ): array {
 		$jobs  = $this->read();
 		$moved = [];
 
 		foreach ( $jobs as $index => $job ) {
-			if ( in_array( $job['state'], self::ACTIVE_STATES, true ) ) {
+			if ( $matches( $job ) ) {
 				$jobs[ $index ]['state'] = self::ABANDONED;
 				$moved[]                 = $jobs[ $index ];
 			}
