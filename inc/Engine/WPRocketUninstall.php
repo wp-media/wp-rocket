@@ -152,6 +152,7 @@ class WPRocketUninstall {
 		'rocket_cdn_create_request_timeout_active',
 		'rocket_cron_refresh_trial_customer_data',
 		'rocket_rucss_delete_duplicate_rows',
+		'rocket_auto_config_restore',
 	];
 
 	/**

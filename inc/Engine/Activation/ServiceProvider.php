@@ -6,6 +6,7 @@ namespace WP_Rocket\Engine\Activation;
 use WP_Rocket\Dependencies\League\Container\Argument\Literal\StringArgument;
 use WP_Rocket\Dependencies\League\Container\ServiceProvider\AbstractServiceProvider;
 use WP_Rocket\Dependencies\League\Container\ServiceProvider\BootableServiceProviderInterface;
+use WP_Rocket\Engine\AutoConfig\RestoreActivation;
 use WP_Rocket\Engine\Cache\AdvancedCache;
 use WP_Rocket\Engine\Cache\WPCache;
 use WP_Rocket\Engine\Capabilities\Manager;
@@ -25,6 +26,7 @@ class ServiceProvider extends AbstractServiceProvider implements BootableService
 		'capabilities_manager',
 		'wp_cache',
 		'action_scheduler_check',
+		'auto_config_restore_activation',
 	];
 
 	/**
@@ -66,5 +68,7 @@ class ServiceProvider extends AbstractServiceProvider implements BootableService
 		$this->getContainer()->add( 'wp_cache', WPCache::class )
 			->addArgument( $filesystem );
 		$this->getContainer()->add( 'action_scheduler_check', ActionSchedulerCheck::class );
+		$this->getContainer()->add( 'auto_config_restore_activation', RestoreActivation::class )
+			->addArgument( 'options_api' );
 	}
 }

@@ -91,6 +91,7 @@ class Test_Uninstall extends FilesystemTestCase {
 		'rocket_cron_deactivate_cloudflare_devmode',
 		'rocket_cron_refresh_trial_customer_data',
 		'rocket_rucss_delete_duplicate_rows',
+		'rocket_auto_config_restore',
 	];
 
 	public static function set_up_before_class() {
