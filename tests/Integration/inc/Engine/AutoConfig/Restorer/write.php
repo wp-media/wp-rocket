@@ -17,8 +17,8 @@ use WP_Rocket\Tests\Integration\TestCase;
  * calls and reports "Settings saved." like the real one.
  *
  * A scenario 'config' holds the 'stored' settings row, the 'values' written, an 'older_error' left in $wpdb, and
- * whether a filter 'reverts' every key, the database 'fails' the write, the row is 'deleted' before the write or
- * reads 'empty' after it. Its 'expected' holds the 'result' of write(), the 'stored' keys of the row after it or the
+ * whether a filter 'reverts' every key, the database 'fails' the write, the row is 'deleted' before the write, holds
+ * a 'scalar' or reads 'empty' after it. Its 'expected' holds the 'result' of write(), the 'stored' keys of the row after it or the
  * exact 'row' (null when missing), and the number of 'writes'.
  *
  * @group AdminOnly
@@ -72,6 +72,13 @@ class Test_Write extends TestCase {
 		global $wpdb;
 
 		$this->options_api->set( 'settings', $config['stored'] );
+
+		if ( isset( $config['scalar'] ) ) {
+			// Straight to the database: WP Rocket's own update hooks only accept an array.
+			$wpdb->update( $wpdb->options, [ 'option_value' => $config['scalar'] ], [ 'option_name' => 'wp_rocket_settings' ] );
+			wp_cache_delete( 'wp_rocket_settings', 'options' );
+			wp_cache_delete( 'alloptions', 'options' );
+		}
 
 		if ( ! empty( $config['deleted'] ) ) {
 			$this->options_api->delete( 'settings' );

@@ -84,4 +84,16 @@ return [
 			'writes' => 1,
 		],
 	],
+	'testAScalarRowShouldNotBeWrittenAndNotBeOk' => [
+		'config'   => [
+			'stored' => $stored,
+			'values' => [ 'lazyload' => 1 ],
+			'scalar' => 'corrupt',
+		],
+		'expected' => [
+			'result' => [ 'ok' => false, 'changed' => false, 'exact' => false ],
+			'row'    => 'corrupt',
+			'writes' => 0,
+		],
+	],
 ];

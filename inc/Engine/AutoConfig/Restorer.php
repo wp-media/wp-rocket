@@ -405,13 +405,14 @@ class Restorer {
 	 *
 	 * @param string $name Settings option name.
 	 *
-	 * @return array
+	 * @return array The row, or [] when it is missing or not an array.
 	 */
 	private function read_settings( string $name ): array {
 		wp_cache_delete( $name, 'options' );
 		wp_cache_delete( 'alloptions', 'options' );
 
-		$settings = $this->options_api->get( 'settings', [] );
+		// A null default: with an array default, the options API casts a scalar row to a non-empty array.
+		$settings = $this->options_api->get( 'settings', null );
 
 		return is_array( $settings ) ? $settings : [];
 	}
