@@ -84,8 +84,11 @@ class Snapshot {
 			return false;
 		}
 
-		// The rocket_mcp_options_allowlist filter can return anything.
-		/** @var mixed[] $allowlist */
+		/**
+		 * The rocket_mcp_options_allowlist filter can return anything.
+		 *
+		 * @var mixed[] $allowlist
+		 */
 		$allowlist = $this->allowed_options->get();
 		$values    = [];
 
