@@ -68,7 +68,7 @@ return [
 		],
 		'expected' => [
 			'result' => [ 'ok' => false, 'changed' => false, 'exact' => false ],
-			'stored' => [],
+			'row'    => null,
 			'writes' => 0,
 		],
 	],
@@ -80,7 +80,7 @@ return [
 		],
 		'expected' => [
 			'result' => [ 'ok' => false, 'changed' => false, 'exact' => false ],
-			'stored' => [],
+			'stored' => [ 'lazyload' => 1 ],
 			'writes' => 1,
 		],
 	],

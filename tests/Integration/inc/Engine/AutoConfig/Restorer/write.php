@@ -18,8 +18,8 @@ use WP_Rocket\Tests\Integration\TestCase;
  *
  * A scenario 'config' holds the 'stored' settings row, the 'values' written, an 'older_error' left in $wpdb, and
  * whether a filter 'reverts' every key, the database 'fails' the write, the row is 'deleted' before the write or
- * reads 'empty' after it. Its 'expected' holds the 'result' of write()
- * and the 'stored' row after it.
+ * reads 'empty' after it. Its 'expected' holds the 'result' of write(), the 'stored' keys of the row after it or the
+ * exact 'row' (null when missing), and the number of 'writes'.
  *
  * @group AdminOnly
  * @group AutoConfig
@@ -109,8 +109,12 @@ class Test_Write extends TestCase {
 			$this->assertSame( $expected['writes'], $writes );
 		}
 
-		// WP Rocket's own hooks add keys such as minify_js_key to the row: only the keys of the scenario are compared.
-		$this->assertSame( $expected['stored'], array_intersect_key( (array) $this->options_api->get( 'settings' ), $expected['stored'] ) );
+		if ( array_key_exists( 'row', $expected ) ) {
+			$this->assertSame( $expected['row'], $this->options_api->get( 'settings', null ), 'The row is left as it was.' );
+		} else {
+			// WP Rocket's own hooks add keys such as minify_js_key to the row: only the keys of the scenario are compared.
+			$this->assertSame( $expected['stored'], array_intersect_key( (array) $this->options_api->get( 'settings' ), $expected['stored'] ) );
+		}
 		$this->assertSame( 0, $this->sanitized, 'The settings-page sanitizer is skipped.' );
 		$this->assertSame( [], get_settings_errors(), 'No "Settings saved." notice.' );
 
