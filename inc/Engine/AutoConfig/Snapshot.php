@@ -97,11 +97,12 @@ class Snapshot {
 			}
 
 			// A setting missing from the row (never saved) is removed again on restore, not left as the test set it.
-			if ( array_key_exists( $key, $settings ) ) {
-				$values[ $key ] = $settings[ $key ];
-			} else {
+			if ( ! array_key_exists( $key, $settings ) ) {
 				$absent[] = $key;
+				continue;
 			}
+
+			$values[ $key ] = $settings[ $key ];
 		}
 
 		// A stale cache could hide an existing copy, and add_option() would then overwrite it.

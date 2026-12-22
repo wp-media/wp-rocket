@@ -222,12 +222,7 @@ class DashboardBlock extends Abstract_Render {
 	 * @return array|null The screen fields of the job, or null when there is none to show.
 	 */
 	private function get_screen_job( ?array $active, array $jobs ): ?array {
-		$job = $active;
-
-		if ( null === $job ) {
-			$last = end( $jobs );
-			$job  = is_array( $last ) && in_array( $last['state'] ?? '', [ JobStore::FINAL, JobStore::ABANDONED ], true ) && empty( $last['saved'] ) ? $last : null;
-		}
+		$job = $active ?? $this->get_last_ended_job( $jobs );
 
 		if ( null === $job || ( null !== $active && '' === (string) ( $active['id'] ?? '' ) ) ) {
 			return null;
@@ -250,6 +245,19 @@ class DashboardBlock extends Abstract_Render {
 			'log_url'         => $job['log_url'],
 			'saveable'        => $this->store->is_saveable( $job ),
 		];
+	}
+
+	/**
+	 * Gives the last kept job when it is over (final or abandoned) and was not saved.
+	 *
+	 * @param array[] $jobs Kept jobs, oldest first.
+	 *
+	 * @return array|null
+	 */
+	private function get_last_ended_job( array $jobs ): ?array {
+		$last = end( $jobs );
+
+		return is_array( $last ) && in_array( $last['state'] ?? '', [ JobStore::FINAL, JobStore::ABANDONED ], true ) && empty( $last['saved'] ) ? $last : null;
 	}
 
 	/**
