@@ -291,6 +291,20 @@ return [
 			'restore_message' => 'Your settings are as they were before the test.',
 		],
 	],
+	'testAJobThePluginRestoredPartlyShouldSaySomeSettingsWereChangedByAnother' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'           => 'final',
+					'service_state'   => 'failed',
+					'plugin_restored' => 'partial',
+				]
+			),
+		],
+		'expected' => [
+			'restore_message' => 'Your settings are as they were before the test, except some that another plugin or setting changed.',
+		],
+	],
 	'testAFinalJobWithoutServiceStateOrOutcomeShouldBeFailed' => [
 		'config'   => [
 			'job' => $job(

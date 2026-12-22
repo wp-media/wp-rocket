@@ -464,6 +464,34 @@ class JobStore {
 	}
 
 	/**
+	 * Records that the plugin put the job's settings back itself: 'full' when every copied value was read back,
+	 * 'partial' when another plugin or setting changed some of them.
+	 *
+	 * @param string $ref   Job ref.
+	 * @param bool   $exact Whether every copied value was read back.
+	 *
+	 * @return bool False when no job has the ref.
+	 */
+	public function mark_plugin_restored( string $ref, bool $exact ): bool {
+		if ( '' === $ref ) {
+			return false;
+		}
+
+		$jobs = $this->read();
+
+		foreach ( $jobs as $index => $job ) {
+			if ( $ref === $job['ref'] ) {
+				$jobs[ $index ]['plugin_restored'] = $exact ? 'full' : 'partial';
+				$this->write( $jobs );
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Gets the job in an active state: starting, running, cancel_requested or cancel_failed.
 	 *
 	 * @return array|null

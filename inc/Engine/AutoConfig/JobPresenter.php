@@ -133,8 +133,8 @@ class JobPresenter {
 	/**
 	 * Says whether the settings are back as they were before the test, for a job that is over.
 	 *
-	 * Only a proven restore (JobStore::is_restore_proven()) is announced as done. Any other ended job asks the customer
-	 * to check the settings, whatever its error.
+	 * Only a proven restore (JobStore::is_restore_proven()) is announced as done; a plugin restore that read back
+	 * values changed by another plugin or setting says so. Any other ended job asks the customer to check the settings.
 	 *
 	 * @param array $job Kept job.
 	 *
@@ -143,6 +143,10 @@ class JobPresenter {
 	public static function restore_message( array $job ): string {
 		if ( in_array( $job['state'] ?? '', JobStore::ACTIVE_STATES, true ) ) {
 			return '';
+		}
+
+		if ( 'partial' === ( $job['plugin_restored'] ?? '' ) ) {
+			return __( 'Your settings are as they were before the test, except some that another plugin or setting changed.', 'rocket' );
 		}
 
 		if ( JobStore::is_restore_proven( $job ) ) {
