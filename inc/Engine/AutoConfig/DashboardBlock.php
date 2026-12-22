@@ -212,8 +212,9 @@ class DashboardBlock extends Abstract_Render {
 	 * Gives the job the Beta screen shows: the active job, or else the last job when it is over (final or abandoned)
 	 * and was not saved.
 	 *
-	 * A job without a service job id is left out: it cannot be followed. A failed, cancelled or abandoned job is left
-	 * out too once its settings are proven to be back, so the launcher has no message; until then it keeps its warning.
+	 * An active job without a service job id is left out: it cannot be followed (get_pending_start_message() covers
+	 * it). A job that is over is left out once its settings are proven to be back, unless it finished; until then it
+	 * keeps its warning, a start that timed out included.
 	 *
 	 * @param array|null $active Active job.
 	 * @param array[]    $jobs   Kept jobs, oldest first.
@@ -228,7 +229,7 @@ class DashboardBlock extends Abstract_Render {
 			$job  = is_array( $last ) && in_array( $last['state'] ?? '', [ JobStore::FINAL, JobStore::ABANDONED ], true ) && empty( $last['saved'] ) ? $last : null;
 		}
 
-		if ( null === $job || '' === (string) ( $job['id'] ?? '' ) ) {
+		if ( null === $job || ( null !== $active && '' === (string) ( $active['id'] ?? '' ) ) ) {
 			return null;
 		}
 

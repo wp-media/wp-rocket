@@ -318,6 +318,28 @@ class RenderTest extends TestCase {
 		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"(?![^>]*disabled)[^>]*>#', $html );
 	}
 
+	public function testShouldKeepTheWarningOfAnAbandonedTimedOutStartAfterAReload() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'      => '',
+					'started' => time() - 2 * HOUR_IN_SECONDS,
+					'state'   => JobStore::ABANDONED,
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true, [ [ 'option_slug' => 'lazyload' ] ] ) );
+		$job  = $this->state( $html )['job'];
+
+		$this->assertStringContainsString( 'data-screen="launcher"', $html );
+		$this->assertSame( '', $job['id'] );
+		$this->assertSame( 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.', $job['restore_message'] );
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"(?![^>]*disabled)[^>]*>#', $html );
+	}
+
 	public function testShouldWarnOnTheLauncherWhenATimedOutJobDidNotVerifyItsRestore() {
 		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
 			JobStore::OPTION,

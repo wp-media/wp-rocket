@@ -366,7 +366,7 @@ return [
 		],
 		'expected' => [ 'active_job' => null ],
 	],
-	'testShouldNotShowAnAbandonedLastJobWithoutServiceId' => [
+	'testShouldKeepAnAbandonedTimedOutStartWithItsWarning' => [
 		'config'   => [
 			'available' => true,
 			'jobs'      => [
@@ -374,8 +374,39 @@ return [
 					'id'      => '',
 					'started' => 1800,
 					'state'   => 'ABANDONED',
+					'error'   => '',
 					'saved'   => false,
 					'summary' => null,
+				],
+			],
+		],
+		'expected' => [
+			'pending_start' => '',
+			'active_job'    => [
+				'id'              => '',
+				'state'           => 'abandoned',
+				'screen_state'    => 'failed',
+				'screen_message'  => 'The test could not be completed.',
+				'restore_message' => 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.',
+				'ui_steps'        => [],
+				'settings'        => [],
+				'log_url'         => '',
+				'saveable'        => false,
+			],
+		],
+	],
+	'testShouldNotShowAnAbandonedTimedOutStartThePluginRestored' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'              => '',
+					'started'         => 1800,
+					'state'           => 'ABANDONED',
+					'error'           => '',
+					'saved'           => false,
+					'summary'         => null,
+					'plugin_restored' => 'full',
 				],
 			],
 		],
