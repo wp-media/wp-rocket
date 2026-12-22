@@ -273,7 +273,7 @@ class Actions {
 	public function deactivate(): void {
 		if ( $this->store->lock() ) {
 			try {
-				$this->store->abandon_stale( PHP_INT_MAX );
+				$this->store->abandon_active();
 			} finally {
 				$this->store->unlock();
 			}

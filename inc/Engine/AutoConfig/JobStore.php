@@ -763,6 +763,29 @@ class JobStore {
 	}
 
 	/**
+	 * Moves every active job to abandoned, whatever its age.
+	 *
+	 * @return array[] The jobs it just moved.
+	 */
+	public function abandon_active(): array {
+		$jobs  = $this->read();
+		$moved = [];
+
+		foreach ( $jobs as $index => $job ) {
+			if ( in_array( $job['state'], self::ACTIVE_STATES, true ) ) {
+				$jobs[ $index ]['state'] = self::ABANDONED;
+				$moved[]                 = $jobs[ $index ];
+			}
+		}
+
+		if ( [] !== $moved ) {
+			$this->write( $jobs );
+		}
+
+		return $moved;
+	}
+
+	/**
 	 * Moves a job to a new state only from the allowed ones.
 	 *
 	 * @param string   $job_id  Job id.

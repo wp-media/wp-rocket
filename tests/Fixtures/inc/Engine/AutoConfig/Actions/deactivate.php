@@ -20,12 +20,12 @@ return [
 						'times'  => 1,
 						'return' => true,
 					],
-					'store.abandon_stale' => [
+					'store.abandon_active' => [
 						'times'  => 1,
-						'with'   => [ PHP_INT_MAX ],
 						'return' => [],
 					],
-					'store.unlock'        => [ 'times' => 1 ],
+					'store.abandon_stale'  => [ 'times' => 0 ],
+					'store.unlock'         => [ 'times' => 1 ],
 				]
 			),
 		],
@@ -40,8 +40,9 @@ return [
 						'times'  => 1,
 						'return' => false,
 					],
-					'store.abandon_stale' => [ 'times' => 0 ],
-					'store.unlock'        => [ 'times' => 0 ],
+					'store.abandon_active' => [ 'times' => 0 ],
+					'store.abandon_stale'  => [ 'times' => 0 ],
+					'store.unlock'         => [ 'times' => 0 ],
 				]
 			),
 		],
