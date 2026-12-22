@@ -20,6 +20,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * - 'found': the job JobStore::find_by_ref() returns for the copy's ref.
  * - 'job': the job passed to settle().
  * - 'write': what write() returns, absent when no write is expected.
+ * - 'written': the values write() receives, when not the copy's values.
  * - 'failures': what Snapshot::record_failure() returns.
  * - 'next_scheduled': what wp_next_scheduled() returns.
  *
@@ -80,7 +81,7 @@ abstract class TestCase extends UnitTestCase {
 		);
 
 		if ( array_key_exists( 'write', $config ) ) {
-			$this->restorer->shouldReceive( 'write' )->once()->with( $config['snapshot']['values'] )->andReturn( $config['write'] );
+			$this->restorer->shouldReceive( 'write' )->once()->with( $config['written'] ?? $config['snapshot']['values'] )->andReturn( $config['write'] );
 		} else {
 			$this->restorer->shouldReceive( 'write' )->never();
 		}

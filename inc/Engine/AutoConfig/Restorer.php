@@ -344,7 +344,8 @@ class Restorer {
 			return self::DONE;
 		}
 
-		$result = $this->write( $record['values'] );
+		// The copy may come from a build with a shorter denylist: a secret is never written back.
+		$result = $this->write( array_diff_key( $record['values'], array_flip( Snapshot::DENYLIST ) ) );
 
 		if ( $result['ok'] ) {
 			$this->store->mark_plugin_restored( $record['ref'], $result['exact'] );

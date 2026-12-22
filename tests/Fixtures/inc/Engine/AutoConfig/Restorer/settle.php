@@ -59,6 +59,16 @@ return [
 		'config'   => [ 'now' => $now, 'job' => $job(), 'snapshot' => $copy(), 'write' => $ok ],
 		'expected' => [ 'outcome' => 'changed', 'deleted' => true, 'marked' => [ $ref, true ], 'events' => [ 'clear' ] ],
 	],
+	'testADeniedKeyInTheCopyShouldNotBeWritten' => [
+		'config'   => [
+			'now'      => $now,
+			'job'      => $job(),
+			'snapshot' => $copy( [ 'values' => [ 'lazyload' => 1, 'consumer_key' => 'dummy' ] ] ),
+			'written'  => [ 'lazyload' => 1 ],
+			'write'    => $ok,
+		],
+		'expected' => [ 'outcome' => 'changed', 'deleted' => true, 'marked' => [ $ref, true ], 'events' => [ 'clear' ] ],
+	],
 	'testAWriteThatLeftTheRowAsItWasShouldBeDone' => [
 		'config'   => [ 'now' => $now, 'job' => $job(), 'snapshot' => $copy(), 'write' => [ 'ok' => true, 'changed' => false, 'exact' => true ] ],
 		'expected' => [ 'outcome' => 'done', 'deleted' => true, 'marked' => [ $ref, true ], 'events' => [ 'clear' ] ],
