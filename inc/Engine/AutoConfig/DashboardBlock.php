@@ -139,6 +139,7 @@ class DashboardBlock extends Abstract_Render {
 			'setting_not_applied'        => __( 'Safe to use, not applied. Turn it on in its settings tab.', 'rocket' ),
 			'save_settings'              => __( 'Save settings', 'rocket' ),
 			'save_failed'                => __( 'Your settings could not be saved. Try again.', 'rocket' ),
+			'reload_page'                => __( 'Reload this page before you change other settings.', 'rocket' ),
 		];
 	}
 

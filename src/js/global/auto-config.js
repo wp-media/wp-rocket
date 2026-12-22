@@ -630,6 +630,8 @@
 			this.polling = false;
 			this.actions = 0;
 			this.timer = null;
+			// A job this page was loaded with while it ran: the page reloads once when it ends (see endedWhileOpen()).
+			this.openedWhileRunning = state.job && SCREEN_RUNNING === state.job.screen_state ? String( state.job.id || '' ) : '';
 
 			this.bind();
 			this.setBusy( false );
@@ -653,11 +655,17 @@
 		 *
 		 * A finished job stays on the test card; a failed, cancelled or untestable one gives the launcher back, with
 		 * its message. A job that is over also says whether the settings are back as they were before the test.
+		 * The end of a job this page was loaded with reloads the page instead, once (endedWhileOpen()).
 		 *
 		 * @param {Object} job Presented job.
 		 */
 		showJob( job ) {
 			const screenState = String( job.screen_state || '' );
+			const ended = this.endedWhileOpen( job );
+
+			if ( 'reload' === ended ) {
+				return;
+			}
 
 			this.job = job;
 
@@ -665,6 +673,7 @@
 				this.view.showScreen( false );
 				this.view.showMessage( String( job.screen_message || '' ) );
 				this.view.addMessage( String( job.restore_message || '' ) );
+				this.addReloadNotice( ended );
 				this.schedulePoll();
 				return;
 			}
@@ -679,7 +688,52 @@
 				this.view.addMessage( String( job.restore_message || '' ) );
 			}
 
+			this.addReloadNotice( ended );
 			this.schedulePoll();
+		}
+
+		/**
+		 * Handles the end of the job this page was loaded with. The settings on the page were read while the test
+		 * ran, so the page reloads once to show them as stored and to draw step 4 from the server. A sessionStorage
+		 * key per job stops a second reload: then, or when sessionStorage is unavailable, the page asks for a reload.
+		 *
+		 * @param {Object} job Presented job.
+		 *
+		 * @return {string} 'reload' when the page reloads, 'notice' when it must ask for a reload, else ''.
+		 */
+		endedWhileOpen( job ) {
+			if ( '' === this.openedWhileRunning || String( job.id || '' ) !== this.openedWhileRunning || SCREEN_RUNNING === job.screen_state ) {
+				return '';
+			}
+
+			const key = 'wpr_ac_reloaded_' + this.openedWhileRunning;
+
+			this.openedWhileRunning = '';
+
+			try {
+				if ( ! window.sessionStorage.getItem( key ) ) {
+					window.sessionStorage.setItem( key, '1' );
+					window.clearTimeout( this.timer );
+					window.location.reload();
+
+					return 'reload';
+				}
+			} catch ( error ) {
+				// sessionStorage can be blocked: without the key, a reload could loop.
+			}
+
+			return 'notice';
+		}
+
+		/**
+		 * Asks for a reload in the status line when the automatic one already ran or cannot run.
+		 *
+		 * @param {string} ended What endedWhileOpen() returned.
+		 */
+		addReloadNotice( ended ) {
+			if ( 'notice' === ended ) {
+				this.view.addMessage( this.strings.reload_page || '' );
+			}
 		}
 
 		/**
