@@ -83,8 +83,28 @@ return [
 		'expected' => [ 'success' => true, 'code' => 'saved', 'changed' => [ 'minify_js' ], 'writes' => 1, 'unlocks' => 1, 'marks' => 1, 'settings' => [ 'lazyload' => 2, 'minify_js' => 1 ] ],
 	],
 	'a missing stored key counts as off' => [
-		'config'   => [ 'rows' => $rows, 'stored' => [], 'rejected' => [ 'lazyload' ] ],
-		'expected' => [ 'success' => true, 'code' => 'saved', 'changed' => [ 'lazyload_iframes', 'lazyload_youtube', 'minify_css' ], 'writes' => 1, 'unlocks' => 1, 'marks' => 1, 'settings' => [ 'lazyload_iframes' => 1, 'lazyload_youtube' => 1, 'minify_css' => 1 ] ],
+		'config'   => [ 'rows' => $rows, 'stored' => [ 'cache_logged_user' => 1 ], 'rejected' => [ 'lazyload' ] ],
+		'expected' => [ 'success' => true, 'code' => 'saved', 'changed' => [ 'lazyload_iframes', 'lazyload_youtube', 'minify_css' ], 'writes' => 1, 'unlocks' => 1, 'marks' => 1, 'settings' => [ 'cache_logged_user' => 1, 'lazyload_iframes' => 1, 'lazyload_youtube' => 1, 'minify_css' => 1 ] ],
+	],
+	'an empty settings row refuses Save and writes nothing' => [
+		'config'   => [ 'rows' => $rows, 'stored' => [] ],
+		'expected' => [ 'success' => false, 'code' => 'save_failed', 'changed' => [], 'writes' => 0, 'unlocks' => 1, 'marks' => 0, 'settings' => [] ],
+	],
+	'a missing settings row refuses Save and writes nothing' => [
+		'config'   => [ 'rows' => $rows, 'stored' => null ],
+		'expected' => [ 'success' => false, 'code' => 'save_failed', 'changed' => [], 'writes' => 0, 'unlocks' => 1, 'marks' => 0, 'settings' => null ],
+	],
+	'a scalar settings row refuses Save and writes nothing' => [
+		'config'   => [ 'rows' => $rows, 'stored' => 'corrupt' ],
+		'expected' => [ 'success' => false, 'code' => 'save_failed', 'changed' => [], 'writes' => 0, 'unlocks' => 1, 'marks' => 0, 'settings' => 'corrupt' ],
+	],
+	'a failed write refuses Save and does not mark the job saved' => [
+		'config'   => [ 'rows' => $rows, 'stored' => $off, 'write' => [ 'ok' => false, 'changed' => false, 'exact' => false ] ],
+		'expected' => [ 'success' => false, 'code' => 'save_failed', 'changed' => [], 'writes' => 1, 'unlocks' => 1, 'marks' => 0, 'settings' => $off ],
+	],
+	'only the changed keys are sent to the write' => [
+		'config'   => [ 'rows' => $rows, 'stored' => $on, 'rejected' => [ 'lazyload' ] ],
+		'expected' => [ 'success' => true, 'code' => 'saved', 'changed' => [ 'lazyload' ], 'written' => [ [ 'lazyload' => 0 ] ], 'unlocks' => 1, 'marks' => 1, 'writes' => 1 ],
 	],
 	'the settings are put back first, then the chosen state is written over them' => [
 		'config'   => [ 'rows' => $rows, 'stored' => $on, 'restored' => $off, 'rejected' => [ 'lazyload' ] ],

@@ -161,4 +161,36 @@ return [
 			'changed' => [],
 		],
 	],
+	'testAFailedSaveWriteShouldNotMarkTheJobSaved' => [
+		'config'   => [
+			'settings' => array_merge( $settings, [ 'lazyload' => 0 ] ),
+			'rows'     => [ [ 'option' => 'lazyload', 'status' => 'enabled' ] ],
+			'fails'    => true,
+			'rejected' => [],
+			'saves'    => 1,
+		],
+		'expected' => [
+			'status'  => 503,
+			'code'    => 'save_failed',
+			'message' => 'We could not save your settings. Please try again.',
+			'saved'   => false,
+			'changed' => [],
+		],
+	],
+	'testASettingsRowReadEmptyShouldRefuseSaveAndKeepTheLicenceKeys' => [
+		'config'   => [
+			'settings'    => array_merge( $settings, [ 'lazyload' => 0 ] ),
+			'rows'        => [ [ 'option' => 'lazyload', 'status' => 'enabled' ] ],
+			'reads_empty' => true,
+			'rejected'    => [],
+			'saves'       => 1,
+		],
+		'expected' => [
+			'status'  => 503,
+			'code'    => 'save_failed',
+			'message' => 'We could not save your settings. Please try again.',
+			'saved'   => false,
+			'changed' => [],
+		],
+	],
 ];

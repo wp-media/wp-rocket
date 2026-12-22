@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace WP_Rocket\Engine\AutoConfig;
 
 use WP_Rocket\Admin\Options;
-use WP_Rocket\Admin\Options_Data;
 
 /**
  * Save of the test: puts the settings back first when the test did not (Restorer::settle()), then writes the state
@@ -100,6 +99,10 @@ class SaveAction {
 
 		$changed = $this->apply_state( $job, $rejected );
 
+		if ( null === $changed ) {
+			return $this->answer( false, 'save_failed', __( 'We could not save your settings. Please try again.', 'rocket' ), $job );
+		}
+
 		if ( ! $this->store->mark_saved( $job_id ) ) {
 			return $this->answer( false, 'error', __( 'Your settings were saved, but the test could not be marked as saved. Try again.', 'rocket' ), $this->store->get( $job_id ), $changed );
 		}
@@ -108,17 +111,24 @@ class SaveAction {
 	}
 
 	/**
-	 * Writes 1 for each setting Save can apply that the customer kept ticked and 0 for each one unticked, in one write,
-	 * only for the settings whose on/off state changes. No other setting is written, except lazyload_youtube: 0 when
-	 * lazyload_iframes ends at 0, as the settings page sanitizer does (it does not run on a REST write).
+	 * Writes 1 for each setting Save can apply that the customer kept ticked and 0 for each one unticked, in one write
+	 * through Restorer::write(), only for the settings whose on/off state changes. No other setting is written, except
+	 * lazyload_youtube: 0 when lazyload_iframes ends at 0, as the settings page sanitizer does (it does not run on a
+	 * REST write).
 	 *
 	 * @param array    $job      Job, as the store has it.
 	 * @param string[] $rejected Settings the customer unticked.
 	 *
-	 * @return string[] The written settings whose on/off state differs after the write, as read back.
+	 * @return string[]|null The written settings whose on/off state differs after the write, as read back. Null when
+	 *                       the row is missing, empty or not an array, or the write failed: nothing is saved.
 	 */
-	private function apply_state( array $job, array $rejected ): array {
-		$before = (array) $this->options_api->get( 'settings', [] );
+	private function apply_state( array $job, array $rejected ): ?array {
+		$before = $this->read_settings();
+
+		if ( [] === $before ) {
+			return null;
+		}
+
 		$wanted = [];
 
 		foreach ( JobStore::toggleable_options( $job ) as $key ) {
@@ -146,15 +156,26 @@ class SaveAction {
 			return [];
 		}
 
-		$settings = new Options_Data( $before );
-
-		foreach ( $keys as $key ) {
-			$settings->set( $key, $wanted[ $key ] );
+		if ( ! $this->restorer->write( array_intersect_key( $wanted, array_flip( $keys ) ) )['ok'] ) {
+			return null;
 		}
 
-		$this->options_api->set( 'settings', $settings->get_options() );
+		return $this->changed_keys( $keys, $before, $this->read_settings() );
+	}
 
-		return $this->changed_keys( $keys, $before, (array) $this->options_api->get( 'settings', [] ) );
+	/**
+	 * Reads the settings row past the object cache.
+	 *
+	 * @return array The row, or [] when it is missing or not an array.
+	 */
+	private function read_settings(): array {
+		wp_cache_delete( $this->options_api->get_option_name( 'settings' ), 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+
+		// A null default: with an array default, the options API casts a scalar row to a non-empty array.
+		$settings = $this->options_api->get( 'settings', null );
+
+		return is_array( $settings ) ? $settings : [];
 	}
 
 	/**

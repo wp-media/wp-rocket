@@ -8,7 +8,8 @@ namespace WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\Rest;
  *
  * A scenario 'config' holds the 'rows' of the stored final job (null for no job), the 'job_id' sent (default the
  * stored one), the 'rejected' keys and how many times Save is sent ('saves'). It can also hold the 'copy' of the
- * settings taken at Start for that job, and whether the database 'fails' the restore write.
+ * settings taken at Start for that job, whether the database 'fails' the settings writes, and whether the settings
+ * row 'reads_empty' during Save (it keeps its stored value).
  *
  * @uses \WP_Rocket\Engine\AutoConfig\SaveAction
  * @uses \WP_Rocket\Engine\AutoConfig\JobStore
@@ -82,6 +83,10 @@ class Test_SaveRoute extends TestCase {
 			add_filter( 'query', [ $this, 'fail_settings_update' ] );
 		}
 
+		if ( ! empty( $config['reads_empty'] ) ) {
+			add_filter( 'option_' . self::OPTION, '__return_empty_array' );
+		}
+
 		$response = null;
 
 		for ( $save = 0; $save < $config['saves']; $save++ ) {
@@ -89,6 +94,7 @@ class Test_SaveRoute extends TestCase {
 		}
 
 		remove_filter( 'query', [ $this, 'fail_settings_update' ] );
+		remove_filter( 'option_' . self::OPTION, '__return_empty_array' );
 
 		$this->assertSame( $expected['status'], $response->get_status() );
 		$this->assertSame( $expected['code'], $response->get_data()['code'] );
