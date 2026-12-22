@@ -18,11 +18,7 @@ namespace WP_Rocket\Engine\AutoConfig;
  *
  * The Application Password is revoked only on a state change, under the lock: a failed start, a move to `final`
  * and a move to `abandoned`. A guess (a 404, a 400, an unreadable answer) never revokes: the job may still be
- * running and needs the password to restore the site.
- *
- * Start copies the settings first (Snapshot), then mints the password, then calls the service. A job that ends
- * has its copy settled right after the revoke (Restorer::settle()): written back unless the service proved it
- * restored the site or the customer saved.
+ * running and needs the password to restore the site. A job that ends has its settings copy settled right after.
  */
 class Actions {
 	/**

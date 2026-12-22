@@ -7,20 +7,8 @@ use WP_Rocket\Admin\Options;
 use WP_Rocket\Admin\Options_Data;
 
 /**
- * Save of the test: writes the state the customer chose for each tested setting, then marks the job as saved.
- *
- * The settings are put back as they were before the test when it ends; when that is not done yet, Save puts them
- * back first (Restorer::settle()) and refuses when it cannot. Save then writes each setting the job kept and
- * JobStore::TOGGLE_OPTIONS allows (JobStore::toggleable_options()): 0 when it is named in `rejected` (unticked), else
- * 1 (ticked). No other setting is ever written. One exception: lazyload_youtube is written 0 whenever lazyload_iframes
- * ends at 0 (written 0, or stored off and not in the job), as the settings page sanitizer does (that sanitizer does
- * not run on a REST write). Only the settings whose on/off state changes are written, in one write; when none
- * changes, nothing is written and the job is still marked as saved.
- *
- * The answer has the shape of the answers of Actions, plus:
- * - saveable: bool, whether Save is still offered for the job.
- * - changed: string[], the written settings whose on/off state differs after this Save, as read back from the stored
- *   option.
+ * Save of the test: puts the settings back first when the test did not (Restorer::settle()), then writes the state
+ * the customer chose for each tested setting (apply_state()) and marks the job as saved.
  */
 class SaveAction {
 	/**
@@ -63,7 +51,8 @@ class SaveAction {
 	 * @param string   $job_id   Id of the job shown to the customer.
 	 * @param string[] $rejected Settings the customer unticked.
 	 *
-	 * @return array
+	 * @return array The shape of the answers of Actions, plus `changed` (the settings whose on/off state differs after
+	 *               this Save, as read back) and the job's `saveable` (whether Save is still offered).
 	 */
 	public function save( string $job_id, array $rejected ): array {
 		$job = JobStore::is_valid_id( $job_id ) ? $this->store->get( $job_id ) : null;
@@ -120,7 +109,8 @@ class SaveAction {
 
 	/**
 	 * Writes 1 for each setting Save can apply that the customer kept ticked and 0 for each one unticked, in one write,
-	 * only for the settings whose on/off state changes.
+	 * only for the settings whose on/off state changes. No other setting is written, except lazyload_youtube: 0 when
+	 * lazyload_iframes ends at 0, as the settings page sanitizer does (it does not run on a REST write).
 	 *
 	 * @param array    $job      Job, as the store has it.
 	 * @param string[] $rejected Settings the customer unticked.

@@ -8,10 +8,7 @@ use WP_Rocket\Admin\Options;
 /**
  * Puts back the settings copied at Start (Snapshot) when the service did not prove it restored them.
  *
- * The callers hold the job lock (JobStore::lock()). A write fails only when the row is unchanged and the database
- * reported an error, like a regular save; a failed write is retried MAX_ATTEMPTS times in total, RETRY_AFTER apart,
- * through one cron event (HOOK). A copy older than MAX_SNAPSHOT_AGE is deleted with no write: the customer is asked
- * to check the settings instead.
+ * The callers hold the job lock (JobStore::lock()); failed writes are retried through one cron event (HOOK).
  */
 class Restorer {
 	/**

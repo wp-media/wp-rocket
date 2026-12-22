@@ -9,10 +9,7 @@ use WP_Rocket\Engine\Abilities\Options\AllowedOptions;
 /**
  * Copy of the settings the test may change, taken at Start so the plugin can put them back if the service cannot.
  *
- * One record in its own option, never autoloaded: { ref: string, taken: int, values: array, attempts: int }. `ref`
- * links it to its job (JobStore `ref`), `taken` is when it was saved, `values` holds the allowlisted settings only
- * (AllowedOptions, minus DENYLIST: never a licence or API key), and `attempts` counts the failed restore writes.
- * A copy is never overwritten: it is deleted once it is restored or no longer needed.
+ * One record, never autoloaded nor overwritten: { ref (JobStore `ref`), taken, values, attempts (failed writes) }.
  */
 class Snapshot {
 	/**
