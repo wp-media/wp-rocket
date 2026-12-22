@@ -15,7 +15,7 @@ class RecordFailure extends TestCase {
 	public function testShouldReturnExpected( $config, $expected ) {
 		$this->arrange( $config );
 
-		$this->assertSame( $expected['result'], $this->snapshot->record_failure() );
+		$this->assertSame( $expected['result'], $this->snapshot->record_failure( $config['now'] ?? 1000 ) );
 		$this->assertSame( $expected['stored'], $this->db[ self::OPTION ] ?? null );
 		$this->assertNotContains( 'add:' . self::OPTION, $this->calls );
 	}

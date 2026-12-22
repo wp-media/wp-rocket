@@ -9,10 +9,10 @@ $record = [
 
 return [
 	'testShouldCountOneMoreFailureOnTheExistingRow' => [
-		'config'   => [ 'stored' => $record ],
+		'config'   => [ 'stored' => $record, 'now' => 2000 ],
 		'expected' => [
 			'result' => 2,
-			'stored' => array_merge( $record, [ 'attempts' => 2 ] ),
+			'stored' => array_merge( $record, [ 'attempts' => 2, 'next_try' => 2300 ] ),
 		],
 	],
 	'testShouldGiveZeroWithoutCopy' => [

@@ -64,6 +64,13 @@ class Test_MaybeAbandonStaleService extends TestCase {
 	private $revokes = 0;
 
 	/**
+	 * Number of writes of the settings row the database refused.
+	 *
+	 * @var int
+	 */
+	private $failed_writes = 0;
+
+	/**
 	 * @var Actions
 	 */
 	private $actions;
@@ -92,7 +99,8 @@ class Test_MaybeAbandonStaleService extends TestCase {
 		self::setAdminCap();
 		$this->clear_jobs();
 
-		$this->revokes = 0;
+		$this->revokes       = 0;
+		$this->failed_writes = 0;
 
 		// A license set in the environment wins over the options object: the pre-filters win over both.
 		add_filter(
@@ -157,6 +165,10 @@ class Test_MaybeAbandonStaleService extends TestCase {
 	public function tear_down() {
 		$this->clear_jobs();
 		$this->options_api->delete( Snapshot::OPTION );
+		global $wpdb;
+
+		remove_filter( 'query', [ $this, 'fail_settings_update' ] );
+		$wpdb->suppress_errors( false );
 		wp_clear_scheduled_hook( Restorer::HOOK );
 		$this->tear_down_http();
 
@@ -197,11 +209,24 @@ class Test_MaybeAbandonStaleService extends TestCase {
 
 		$this->config = [ 'http' => $this->mocked_http( $config['http'] ?? null ) ];
 
+		if ( ! empty( $config['fails'] ) ) {
+			$GLOBALS['wpdb']->suppress_errors( true );
+			add_filter( 'query', [ $this, 'fail_settings_update' ] );
+		}
+
 		$changed = $this->actions->maybe_abandon_stale();
+
+		remove_filter( 'query', [ $this, 'fail_settings_update' ] );
 
 		$jobs = $this->stored_jobs();
 
-		if ( isset( $config['copy'] ) ) {
+		if ( ! empty( $config['fails'] ) ) {
+			$copy = $this->options_api->get( Snapshot::OPTION, null );
+
+			$this->assertSame( $expected['failed_writes'], $this->failed_writes, 'One write per request.' );
+			$this->assertSame( $expected['attempts'], $copy['attempts'] );
+			$this->assertSame( $copy['next_try'], wp_next_scheduled( Restorer::HOOK ), 'The retry waits for its time.' );
+		} elseif ( isset( $config['copy'] ) ) {
 			$settings = (array) $this->options_api->get( 'settings', [] );
 
 			$this->assertSame( $expected['changed'], $changed );
@@ -226,6 +251,25 @@ class Test_MaybeAbandonStaleService extends TestCase {
 		}
 
 		$this->assertNull( $this->lock_row(), 'No lock is left behind.' );
+	}
+
+	/**
+	 * Breaks the writes of the settings row and counts them, as a database failure would.
+	 *
+	 * @param string $query SQL query.
+	 *
+	 * @return string
+	 */
+	public function fail_settings_update( $query ) {
+		global $wpdb;
+
+		if ( 0 === strpos( $query, "UPDATE `{$wpdb->options}`" ) && false !== strpos( $query, "'wp_rocket_settings'" ) ) {
+			++$this->failed_writes;
+
+			return "UPDATE `{$wpdb->prefix}rocket_no_such_table` SET a = 1";
+		}
+
+		return $query;
 	}
 
 	/**

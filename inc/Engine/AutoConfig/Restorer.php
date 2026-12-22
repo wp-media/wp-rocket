@@ -248,7 +248,7 @@ class Restorer {
 	}
 
 	/**
-	 * Clears a copy left by an earlier test before a new one starts, even after the retries are used up.
+	 * Clears a copy left by an earlier test before a new one starts, even before the next try or after the retries are used up.
 	 *
 	 * @param int|null $now Current time, for tests.
 	 *
@@ -262,8 +262,9 @@ class Restorer {
 			return true;
 		}
 
+		// Start tries even while a retry waits: the customer asked to start now.
 		$job     = $this->store->find_by_ref( $record['ref'] );
-		$outcome = null === $job ? $this->restore_record( $record, $now ) : $this->settle_record( $job, $record, $now );
+		$outcome = null === $job ? $this->restore_record( $record, $now, true ) : $this->settle_record( $job, $record, $now, true );
 
 		return self::FAILED !== $outcome;
 	}
@@ -310,10 +311,11 @@ class Restorer {
 	 * @param array $job    Kept job.
 	 * @param array $record The copy.
 	 * @param int   $now    Current time.
+	 * @param bool  $force  True to write even before the next try.
 	 *
 	 * @return string DONE, CHANGED or FAILED.
 	 */
-	private function settle_record( array $job, array $record, int $now ): string {
+	private function settle_record( array $job, array $record, int $now, bool $force = false ): string {
 		$ref = (string) ( $job['ref'] ?? '' );
 
 		if ( '' === $ref || $ref !== $record['ref'] ) {
@@ -326,20 +328,30 @@ class Restorer {
 			return self::DONE;
 		}
 
-		return $this->restore_record( $record, $now );
+		return $this->restore_record( $record, $now, $force );
 	}
 
 	/**
-	 * Writes a copy back: see restore().
+	 * Writes a copy back: see restore(). Failed writes are RETRY_AFTER apart: before the next try, nothing is written
+	 * and the event is kept at that time.
 	 *
 	 * @param array $record The copy.
 	 * @param int   $now    Current time.
+	 * @param bool  $force  True to write even before the next try.
 	 *
 	 * @return string DONE, CHANGED or FAILED.
 	 */
-	private function restore_record( array $record, int $now ): string {
+	private function restore_record( array $record, int $now, bool $force = false ): string {
 		if ( $this->delete_if_expired( $record, $now ) ) {
 			return self::DONE;
+		}
+
+		if ( ! $force && $now < ( $record['next_try'] ?? 0 ) ) {
+			if ( $record['attempts'] < self::MAX_ATTEMPTS ) {
+				$this->schedule_at( $record['next_try'] );
+			}
+
+			return self::FAILED;
 		}
 
 		// The copy may come from a build with a shorter denylist: a secret is never written back nor removed.
@@ -355,7 +367,7 @@ class Restorer {
 			return $result['changed'] ? self::CHANGED : self::DONE;
 		}
 
-		if ( $this->snapshot->record_failure() < self::MAX_ATTEMPTS ) {
+		if ( $this->snapshot->record_failure( $now ) < self::MAX_ATTEMPTS ) {
 			$this->schedule_at( $now + self::RETRY_AFTER );
 
 			return self::FAILED;

@@ -76,4 +76,8 @@ return [
 		'config'   => [ 'now' => $now, 'snapshot' => $copy(), 'found' => $job(), 'write' => $fail, 'failures' => 2 ],
 		'expected' => [ 'outcome' => 'failed', 'deleted' => false, 'events' => [ 'clear', 'schedule:100300' ] ],
 	],
+	'testADueCopyWithoutJobWhoseRetryIsNotDueShouldNotBeWritten' => [
+		'config'   => [ 'now' => $now, 'snapshot' => $copy( [ 'taken' => $now - 3660, 'attempts' => 1, 'next_try' => $now + 120 ] ), 'next_scheduled' => $now + 120 ],
+		'expected' => [ 'outcome' => 'failed', 'deleted' => false, 'events' => [] ],
+	],
 ];

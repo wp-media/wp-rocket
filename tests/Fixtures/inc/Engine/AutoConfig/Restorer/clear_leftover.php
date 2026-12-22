@@ -59,4 +59,12 @@ return [
 		'config'   => [ 'now' => $now, 'snapshot' => $copy( [ 'attempts' => 3 ] ), 'found' => $job(), 'write' => $fail, 'failures' => 4 ],
 		'expected' => [ 'outcome' => false, 'deleted' => false, 'events' => [ 'clear' ] ],
 	],
+	'testStartShouldTryACopyWhoseRetryIsNotDue' => [
+		'config'   => [ 'now' => $now, 'snapshot' => $copy( [ 'attempts' => 1, 'next_try' => $now + 120 ] ), 'found' => $job(), 'write' => $ok ],
+		'expected' => [ 'outcome' => true, 'deleted' => true, 'marked' => [ $ref, true ], 'events' => [ 'clear' ] ],
+	],
+	'testStartShouldTryACopyWithoutJobWhoseRetryIsNotDue' => [
+		'config'   => [ 'now' => $now, 'snapshot' => $copy( [ 'attempts' => 1, 'next_try' => $now + 120 ] ), 'write' => $ok ],
+		'expected' => [ 'outcome' => true, 'deleted' => true, 'marked' => [ $ref, true ], 'events' => [ 'clear' ] ],
+	],
 ];

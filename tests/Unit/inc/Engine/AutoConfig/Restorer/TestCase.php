@@ -72,7 +72,7 @@ abstract class TestCase extends UnitTestCase {
 				$this->deleted = true;
 			}
 		);
-		$this->snapshot->shouldReceive( 'record_failure' )->andReturn( $config['failures'] ?? 1 );
+		$this->snapshot->shouldReceive( 'record_failure' )->with( $config['now'] ?? 0 )->andReturn( $config['failures'] ?? 1 );
 		$this->store->shouldReceive( 'find_by_ref' )->andReturn( $config['found'] ?? null );
 		$this->store->shouldReceive( 'mark_plugin_restored' )->andReturnUsing(
 			function ( $ref, $exact ) {

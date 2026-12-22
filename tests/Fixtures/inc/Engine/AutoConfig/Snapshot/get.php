@@ -57,6 +57,26 @@ return [
 			'kept'   => false,
 		],
 	],
+	'testShouldGiveACopyWithItsNextTry' => [
+		'config'   => [
+			'stored' => array_merge( $valid, [ 'next_try' => 1300 ] ),
+			'now'    => 1000,
+		],
+		'expected' => [
+			'result' => array_merge( $valid, [ 'next_try' => 1300 ] ),
+			'kept'   => true,
+		],
+	],
+	'testAWrongTypeNextTryShouldBeDeleted' => [
+		'config'   => [
+			'stored' => array_merge( $valid, [ 'next_try' => '1300' ] ),
+			'now'    => 1000,
+		],
+		'expected' => [
+			'result' => null,
+			'kept'   => false,
+		],
+	],
 	'testAWrongTypeRefShouldBeDeleted' => [
 		'config'   => [
 			'stored' => array_merge( $valid, [ 'ref' => 12 ] ),

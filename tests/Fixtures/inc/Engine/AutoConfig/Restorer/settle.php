@@ -109,4 +109,16 @@ return [
 		'config'   => [ 'now' => $now, 'job' => $job(), 'snapshot' => $copy( [ 'taken' => $now - 86401 ] ) ],
 		'expected' => [ 'outcome' => 'done', 'deleted' => true, 'events' => [ 'clear' ] ],
 	],
+	'testACopyWhoseRetryIsNotDueShouldNotBeWrittenAndKeepItsEvent' => [
+		'config'   => [ 'now' => $now, 'job' => $job(), 'snapshot' => $copy( [ 'attempts' => 1, 'next_try' => $now + 120 ] ), 'next_scheduled' => $now + 120 ],
+		'expected' => [ 'outcome' => 'failed', 'deleted' => false, 'events' => [] ],
+	],
+	'testACopyWhoseRetryIsNotDueShouldScheduleItsEventWhenMissing' => [
+		'config'   => [ 'now' => $now, 'job' => $job(), 'snapshot' => $copy( [ 'attempts' => 1, 'next_try' => $now + 120 ] ) ],
+		'expected' => [ 'outcome' => 'failed', 'deleted' => false, 'events' => [ 'clear', 'schedule:100120' ] ],
+	],
+	'testACopyWhoseRetryIsDueShouldBeWritten' => [
+		'config'   => [ 'now' => $now, 'job' => $job(), 'snapshot' => $copy( [ 'attempts' => 1, 'next_try' => $now ] ), 'write' => $ok ],
+		'expected' => [ 'outcome' => 'changed', 'deleted' => true, 'marked' => [ $ref, true ], 'events' => [ 'clear' ] ],
+	],
 ];

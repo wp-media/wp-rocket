@@ -118,6 +118,24 @@ return [
 			'plugin_restored' => 'full',
 		],
 	],
+	'testAFailedRestoreShouldBeTriedOncePerRequestAndWaitForItsRetry' => [
+		'config'   => [
+			'http'     => [
+				'status' => 200,
+				'body'   => [ 'state' => 'running' ],
+			],
+			'settings' => [ 'lazyload' => 1 ],
+			'copy'     => [ 'lazyload' => 0 ],
+			'fails'    => true,
+		],
+		'expected' => [
+			'state'         => 'abandoned',
+			'requests'      => 1,
+			'revokes'       => 1,
+			'failed_writes' => 1,
+			'attempts'      => 1,
+		],
+	],
 	'testAJobTheServiceProvedRestoredShouldOnlyDropTheCopy'         => [
 		'config'   => [
 			'http'     => [
