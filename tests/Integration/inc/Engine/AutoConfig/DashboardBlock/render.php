@@ -125,6 +125,8 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( '>Beta</span>', $html );
 		$this->assertStringContainsString( 'WP Rocket AI tests every recommendation on your site, and you choose what to save.', $html );
 		$this->assertStringContainsString( 'wpr-ai-test-lightbulb.svg', $html );
+		$this->assertStringContainsString( 'Your settings are put back at the end of the test.', $html );
+		$this->assertStringNotContainsString( 'Your settings are restored at the end.', $html );
 		$this->assertStringNotContainsString( 'data-wpr-ac="consent"', $html );
 		$this->assertMatchesRegularExpression( '#data-wpr-ac="test"\s+hidden#', $html );
 		// The tooltip saying why Start waits: hidden while Start can be clicked.
@@ -246,7 +248,32 @@ class RenderTest extends TestCase {
 		$this->assertArrayNotHasKey( 'service_url', $job );
 	}
 
-	public function testShouldGiveTheLauncherBackAfterACancelledJob() {
+	public function testShouldGiveTheLauncherBackWithoutJobAfterACancelledJobWhoseSettingsAreProvenBack() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'            => self::JOB_ID,
+					'started'       => time(),
+					'state'         => JobStore::FINAL,
+					'service_state' => 'cancelled',
+					'summary'       => [
+						'outcome'          => 'cancelled',
+						'restore_verified' => true,
+						'restore_full'     => true,
+					],
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true ) );
+
+		$this->assertStringContainsString( 'data-screen="launcher"', $html );
+		$this->assertNull( $this->state( $html )['job'] );
+	}
+
+	public function testShouldKeepTheWarningOfAnUnprovenCancelledJobAfterAReload() {
 		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
 			JobStore::OPTION,
 			[
@@ -260,13 +287,38 @@ class RenderTest extends TestCase {
 			false
 		);
 
-		$html = $this->html( $this->block( true ) );
+		$html = $this->html( $this->block( true, [ [ 'option_slug' => 'lazyload' ] ] ) );
+		$job  = $this->state( $html )['job'];
 
 		$this->assertStringContainsString( 'data-screen="launcher"', $html );
-		$this->assertNull( $this->state( $html )['job'] );
+		$this->assertSame( 'cancelled', $job['screen_state'] );
+		$this->assertSame( 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.', $job['restore_message'] );
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"(?![^>]*disabled)[^>]*>#', $html );
 	}
 
-	public function testShouldWarnOnTheLauncherWhenTheSettingsMayNotHaveBeenRestored() {
+	public function testShouldKeepTheWarningOfAnAbandonedJobAfterAReload() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'      => self::JOB_ID,
+					'started' => time() - 2 * HOUR_IN_SECONDS,
+					'state'   => JobStore::ABANDONED,
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true, [ [ 'option_slug' => 'lazyload' ] ] ) );
+		$job  = $this->state( $html )['job'];
+
+		$this->assertStringContainsString( 'data-screen="launcher"', $html );
+		$this->assertSame( 'failed', $job['screen_state'] );
+		$this->assertSame( 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.', $job['restore_message'] );
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"(?![^>]*disabled)[^>]*>#', $html );
+	}
+
+	public function testShouldWarnOnTheLauncherWhenATimedOutJobDidNotVerifyItsRestore() {
 		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
 			JobStore::OPTION,
 			[
@@ -275,7 +327,12 @@ class RenderTest extends TestCase {
 					'started'       => time(),
 					'state'         => JobStore::FINAL,
 					'service_state' => 'failed',
-					'error'         => 'finalize_failed',
+					'error'         => 'job_timeout',
+					'summary'       => [
+						'outcome'          => 'failed',
+						'restore_verified' => false,
+						'failure_reason'   => 'job_timeout',
+					],
 				],
 			],
 			false
@@ -286,7 +343,36 @@ class RenderTest extends TestCase {
 
 		$this->assertStringContainsString( 'data-screen="launcher"', $html );
 		$this->assertSame( 'failed', $job['screen_state'] );
-		$this->assertStringContainsString( 'may not have been restored', $job['screen_message'] );
+		$this->assertSame( 'The test could not be completed.', $job['screen_message'] );
+		$this->assertSame( 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.', $job['restore_message'] );
+	}
+
+	public function testShouldSayTheSettingsAreBackForAFinishedJobWithAVerifiedFullRestore() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'            => self::JOB_ID,
+					'started'       => time(),
+					'state'         => JobStore::FINAL,
+					'service_state' => 'succeeded',
+					'settings'      => [ [ 'option' => 'lazyload', 'status' => 'enabled' ] ],
+					'summary'       => [
+						'outcome'          => 'succeeded',
+						'restore_verified' => true,
+						'restore_full'     => true,
+					],
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( true ) );
+		$job  = $this->state( $html )['job'];
+
+		$this->assertStringContainsString( 'data-screen="test"', $html );
+		$this->assertSame( 'finished', $job['screen_state'] );
+		$this->assertSame( 'Your settings are as they were before the test.', $job['restore_message'] );
 	}
 
 	public function testShouldExplainWhyStartIsDisabledOnlyOnceSaved() {

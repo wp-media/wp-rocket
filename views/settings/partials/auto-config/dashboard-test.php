@@ -84,7 +84,7 @@ $rocket_ac_state = [
 					<p class="wpr-ai-test__note"><?php echo esc_html( $rocket_ac_reason ); ?></p>
 				<?php endforeach; ?>
 			<?php elseif ( ! $rocket_ac_saved ) : ?>
-				<p class="wpr-ai-test__note"><?php esc_html_e( 'During the test, WP Rocket AI turns settings on and off on your site through a temporary application password created for your account. Your settings are restored at the end.', 'rocket' ); ?></p>
+				<p class="wpr-ai-test__note"><?php esc_html_e( 'During the test, WP Rocket AI turns settings on and off on your site through a temporary application password created for your account. Your settings are put back at the end of the test.', 'rocket' ); ?></p>
 				<?php if ( '' !== $data['pending_start'] ) : ?>
 					<p class="wpr-ai-test__note" data-wpr-ac="pending-start"><?php echo esc_html( $data['pending_start'] ); ?></p>
 				<?php endif; ?>

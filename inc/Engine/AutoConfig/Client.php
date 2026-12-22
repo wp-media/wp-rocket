@@ -493,7 +493,8 @@ class Client {
 			'cancel_requested' => ! empty( $decoded['cancelRequested'] ),
 			'summary'          => null === $result ? null : [
 				'outcome'          => isset( $result['outcome'] ) && is_scalar( $result['outcome'] ) ? JobStore::cut( (string) $result['outcome'], 50 ) : '',
-				'restore_verified' => ! empty( $result['restore']['verified'] ),
+				'restore_verified' => true === ( $result['restore']['verified'] ?? null ),
+				'restore_full'     => 'full' === ( $result['restore']['mode'] ?? null ),
 				'enabled'          => isset( $result['enabled'] ) && is_array( $result['enabled'] ) ? count( $result['enabled'] ) : 0,
 				'disabled'         => isset( $result['disabled'] ) && is_array( $result['disabled'] ) ? count( $result['disabled'] ) : 0,
 				'failure_reason'   => isset( $result['failure']['reason'] ) && is_scalar( $result['failure']['reason'] ) ? JobStore::cut( $this->clean( (string) $result['failure']['reason'], [ $this->license_key() ] ), 100 ) : '',

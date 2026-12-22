@@ -29,8 +29,8 @@ return [
 		],
 		'expected' => [
 			'results'             => [ true ],
-			'stored_keys'         => [ 'id', 'user_id', 'service_url', 'started', 'state', 'service_state', 'step', 'ui_steps', 'error', 'summary', 'settings', 'targets', 'saved' ],
-			'stored_summary_keys' => [ 'outcome', 'restore_verified', 'enabled', 'disabled', 'failure_reason' ],
+			'stored_keys'         => [ 'id', 'user_id', 'service_url', 'started', 'state', 'service_state', 'step', 'ui_steps', 'error', 'summary', 'settings', 'targets', 'saved', 'plugin_restored' ],
+			'stored_summary_keys' => [ 'outcome', 'restore_verified', 'restore_full', 'enabled', 'disabled', 'failure_reason' ],
 			'saved_excludes'      => [ 'SECRET', 'full result' ],
 		],
 	],

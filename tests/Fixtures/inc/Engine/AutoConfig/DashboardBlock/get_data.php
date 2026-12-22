@@ -154,12 +154,13 @@ return [
 			'active_job' => [
 				'id'             => 'CONFIG--01HZX0000000000000000000AA',
 				'state'          => 'running',
-				'screen_state'   => 'running',
-				'screen_message' => 'The test is running.',
-				'ui_steps'       => [ 1 => 'done', 2 => 'running', 3 => 'pending', 4 => 'pending' ],
-				'settings'       => [],
-				'log_url'        => $log_url,
-				'saveable'       => false,
+				'screen_state'    => 'running',
+				'screen_message'  => 'The test is running.',
+				'restore_message' => '',
+				'ui_steps'        => [ 1 => 'done', 2 => 'running', 3 => 'pending', 4 => 'pending' ],
+				'settings'        => [],
+				'log_url'         => $log_url,
+				'saveable'        => false,
 			],
 		],
 	],
@@ -183,14 +184,15 @@ return [
 		],
 		'expected' => [
 			'active_job' => [
-				'id'             => 'CONFIG--01HZX0000000000000000000AA',
-				'state'          => 'final',
-				'screen_state'   => 'finished',
-				'screen_message' => 'The test is finished.',
-				'ui_steps'       => [ 1 => 'done', 2 => 'done', 3 => 'skipped', 4 => 'done' ],
-				'settings'       => [ [ 'option' => 'minify_css', 'status' => 'enabled', 'toggleable' => true ] ],
-				'log_url'        => $log_url,
-				'saveable'       => true,
+				'id'              => 'CONFIG--01HZX0000000000000000000AA',
+				'state'           => 'final',
+				'screen_state'    => 'finished',
+				'screen_message'  => 'The test is finished.',
+				'restore_message' => 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.',
+				'ui_steps'        => [ 1 => 'done', 2 => 'done', 3 => 'skipped', 4 => 'done' ],
+				'settings'        => [ [ 'option' => 'minify_css', 'status' => 'enabled', 'toggleable' => true ] ],
+				'log_url'         => $log_url,
+				'saveable'        => true,
 			],
 		],
 	],
@@ -213,7 +215,7 @@ return [
 			'saved'      => true,
 		],
 	],
-	'testShouldNotShowACancelledLastJob' => [
+	'testShouldKeepAnUnprovenCancelledLastJobWithItsWarning' => [
 		'config'   => [
 			'available' => true,
 			'jobs'      => [
@@ -228,9 +230,77 @@ return [
 				],
 			],
 		],
+		'expected' => [
+			'active_job' => [
+				'id'              => 'CONFIG--01HZX0000000000000000000AA',
+				'state'           => 'final',
+				'screen_state'    => 'cancelled',
+				'screen_message'  => 'The test was cancelled.',
+				'restore_message' => 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.',
+				'ui_steps'        => [],
+				'settings'        => [],
+				'log_url'         => $log_url,
+				'saveable'        => false,
+			],
+		],
+	],
+	'testShouldNotShowACancelledLastJobWhoseSettingsAreProvenBack' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'cancelled',
+					'error'         => '',
+					'saved'         => false,
+					'summary'       => [
+						'outcome'          => 'cancelled',
+						'restore_verified' => true,
+						'restore_full'     => true,
+					],
+				],
+			],
+		],
 		'expected' => [ 'active_job' => null ],
 	],
-	'testShouldShowALastJobWhoseSettingsMayNotHaveBeenRestored' => [
+	'testShouldKeepAFailedLastJobWithItsWarningWhateverItsError' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'failed',
+					'error'         => 'job_timeout',
+					'ui_steps'      => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
+					'settings'      => [],
+					'saved'         => false,
+					'summary'       => [
+						'outcome'          => 'failed',
+						'restore_verified' => false,
+						'restore_full'     => false,
+					],
+				],
+			],
+		],
+		'expected' => [
+			'active_job' => [
+				'id'              => 'CONFIG--01HZX0000000000000000000AA',
+				'state'           => 'final',
+				'screen_state'    => 'failed',
+				'screen_message'  => 'The test could not be completed.',
+				'restore_message' => 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.',
+				'ui_steps'        => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
+				'settings'        => [],
+				'log_url'         => $log_url,
+				'saveable'        => false,
+			],
+		],
+	],
+	'testShouldNotShowAFailedLastJobWhoseSettingsAreProvenBack' => [
 		'config'   => [
 			'available' => true,
 			'jobs'      => [
@@ -240,44 +310,18 @@ return [
 					'state'         => 'FINAL',
 					'service_state' => 'failed',
 					'error'         => 'finalize_failed',
-					'ui_steps'      => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
-					'settings'      => [],
 					'saved'         => false,
-					'summary'       => null,
-				],
-			],
-		],
-		'expected' => [
-			'active_job' => [
-				'id'             => 'CONFIG--01HZX0000000000000000000AA',
-				'state'          => 'final',
-				'screen_state'   => 'failed',
-				'screen_message' => 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.',
-				'ui_steps'       => [ 1 => 'done', 2 => 'done', 3 => 'done', 4 => 'pending' ],
-				'settings'       => [],
-				'log_url'        => $log_url,
-				'saveable'       => false,
-			],
-		],
-	],
-	'testShouldNotShowAnotherFailedLastJob' => [
-		'config'   => [
-			'available' => true,
-			'jobs'      => [
-				[
-					'id'            => 'CONFIG--01HZX0000000000000000000AA',
-					'started'       => 1800,
-					'state'         => 'FINAL',
-					'service_state' => 'failed',
-					'error'         => 'other',
-					'saved'         => false,
-					'summary'       => null,
+					'summary'       => [
+						'outcome'          => 'failed',
+						'restore_verified' => true,
+						'restore_full'     => true,
+					],
 				],
 			],
 		],
 		'expected' => [ 'active_job' => null ],
 	],
-	'testShouldNotShowAnAbandonedLastJob' => [
+	'testShouldKeepAnAbandonedLastJobWithItsWarning' => [
 		'config'   => [
 			'available' => true,
 			'jobs'      => [
@@ -291,6 +335,85 @@ return [
 				],
 			],
 		],
+		'expected' => [
+			'active_job' => [
+				'id'              => 'CONFIG--01HZX0000000000000000000AA',
+				'state'           => 'abandoned',
+				'screen_state'    => 'failed',
+				'screen_message'  => 'The test could not be completed.',
+				'restore_message' => 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.',
+				'ui_steps'        => [],
+				'settings'        => [],
+				'log_url'         => $log_url,
+				'saveable'        => false,
+			],
+		],
+	],
+	'testShouldNotShowAnAbandonedLastJobThePluginRestored' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'              => 'CONFIG--01HZX0000000000000000000AA',
+					'started'         => 1800,
+					'state'           => 'ABANDONED',
+					'error'           => '',
+					'saved'           => false,
+					'summary'         => null,
+					'plugin_restored' => 'full',
+				],
+			],
+		],
 		'expected' => [ 'active_job' => null ],
+	],
+	'testShouldNotShowAnAbandonedLastJobWithoutServiceId' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'      => '',
+					'started' => 1800,
+					'state'   => 'ABANDONED',
+					'saved'   => false,
+					'summary' => null,
+				],
+			],
+		],
+		'expected' => [ 'active_job' => null ],
+	],
+	'testAFinishedLastJobWithAVerifiedFullRestoreShouldSayTheSettingsAreBack' => [
+		'config'   => [
+			'available' => true,
+			'jobs'      => [
+				[
+					'id'            => 'CONFIG--01HZX0000000000000000000AA',
+					'started'       => 1800,
+					'state'         => 'FINAL',
+					'service_state' => 'succeeded',
+					'error'         => '',
+					'ui_steps'      => [ 1 => 'done', 2 => 'done', 3 => 'skipped', 4 => 'done' ],
+					'settings'      => [ [ 'option' => 'minify_css', 'status' => 'enabled' ] ],
+					'saved'         => false,
+					'summary'       => [
+						'outcome'          => 'succeeded',
+						'restore_verified' => true,
+						'restore_full'     => true,
+					],
+				],
+			],
+		],
+		'expected' => [
+			'active_job' => [
+				'id'              => 'CONFIG--01HZX0000000000000000000AA',
+				'state'           => 'final',
+				'screen_state'    => 'finished',
+				'screen_message'  => 'The test is finished.',
+				'restore_message' => 'Your settings are as they were before the test.',
+				'ui_steps'        => [ 1 => 'done', 2 => 'done', 3 => 'skipped', 4 => 'done' ],
+				'settings'        => [ [ 'option' => 'minify_css', 'status' => 'enabled', 'toggleable' => true ] ],
+				'log_url'         => $log_url,
+				'saveable'        => false,
+			],
+		],
 	],
 ];

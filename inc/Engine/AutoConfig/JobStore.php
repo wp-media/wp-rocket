@@ -121,6 +121,14 @@ class JobStore {
 	const MAX_SETTINGS = 100;
 
 	/**
+	 * Values of a job's plugin_restored field once the plugin put the settings back itself: all of them as they were
+	 * (full), or some changed by another plugin or setting (partial). An empty string means it did not.
+	 *
+	 * @var string[]
+	 */
+	const PLUGIN_RESTORED_VALUES = [ 'full', 'partial' ];
+
+	/**
 	 * Options a customer can switch off with Save: the tested options a job can keep on, a fixed list so a row of the
 	 * service never names the setting that gets written.
 	 *
@@ -384,6 +392,24 @@ class JobStore {
 		}
 
 		return array_values( array_unique( $options ) );
+	}
+
+	/**
+	 * Tells whether the settings of a job are proven to be back as they were before the test: the service verified a
+	 * full restore of a final job, or the plugin put them back itself. Any other job may still have test settings on.
+	 *
+	 * @param array $job Job.
+	 *
+	 * @return bool
+	 */
+	public static function is_restore_proven( array $job ): bool {
+		if ( in_array( $job['plugin_restored'] ?? '', self::PLUGIN_RESTORED_VALUES, true ) ) {
+			return true;
+		}
+
+		return self::FINAL === ( $job['state'] ?? '' )
+			&& true === ( $job['summary']['restore_verified'] ?? null )
+			&& true === ( $job['summary']['restore_full'] ?? null );
 	}
 
 	/**
@@ -787,6 +813,7 @@ class JobStore {
 			$summary = [
 				'outcome'          => self::cut( (string) ( $job['summary']['outcome'] ?? '' ), 50 ),
 				'restore_verified' => ! empty( $job['summary']['restore_verified'] ),
+				'restore_full'     => ! empty( $job['summary']['restore_full'] ),
 				'enabled'          => (int) ( $job['summary']['enabled'] ?? 0 ),
 				'disabled'         => (int) ( $job['summary']['disabled'] ?? 0 ),
 				'failure_reason'   => self::cut( (string) ( $job['summary']['failure_reason'] ?? '' ), 100 ),
@@ -805,20 +832,23 @@ class JobStore {
 			$service_state = '';
 		}
 
+		$plugin_restored = $job['plugin_restored'] ?? '';
+
 		return [
-			'id'            => (string) ( $job['id'] ?? '' ),
-			'user_id'       => (int) ( $job['user_id'] ?? 0 ),
-			'service_url'   => self::cut( (string) ( $job['service_url'] ?? '' ), 300 ),
-			'started'       => (int) ( $job['started'] ?? 0 ),
-			'state'         => $state,
-			'service_state' => $service_state,
-			'step'          => self::cut( (string) ( $job['step'] ?? '' ), 50 ),
-			'ui_steps'      => StepMap::clean_ui_steps( $job['ui_steps'] ?? null ),
-			'error'         => self::cut( (string) ( $job['error'] ?? '' ), 100 ),
-			'summary'       => $summary,
-			'settings'      => self::clean_settings( $job['settings'] ?? null ),
-			'targets'       => $this->clean_targets( $job['targets'] ?? [] ),
-			'saved'         => ! empty( $job['saved'] ),
+			'id'              => (string) ( $job['id'] ?? '' ),
+			'user_id'         => (int) ( $job['user_id'] ?? 0 ),
+			'service_url'     => self::cut( (string) ( $job['service_url'] ?? '' ), 300 ),
+			'started'         => (int) ( $job['started'] ?? 0 ),
+			'state'           => $state,
+			'service_state'   => $service_state,
+			'step'            => self::cut( (string) ( $job['step'] ?? '' ), 50 ),
+			'ui_steps'        => StepMap::clean_ui_steps( $job['ui_steps'] ?? null ),
+			'error'           => self::cut( (string) ( $job['error'] ?? '' ), 100 ),
+			'summary'         => $summary,
+			'settings'        => self::clean_settings( $job['settings'] ?? null ),
+			'targets'         => $this->clean_targets( $job['targets'] ?? [] ),
+			'saved'           => ! empty( $job['saved'] ),
+			'plugin_restored' => in_array( $plugin_restored, self::PLUGIN_RESTORED_VALUES, true ) ? $plugin_restored : '',
 		];
 	}
 

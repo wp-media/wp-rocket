@@ -207,10 +207,11 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	 * Gives the job the Beta screen shows: the active job, or else the last job when it finished and was not saved.
+	 * Gives the job the Beta screen shows: the active job, or else the last job when it is over (final or abandoned)
+	 * and was not saved.
 	 *
-	 * A job without a service job id is left out: it cannot be followed. A failed or cancelled job is left out too, so
-	 * the Start button is back, except a job whose settings may not have been restored: the launcher keeps its warning.
+	 * A job without a service job id is left out: it cannot be followed. A failed, cancelled or abandoned job is left
+	 * out too once its settings are proven to be back, so the launcher has no message; until then it keeps its warning.
 	 *
 	 * @param array|null $active Active job.
 	 * @param array[]    $jobs   Kept jobs, oldest first.
@@ -222,7 +223,7 @@ class DashboardBlock extends Abstract_Render {
 
 		if ( null === $job ) {
 			$last = end( $jobs );
-			$job  = is_array( $last ) && JobStore::FINAL === ( $last['state'] ?? '' ) && empty( $last['saved'] ) ? $last : null;
+			$job  = is_array( $last ) && in_array( $last['state'] ?? '', [ JobStore::FINAL, JobStore::ABANDONED ], true ) && empty( $last['saved'] ) ? $last : null;
 		}
 
 		if ( null === $job || '' === (string) ( $job['id'] ?? '' ) ) {
@@ -236,20 +237,21 @@ class DashboardBlock extends Abstract_Render {
 		}
 
 		return [
-			'id'             => $job['id'],
-			'state'          => $job['state'],
-			'screen_state'   => $job['screen_state'],
-			'screen_message' => $job['screen_message'],
-			'ui_steps'       => $job['ui_steps'] ?? [],
-			'settings'       => $job['settings'] ?? [],
-			'log_url'        => $job['log_url'],
-			'saveable'       => $this->store->is_saveable( $job ),
+			'id'              => $job['id'],
+			'state'           => $job['state'],
+			'screen_state'    => $job['screen_state'],
+			'screen_message'  => $job['screen_message'],
+			'restore_message' => $job['restore_message'],
+			'ui_steps'        => $job['ui_steps'] ?? [],
+			'settings'        => $job['settings'] ?? [],
+			'log_url'         => $job['log_url'],
+			'saveable'        => $this->store->is_saveable( $job ),
 		];
 	}
 
 	/**
-	 * Whether a presented job that is no longer active stays on screen: a finished one, or one that failed while
-	 * putting the settings back, whose warning must stay.
+	 * Whether a presented job that is no longer active stays on screen: a finished one, or one whose settings are not
+	 * proven to be back, whose warning must stay.
 	 *
 	 * @param array $job Presented job.
 	 *
@@ -260,7 +262,7 @@ class DashboardBlock extends Abstract_Render {
 			return true;
 		}
 
-		return StepMap::SCREEN_FAILED === $job['screen_state'] && StepMap::FINALIZE_FAILED === (string) ( $job['error'] ?? '' );
+		return ! JobStore::is_restore_proven( $job );
 	}
 
 	/**

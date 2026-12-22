@@ -53,8 +53,9 @@ return [
 	'testARunningJobShouldBeRunning' => [
 		'config'   => [ 'job' => $job( [] ) ],
 		'expected' => [
-			'screen_state'   => 'running',
-			'screen_message' => 'The test is running.',
+			'screen_state'    => 'running',
+			'screen_message'  => 'The test is running.',
+			'restore_message' => '',
 		],
 	],
 	'testAStartingJobWithoutStatusShouldBeRunning' => [
@@ -64,8 +65,9 @@ return [
 	'testAJobBeingCancelledShouldBeRunningWithTheCancelMessage' => [
 		'config'   => [ 'job' => $job( [ 'state' => 'cancel_requested' ] ) ],
 		'expected' => [
-			'screen_state'   => 'running',
-			'screen_message' => 'The test is being cancelled.',
+			'screen_state'    => 'running',
+			'screen_message'  => 'The test is being cancelled.',
+			'restore_message' => '',
 		],
 	],
 	'testAFinishedJobShouldBeFinished' => [
@@ -79,8 +81,53 @@ return [
 			),
 		],
 		'expected' => [
-			'screen_state'   => 'finished',
-			'screen_message' => 'The test is finished.',
+			'screen_state'    => 'finished',
+			'screen_message'  => 'The test is finished.',
+			'restore_message' => 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.',
+		],
+	],
+	'testAFinishedJobWithAVerifiedFullRestoreShouldSayTheSettingsAreBack' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'succeeded',
+					'settings'      => $settings,
+					'summary'       => [
+						'outcome'          => 'succeeded',
+						'restore_verified' => true,
+						'restore_full'     => true,
+						'enabled'          => 1,
+						'disabled'         => 0,
+					],
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'    => 'finished',
+			'restore_message' => 'Your settings are as they were before the test.',
+		],
+	],
+	'testAFinishedJobVerifiedWithoutTheFullModeShouldAskToCheckTheSettings' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'succeeded',
+					'settings'      => $settings,
+					'summary'       => [
+						'outcome'          => 'succeeded',
+						'restore_verified' => true,
+						'restore_full'     => false,
+						'enabled'          => 1,
+						'disabled'         => 0,
+					],
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'    => 'finished',
+			'restore_message' => 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.',
 		],
 	],
 	'testEachSettingShouldSayWhetherSaveCanSwitchItOff' => [
@@ -158,8 +205,9 @@ return [
 			),
 		],
 		'expected' => [
-			'screen_state'   => 'cancelled',
-			'screen_message' => 'The test was cancelled.',
+			'screen_state'    => 'cancelled',
+			'screen_message'  => 'The test was cancelled.',
+			'restore_message' => 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.',
 		],
 	],
 	'testASiteThatCannotBeTestedShouldBeCouldNotTest' => [
@@ -177,41 +225,70 @@ return [
 			'screen_message' => 'Your website could not be tested.',
 		],
 	],
-	'testAFailedJobShouldBeFailed' => [
+	'testATimedOutJobWhoseRestoreWasNotVerifiedShouldAskToCheckTheSettings' => [
 		'config'   => [
 			'job' => $job(
 				[
 					'state'         => 'final',
 					'service_state' => 'failed',
 					'error'         => 'job_timeout',
+					'summary'       => [
+						'outcome'          => 'failed',
+						'restore_verified' => false,
+						'restore_full'     => false,
+						'failure_reason'   => 'job_timeout',
+					],
 				]
 			),
 		],
 		'expected' => [
-			'screen_state'   => 'failed',
-			'screen_message' => 'The test could not be completed.',
+			'screen_state'    => 'failed',
+			'screen_message'  => 'The test could not be completed.',
+			'restore_message' => 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.',
 		],
 	],
-	'testASiteNotRestoredShouldSaySoAndBeFailed' => [
+	'testAFailedJobWithAVerifiedFullRestoreShouldSayTheSettingsAreBack' => [
 		'config'   => [
 			'job' => $job(
 				[
 					'state'         => 'final',
 					'service_state' => 'failed',
 					'error'         => 'finalize_failed',
+					'summary'       => [
+						'outcome'          => 'failed',
+						'restore_verified' => true,
+						'restore_full'     => true,
+						'failure_reason'   => 'finalize_failed',
+					],
 				]
 			),
 		],
 		'expected' => [
-			'screen_state'   => 'failed',
-			'screen_message' => 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.',
+			'screen_state'    => 'failed',
+			'screen_message'  => 'The test could not be completed.',
+			'restore_message' => 'Your settings are as they were before the test.',
 		],
 	],
-	'testAnAbandonedJobShouldBeFailed' => [
+	'testAnAbandonedJobShouldBeFailedAndAskToCheckTheSettings' => [
 		'config'   => [ 'job' => $job( [ 'state' => 'abandoned' ] ) ],
 		'expected' => [
-			'screen_state'   => 'failed',
-			'screen_message' => 'The test could not be completed.',
+			'screen_state'    => 'failed',
+			'screen_message'  => 'The test could not be completed.',
+			'restore_message' => 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.',
+		],
+	],
+	'testAnAbandonedJobThePluginRestoredShouldSayTheSettingsAreBack' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'           => 'abandoned',
+					'plugin_restored' => 'full',
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'    => 'failed',
+			'restore_message' => 'Your settings are as they were before the test.',
 		],
 	],
 	'testAFinalJobWithoutServiceStateOrOutcomeShouldBeFailed' => [
@@ -235,6 +312,7 @@ return [
 				'summary' => [
 					'outcome'          => 'improved',
 					'restore_verified' => true,
+					'restore_full'     => true,
 					'enabled'          => 3,
 					'disabled'         => 1,
 					'failure_reason'   => '',

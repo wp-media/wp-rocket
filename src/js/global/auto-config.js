@@ -567,6 +567,17 @@
 		}
 
 		/**
+		 * Adds a message to the status line, under the ones it already has.
+		 *
+		 * @param {string} message Message, nothing is added when it is empty.
+		 */
+		addMessage( message ) {
+			if ( this.els.status && message ) {
+				this.addLine( this.els.status, message );
+			}
+		}
+
+		/**
 		 * Prints the answer of an action in the status line.
 		 *
 		 * @param {Object} answer Answer of the action.
@@ -635,7 +646,7 @@
 		 * Shows a job and polls again while it runs.
 		 *
 		 * A finished job stays on the test card; a failed, cancelled or untestable one gives the launcher back, with
-		 * its message.
+		 * its message. A job that is over also says whether the settings are back as they were before the test.
 		 *
 		 * @param {Object} job Presented job.
 		 */
@@ -647,6 +658,7 @@
 			if ( SCREEN_RUNNING !== screenState && SCREEN_FINISHED !== screenState ) {
 				this.view.showScreen( false );
 				this.view.showMessage( String( job.screen_message || '' ) );
+				this.view.addMessage( String( job.restore_message || '' ) );
 				this.schedulePoll();
 				return;
 			}
@@ -656,6 +668,10 @@
 			this.view.renderSteps( this.displayedSteps( job ), this.durations );
 			this.view.renderSettings( job.settings, this.labels, SCREEN_FINISHED === screenState );
 			this.view.renderSave( job );
+
+			if ( SCREEN_FINISHED === screenState ) {
+				this.view.addMessage( String( job.restore_message || '' ) );
+			}
 
 			this.schedulePoll();
 		}
