@@ -69,18 +69,28 @@ class Snapshot {
 	 * @param string $ref Reference of the job the copy belongs to.
 	 * @param int    $now Current time.
 	 *
-	 * @return bool False when the reference is empty, a copy already exists or the write failed.
+	 * @return bool False when the reference is empty, the settings row is missing or empty, a copy already exists or
+	 *              the write failed.
 	 */
 	public function take( string $ref, int $now ): bool {
 		if ( '' === $ref ) {
 			return false;
 		}
 
-		$settings = (array) $this->options_api->get( 'settings', [] );
-		$values   = [];
+		// A null default: with an array default, the options API casts a non-array value to a non-empty array.
+		$settings = $this->options_api->get( 'settings', null );
 
-		foreach ( $this->allowed_options->get() as $key ) {
-			if ( ! in_array( $key, self::DENYLIST, true ) && array_key_exists( $key, $settings ) ) {
+		if ( ! is_array( $settings ) || [] === $settings ) {
+			return false;
+		}
+
+		// The rocket_mcp_options_allowlist filter can return anything.
+		/** @var mixed[] $allowlist */
+		$allowlist = $this->allowed_options->get();
+		$values    = [];
+
+		foreach ( $allowlist as $key ) {
+			if ( is_string( $key ) && ! in_array( $key, self::DENYLIST, true ) && array_key_exists( $key, $settings ) ) {
 				$values[ $key ] = $settings[ $key ];
 			}
 		}

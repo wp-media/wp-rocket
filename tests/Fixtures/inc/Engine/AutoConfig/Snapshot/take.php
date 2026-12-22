@@ -83,4 +83,45 @@ return [
 			'calls'  => [],
 		],
 	],
+	'testShouldSkipANonStringEntryTheFilterAdds' => [
+		'config'   => [
+			'settings'  => $settings,
+			'allowlist' => [ 'lazyload', [ 'minify_css' ], null, 7 ],
+			'ref'       => $ref,
+			'now'       => 1000,
+		],
+		'expected' => [
+			'result' => true,
+			'stored' => [
+				'ref'      => $ref,
+				'taken'    => 1000,
+				'values'   => [ 'lazyload' => 1 ],
+				'attempts' => 0,
+			],
+		],
+	],
+	'testShouldRefuseWhenTheSettingsRowIsNotAnArray' => [
+		'config'   => [
+			'settings'  => false,
+			'allowlist' => [ 'lazyload' ],
+			'ref'       => $ref,
+			'now'       => 1000,
+		],
+		'expected' => [
+			'result' => false,
+			'stored' => null,
+		],
+	],
+	'testShouldRefuseWhenTheSettingsRowIsEmpty' => [
+		'config'   => [
+			'settings'  => [],
+			'allowlist' => [ 'lazyload' ],
+			'ref'       => $ref,
+			'now'       => 1000,
+		],
+		'expected' => [
+			'result' => false,
+			'stored' => null,
+		],
+	],
 ];
