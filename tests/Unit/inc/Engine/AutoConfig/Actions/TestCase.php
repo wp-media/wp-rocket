@@ -99,6 +99,7 @@ abstract class TestCase extends UnitTestCase {
 		$this->store->shouldReceive( 'stale_jobs' )->andReturn( [] )->byDefault();
 		$this->store->shouldReceive( 'is_saveable' )->andReturn( false )->byDefault();
 		$this->snapshot->shouldReceive( 'take' )->andReturn( true )->byDefault();
+		$this->snapshot->shouldReceive( 'exists' )->andReturn( true )->byDefault();
 		$this->restorer->shouldReceive( 'clear_leftover' )->andReturn( true )->byDefault();
 		$this->restorer->shouldReceive( 'settle' )->andReturn( Restorer::DONE )->byDefault();
 		$this->restorer->shouldReceive( 'settle_snapshot' )->andReturn( Restorer::DONE )->byDefault();

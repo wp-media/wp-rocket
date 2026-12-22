@@ -236,12 +236,19 @@ class Actions {
 
 	/**
 	 * Settles the jobs that are too old, then the kept settings copy, on a settings page load and from the restore event.
-	 * A busy lock moves the restore event RETRY_AFTER later.
+	 * With no copy, the restore event is dropped and no lock is taken; a busy lock moves the event RETRY_AFTER later.
 	 *
 	 * @return bool True when a restore changed the settings row.
 	 */
 	public function maybe_abandon_stale(): bool {
 		$changed = true === $this->settle_stale();
+
+		// Most settings page loads have no copy: they take no lock and schedule nothing.
+		if ( ! $this->snapshot->exists() ) {
+			wp_clear_scheduled_hook( Restorer::HOOK );
+
+			return $changed;
+		}
 
 		if ( ! $this->store->lock() ) {
 			$this->restorer->schedule_at( time() + Restorer::RETRY_AFTER );

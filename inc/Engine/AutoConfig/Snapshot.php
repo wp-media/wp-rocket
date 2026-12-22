@@ -112,6 +112,19 @@ class Snapshot {
 	}
 
 	/**
+	 * Tells whether a copy is stored, bypassing the object cache. Read-only: a corrupt record is found too.
+	 *
+	 * @return bool
+	 */
+	public function exists(): bool {
+		$this->forget_cache();
+
+		$record = $this->options_api->get( self::OPTION, null );
+
+		return null !== $record && false !== $record;
+	}
+
+	/**
 	 * Reads the copy, bypassing the object cache. A record with a wrong shape, or taken more than
 	 * JobStore::STALE_AFTER in the future (a clock set back), is corrupt: it is deleted.
 	 *

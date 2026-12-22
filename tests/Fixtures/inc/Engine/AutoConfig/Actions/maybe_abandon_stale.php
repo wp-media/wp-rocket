@@ -59,6 +59,71 @@ return [
 		],
 		'expected' => [ 'changed' => false ],
 	],
+	'testNoCopyShouldTakeNoLockAndScheduleNothing'                       => [
+		'config'   => [
+			'mocks' => [
+				'store.stale_jobs'         => [ 'return' => [] ],
+				'snapshot.exists'          => [
+					'times'  => 1,
+					'return' => false,
+				],
+				'store.lock'               => [ 'times' => 0 ],
+				'store.unlock'             => [ 'times' => 0 ],
+				'restorer.settle_snapshot' => [ 'times' => 0 ],
+				'restorer.schedule_at'     => [ 'times' => 0 ],
+			],
+		],
+		'expected' => [
+			'changed' => false,
+			'cleared' => 1,
+		],
+	],
+	'testNoCopyLeftAfterTheStaleJobsShouldNotTakeTheLockAgain'           => [
+		'config'   => [
+			'mocks' => [
+				'store.stale_jobs'         => [ 'return' => [ $job ] ],
+				'client.status'            => [ 'return' => [ 'result' => ClientResult::NOT_FOUND ] ],
+				'store.lock'               => [
+					'times'  => 1,
+					'return' => true,
+				],
+				'store.unlock'             => [ 'times' => 1 ],
+				'store.abandon_stale'      => [ 'return' => [ $job ] ],
+				'credentials.revoke'       => [ 'times' => 1 ],
+				'restorer.settle'          => [
+					'times'  => 1,
+					'return' => 'changed',
+				],
+				'snapshot.exists'          => [ 'return' => false ],
+				'restorer.settle_snapshot' => [ 'times' => 0 ],
+				'restorer.schedule_at'     => [ 'times' => 0 ],
+			],
+		],
+		'expected' => [
+			'changed' => true,
+			'cleared' => 1,
+		],
+	],
+	'testABusyLockWithoutACopyShouldScheduleNothing'                     => [
+		'config'   => [
+			'mocks' => [
+				'store.stale_jobs'         => [ 'return' => [ $job ] ],
+				'client.status'            => [ 'return' => $succeeded ],
+				'store.lock'               => [
+					'times'  => 1,
+					'return' => false,
+				],
+				'store.unlock'             => [ 'times' => 0 ],
+				'snapshot.exists'          => [ 'return' => false ],
+				'restorer.settle_snapshot' => [ 'times' => 0 ],
+				'restorer.schedule_at'     => [ 'times' => 0 ],
+			],
+		],
+		'expected' => [
+			'changed' => false,
+			'cleared' => 1,
+		],
+	],
 	'testARestoreOfTheKeptCopyThatChangedTheRowShouldSaySo'              => [
 		'config'   => [
 			'mocks' => [

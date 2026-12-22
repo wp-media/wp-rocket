@@ -185,6 +185,11 @@ class Test_MaybeAbandonStaleService extends TestCase {
 
 		$this->store_jobs( [ $job ] );
 
+		if ( ! isset( $config['copy'] ) ) {
+			// An event left without a copy is dropped.
+			wp_schedule_single_event( time() + HOUR_IN_SECONDS, Restorer::HOOK );
+		}
+
 		$this->config = [ 'http' => $this->mocked_http( $config['http'] ?? null ) ];
 
 		$changed = $this->actions->maybe_abandon_stale();
@@ -198,8 +203,9 @@ class Test_MaybeAbandonStaleService extends TestCase {
 			$this->assertSame( $expected['settings'], array_intersect_key( $settings, $expected['settings'] ) );
 			$this->assertSame( $expected['plugin_restored'], $jobs[0]['plugin_restored'] );
 			$this->assertNull( $this->options_api->get( Snapshot::OPTION, null ), 'The copy is deleted.' );
-			$this->assertFalse( wp_next_scheduled( Restorer::HOOK ), 'No restore event is left.' );
 		}
+
+		$this->assertFalse( wp_next_scheduled( Restorer::HOOK ), 'No restore event is left.' );
 
 		$this->assertSame( $expected['state'], $jobs[0]['state'] );
 		$this->assertCount( $expected['requests'], $this->get_http_requests() );
