@@ -117,11 +117,7 @@ class Snapshot {
 	 * @return bool
 	 */
 	public function exists(): bool {
-		$this->forget_cache();
-
-		$record = $this->options_api->get( self::OPTION, null );
-
-		return null !== $record && false !== $record;
+		return null !== $this->read_raw();
 	}
 
 	/**
@@ -133,11 +129,9 @@ class Snapshot {
 	 * @return array|null The record, or null when there is none.
 	 */
 	public function get( ?int $now = null ): ?array {
-		$this->forget_cache();
+		$record = $this->read_raw();
 
-		$record = $this->options_api->get( self::OPTION, null );
-
-		if ( null === $record || false === $record ) {
+		if ( null === $record ) {
 			return null;
 		}
 
@@ -148,6 +142,19 @@ class Snapshot {
 		}
 
 		return $record;
+	}
+
+	/**
+	 * Reads the stored value as it is, bypassing the object cache.
+	 *
+	 * @return mixed The stored value, or null when there is none.
+	 */
+	private function read_raw() {
+		$this->forget_cache();
+
+		$record = $this->options_api->get( self::OPTION, null );
+
+		return false === $record ? null : $record;
 	}
 
 	/**
