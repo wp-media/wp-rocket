@@ -11,6 +11,7 @@ use WP_Rocket\Engine\Abilities\Options\AllowedOptions;
 use WP_Rocket\Engine\AutoConfig\Actions;
 use WP_Rocket\Engine\AutoConfig\Client;
 use WP_Rocket\Engine\AutoConfig\Config;
+use WP_Rocket\Engine\AutoConfig\ContextBuilder;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\InputParser;
 use WP_Rocket\Engine\AutoConfig\JobStore;
@@ -128,6 +129,7 @@ class Test_MaybeAbandonStaleService extends TestCase {
 			$store,
 			Mockery::mock( OptionList::class ),
 			$this->make_selector( $parser ),
+			new ContextBuilder(),
 			$snapshot,
 			new Restorer( $this->options_api, $store, $snapshot )
 		);

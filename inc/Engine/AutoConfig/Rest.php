@@ -186,6 +186,13 @@ class Rest extends WP_REST_Controller {
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => [ $this, 'log' ],
 				'permission_callback' => [ $this, 'check_permission' ],
+				'args'                => [
+					'format' => [
+						'type'    => 'string',
+						'enum'    => [ 'json', LogAction::FORMAT_TEXT ],
+						'default' => 'json',
+					],
+				],
 			]
 		);
 	}
@@ -268,6 +275,8 @@ class Rest extends WP_REST_Controller {
 	/**
 	 * Gets the log of a job. The body is the plain text, which serve_text() sends as such.
 	 *
+	 * Without `format` (or with `json`) the log is the job read from the service as JSON text; `text` is the readable log.
+	 *
 	 * The _fields argument of core is dropped: its filter reads the data as an array, and the data is a text.
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -275,7 +284,10 @@ class Rest extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function log( WP_REST_Request $request ): WP_REST_Response {
-		$answer = $this->log->build( $this->text( $request->get_param( 'job_id' ) ) );
+		$answer = $this->log->build(
+			$this->text( $request->get_param( 'job_id' ) ),
+			LogAction::FORMAT_TEXT === $request->get_param( 'format' ) ? LogAction::FORMAT_TEXT : 'json'
+		);
 
 		unset( $request['_fields'] );
 

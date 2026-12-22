@@ -6,11 +6,20 @@ namespace WP_Rocket\Engine\AutoConfig;
 use WP_Rocket\Admin\Options_Data;
 
 /**
- * Builds the plain text of the log of a job: the job read live from the service, with the license key removed.
+ * Builds the plain text of the log of a job, with the license key removed: by default the job read live from the
+ * service and shown as pretty JSON, and on demand (format `text`) the readable log of the service with the options
+ * named as on the settings page.
  *
  * Nothing is stored. Any user who may manage WP Rocket reads the log of any job of the site: jobs belong to the site.
  */
 class LogAction {
+	/**
+	 * Format of the readable log.
+	 *
+	 * @var string
+	 */
+	const FORMAT_TEXT = 'text';
+
 	/**
 	 * Job store.
 	 *
@@ -49,10 +58,11 @@ class LogAction {
 	 * Builds the answer for a job.
 	 *
 	 * @param string $job_id Job id from the address.
+	 * @param string $format `text` for the readable log, anything else for the job as JSON.
 	 *
 	 * @return array{status: int, body: string} HTTP status and plain text.
 	 */
-	public function build( string $job_id ): array {
+	public function build( string $job_id, string $format = 'json' ): array {
 		// The id pattern ends with $, which also accepts a trailing newline: an id must be strictly the pattern.
 		if ( ! JobStore::is_valid_id( $job_id ) || trim( $job_id ) !== $job_id ) {
 			return $this->text( 400, __( 'This is not a valid job id.', 'rocket' ) );
@@ -69,15 +79,50 @@ class LogAction {
 			return $this->text( 400, __( 'The WP Rocket license email is empty, so the service cannot tell whose job this is.', 'rocket' ) );
 		}
 
+		if ( self::FORMAT_TEXT === $format ) {
+			$result = $this->client->log( (string) ( $job['service_url'] ?? '' ), $job_id );
+
+			if ( $result->is_ok() ) {
+				return $this->text( 200, OptionLabels::translate_log( (string) $this->clean( (string) ( $result->data()['text'] ?? '' ) ) ) );
+			}
+
+			return $this->failure( $result, true );
+		}
+
 		$result = $this->client->job( (string) ( $job['service_url'] ?? '' ), $job_id );
 
+		if ( $result->is_ok() ) {
+			return $this->text( 200, $this->describe( $job ) . "\n\n" . $this->encode( $result->data() ) );
+		}
+
+		return $this->failure( $result, false );
+	}
+
+	/**
+	 * Builds the answer for a call that failed.
+	 *
+	 * @param ClientResult $result    Result of the call.
+	 * @param bool         $text_mode True for the readable log.
+	 *
+	 * @return array{status: int, body: string}
+	 */
+	private function failure( ClientResult $result, bool $text_mode ): array {
 		switch ( $result->kind() ) {
-			case ClientResult::OK:
-				return $this->text( 200, $this->describe( $job ) . "\n\n" . $this->encode( $result->data() ) );
 			case ClientResult::TOO_LARGE:
 				return $this->text( 413, __( 'The log is too large to show here; read it with the API.', 'rocket' ) );
 			case ClientResult::NOT_FOUND:
+				// A service older than the readable log answers 404 to its route too: the message covers both causes.
+				if ( $text_mode ) {
+					return $this->text( 404, __( 'This log is not available: the job is no longer on the service, or the service does not support readable logs yet.', 'rocket' ) );
+				}
+
 				return $this->text( 404, __( 'The service no longer has this job, or the license email changed (404).', 'rocket' ) );
+			case ClientResult::INVALID:
+				if ( $text_mode ) {
+					return $this->text( 502, __( 'The service could not give the log in this format.', 'rocket' ) );
+				}
+
+				return $this->text( 502, $this->clean( $result->message() ) );
 			case ClientResult::TIMEOUT:
 				return $this->text( 504, $this->clean( $result->message() ) );
 			case ClientResult::ERROR:
@@ -88,7 +133,7 @@ class LogAction {
 
 				return $this->text( 502, $this->clean( $result->message() ) );
 			default:
-				// Refused (no call was sent), invalid or any other failure: the client already made the message plain and free of secrets.
+				// Refused (no call was sent) or any other failure: the client already made the message plain and free of secrets.
 				return $this->text( 502, $this->clean( $result->message() ) );
 		}
 	}

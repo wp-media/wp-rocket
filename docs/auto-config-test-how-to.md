@@ -52,6 +52,23 @@ Plain texts you can meet instead of the log:
 
 The answer is plain text (`Content-Type: text/plain; charset=utf-8`, `X-Content-Type-Options: nosniff`) and its HTTP status follows the case (200, 400, 404, 413, 502 or 504).
 
+## The Logs page (Tools > Logs)
+
+The **Logs** entry of the **Tools** group of the menu lists up to 50 tests, the most recently started first, with the date and time in the site timezone and an **Open log** button. It is shown to the users who can manage WP Rocket. It has no Save button.
+
+**Open log** opens the readable log of the service in a new tab, as plain text: the same route as above with `format=text`, `GET /wp-json/wp-rocket/v1/auto-config/jobs/<job id>/log?format=text&_wpnonce=<nonce>`. The dashboard link has no `format` and keeps showing the pretty-printed answer described above; `format` accepts `json` (the default) or `text`, anything else is refused with a 400.
+
+- The times in the log are in UTC. Option ids are named with the words of the settings page ("Enable for iframes and videos" instead of `lazyload_iframes`), only in the lines that list options (the labels are the ones of the settings page, and of the support data for `emoji` and `minify_google_fonts`); the other lines are shown as the service wrote them.
+- The license key is replaced by `[redacted]`, and the plugin keeps nothing of the log.
+- For developers: `tests/Fixtures/inc/Engine/AutoConfig/OptionLabels/feature-catalog.json` is a pinned copy of the `feature-catalog.json` of the service. Refresh it when the service adds options, so the test that checks every option has a label keeps covering them.
+- The service must support readable logs (`GET /jobs/<id>/log`). With an older service, or when the job is gone, the tab says "This log is not available: the job is no longer on the service, or the service does not support readable logs yet." (404).
+- A log opened after the session expired needs a reload of the Logs page first (the link carries a REST nonce).
+- A job without a service job id is listed without the button.
+
+## What the service gets when a test starts
+
+Next to the pages and options, the start sends a `context`: who started the test (user id and role only), the WordPress, PHP, WP Rocket and theme versions, the active plugins (name and version, at most 200) and the hosting when it is recognized. It is shown at the top of the readable log. The role is the first role of the user, or `no role` for a user who has no role on the site (the service requires a role next to the user id). The rules of the service, which the plugin applies to every text before sending it: 1 to 120 characters (UTF-16 units) of letters, digits, spaces and `. _ + / ( ) -`, in NFKC form, without an `@`, a `://`, or a whole text that looks like a key (32 or more letters, digits and `+/_-` with at least one of each). At most 200 plugins and 16384 bytes of JSON. A part that cannot be made valid is left out. If the service still refuses a field of the context (a 400 naming a `context` field), the start is sent once more without it. The context is built before the application password is created, so a failure there leaves nothing behind. Without the PHP `intl` extension, only ASCII characters are kept in these texts.
+
 ## Limits and good to know
 
 - A test that lasts more than 1 hour cannot restore the site. When the settings page is opened (or Start is pressed) the plugin asks the service first: a test the service finished keeps its result, and only the others are marked as abandoned. The library refuses the password after 1 hour.

@@ -15,6 +15,7 @@ class RocketMixpanel {
 		'tutorials',
 		'plugins',
 		'tools',
+		'logs',
 		'account'
 	];
 

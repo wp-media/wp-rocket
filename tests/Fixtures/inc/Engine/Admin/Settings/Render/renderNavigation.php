@@ -137,4 +137,26 @@ return [
 			[ 'type' => 'item' ] + [ 'url' => 'https://wp-rocket.me/contact/', 'open_chat' => true ] + $rocket_item( 'support' ),
 		],
 	],
+	'shouldListLogsAfterAddonsInTheToolsGroup'           => [
+		'config'   => [
+			'navigation' => [
+				'logs'   => $rocket_raw( 'logs', 'tools' ),
+				'addons' => $rocket_raw( 'addons', 'tools' ),
+				'tools'  => $rocket_raw( 'tools', 'tools' ),
+			],
+		],
+		'expected' => [
+			[
+				'type'             => 'group',
+				'id'               => 'tools',
+				'title'            => 'Tools',
+				'menu_description' => 'Tools & Add-ons',
+				'children'         => [
+					$rocket_item( 'tools', 'tools' ),
+					$rocket_item( 'addons', 'tools' ),
+					$rocket_item( 'logs', 'tools' ),
+				],
+			],
+		],
+	],
 ];

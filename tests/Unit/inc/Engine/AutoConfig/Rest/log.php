@@ -7,7 +7,7 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Rest;
  * Test class covering \WP_Rocket\Engine\AutoConfig\Rest::log
  *
  * A scenario 'config' holds the 'params' of the request. Its 'expected' holds the 'id' asked to the log action, its
- * 'answer' and the 'status' and 'body' of the response. The _fields argument of core is never left on the request, as
+ * 'format' asked to the log action (json by default), its 'answer' and the 'status' and 'body' of the response. The _fields argument of core is never left on the request, as
  * core would filter the text as if it were an array.
  *
  * @group AutoConfig
@@ -23,7 +23,7 @@ class Log extends TestCase {
 			$request->set_param( $name, $value );
 		}
 
-		$this->log->shouldReceive( 'build' )->once()->with( $expected['id'] )->andReturn( $expected['answer'] );
+		$this->log->shouldReceive( 'build' )->once()->with( $expected['id'], $expected['format'] ?? 'json' )->andReturn( $expected['answer'] );
 		$response = $this->rest->log( $request );
 
 		$this->assertSame( $expected['status'], $response->get_status() );

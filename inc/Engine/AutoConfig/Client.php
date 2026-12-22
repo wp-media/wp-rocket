@@ -6,7 +6,7 @@ namespace WP_Rocket\Engine\AutoConfig;
 use WP_Rocket\Admin\Options_Data;
 
 /**
- * Client of the AI configurator service: start, status, cancel and the live job read.
+ * Client of the AI configurator service: start, status, cancel, the live job read and the readable log.
  *
  * It sends no x-service-secret header: the service runs with its secret check off.
  * The license email is only ever sent to the configured host.
@@ -79,10 +79,11 @@ class Client {
 	 * @param string   $password   Application Password of that user. Never stored or returned.
 	 * @param array    $targets    Pages to test, each one `array{id: string, url: string}`. Not checked again here: they must come from `TargetSelector::select()`, which validates them. Empty: the homepage only.
 	 * @param string[] $options    Option names to configure. Empty: the service configures everything.
+	 * @param array    $context    Context of the test (who started it, versions, plugins), already clean. Empty: none is sent.
 	 *
 	 * @return ClientResult
 	 */
-	public function start( string $user_login, string $password, array $targets = [], array $options = [] ): ClientResult {
+	public function start( string $user_login, string $password, array $targets = [], array $options = [], array $context = [] ): ClientResult {
 		$service_url = $this->config->get_url();
 
 		if ( '' === $service_url ) {
@@ -116,6 +117,10 @@ class Client {
 
 		if ( [] !== $options ) {
 			$body['options'] = array_values( $options );
+		}
+
+		if ( [] !== $context ) {
+			$body['context'] = $context;
 		}
 
 		return $this->call(
@@ -167,13 +172,25 @@ class Client {
 	}
 
 	/**
+	 * Reads the readable log of a job: plain text built by the service, with the same limit and timeout as job().
+	 *
+	 * @param string $service_url Service address saved with the job.
+	 * @param string $job_id      Job id.
+	 *
+	 * @return ClientResult The text is in data()['text']. It is not redacted: callers must not store or log it.
+	 */
+	public function log( string $service_url, string $job_id ): ClientResult {
+		return $this->owned_call( 'GET', $service_url, $job_id, '/log?format=text', 'log' );
+	}
+
+	/**
 	 * Makes a call about a job: the saved address must match the configured one and the current license email is sent.
 	 *
 	 * @param string $method      HTTP method.
 	 * @param string $service_url Service address saved with the job.
 	 * @param string $job_id      Job id.
 	 * @param string $suffix      Path after the job id.
-	 * @param string $action      status, cancel or job.
+	 * @param string $action      status, cancel, job or log.
 	 *
 	 * @return ClientResult
 	 */
@@ -196,6 +213,10 @@ class Client {
 			'headers' => [ 'x-license-email' => $email ],
 		];
 
+		if ( 'log' === $action ) {
+			$args['headers']['Accept'] = 'text/plain';
+		}
+
 		if ( 'POST' === $method ) {
 			// WordPress sends a POST without a body as a form: the service only reads JSON and answers 415 to anything else.
 			$args['body']                    = '{}';
@@ -217,7 +238,7 @@ class Client {
 	 *
 	 * @param string $method  HTTP method.
 	 * @param string $url     Full URL.
-	 * @param string $action  start, status, cancel or job.
+	 * @param string $action  start, status, cancel, job or log.
 	 * @param array  $secrets Values that must never appear in a message.
 	 * @param array  $args    Extra request arguments (body, headers).
 	 *
@@ -228,14 +249,14 @@ class Client {
 
 		if ( 'status' === $action ) {
 			$limit = self::STATUS_LIMIT;
-		} elseif ( 'job' === $action ) {
+		} elseif ( in_array( $action, [ 'job', 'log' ], true ) ) {
 			$limit = self::JOB_LIMIT;
 		}
 
 		$args = array_merge(
 			$args,
 			[
-				'timeout'             => 'job' === $action ? self::JOB_TIMEOUT : self::TIMEOUT,
+				'timeout'             => in_array( $action, [ 'job', 'log' ], true ) ? self::JOB_TIMEOUT : self::TIMEOUT,
 				'redirection'         => 0,
 				'limit_response_size' => $limit,
 			]
@@ -260,7 +281,7 @@ class Client {
 	 * Turns a response into a result.
 	 *
 	 * @param mixed  $response HTTP response or WP_Error.
-	 * @param string $action   start, status, cancel or job.
+	 * @param string $action   start, status, cancel, job or log.
 	 * @param int    $limit    Size limit of the call.
 	 * @param array  $secrets  Values to remove from messages.
 	 *
@@ -314,14 +335,46 @@ class Client {
 			'start'  => 201,
 			'status' => 200,
 			'job'    => 200,
+			'log'    => 200,
 			'cancel' => 202,
 		];
 
 		if ( $expected[ $action ] === $code ) {
+			if ( 'log' === $action ) {
+				$content_type = wp_remote_retrieve_header( $response, 'content-type' );
+
+				return $this->read_log( $code, $body, is_array( $content_type ) ? (string) reset( $content_type ) : (string) $content_type );
+			}
+
 			return $this->read_success( $action, $code, $decoded );
 		}
 
 		return $this->read_failure( $action, $code, $decoded, $detail, $response );
+	}
+
+	/**
+	 * Turns the answer of the log call into a result: the text, only when the service says it is plain text.
+	 *
+	 * A page of another type (an error page of a proxy) must never be shown as the log.
+	 *
+	 * @param int    $code         HTTP status.
+	 * @param string $body         Body.
+	 * @param string $content_type Content-Type header.
+	 *
+	 * @return ClientResult
+	 */
+	private function read_log( int $code, string $body, string $content_type ): ClientResult {
+		if ( 0 !== stripos( ltrim( $content_type ), 'text/plain' ) || '' === trim( $body ) ) {
+			return $this->invalid_response( $code );
+		}
+
+		return new ClientResult(
+			ClientResult::OK,
+			[
+				'http_status' => $code,
+				'data'        => [ 'text' => $body ],
+			]
+		);
 	}
 
 	/**
@@ -384,7 +437,7 @@ class Client {
 	/**
 	 * Turns a failure answer into a result.
 	 *
-	 * @param string     $action   start, status, cancel or job.
+	 * @param string     $action   start, status, cancel, job or log.
 	 * @param int        $code     HTTP status.
 	 * @param array|null $decoded  Decoded body.
 	 * @param string     $detail   Cleaned message of the service.
@@ -402,6 +455,7 @@ class Client {
 					[
 						'http_status' => $code,
 						'options'     => $this->parse_options( $decoded ),
+						'data'        => [ 'error_fields' => $this->parse_error_fields( $decoded ) ],
 						'message'     => __( 'The service refused the request (400).', 'rocket' ) . $suffix,
 					]
 				);
@@ -554,6 +608,29 @@ class Client {
 	 */
 	private function list_of( array $data, string $key ): array {
 		return is_array( $data[ $key ] ?? null ) ? $data[ $key ] : [];
+	}
+
+	/**
+	 * Gets the names of the fields the service refused on a 400 (`errors[].field`).
+	 *
+	 * @param array|null $decoded Decoded body.
+	 *
+	 * @return string[]
+	 */
+	private function parse_error_fields( $decoded ): array {
+		if ( null === $decoded || ! isset( $decoded['errors'] ) || ! is_array( $decoded['errors'] ) ) {
+			return [];
+		}
+
+		$fields = [];
+
+		foreach ( array_slice( $decoded['errors'], 0, 100 ) as $error ) {
+			if ( is_array( $error ) && isset( $error['field'] ) && is_string( $error['field'] ) ) {
+				$fields[] = JobStore::cut( $error['field'], 100 );
+			}
+		}
+
+		return $fields;
 	}
 
 	/**

@@ -171,6 +171,7 @@ class Test_StartRoute extends TestCase {
 				$container->get( 'auto_config_job_store' ),
 				$option_list,
 				$container->get( 'auto_config_target_selector' ),
+				$container->get( 'auto_config_context_builder' ),
 				$container->get( 'auto_config_snapshot' ),
 				$container->get( 'auto_config_restorer' )
 			)

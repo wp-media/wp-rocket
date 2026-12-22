@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\AutoConfig;
 
+use WP_Rocket\Logger\Logger;
+
 /**
  * The actions behind the test screen: consent, start, status and cancel, plus the clean-up of stale jobs.
  *
@@ -64,6 +66,13 @@ class Actions {
 	private $selector;
 
 	/**
+	 * Context builder.
+	 *
+	 * @var ContextBuilder
+	 */
+	private $context_builder;
+
+	/**
 	 * Settings copy.
 	 *
 	 * @var Snapshot
@@ -80,24 +89,26 @@ class Actions {
 	/**
 	 * Constructor.
 	 *
-	 * @param Config         $config      Config.
-	 * @param Credentials    $credentials Credentials.
-	 * @param Client         $client      Service client.
-	 * @param JobStore       $store       Job store.
-	 * @param OptionList     $option_list Options to test.
-	 * @param TargetSelector $selector    Target selector.
-	 * @param Snapshot       $snapshot    Settings copy.
-	 * @param Restorer       $restorer    Restorer.
+	 * @param Config         $config          Config.
+	 * @param Credentials    $credentials     Credentials.
+	 * @param Client         $client          Service client.
+	 * @param JobStore       $store           Job store.
+	 * @param OptionList     $option_list     Options to test.
+	 * @param TargetSelector $selector        Target selector.
+	 * @param ContextBuilder $context_builder Context builder.
+	 * @param Snapshot       $snapshot        Settings copy.
+	 * @param Restorer       $restorer        Restorer.
 	 */
-	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, OptionList $option_list, TargetSelector $selector, Snapshot $snapshot, Restorer $restorer ) {
-		$this->config      = $config;
-		$this->credentials = $credentials;
-		$this->client      = $client;
-		$this->store       = $store;
-		$this->option_list = $option_list;
-		$this->selector    = $selector;
-		$this->snapshot    = $snapshot;
-		$this->restorer    = $restorer;
+	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, OptionList $option_list, TargetSelector $selector, ContextBuilder $context_builder, Snapshot $snapshot, Restorer $restorer ) {
+		$this->config          = $config;
+		$this->credentials     = $credentials;
+		$this->client          = $client;
+		$this->store           = $store;
+		$this->option_list     = $option_list;
+		$this->selector        = $selector;
+		$this->context_builder = $context_builder;
+		$this->snapshot        = $snapshot;
+		$this->restorer        = $restorer;
 	}
 
 	/**
@@ -359,6 +370,9 @@ class Actions {
 			return $this->failure( 'active', __( 'A test is already active. Check its status or cancel it first.', 'rocket' ), $active );
 		}
 
+		// Built first: a failure here leaves no password, no starting job and no settings copy behind.
+		$context = $this->context_builder->build( $user_id );
+
 		// One copy at a time: the copy of an earlier test is put back before a new one is taken.
 		if ( ! $this->restorer->clear_leftover() ) {
 			return $this->failure( 'restore_failed', __( 'The test could not start because the settings saved before your last test could not be put back. Check your WP Rocket settings and try again. If this keeps happening, contact support.', 'rocket' ) );
@@ -394,7 +408,16 @@ class Actions {
 			);
 		}
 
-		return $this->finish_start( $this->client->start( $user_login, (string) $password, $targets, $options ) );
+		$result = $this->client->start( $user_login, (string) $password, $targets, $options, $context );
+
+		// A 400 creates no job, so the same credentials are used again. The job is never lost to the context: only a refusal of the context itself is retried.
+		if ( [] !== $context && $this->is_context_refused( $result ) ) {
+			Logger::debug( 'The service refused the context of the test, the start is sent again without it.', [ 'AutoConfig' ] );
+
+			$result = $this->client->start( $user_login, (string) $password, $targets, $options );
+		}
+
+		return $this->finish_start( $result );
 	}
 
 	/**
@@ -446,6 +469,27 @@ class Actions {
 		$this->store->drop_starting();
 
 		return $this->failure_from( $result );
+	}
+
+	/**
+	 * Tells if the service refused the context of a start: a 400 that names a field of the context.
+	 *
+	 * @param ClientResult $result Result of the start.
+	 *
+	 * @return bool
+	 */
+	private function is_context_refused( ClientResult $result ): bool {
+		if ( ClientResult::INVALID !== $result->kind() ) {
+			return false;
+		}
+
+		foreach ( (array) ( $result->data()['error_fields'] ?? [] ) as $field ) {
+			if ( is_string( $field ) && 0 === strpos( $field, 'context' ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
