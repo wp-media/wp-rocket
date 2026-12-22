@@ -26,6 +26,7 @@ use WP_Rocket\Engine\AutoConfig\PluginPages;
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\LogAction;
 use WP_Rocket\Engine\AutoConfig\Rest;
+use WP_Rocket\Engine\AutoConfig\Restorer;
 use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
 use WP_Rocket\Engine\AutoConfig\SaveAction;
 use WP_Rocket\Engine\AutoConfig\ServiceProvider;
@@ -58,6 +59,8 @@ class Test_Register extends TestCase {
 		$this->assertInstanceOf( JobStore::class, $container->get( 'auto_config_job_store' ) );
 		$this->assertInstanceOf( Snapshot::class, $container->get( 'auto_config_snapshot' ) );
 		$this->assertTrue( $provider->provides( 'auto_config_snapshot' ) );
+		$this->assertInstanceOf( Restorer::class, $container->get( 'auto_config_restorer' ) );
+		$this->assertTrue( $provider->provides( 'auto_config_restorer' ) );
 		$this->assertInstanceOf( Credentials::class, $container->get( 'auto_config_credentials' ) );
 		$this->assertInstanceOf( CredentialsSubscriber::class, $container->get( 'auto_config_credentials_subscriber' ) );
 		$this->assertInstanceOf( InputParser::class, $container->get( 'auto_config_input_parser' ) );

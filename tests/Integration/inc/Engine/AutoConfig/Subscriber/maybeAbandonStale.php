@@ -3,7 +3,10 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\Subscriber;
 
+use WP_Rocket\Admin\Options;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\Restorer;
+use WP_Rocket\Engine\AutoConfig\Snapshot;
 use WP_Rocket\Tests\Integration\CapTrait;
 use WPMedia\PHPUnit\Integration\TestCase;
 
@@ -21,6 +24,9 @@ class Test_MaybeAbandonStale extends TestCase {
 	use CapTrait;
 
 	const JOB_ID = 'CONFIG--01HZX0000000000000000000AA';
+	const REF    = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+	private $method;
 
 	public static function set_up_before_class() {
 		parent::set_up_before_class();
@@ -39,11 +45,21 @@ class Test_MaybeAbandonStale extends TestCase {
 
 		self::setAdminCap();
 		$this->clear_jobs();
+		$this->method = $_SERVER['REQUEST_METHOD'] ?? null;
 		wp_set_current_user( $this->factory()->user->create( [ 'role' => 'administrator' ] ) );
 	}
 
 	public function tear_down() {
 		$this->clear_jobs();
+		( new Options( 'wp_rocket_' ) )->delete( Snapshot::OPTION );
+		wp_clear_scheduled_hook( Restorer::HOOK );
+
+		if ( null === $this->method ) {
+			unset( $_SERVER['REQUEST_METHOD'] );
+		} else {
+			$_SERVER['REQUEST_METHOD'] = $this->method;
+		}
+
 		wp_set_current_user( 0 );
 
 		parent::tear_down();
@@ -54,6 +70,26 @@ class Test_MaybeAbandonStale extends TestCase {
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
 		$job = null === $config['age'] ? null : $this->job( time() - $config['age'] );
+
+		$options_api = new Options( 'wp_rocket_' );
+
+		if ( isset( $config['copy'] ) ) {
+			// The redirect after a restore is covered by the unit test: headers are already sent under the PHPUnit CLI.
+			$_SERVER['REQUEST_METHOD'] = 'POST';
+			$job['ref']                = self::REF;
+			$options_api->set( 'settings', array_merge( (array) $options_api->get( 'settings', [] ), $config['settings'] ) );
+			add_option(
+				$options_api->get_option_name( Snapshot::OPTION ),
+				[
+					'ref'      => self::REF,
+					'taken'    => $job['started'],
+					'values'   => $config['copy'],
+					'attempts' => 0,
+				],
+				'',
+				false
+			);
+		}
 
 		if ( null !== $job ) {
 			$this->store_jobs( [ $job ] );
@@ -78,6 +114,11 @@ class Test_MaybeAbandonStale extends TestCase {
 		}
 
 		$this->assertNull( $this->lock_row(), 'No lock is left behind.' );
+
+		if ( isset( $expected['settings'] ) ) {
+			$this->assertSame( $expected['settings'], array_intersect_key( (array) $options_api->get( 'settings', [] ), $expected['settings'] ) );
+			$this->assertSame( $expected['copy_kept'], null !== $options_api->get( Snapshot::OPTION, null ) );
+		}
 	}
 
 	private function job( int $started ): array {

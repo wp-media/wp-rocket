@@ -19,6 +19,10 @@ namespace WP_Rocket\Engine\AutoConfig;
  * The Application Password is revoked only on a state change, under the lock: a failed start, a move to `final`
  * and a move to `abandoned`. A guess (a 404, a 400, an unreadable answer) never revokes: the job may still be
  * running and needs the password to restore the site.
+ *
+ * Start copies the settings first (Snapshot), then mints the password, then calls the service. A job that ends
+ * has its copy settled right after the revoke (Restorer::settle()): written back unless the service proved it
+ * restored the site or the customer saved.
  */
 class Actions {
 	/**
@@ -64,6 +68,20 @@ class Actions {
 	private $selector;
 
 	/**
+	 * Settings copy.
+	 *
+	 * @var Snapshot
+	 */
+	private $snapshot;
+
+	/**
+	 * Restorer.
+	 *
+	 * @var Restorer
+	 */
+	private $restorer;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Config         $config      Config.
@@ -72,14 +90,18 @@ class Actions {
 	 * @param JobStore       $store       Job store.
 	 * @param OptionList     $option_list Options to test.
 	 * @param TargetSelector $selector    Target selector.
+	 * @param Snapshot       $snapshot    Settings copy.
+	 * @param Restorer       $restorer    Restorer.
 	 */
-	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, OptionList $option_list, TargetSelector $selector ) {
+	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, OptionList $option_list, TargetSelector $selector, Snapshot $snapshot, Restorer $restorer ) {
 		$this->config      = $config;
 		$this->credentials = $credentials;
 		$this->client      = $client;
 		$this->store       = $store;
 		$this->option_list = $option_list;
 		$this->selector    = $selector;
+		$this->snapshot    = $snapshot;
+		$this->restorer    = $restorer;
 	}
 
 	/**
@@ -127,7 +149,7 @@ class Actions {
 		}
 
 		// A test that ended while nobody looked is settled first, so its result is kept.
-		if ( ! $this->settle_stale() || ! $this->store->lock() ) {
+		if ( null === $this->settle_stale() || ! $this->store->lock() ) {
 			return $this->failure( 'busy', __( 'Another request is working on this test. Wait a moment and try again.', 'rocket' ) );
 		}
 
@@ -213,50 +235,78 @@ class Actions {
 	}
 
 	/**
-	 * Abandons the jobs that are too old, when the settings page opens.
+	 * Settles the jobs that are too old, then the kept settings copy, on a settings page load and from the restore event.
+	 * A busy lock moves the restore event RETRY_AFTER later.
 	 *
-	 * @return void
+	 * @return bool True when a restore changed the settings row.
 	 */
-	public function maybe_abandon_stale(): void {
-		$this->settle_stale();
+	public function maybe_abandon_stale(): bool {
+		$changed = true === $this->settle_stale();
+
+		if ( ! $this->store->lock() ) {
+			$this->restorer->schedule_at( time() + Restorer::RETRY_AFTER );
+
+			return $changed;
+		}
+
+		try {
+			return Restorer::CHANGED === $this->restorer->settle_snapshot() || $changed;
+		} finally {
+			$this->store->unlock();
+		}
 	}
 
 	/**
-	 * Asks the service about the jobs that are too old, then abandons the ones it does not report as finished.
-	 * The service is asked before the lock, as refresh() does.
+	 * Abandons the active jobs and drops the restore event when the plugin is deactivated. Nothing is written back
+	 * here: the copy is kept for the next activation (RestoreActivation). The password is revoked by
+	 * CredentialsSubscriber.
 	 *
-	 * @return bool False when the lock was busy and nothing was settled.
+	 * @return void
 	 */
-	private function settle_stale(): bool {
+	public function deactivate(): void {
+		if ( $this->store->lock() ) {
+			try {
+				$this->store->abandon_stale( PHP_INT_MAX );
+			} finally {
+				$this->store->unlock();
+			}
+		}
+
+		wp_clear_scheduled_hook( Restorer::HOOK );
+	}
+
+	/**
+	 * Asks the service about the jobs that are too old, then abandons the ones it does not report as finished, and
+	 * ends them (end_jobs()). The service is asked before the lock, as refresh() does.
+	 *
+	 * @return bool|null Null when the lock was busy and nothing was settled, else whether a restore changed the row.
+	 */
+	private function settle_stale(): ?bool {
 		$stale = $this->store->stale_jobs();
 
 		if ( [] === $stale ) {
-			return true;
+			return false;
 		}
 
 		$answers = $this->ask_stale( $stale );
 
 		if ( ! $this->store->lock() ) {
-			return false;
+			return null;
 		}
 
 		try {
-			$revoke = false;
+			$ended = [];
 
 			foreach ( $answers as $job_id => $parsed ) {
-				$revoke = $this->apply_if_current( (string) $job_id, $parsed ) || $revoke;
+				if ( $this->apply_if_current( (string) $job_id, $parsed ) ) {
+					$ended[] = $this->store->get( (string) $job_id );
+				}
 			}
 
-			$moved = $this->store->abandon_stale();
-
-			if ( $revoke || [] !== $moved ) {
-				$this->credentials->revoke();
-			}
+			return $this->end_jobs( array_merge( array_filter( $ended ), $this->store->abandon_stale() ) );
 		} finally {
 			$this->store->unlock();
 		}
-
-		return true;
 	}
 
 	/**
@@ -300,7 +350,7 @@ class Actions {
 	 * @return array
 	 */
 	private function start_locked( int $user_id, string $user_login, array $options ): array {
-		$this->revoke_if_moved( $this->store->abandon_stale() );
+		$this->end_jobs( $this->store->abandon_stale() );
 
 		$active = $this->store->active();
 
@@ -308,16 +358,30 @@ class Actions {
 			return $this->failure( 'active', __( 'A test is already active. Check its status or cancel it first.', 'rocket' ), $active );
 		}
 
+		// One copy at a time: the copy of an earlier test is put back before a new one is taken.
+		if ( ! $this->restorer->clear_leftover() ) {
+			return $this->failure( 'restore_failed', __( 'The test could not start because the settings saved before your last test could not be put back. Check your WP Rocket settings and try again. If this keeps happening, contact support.', 'rocket' ) );
+		}
+
+		$now = time();
+		$ref = wp_generate_uuid4();
+
+		if ( ! $this->snapshot->take( $ref, $now ) ) {
+			return $this->failure( 'snapshot_failed', __( 'The test could not start because your current settings could not be saved first. Try again in a moment.', 'rocket' ) );
+		}
+
 		// The pages are chosen once, here, so the list saved with the job is the one sent to the service.
 		$targets = $this->selector->select();
 
-		$this->store->save_starting( $user_id, $this->config->get_url(), null, $targets );
+		$this->store->save_starting( $user_id, $this->config->get_url(), $now, $targets, $ref );
+		$this->restorer->schedule_at( $now + JobStore::STALE_AFTER + MINUTE_IN_SECONDS );
 
 		$password = $this->credentials->mint( $user_id );
 
 		if ( is_wp_error( $password ) ) {
 			$this->credentials->revoke();
 			$this->store->drop_starting();
+			$this->restorer->discard();
 
 			return $this->failure(
 				(string) $password->get_error_code(),
@@ -331,7 +395,8 @@ class Actions {
 	}
 
 	/**
-	 * Turns the answer of the service to Start into the answer of the action, and cleans up after a refusal.
+	 * Turns the answer of the service to Start into the answer of the action, and cleans up after a refusal: the
+	 * settings copy is kept only when a job may be running (a timeout, an id that cannot be tracked).
 	 *
 	 * @param ClientResult $result Answer of the service.
 	 *
@@ -362,6 +427,7 @@ class Actions {
 		}
 
 		$this->credentials->revoke();
+		$this->restorer->discard();
 
 		if ( ClientResult::CONFLICT === $result->kind() ) {
 			// An id the plugin cannot read cannot be tracked: the new job must not stay behind, or Start would be refused for an hour.
@@ -404,18 +470,14 @@ class Actions {
 		}
 
 		try {
-			$moved = false;
+			$ended = [];
 
-			if ( null !== $result && $result->is_ok() ) {
-				$moved = $this->apply_if_current( $job['id'], $result->data() );
-			}
-
-			if ( $moved ) {
-				$this->credentials->revoke();
+			if ( null !== $result && $result->is_ok() && $this->apply_if_current( $job['id'], $result->data() ) ) {
+				$ended[] = $this->store->get( $job['id'] );
 			}
 
 			// Only the start time decides here, whatever the service answered.
-			$this->revoke_if_moved( $this->store->abandon_stale() );
+			$this->end_jobs( array_merge( array_filter( $ended ), $this->store->abandon_stale() ) );
 
 			$fresh = $this->store->get( $job['id'] ) ?? $this->store->active();
 
@@ -475,16 +537,26 @@ class Actions {
 	}
 
 	/**
-	 * Revokes the password when jobs were just abandoned.
+	 * Ends the jobs that just moved to final or abandoned: revokes the password once, then settles each job's copy.
 	 *
-	 * @param array $moved Jobs moved to abandoned.
+	 * @param array[] $jobs Jobs that just ended, as stored.
 	 *
-	 * @return void
+	 * @return bool True when a restore changed the settings row.
 	 */
-	private function revoke_if_moved( array $moved ): void {
-		if ( [] !== $moved ) {
-			$this->credentials->revoke();
+	private function end_jobs( array $jobs ): bool {
+		if ( [] === $jobs ) {
+			return false;
 		}
+
+		$this->credentials->revoke();
+
+		$changed = false;
+
+		foreach ( $jobs as $job ) {
+			$changed = Restorer::CHANGED === $this->restorer->settle( $job ) || $changed;
+		}
+
+		return $changed;
 	}
 
 	/**

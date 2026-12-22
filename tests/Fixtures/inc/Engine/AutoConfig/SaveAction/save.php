@@ -86,6 +86,14 @@ return [
 		'config'   => [ 'rows' => $rows, 'stored' => [], 'rejected' => [ 'lazyload' ] ],
 		'expected' => [ 'success' => true, 'code' => 'saved', 'changed' => [ 'lazyload_iframes', 'lazyload_youtube', 'minify_css' ], 'writes' => 1, 'unlocks' => 1, 'marks' => 1, 'settings' => [ 'lazyload_iframes' => 1, 'lazyload_youtube' => 1, 'minify_css' => 1 ] ],
 	],
+	'the settings are put back first, then the chosen state is written over them' => [
+		'config'   => [ 'rows' => $rows, 'stored' => $on, 'restored' => $off, 'rejected' => [ 'lazyload' ] ],
+		'expected' => [ 'success' => true, 'code' => 'saved', 'changed' => [ 'lazyload_iframes', 'lazyload_youtube', 'minify_css' ], 'writes' => 1, 'unlocks' => 1, 'marks' => 1, 'settles' => 1, 'settings' => array_merge( $off, [ 'lazyload_iframes' => 1, 'lazyload_youtube' => 1, 'minify_css' => 1 ] ) ],
+	],
+	'a restore that fails refuses Save and writes nothing' => [
+		'config'   => [ 'rows' => $rows, 'stored' => $on, 'settle' => 'failed', 'rejected' => [ 'lazyload' ] ],
+		'expected' => [ 'success' => false, 'code' => 'restore_failed', 'changed' => [], 'writes' => 0, 'unlocks' => 1, 'marks' => 0, 'settles' => 1, 'settings' => $on ],
+	],
 	'unknown job id' => [
 		'config'   => [ 'known' => false ],
 		'expected' => [ 'success' => false, 'code' => 'no_job', 'changed' => [], 'writes' => 0, 'unlocks' => 0, 'marks' => 0 ],
@@ -96,7 +104,7 @@ return [
 	],
 	'not saveable (not last, cancelled, failed, saved, nothing togglable)' => [
 		'config'   => [ 'rows' => $rows, 'stored' => $off, 'saveable' => [ false ] ],
-		'expected' => [ 'success' => false, 'code' => 'not_saveable', 'changed' => [], 'writes' => 0, 'unlocks' => 0, 'marks' => 0, 'settings' => $off ],
+		'expected' => [ 'success' => false, 'code' => 'not_saveable', 'changed' => [], 'writes' => 0, 'unlocks' => 0, 'marks' => 0, 'settles' => 0, 'settings' => $off ],
 	],
 	'lock busy: no write' => [
 		'config'   => [ 'rows' => $rows, 'stored' => $off, 'lock' => false ],
@@ -104,7 +112,7 @@ return [
 	],
 	'not saveable any more under the lock: no write, lock released' => [
 		'config'   => [ 'rows' => $rows, 'stored' => $off, 'saveable' => [ true, false ] ],
-		'expected' => [ 'success' => false, 'code' => 'not_saveable', 'changed' => [], 'writes' => 0, 'unlocks' => 1, 'marks' => 0, 'settings' => $off ],
+		'expected' => [ 'success' => false, 'code' => 'not_saveable', 'changed' => [], 'writes' => 0, 'unlocks' => 1, 'marks' => 0, 'settles' => 0, 'settings' => $off ],
 	],
 	'mark_saved fails after the write: an error' => [
 		'config'   => [ 'rows' => $rows, 'stored' => $on, 'rejected' => [ 'lazyload' ], 'mark_saved' => [ false ] ],

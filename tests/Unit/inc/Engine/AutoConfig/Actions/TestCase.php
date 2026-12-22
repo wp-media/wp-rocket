@@ -12,6 +12,8 @@ use WP_Rocket\Engine\AutoConfig\Config;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\OptionList;
+use WP_Rocket\Engine\AutoConfig\Restorer;
+use WP_Rocket\Engine\AutoConfig\Snapshot;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
@@ -19,7 +21,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * Shared setup of the tests covering \WP_Rocket\Engine\AutoConfig\Actions.
  *
  * A scenario 'config' holds 'mocks', keyed 'collaborator.method' with the collaborator being
- * config, credentials, client, option_list, selector or store. Each mock can hold:
+ * config, credentials, client, option_list, selector, store, snapshot or restorer. Each mock can hold:
  * - 'with': the arguments the call must receive.
  * - 'times': how many calls are expected, 0 for never.
  * - 'return': the value returned; 'returns': the values returned by successive calls; 'throw': message of the exception thrown.
@@ -31,6 +33,7 @@ abstract class TestCase extends UnitTestCase {
 	const JOB_ID  = 'CONFIG--01HZX0000000000000000000AA';
 	const OTHER   = 'CONFIG--01HZX0000000000000000000BB';
 	const SERVICE = 'https://service.example.com';
+	const REF     = '0f8fad5b-d9cb-469f-a165-70867728950e';
 	const TARGETS = [
 		[
 			'id'  => 'home',
@@ -48,6 +51,8 @@ abstract class TestCase extends UnitTestCase {
 	protected $store;
 	protected $option_list;
 	protected $selector;
+	protected $snapshot;
+	protected $restorer;
 	protected $actions;
 
 	public function set_up() {
@@ -57,9 +62,14 @@ abstract class TestCase extends UnitTestCase {
 			define( 'HOUR_IN_SECONDS', 3600 );
 		}
 
+		if ( ! defined( 'MINUTE_IN_SECONDS' ) ) {
+			define( 'MINUTE_IN_SECONDS', 60 );
+		}
+
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
 		Functions\when( 'home_url' )->justReturn( 'https://site.example.com' );
+		Functions\when( 'wp_generate_uuid4' )->justReturn( self::REF );
 		Functions\when( 'wp_date' )->alias(
 			function ( $format, $timestamp ) {
 				return gmdate( $format, $timestamp );
@@ -77,7 +87,9 @@ abstract class TestCase extends UnitTestCase {
 		$this->store          = Mockery::mock( JobStore::class );
 		$this->option_list    = Mockery::mock( OptionList::class );
 		$this->selector       = Mockery::mock( TargetSelector::class );
-		$this->actions        = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, $this->option_list, $this->selector );
+		$this->snapshot       = Mockery::mock( Snapshot::class );
+		$this->restorer       = Mockery::mock( Restorer::class );
+		$this->actions        = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, $this->option_list, $this->selector, $this->snapshot, $this->restorer );
 
 		$this->service_config->shouldReceive( 'is_available' )->andReturn( true )->byDefault();
 		$this->service_config->shouldReceive( 'get_url' )->andReturn( self::SERVICE )->byDefault();
@@ -86,6 +98,12 @@ abstract class TestCase extends UnitTestCase {
 		$this->store->shouldReceive( 'all' )->andReturn( [] )->byDefault();
 		$this->store->shouldReceive( 'stale_jobs' )->andReturn( [] )->byDefault();
 		$this->store->shouldReceive( 'is_saveable' )->andReturn( false )->byDefault();
+		$this->snapshot->shouldReceive( 'take' )->andReturn( true )->byDefault();
+		$this->restorer->shouldReceive( 'clear_leftover' )->andReturn( true )->byDefault();
+		$this->restorer->shouldReceive( 'settle' )->andReturn( Restorer::DONE )->byDefault();
+		$this->restorer->shouldReceive( 'settle_snapshot' )->andReturn( Restorer::DONE )->byDefault();
+		$this->restorer->shouldReceive( 'schedule_at' )->byDefault();
+		$this->restorer->shouldReceive( 'discard' )->byDefault();
 	}
 
 	/**
@@ -101,6 +119,8 @@ abstract class TestCase extends UnitTestCase {
 			'store'       => $this->store,
 			'option_list' => $this->option_list,
 			'selector'    => $this->selector,
+			'snapshot'    => $this->snapshot,
+			'restorer'    => $this->restorer,
 		];
 
 		foreach ( $mocks as $call => $mock ) {

@@ -129,4 +129,36 @@ return [
 			'changed' => [],
 		],
 	],
+	'testSaveShouldPutTheCopyBackFirstThenWriteTheChosenState' => [
+		'config'   => [
+			'settings' => array_merge( $settings, [ 'cache_logged_user' => 0 ] ),
+			'rows'     => [ [ 'option' => 'lazyload', 'status' => 'enabled' ], [ 'option' => 'lazyload_iframes', 'status' => 'enabled' ], [ 'option' => 'lazyload_youtube', 'status' => 'enabled' ] ],
+			'copy'     => [ 'lazyload' => 0, 'cache_logged_user' => 1 ],
+			'rejected' => [],
+			'saves'    => 1,
+		],
+		'expected' => [
+			'status'  => 200,
+			'code'    => 'saved',
+			'saved'   => true,
+			'changed' => [ 'cache_logged_user' ],
+		],
+	],
+	'testSaveShouldBeRefusedWhenTheCopyCannotBePutBack' => [
+		'config'   => [
+			'settings' => $settings,
+			'rows'     => [ [ 'option' => 'lazyload', 'status' => 'enabled' ], [ 'option' => 'lazyload_iframes', 'status' => 'enabled' ], [ 'option' => 'lazyload_youtube', 'status' => 'enabled' ] ],
+			'copy'     => [ 'lazyload' => 0 ],
+			'fails'    => true,
+			'rejected' => [ 'lazyload_iframes' ],
+			'saves'    => 1,
+		],
+		'expected' => [
+			'status'  => 409,
+			'code'    => 'restore_failed',
+			'message' => 'Your settings could not be put back before saving, so nothing was saved. Try again in a moment.',
+			'saved'   => false,
+			'changed' => [],
+		],
+	],
 ];

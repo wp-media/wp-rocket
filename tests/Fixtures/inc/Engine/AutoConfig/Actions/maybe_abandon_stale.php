@@ -15,12 +15,13 @@ $job     = [
 	'summary'     => null,
 ];
 
+// Taken twice: to settle the stale jobs, then to settle the settings copy.
 $lock = [
 	'store.lock'   => [
-		'times'  => 1,
+		'times'  => 2,
 		'return' => true,
 	],
-	'store.unlock' => [ 'times' => 1 ],
+	'store.unlock' => [ 'times' => 2 ],
 ];
 
 $succeeded = [
@@ -44,13 +45,80 @@ return [
 					'times'  => 1,
 					'return' => [],
 				],
-				'client.status'       => [ 'times' => 0 ],
-				'store.lock'          => [ 'times' => 0 ],
-				'store.abandon_stale' => [ 'times' => 0 ],
-				'credentials.revoke'  => [ 'times' => 0 ],
+				'client.status'            => [ 'times' => 0 ],
+				'store.lock'               => [
+					'times'  => 1,
+					'return' => true,
+				],
+				'store.unlock'             => [ 'times' => 1 ],
+				'store.abandon_stale'      => [ 'times' => 0 ],
+				'credentials.revoke'       => [ 'times' => 0 ],
+				'restorer.settle'          => [ 'times' => 0 ],
+				'restorer.settle_snapshot' => [ 'times' => 1 ],
 			],
 		],
-		'expected' => [],
+		'expected' => [ 'changed' => false ],
+	],
+	'testARestoreOfTheKeptCopyThatChangedTheRowShouldSaySo'              => [
+		'config'   => [
+			'mocks' => [
+				'store.stale_jobs'         => [ 'return' => [] ],
+				'store.lock'               => [
+					'times'  => 1,
+					'return' => true,
+				],
+				'store.unlock'             => [ 'times' => 1 ],
+				'restorer.settle_snapshot' => [
+					'times'  => 1,
+					'return' => 'changed',
+				],
+			],
+		],
+		'expected' => [ 'changed' => true ],
+	],
+	'testAKeptCopyThatCouldNotBeRestoredShouldNotSayChanged'             => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'         => [ 'return' => [ $job ] ],
+					'client.status'            => [ 'return' => [ 'result' => ClientResult::NOT_FOUND ] ],
+					'store.abandon_stale'      => [ 'return' => [ $job ] ],
+					'credentials.revoke'       => [ 'times' => 1 ],
+					'restorer.settle'          => [
+						'times'  => 1,
+						'with'   => [ $job ],
+						'return' => 'failed',
+					],
+					'restorer.settle_snapshot' => [
+						'times'  => 1,
+						'return' => 'failed',
+					],
+				]
+			),
+		],
+		'expected' => [ 'changed' => false ],
+	],
+	'testAJobAbandonedHereShouldHaveItsCopyRestoredAfterTheRevoke'       => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ $job ] ],
+					'client.status'       => [ 'return' => $running ],
+					'store.get'           => [ 'return' => $job ],
+					'store.apply_status'  => [ 'return' => false ],
+					'store.abandon_stale' => [ 'return' => [ array_merge( $job, [ 'state' => 'abandoned' ] ) ] ],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'restorer.settle'     => [
+						'times'  => 1,
+						'with'   => [ array_merge( $job, [ 'state' => 'abandoned' ] ) ],
+						'return' => 'changed',
+					],
+				]
+			),
+		],
+		'expected' => [ 'changed' => true ],
 	],
 	'testTheSettingsPageShouldSkipQuietlyWhenTheLockIsBusy'              => [
 		'config'   => [
@@ -60,16 +128,18 @@ return [
 					'times'  => 1,
 					'return' => $succeeded,
 				],
-				'store.lock'          => [
-					'times'  => 1,
+				'store.lock'               => [
+					'times'  => 2,
 					'return' => false,
 				],
-				'store.apply_status'  => [ 'times' => 0 ],
-				'store.abandon_stale' => [ 'times' => 0 ],
-				'store.unlock'        => [ 'times' => 0 ],
+				'store.apply_status'       => [ 'times' => 0 ],
+				'store.abandon_stale'      => [ 'times' => 0 ],
+				'store.unlock'             => [ 'times' => 0 ],
+				'restorer.settle_snapshot' => [ 'times' => 0 ],
+				'restorer.schedule_at'     => [ 'times' => 1 ],
 			],
 		],
-		'expected' => [],
+		'expected' => [ 'changed' => false ],
 	],
 	'testAStaleJobTheServiceFinishedShouldBecomeFinalNotAbandoned'       => [
 		'config'   => [
@@ -264,6 +334,7 @@ return [
 						'return' => [ $other ],
 					],
 					'credentials.revoke'  => [ 'times' => 1 ],
+					'restorer.settle'     => [ 'times' => 2 ],
 				]
 			),
 		],

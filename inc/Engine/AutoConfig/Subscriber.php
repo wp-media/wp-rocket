@@ -7,6 +7,9 @@ use WP_Rocket\Event_Management\Subscriber_Interface;
 
 /**
  * Admin-only entry point of the test: the clean-up when the settings page opens.
+ *
+ * When that clean-up puts the settings back and changes the row, a GET of the page is redirected once to the same
+ * URL, so the form shows the values now stored instead of the ones read before the restore.
  */
 class Subscriber implements Subscriber_Interface {
 	/**
@@ -37,7 +40,7 @@ class Subscriber implements Subscriber_Interface {
 	}
 
 	/**
-	 * Abandons the jobs that are too old when the settings page opens.
+	 * Abandons the jobs that are too old and settles the settings copy when the settings page opens.
 	 *
 	 * @return void
 	 */
@@ -46,6 +49,28 @@ class Subscriber implements Subscriber_Interface {
 			return;
 		}
 
-		$this->actions->maybe_abandon_stale();
+		if ( ! $this->actions->maybe_abandon_stale() ) {
+			return;
+		}
+
+		if (
+			'GET' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '' )
+			|| rocket_get_constant( 'WP_CLI', false )
+			|| $this->headers_sent()
+		) {
+			return;
+		}
+
+		wp_safe_redirect( add_query_arg( [] ) );
+		rocket_get_constant( 'WP_ROCKET_IS_TESTING', false ) ? wp_die() : exit;
+	}
+
+	/**
+	 * Checks whether the HTTP headers were already sent. Its own method so unit tests can stub it.
+	 *
+	 * @return bool
+	 */
+	protected function headers_sent(): bool {
+		return headers_sent();
 	}
 }

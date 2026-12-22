@@ -5,7 +5,9 @@ namespace WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\Actions;
 
 use Mockery;
 use WP_Error;
+use WP_Rocket\Admin\Options;
 use WP_Rocket\Admin\Options_Data;
+use WP_Rocket\Engine\Abilities\Options\AllowedOptions;
 use WP_Rocket\Engine\AutoConfig\Actions;
 use WP_Rocket\Engine\AutoConfig\Client;
 use WP_Rocket\Engine\AutoConfig\Config;
@@ -18,6 +20,8 @@ use WP_Rocket\Engine\AutoConfig\MenuPages;
 use WP_Rocket\Engine\AutoConfig\PageResolver;
 use WP_Rocket\Engine\AutoConfig\PlainLinks;
 use WP_Rocket\Engine\AutoConfig\PluginPages;
+use WP_Rocket\Engine\AutoConfig\Restorer;
+use WP_Rocket\Engine\AutoConfig\Snapshot;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WP_Rocket\Tests\Integration\CapTrait;
 use WPMedia\PHPUnit\Integration\HttpRequestTrait;
@@ -49,6 +53,7 @@ class Test_MaybeAbandonStaleService extends TestCase {
 	const JOB_ID  = 'CONFIG--01HZX0000000000000000000AA';
 	const URL     = 'https://service.example.com/jobs/CONFIG--01HZX0000000000000000000AA';
 	const EMAIL   = 'owner@example.com';
+	const REF     = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
 	/**
 	 * Number of times the password was revoked.
@@ -61,6 +66,11 @@ class Test_MaybeAbandonStaleService extends TestCase {
 	 * @var Actions
 	 */
 	private $actions;
+
+	/**
+	 * @var Options
+	 */
+	private $options_api;
 
 	public static function set_up_before_class() {
 		parent::set_up_before_class();
@@ -105,8 +115,22 @@ class Test_MaybeAbandonStaleService extends TestCase {
 
 		$options = new Options_Data( [ 'consumer_email' => self::EMAIL ] );
 
+		$this->options_api = new Options( 'wp_rocket_' );
+		$this->options_api->delete( Snapshot::OPTION );
+
+		$store         = new JobStore();
+		$snapshot      = new Snapshot( $this->options_api, new AllowedOptions() );
 		$parser        = new InputParser();
-		$this->actions = new Actions( $config, $credentials, new Client( $config, $options ), new JobStore(), Mockery::mock( OptionList::class ), $this->make_selector( $parser ) );
+		$this->actions = new Actions(
+			$config,
+			$credentials,
+			new Client( $config, $options ),
+			$store,
+			Mockery::mock( OptionList::class ),
+			$this->make_selector( $parser ),
+			$snapshot,
+			new Restorer( $this->options_api, $store, $snapshot )
+		);
 	}
 
 	/**
@@ -130,6 +154,8 @@ class Test_MaybeAbandonStaleService extends TestCase {
 
 	public function tear_down() {
 		$this->clear_jobs();
+		$this->options_api->delete( Snapshot::OPTION );
+		wp_clear_scheduled_hook( Restorer::HOOK );
 		$this->tear_down_http();
 
 		parent::tear_down();
@@ -139,13 +165,41 @@ class Test_MaybeAbandonStaleService extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
-		$this->store_jobs( [ $this->job( $config['id'] ?? self::JOB_ID ) ] );
+		$job = $this->job( $config['id'] ?? self::JOB_ID );
+
+		if ( isset( $config['copy'] ) ) {
+			$job['ref'] = self::REF;
+			$this->options_api->set( 'settings', array_merge( (array) $this->options_api->get( 'settings', [] ), $config['settings'] ) );
+			add_option(
+				$this->options_api->get_option_name( Snapshot::OPTION ),
+				[
+					'ref'      => self::REF,
+					'taken'    => $job['started'],
+					'values'   => $config['copy'],
+					'attempts' => 0,
+				],
+				'',
+				false
+			);
+		}
+
+		$this->store_jobs( [ $job ] );
 
 		$this->config = [ 'http' => $this->mocked_http( $config['http'] ?? null ) ];
 
-		$this->actions->maybe_abandon_stale();
+		$changed = $this->actions->maybe_abandon_stale();
 
 		$jobs = $this->stored_jobs();
+
+		if ( isset( $config['copy'] ) ) {
+			$settings = (array) $this->options_api->get( 'settings', [] );
+
+			$this->assertSame( $expected['changed'], $changed );
+			$this->assertSame( $expected['settings'], array_intersect_key( $settings, $expected['settings'] ) );
+			$this->assertSame( $expected['plugin_restored'], $jobs[0]['plugin_restored'] );
+			$this->assertNull( $this->options_api->get( Snapshot::OPTION, null ), 'The copy is deleted.' );
+			$this->assertFalse( wp_next_scheduled( Restorer::HOOK ), 'No restore event is left.' );
+		}
 
 		$this->assertSame( $expected['state'], $jobs[0]['state'] );
 		$this->assertCount( $expected['requests'], $this->get_http_requests() );

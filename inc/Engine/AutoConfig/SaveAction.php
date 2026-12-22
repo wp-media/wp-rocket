@@ -9,7 +9,8 @@ use WP_Rocket\Admin\Options_Data;
 /**
  * Save of the test: writes the state the customer chose for each tested setting, then marks the job as saved.
  *
- * The settings are put back as they were before the test when it ends, so Save writes each setting the job kept and
+ * The settings are put back as they were before the test when it ends; when that is not done yet, Save puts them
+ * back first (Restorer::settle()) and refuses when it cannot. Save then writes each setting the job kept and
  * JobStore::TOGGLE_OPTIONS allows (JobStore::toggleable_options()): 0 when it is named in `rejected` (unticked), else
  * 1 (ticked). No other setting is ever written. One exception: lazyload_youtube is written 0 whenever lazyload_iframes
  * ends at 0 (written 0, or stored off and not in the job), as the settings page sanitizer does (that sanitizer does
@@ -37,14 +38,23 @@ class SaveAction {
 	private $options_api;
 
 	/**
+	 * Restorer.
+	 *
+	 * @var Restorer
+	 */
+	private $restorer;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param JobStore $store       Job store.
 	 * @param Options  $options_api Options API.
+	 * @param Restorer $restorer    Restorer.
 	 */
-	public function __construct( JobStore $store, Options $options_api ) {
+	public function __construct( JobStore $store, Options $options_api, Restorer $restorer ) {
 		$this->store       = $store;
 		$this->options_api = $options_api;
+		$this->restorer    = $restorer;
 	}
 
 	/**
@@ -91,6 +101,13 @@ class SaveAction {
 		if ( null === $job || ! $this->store->is_saveable( $job ) ) {
 			return $this->answer( false, 'not_saveable', __( 'This test cannot be saved.', 'rocket' ), $job );
 		}
+
+		// The chosen state is written over the settings as they were before the test, never over test values.
+		if ( Restorer::FAILED === $this->restorer->settle( $job ) ) {
+			return $this->answer( false, 'restore_failed', __( 'Your settings could not be put back before saving, so nothing was saved. Try again in a moment.', 'rocket' ), $job );
+		}
+
+		$job = $this->store->get( $job_id ) ?? $job;
 
 		$changed = $this->apply_state( $job, $rejected );
 

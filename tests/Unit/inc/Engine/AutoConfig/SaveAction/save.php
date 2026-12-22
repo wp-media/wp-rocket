@@ -7,6 +7,7 @@ use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Admin\Options;
 use WP_Rocket\Engine\AutoConfig\JobStore;
+use WP_Rocket\Engine\AutoConfig\Restorer;
 use WP_Rocket\Engine\AutoConfig\SaveAction;
 use WP_Rocket\Tests\Unit\TestCase;
 
@@ -23,6 +24,10 @@ use WP_Rocket\Tests\Unit\TestCase;
  * - 'rejected': keys sent.
  * - 'mark_saved': mark_saved() answers per run, the last one repeating (default true).
  * - 'runs': how many times Save is called (default 1).
+ * - 'settle': what Restorer::settle() answers (default done).
+ * - 'restored': the values the restore puts back before Save writes.
+ *
+ * Its 'expected' can hold 'settles', the number of Restorer::settle() calls.
  *
  * @group AutoConfig
  */
@@ -83,7 +88,20 @@ class Test_Save extends TestCase {
 			}
 		);
 
-		$action = new SaveAction( $store, $options );
+		$restorer = Mockery::mock( Restorer::class );
+		$settle   = $restorer->shouldReceive( 'settle' )->andReturnUsing(
+			function () use ( $config ) {
+				$this->settings = array_merge( $this->settings, $config['restored'] ?? [] );
+
+				return $config['settle'] ?? Restorer::DONE;
+			}
+		);
+
+		if ( isset( $expected['settles'] ) ) {
+			$settle->times( $expected['settles'] );
+		}
+
+		$action = new SaveAction( $store, $options, $restorer );
 
 		$answer = [];
 

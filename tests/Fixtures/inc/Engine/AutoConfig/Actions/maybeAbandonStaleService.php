@@ -80,4 +80,46 @@ return [
 			'revokes'  => 1,
 		],
 	],
+	'testAJobAbandonedHereShouldHaveItsSettingsPutBackByThePlugin'    => [
+		'config'   => [
+			'http'     => [
+				'status' => 200,
+				'body'   => [ 'state' => 'running' ],
+			],
+			'settings' => [ 'lazyload' => 1, 'lazyload_iframes' => 1 ],
+			'copy'     => [ 'lazyload' => 0, 'lazyload_iframes' => 1 ],
+		],
+		'expected' => [
+			'state'           => 'abandoned',
+			'requests'        => 1,
+			'revokes'         => 1,
+			'changed'         => true,
+			'settings'        => [ 'lazyload' => 0, 'lazyload_iframes' => 1 ],
+			'plugin_restored' => 'full',
+		],
+	],
+	'testAJobTheServiceProvedRestoredShouldOnlyDropTheCopy'         => [
+		'config'   => [
+			'http'     => [
+				'status' => 200,
+				'body'   => [
+					'state'  => 'succeeded',
+					'result' => [
+						'outcome' => 'succeeded',
+						'restore' => [ 'verified' => true, 'mode' => 'full' ],
+					],
+				],
+			],
+			'settings' => [ 'lazyload' => 1 ],
+			'copy'     => [ 'lazyload' => 0 ],
+		],
+		'expected' => [
+			'state'           => 'final',
+			'requests'        => 1,
+			'revokes'         => 1,
+			'changed'         => false,
+			'settings'        => [ 'lazyload' => 1 ],
+			'plugin_restored' => '',
+		],
+	],
 ];

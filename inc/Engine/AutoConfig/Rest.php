@@ -36,6 +36,7 @@ class Rest extends WP_REST_Controller {
 		'not_started'                 => 409,
 		'not_running'                 => 409,
 		'cancel_late'                 => 409,
+		'restore_failed'              => 409,
 		'finished'                    => 409,
 		'too_large'                   => 502,
 		'invalid_response'            => 502,
@@ -43,6 +44,7 @@ class Rest extends WP_REST_Controller {
 		'error'                       => 502,
 		'refused'                     => 503,
 		'unavailable'                 => 503,
+		'snapshot_failed'             => 503,
 		'timeout'                     => 504,
 	];
 

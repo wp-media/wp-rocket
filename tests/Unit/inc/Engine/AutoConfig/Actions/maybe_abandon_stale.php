@@ -15,6 +15,6 @@ class MaybeAbandonStale extends TestCase {
 	public function testShouldReturnExpected( $config, $expected ) {
 		$this->arrange( $config['mocks'] );
 
-		$this->assertNull( $this->actions->maybe_abandon_stale() );
+		$this->assertSame( $expected['changed'] ?? false, $this->actions->maybe_abandon_stale() );
 	}
 }
