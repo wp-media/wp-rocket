@@ -91,7 +91,7 @@ return [
 						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/wp-content/plugins/hello-dolly/style.css?ver={{mtime}}">
 						<link rel="stylesheet" href="http://example.org/wp-includes/css/dashicons.min.css">
 						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/wp-content/themes/twentytwenty/style-font-face.min.css?ver={{mtime}}">
-						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome-min.css?ver={{mtime}}">
+						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome/4.7.0/css/font-awesome.min.css?ver={{mtime}}">
 					</head>
 					<body>
 					</body>
@@ -103,8 +103,8 @@ return [
 					'wp-content/cache/min/1/wp-content/plugins/hello-dolly/style.css.gz',
 					'wp-content/cache/min/1/wp-content/themes/twentytwenty/style-font-face.min.css',
 					'wp-content/cache/min/1/wp-content/themes/twentytwenty/style-font-face.min.css.gz',
-					'wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome-min.css',
-					'wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome-min.css.gz',
+					'wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome/4.7.0/css/font-awesome.min.css',
+					'wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome/4.7.0/css/font-awesome.min.css.gz',
 				],
 			],
 
@@ -132,19 +132,19 @@ return [
 				'html'  => '<html>
 					<head>
 						<title>Sample Page</title>
-						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/3rd-party/4304b48daa4b0d184a9549de8fdc7fa3/font-awesome.css?ver={{mtime}}" integrity="notvalid" type="text/css" media="all">
+						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/3rd-party/4304b48daa4b0d184a9549de8fdc7fa3/font-awesome/4.7.0/css/font-awesome.css?ver={{mtime}}" integrity="notvalid" type="text/css" media="all">
 						<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.css" integrity="notvalidalgorithm-hashed">
 						<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.css" integrity="sha384-notvalidhash">
-						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/3rd-party/b98f28f27d6ad1ccf41a9ffc7d6481d4/fontawesome.css?ver={{mtime}}">
+						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/3rd-party/b98f28f27d6ad1ccf41a9ffc7d6481d4/ajax/libs/font-awesome/5.15.2/css/fontawesome.css?ver={{mtime}}">
 					</head>
 					<body>
 					</body>
 				</html>',
 				'files' => [
-					'wp-content/cache/min/1/3rd-party/4304b48daa4b0d184a9549de8fdc7fa3/font-awesome.css',
-					'wp-content/cache/min/1/3rd-party/4304b48daa4b0d184a9549de8fdc7fa3/font-awesome.css.gz',
-					'wp-content/cache/min/1/3rd-party/b98f28f27d6ad1ccf41a9ffc7d6481d4/fontawesome.css',
-					'wp-content/cache/min/1/3rd-party/b98f28f27d6ad1ccf41a9ffc7d6481d4/fontawesome.css.gz',
+					'wp-content/cache/min/1/3rd-party/4304b48daa4b0d184a9549de8fdc7fa3/font-awesome/4.7.0/css/font-awesome.css',
+					'wp-content/cache/min/1/3rd-party/4304b48daa4b0d184a9549de8fdc7fa3/font-awesome/4.7.0/css/font-awesome.css.gz',
+					'wp-content/cache/min/1/3rd-party/b98f28f27d6ad1ccf41a9ffc7d6481d4/ajax/libs/font-awesome/5.15.2/css/fontawesome.css',
+					'wp-content/cache/min/1/3rd-party/b98f28f27d6ad1ccf41a9ffc7d6481d4/ajax/libs/font-awesome/5.15.2/css/fontawesome.css.gz',
 				],
 			],
 
@@ -177,7 +177,7 @@ return [
 						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/wp-content/plugins/hello-dolly/style.css?ver={{mtime}}">
 						<link rel="stylesheet" href="/wp-includes/css/dashicons.min.css">
 						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/wp-content/themes/twentytwenty/style-font-face.min.css?ver={{mtime}}">
-						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome-min.css?ver={{mtime}}">
+						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome/4.7.0/css/font-awesome.min.css?ver={{mtime}}">
 					</head>
 					<body>
 					</body>
@@ -189,8 +189,8 @@ return [
 					'wp-content/cache/min/1/wp-content/plugins/hello-dolly/style.css.gz',
 					'wp-content/cache/min/1/wp-content/themes/twentytwenty/style-font-face.min.css',
 					'wp-content/cache/min/1/wp-content/themes/twentytwenty/style-font-face.min.css.gz',
-					'wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome-min.css',
-					'wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome-min.css.gz',
+					'wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome/4.7.0/css/font-awesome.min.css',
+					'wp-content/cache/min/1/3rd-party/499b3ed2a6ddcf3ffddcfb451ff19aee/font-awesome/4.7.0/css/font-awesome.min.css.gz',
 				],
 			],
 
@@ -406,14 +406,14 @@ return [
 				'html'  => '<html>
 					<head>
 						<title>Sample Page</title>
-						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/3rd-party/f307cf8f2eac0bfec26e4393457698c9/relative.css?ver={{mtime}}" media="all">
+						<link data-minify="1" rel="stylesheet" href="http://example.org/wp-content/cache/min/1/3rd-party/f307cf8f2eac0bfec26e4393457698c9/assets/css/relative.css?ver={{mtime}}" media="all">
 					</head>
 					<body>
 					</body>
 				</html>',
 				'files' => [
-					'wp-content/cache/min/1/3rd-party/f307cf8f2eac0bfec26e4393457698c9/relative.css',
-					'wp-content/cache/min/1/3rd-party/f307cf8f2eac0bfec26e4393457698c9/relative.css.gz',
+					'wp-content/cache/min/1/3rd-party/f307cf8f2eac0bfec26e4393457698c9/assets/css/relative.css',
+					'wp-content/cache/min/1/3rd-party/f307cf8f2eac0bfec26e4393457698c9/assets/css/relative.css.gz',
 				],
 				'css'   => '.a{background:url(https://cdn.example.net/assets/css/../img/a.png)}',
 			],
