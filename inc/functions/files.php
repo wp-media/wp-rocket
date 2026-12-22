@@ -425,6 +425,40 @@ function rocket_clean_minify( $extensions = [ 'js', 'css' ] ) {
 }
 
 /**
+ * Delete every entry of the shared third-party assets cache folder (cache/min/3rd-party/).
+ *
+ * Runs whether or not the current blog has a minify folder, and removes entries whatever their name or extension.
+ *
+ * @since 3.24.5
+ *
+ * @return void
+ */
+function rocket_clean_third_party_cache() {
+	$third_party_path = rocket_get_constant( 'WP_ROCKET_MINIFY_CACHE_PATH' ) . '3rd-party';
+	$filesystem       = rocket_direct_filesystem();
+
+	if ( ! $filesystem->is_dir( $third_party_path ) ) {
+		return;
+	}
+
+	try {
+		$entries = new FilesystemIterator( $third_party_path );
+	} catch ( UnexpectedValueException $e ) {
+		return;
+	}
+
+	foreach ( $entries as $entry ) {
+		// Links are unlinked, never followed.
+		if ( $entry->isLink() || ! $entry->isDir() ) {
+			$filesystem->delete( $entry->getPathname(), false, 'f' );
+			continue;
+		}
+
+		$filesystem->delete( $entry->getPathname(), true );
+	}
+}
+
+/**
  * Delete all cache busting files.
  *
  * @since 2.9

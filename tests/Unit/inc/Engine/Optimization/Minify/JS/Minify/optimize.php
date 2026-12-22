@@ -129,5 +129,15 @@ class Test_Optimize extends TestCase {
 		foreach ( $expected['not_files'] ?? [] as $file ) {
 			$this->assertFalse( $this->filesystem->exists( $file ) );
 		}
+
+		foreach ( $expected['files'] as $file ) {
+			if ( false !== strpos( $file, '/3rd-party/' ) ) {
+				$this->assertMatchesRegularExpression( '#/3rd-party/[a-f0-9]{32}/(?:[A-Za-z0-9_-]+(?:\.(?:\d[A-Za-z0-9_-]*|min|slim))*/)*[A-Za-z0-9_-]+(?:\.(?:\d[A-Za-z0-9_-]*|min|slim))*\.js(?:\.gz)?$#', $file );
+			}
+		}
+
+		foreach ( $expected['exclusions_matching'] ?? [] as $exclusion ) {
+			$this->assertMatchesRegularExpression( '#(' . preg_quote( $exclusion, '#' ) . ')#i', $optimized_html );
+		}
 	}
 }
