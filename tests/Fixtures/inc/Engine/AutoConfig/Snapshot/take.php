@@ -112,6 +112,18 @@ return [
 			'stored' => null,
 		],
 	],
+	'testShouldRefuseWhenTheSettingsRowIsAScalar' => [
+		'config'   => [
+			'settings'  => 'corrupt',
+			'allowlist' => [ 'lazyload' ],
+			'ref'       => $ref,
+			'now'       => 1000,
+		],
+		'expected' => [
+			'result' => false,
+			'stored' => null,
+		],
+	],
 	'testShouldRefuseWhenTheSettingsRowIsEmpty' => [
 		'config'   => [
 			'settings'  => [],
