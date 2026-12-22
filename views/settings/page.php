@@ -77,6 +77,14 @@ settings_errors( $data['slug'] ); ?>
 				$this->render_tools_section( $data['tools_page'] );
 				$this->render_tutorials_section();
 				$this->render_plugin_section();
+
+				/**
+				 * Fires after the sections of the settings page, inside the content area, so a page added through the
+				 * `rocket_settings_menu_navigation` filter can print its own `<div id="..." class="wpr-Page">`.
+				 *
+				 * @since 3.25
+				 */
+				do_action( 'rocket_settings_pages_content' );
 			}
 			?>
 			<script>

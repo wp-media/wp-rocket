@@ -368,4 +368,100 @@ return [
 			'message_excludes' => [ $password ],
 		],
 	],
+	'testStartShouldSendTheContextWhenThereIsOne' => [
+		'config'   => [
+			'answer'  => [
+				'code' => 201,
+				'body' => [ 'jobId' => $job_id ],
+			],
+			'context' => [
+				'startedBy' => [
+					'userId' => 7,
+					'role'   => 'administrator',
+				],
+				'plugins'   => [
+					[
+						'name'    => 'Foo Bar',
+						'version' => '1.0',
+					],
+				],
+			],
+		],
+		'expected' => [
+			'request' => [
+				'body' => [
+					'context' => [
+						'startedBy' => [
+							'userId' => 7,
+							'role'   => 'administrator',
+						],
+						'plugins'   => [
+							[
+								'name'    => 'Foo Bar',
+								'version' => '1.0',
+							],
+						],
+					],
+				],
+			],
+		],
+	],
+	'testStartShouldSendNoContextWhenItIsEmpty' => [
+		'config'   => [
+			'answer'  => [
+				'code' => 201,
+				'body' => [ 'jobId' => $job_id ],
+			],
+			'context' => [],
+		],
+		'expected' => [
+			'request' => [
+				'body_missing' => [ 'context' ],
+			],
+		],
+	],
+	'testA400ShouldGiveTheFieldsTheServiceRefused' => [
+		'config'   => [
+			'answer' => [
+				'code' => 400,
+				'body' => [
+					'error'   => 'validation_error',
+					'message' => 'invalid request',
+					'errors'  => [
+						[
+							'field'   => 'context.plugins.3.name',
+							'message' => 'may only contain letters',
+						],
+						[
+							'field'   => 'targets',
+							'message' => 'x',
+						],
+						'not an object',
+						[ 'message' => 'no field' ],
+					],
+				],
+			],
+		],
+		'expected' => [
+			'kind' => ClientResult::INVALID,
+			'data' => [ 'error_fields' => [ 'context.plugins.3.name', 'targets' ] ],
+		],
+	],
+	'testA400WithoutErrorsShouldGiveNoField' => [
+		'config'   => [
+			'answer' => [
+				'code' => 400,
+				'body' => [
+					'error'   => 'unknown_option',
+					'message' => 'unknown options: x',
+					'options' => [ 'x' ],
+				],
+			],
+		],
+		'expected' => [
+			'kind'    => ClientResult::INVALID,
+			'options' => [ 'x' ],
+			'data'    => [ 'error_fields' => [] ],
+		],
+	],
 ];

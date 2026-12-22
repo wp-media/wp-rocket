@@ -9,6 +9,7 @@ use WP_Rocket\Engine\AutoConfig\Actions;
 use WP_Rocket\Engine\AutoConfig\Client;
 use WP_Rocket\Engine\AutoConfig\ClientResult;
 use WP_Rocket\Engine\AutoConfig\Config;
+use WP_Rocket\Engine\AutoConfig\ContextBuilder;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\OptionList;
@@ -21,6 +22,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * A scenario 'config' holds 'mocks', keyed 'collaborator.method' with the collaborator being
  * config, credentials, client, option_list, selector or store. Each mock can hold:
  * - 'with': the arguments the call must receive.
+ * - 'record': true to keep the arguments of each call in $this->recorded instead of checking them.
  * - 'times': how many calls are expected, 0 for never.
  * - 'return': the value returned; 'returns': the values returned by successive calls; 'throw': message of the exception thrown.
  * A returned ['result' => kind, 'fields' => [...]] becomes a ClientResult, a ['wp_error' => ['code', 'message']] a WP_Error.
@@ -48,7 +50,15 @@ abstract class TestCase extends UnitTestCase {
 	protected $store;
 	protected $option_list;
 	protected $selector;
+	protected $context_builder;
 	protected $actions;
+
+	/**
+	 * Arguments of each call of a mock that holds 'record' => true, in order.
+	 *
+	 * @var array
+	 */
+	protected $recorded = [];
 
 	public function set_up() {
 		parent::set_up();
@@ -71,13 +81,16 @@ abstract class TestCase extends UnitTestCase {
 			}
 		);
 
-		$this->service_config = Mockery::mock( Config::class );
-		$this->credentials    = Mockery::mock( Credentials::class );
-		$this->client         = Mockery::mock( Client::class );
-		$this->store          = Mockery::mock( JobStore::class );
-		$this->option_list    = Mockery::mock( OptionList::class );
-		$this->selector       = Mockery::mock( TargetSelector::class );
-		$this->actions        = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, $this->option_list, $this->selector );
+		$this->service_config  = Mockery::mock( Config::class );
+		$this->credentials     = Mockery::mock( Credentials::class );
+		$this->client          = Mockery::mock( Client::class );
+		$this->store           = Mockery::mock( JobStore::class );
+		$this->option_list     = Mockery::mock( OptionList::class );
+		$this->selector        = Mockery::mock( TargetSelector::class );
+		$this->context_builder = Mockery::mock( ContextBuilder::class );
+		$this->actions         = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, $this->option_list, $this->selector, $this->context_builder );
+
+		$this->context_builder->shouldReceive( 'build' )->andReturn( [] )->byDefault();
 
 		$this->service_config->shouldReceive( 'is_available' )->andReturn( true )->byDefault();
 		$this->service_config->shouldReceive( 'get_url' )->andReturn( self::SERVICE )->byDefault();
@@ -101,6 +114,7 @@ abstract class TestCase extends UnitTestCase {
 			'store'       => $this->store,
 			'option_list' => $this->option_list,
 			'selector'    => $this->selector,
+			'context'     => $this->context_builder,
 		];
 
 		foreach ( $mocks as $call => $mock ) {
@@ -110,6 +124,16 @@ abstract class TestCase extends UnitTestCase {
 
 			if ( isset( $mock['with'] ) ) {
 				$expectation->with( ...$mock['with'] );
+			}
+
+			if ( ! empty( $mock['record'] ) ) {
+				$expectation->withArgs(
+					function ( ...$args ) {
+						$this->recorded[] = $args;
+
+						return true;
+					}
+				);
 			}
 
 			if ( isset( $mock['times'] ) ) {
