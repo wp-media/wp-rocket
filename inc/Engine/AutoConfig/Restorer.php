@@ -353,9 +353,11 @@ class Restorer {
 
 		if ( $this->snapshot->record_failure() < self::MAX_ATTEMPTS ) {
 			$this->schedule_at( $now + self::RETRY_AFTER );
-		} else {
-			wp_clear_scheduled_hook( self::HOOK );
+
+			return self::FAILED;
 		}
+
+		wp_clear_scheduled_hook( self::HOOK );
 
 		return self::FAILED;
 	}
