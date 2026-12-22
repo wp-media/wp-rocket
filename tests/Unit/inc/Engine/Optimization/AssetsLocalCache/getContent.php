@@ -24,8 +24,10 @@ class Test_GetContent extends FilesystemTestCase {
 	 * @dataProvider providerTestData
 	 */
 	public function testShouldSaveLocalContent( $config, $expected ) {
+		Functions\expect( 'wp_remote_get' )->never();
+
 		if ( ! $config['found'] ) {
-			Functions\expect( 'wp_remote_get' )
+			Functions\expect( 'wp_safe_remote_get' )
 				->once()
 				->with( $config['url'] )
 				->andReturn( $config['response'] );
@@ -50,7 +52,8 @@ class Test_GetContent extends FilesystemTestCase {
 		$local_cache = new AssetsLocalCache(
 			$this->filesystem->getUrl( 'wp-content/cache/min/' ),
 			$this->filesystem,
-			$config['reject_html']
+			$config['reject_html'],
+			$config['extension']
 		);
 
 		$this->assertSame(

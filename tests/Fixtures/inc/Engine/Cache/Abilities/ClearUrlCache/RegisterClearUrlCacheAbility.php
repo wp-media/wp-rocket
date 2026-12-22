@@ -315,5 +315,24 @@ return [
 				],
 			],
 		],
+
+		'testShouldNotClearOutsideCacheDirWithDotSegments' => [
+			'config'   => [
+				'has_permission' => true,
+				'input'          => [
+					'url' => 'http://example.org/../../min/',
+				],
+			],
+			'expected' => [
+				'is_error' => false,
+				'success'  => false,
+				'error'    => [
+					'http://example.org/../../min/' => 'No cache found for this URL, or a file permission issue prevented cache clearing.',
+				],
+				'kept'     => [
+					'vfs://public/wp-content/cache/min/1/5c795b0e3a1884eec34a989485f863ff.js',
+				],
+			],
+		],
 	],
 ];

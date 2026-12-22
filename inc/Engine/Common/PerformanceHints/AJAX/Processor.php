@@ -61,7 +61,7 @@ class Processor {
 	private function is_site_url_posted(): bool {
 		check_ajax_referer( 'rocket_beacon', 'rocket_beacon_nonce' );
 
-		$url    = isset( $_POST['url'] ) ? esc_url_raw( wp_unslash( $_POST['url'] ) ) : '';
+		$url    = isset( $_POST['url'] ) && is_string( $_POST['url'] ) ? esc_url_raw( wp_unslash( $_POST['url'] ) ) : '';
 		$scheme = wp_parse_url( $url, PHP_URL_SCHEME );
 		$host   = wp_parse_url( $url, PHP_URL_HOST );
 

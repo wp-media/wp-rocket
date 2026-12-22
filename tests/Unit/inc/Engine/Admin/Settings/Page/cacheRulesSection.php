@@ -50,6 +50,11 @@ class Test_CacheRulesSection extends TestCase {
 				return array_merge( $defaults, $args );
 			}
 		);
+		Functions\when( 'wp_strip_all_tags' )->alias(
+			function ( $text ) {
+				return trim( strip_tags( $text ) );
+			}
+		);
 		Functions\when( 'rocket_valid_key' )->justReturn( false );
 		Functions\when( 'rocket_get_constant' )->justReturn( 'https://example.org/img/' );
 

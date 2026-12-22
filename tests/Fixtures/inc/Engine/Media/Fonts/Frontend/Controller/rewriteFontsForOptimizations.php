@@ -50,5 +50,21 @@ return [
 			'original' => file_get_contents( __DIR__ . '/HTML/input_v1_v2.php' ),
 			'expected' => file_get_contents( __DIR__ . '/HTML/expected_v1_v2.php' ),
 		],
+		'testShouldEscapeDecodedReferenceInParameters' => [
+			'config'   => [
+				'is_allowed' => true,
+				'write'      => true,
+			],
+			'original' => '<html><head><link href="https://fonts.googleapis.com/css2?family=Roboto&#34;display=swap" rel="stylesheet"></head><body></body></html>',
+			'expected' => '<html><head><link rel="stylesheet" href="http://example.org/wp-content/cache/fonts/1/google-fonts/css/e/9/f/680fa5128d984fe6721ee969baea5.css" data-wpr-hosted-gf-parameters="family=Roboto&quot;display=swap"/></head><body></body></html>',
+		],
+		'testShouldPrintEmptyParametersWhenUrlHasNoQuery' => [
+			'config'   => [
+				'is_allowed' => true,
+				'write'      => true,
+			],
+			'original' => '<html><head><link href="https://fonts.googleapis.com/css/roboto" rel="stylesheet"></head><body></body></html>',
+			'expected' => '<html><head><link rel="stylesheet" href="http://example.org/wp-content/cache/fonts/1/google-fonts/css/6/5/c/7ba703384c069cdfc8cd290ccda3c.css" data-wpr-hosted-gf-parameters=""/></head><body></body></html>',
+		],
 	],
 ];

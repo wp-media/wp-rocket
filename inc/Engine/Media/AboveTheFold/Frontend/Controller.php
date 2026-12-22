@@ -348,14 +348,14 @@ class Controller implements ControllerInterface {
 				$tag      .= $start_tag . 'href="' . ( $this->is_relative( $lcp->src ) ? esc_attr( $lcp->src ) : esc_url( $lcp->src ) ) . '" imagesrcset="' . esc_attr( $lcp->srcset ) . '" imagesizes="' . esc_attr( $lcp->sizes ) . '"' . $end_tag;
 				break;
 			case 'bg-img-set':
-				foreach ( $lcp->bg_set as $set ) {
+				foreach ( (array) ( $lcp->bg_set ?? [] ) as $set ) {
 					$sources[] = $set->src;
 				}
 
 				$tag .= $start_tag . 'imagesrcset="' . esc_attr( implode( ',', $sources ) ) . '"' . $end_tag;
 				break;
 			case 'bg-img':
-				foreach ( $lcp->bg_set as $set ) {
+				foreach ( (array) ( $lcp->bg_set ?? [] ) as $set ) {
 					$sources[] = $set->src;
 
 					$tag .= $start_tag . 'href="' . ( $this->is_relative( $set->src ) ? esc_attr( $set->src ) : esc_url( $set->src ) ) . '"' . $end_tag;
@@ -463,7 +463,7 @@ class Controller implements ControllerInterface {
 					break;
 				case 'bg-img-set':
 				case 'bg-img':
-					foreach ( $atf->bg_set as $set ) {
+					foreach ( (array) ( $atf->bg_set ?? [] ) as $set ) {
 						$sources[] = $set->src;
 					}
 					break;

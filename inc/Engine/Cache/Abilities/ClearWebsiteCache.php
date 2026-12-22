@@ -50,7 +50,7 @@ class ClearWebsiteCache implements AbilitiesInterface {
 					'show_in_rest' => true,
 					'annotations'  => [
 						'readonly'    => false,
-						'destructive' => false,
+						'destructive' => true,
 						'idempotent'  => false,
 					],
 				],

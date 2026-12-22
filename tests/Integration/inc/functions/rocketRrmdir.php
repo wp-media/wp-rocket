@@ -28,5 +28,9 @@ class Test_RocketRrmdir extends FilesystemTestCase {
 
 		$this->checkEntriesDeleted( $expected['removed'] );
 		$this->checkShouldNotDeleteEntries();
+
+		foreach ( $expected['kept'] ?? [] as $entry ) {
+			$this->assertTrue( $this->filesystem->exists( $entry ), "{$entry} should not be deleted." );
+		}
 	}
 }
