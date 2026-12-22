@@ -285,7 +285,7 @@
 		}
 
 		/**
-		 * Lists the tested settings the customer unticked, among the ones Save can switch off.
+		 * Lists the tested settings the customer unticked, among the ones Save can write.
 		 *
 		 * @return {string[]}
 		 */
@@ -472,10 +472,13 @@
 		/**
 		 * Builds a row of the settings list, with the markup of the table list component.
 		 *
+		 * A passed setting Save can write is ticked. A passed setting Save cannot write is unticked and disabled, and
+		 * says it is not applied: the test put it back as it was, so it is not on.
+		 *
 		 * @param {string} name Name of the setting.
 		 * @param {string} status enabled|enabled_unverified|disabled|could_not_verify.
 		 * @param {string} option Name of the option.
-		 * @param {boolean} toggleable Whether Save can switch it off.
+		 * @param {boolean} toggleable Whether Save can write it.
 		 *
 		 * @return {HTMLDivElement}
 		 */
@@ -487,6 +490,7 @@
 			const box = document.createElement( 'input' );
 			const label = document.createElement( 'span' );
 			const chip = document.createElement( 'span' );
+			const passed = 'enabled' === status || 'enabled_unverified' === status;
 
 			row.className = 'wpr-table-list__row wpr-ai-test__setting';
 			cell.className = 'wpr-table-list__cell';
@@ -494,7 +498,7 @@
 			check.className = 'wpr-ai-test__check';
 			box.type = 'checkbox';
 			box.dataset.option = option;
-			box.checked = 'enabled' === status || 'enabled_unverified' === status;
+			box.checked = passed && toggleable;
 			box.disabled = ! toggleable;
 
 			if ( toggleable ) {
@@ -505,7 +509,9 @@
 			label.className = 'wpr-ai-test__setting-name';
 			label.textContent = name;
 			chip.className = 'wpr-ai-test__setting-status is-' + status;
-			chip.textContent = this.strings[ 'setting_' + status ] || status;
+			chip.textContent = passed && ! toggleable
+				? this.strings.setting_not_applied || status
+				: this.strings[ 'setting_' + status ] || status;
 
 			check.appendChild( box );
 			check.appendChild( label );
@@ -886,8 +892,8 @@
 		}
 
 		/**
-		 * Saves the settings: the ones the customer unticked are switched off, then the page reloads so every screen
-		 * shows the saved state.
+		 * Saves the settings: the ones the customer kept ticked are turned on and the unticked ones off, then the page
+		 * reloads so every screen shows the saved state.
 		 */
 		save() {
 			if ( ! this.job || true !== this.job.saveable ) {

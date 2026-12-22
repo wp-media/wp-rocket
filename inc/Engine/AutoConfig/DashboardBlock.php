@@ -136,6 +136,7 @@ class DashboardBlock extends Abstract_Render {
 			'setting_enabled_unverified' => __( 'Safe to use (not fully verified)', 'rocket' ),
 			'setting_disabled'           => __( 'Not safe to use', 'rocket' ),
 			'setting_could_not_verify'   => __( 'Could not be tested', 'rocket' ),
+			'setting_not_applied'        => __( 'Safe to use, not applied. Turn it on in its settings tab.', 'rocket' ),
 			'save_settings'              => __( 'Save settings', 'rocket' ),
 			'save_failed'                => __( 'Your settings could not be saved. Try again.', 'rocket' ),
 		];

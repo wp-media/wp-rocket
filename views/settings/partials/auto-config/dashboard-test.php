@@ -49,7 +49,7 @@ $rocket_ac_steps = [
 	],
 	4 => [
 		'title'       => __( 'Save settings', 'rocket' ),
-		'description' => __( 'Select the settings you want to save.', 'rocket' ),
+		'description' => __( 'Ticked settings are turned on when you save. Unticked settings are turned off.', 'rocket' ),
 	],
 ];
 

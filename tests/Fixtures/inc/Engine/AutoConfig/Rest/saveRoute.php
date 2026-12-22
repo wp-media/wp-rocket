@@ -50,6 +50,32 @@ return [
 			'changed' => [ 'lazyload_iframes', 'lazyload_youtube' ],
 		],
 	],
+	'testSaveShouldTurnOnTheTickedKeysThatAreOff' => [
+		'config'   => [
+			'settings' => array_merge( $settings, [ 'lazyload' => 0, 'lazyload_iframes' => 0, 'lazyload_youtube' => 0 ] ),
+			'rows'     => [ [ 'option' => 'lazyload', 'status' => 'enabled' ], [ 'option' => 'lazyload_iframes', 'status' => 'enabled' ], [ 'option' => 'lazyload_youtube', 'status' => 'enabled' ], [ 'option' => 'consumer_key', 'status' => 'enabled' ] ],
+			'rejected' => [],
+			'saves'    => 1,
+		],
+		'expected' => [
+			'status'  => 200,
+			'code'    => 'saved',
+			'changed' => [ 'lazyload', 'lazyload_iframes', 'lazyload_youtube' ],
+		],
+	],
+	'testSaveShouldWriteYouTubeOffWhenIframesIsStoredOffAndNotTested' => [
+		'config'   => [
+			'settings' => array_merge( $settings, [ 'lazyload' => 0, 'lazyload_iframes' => 0, 'lazyload_youtube' => 1 ] ),
+			'rows'     => [ [ 'option' => 'lazyload', 'status' => 'enabled' ], [ 'option' => 'lazyload_youtube', 'status' => 'enabled' ] ],
+			'rejected' => [],
+			'saves'    => 1,
+		],
+		'expected' => [
+			'status'  => 200,
+			'code'    => 'saved',
+			'changed' => [ 'lazyload', 'lazyload_youtube' ],
+		],
+	],
 	'testSaveShouldNeverWriteAKeyOutsideTheAllowList' => [
 		'config'   => [
 			'settings' => $settings,

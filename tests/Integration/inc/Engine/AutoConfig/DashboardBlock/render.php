@@ -150,7 +150,7 @@ class RenderTest extends TestCase {
 			'Analyze the website'         => 'We analyze your main pages as they are today',
 			'Enable and analyze settings' => 'Each setting is turned on',
 			'Fine-tune settings'          => 'For settings that caused a regression',
-			'Save settings'               => 'Select the settings you want to save.',
+			'Save settings'               => 'Ticked settings are turned on when you save. Unticked settings are turned off.',
 		];
 		$number = 0;
 

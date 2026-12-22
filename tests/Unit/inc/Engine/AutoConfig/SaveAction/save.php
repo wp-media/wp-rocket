@@ -77,11 +77,7 @@ class Test_Save extends TestCase {
 		);
 		$options->shouldReceive( 'set' )->with( 'settings', Mockery::type( 'array' ) )->andReturnUsing(
 			function ( $name, $value ) {
-				// Mirrors a sanitizer that may also switch YouTube off.
-				if ( empty( $value['lazyload_iframes'] ) && isset( $value['lazyload_youtube'] ) ) {
-					$value['lazyload_youtube'] = 0;
-				}
-
+				// A REST write: the settings page sanitizer does not run.
 				$this->writes[] = $value;
 				$this->settings = $value;
 			}
