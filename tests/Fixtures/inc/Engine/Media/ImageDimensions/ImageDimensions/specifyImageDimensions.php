@@ -149,7 +149,7 @@ return [
 				'external' => true,
 				'rocket_specify_image_dimensions_for_distant_filter' => true
 			],
-			'expected' => '<!DOCTYPE html><html><body><img width="1240" height="763" src="https://wp-rocket.me/wp-content/themes/V4/assets/images/blocks/support/support@2x.png"></body></html>'
+			'expected' => '<!DOCTYPE html><html><body><img height="763" width="1240" src="https://wp-rocket.me/wp-content/themes/V4/assets/images/blocks/support/support@2x.png"></body></html>'
 		],
 
 		'shouldNotChangeHTMLWhenHasInternalNotFoundImage' => [
@@ -169,7 +169,7 @@ return [
 				'rocket_specify_image_dimensions_filter' => true,
 				'internal' => true,
 			],
-			'expected' => '<!DOCTYPE html><html><body><img width="1" height="1" src="http://example.org/wp-content/themes/image.jpg"></body></html>'
+			'expected' => '<!DOCTYPE html><html><body><img height="1" width="1" src="http://example.org/wp-content/themes/image.jpg"></body></html>'
 		],
 
 		'shouldNotChangeHTMLWithImageInsidePictureWithoutFilter' => [
@@ -204,7 +204,7 @@ return [
 				'internal' => true,
 				'rocket_specify_dimension_skip_pictures_filter' => false
 			],
-			'expected' => '<!DOCTYPE html><html><body><picture><img width="1" height="1" src="http://example.org/wp-content/themes/image.jpg"></picture></body></html>'
+			'expected' => '<!DOCTYPE html><html><body><picture><img height="1" width="1" src="http://example.org/wp-content/themes/image.jpg"></picture></body></html>'
 		],
 
 		'shouldChangeHTMLWithRelativeImage' => [
@@ -217,7 +217,7 @@ return [
 				'internal' => true,
 				'rocket_specify_dimension_skip_pictures_filter' => false
 			],
-			'expected' => '<!DOCTYPE html><html><body><img width="1" height="1" src="/wp-content/themes/image.jpg"><img width="1" height="1" src="/main/image.jpg"><img width="1" height="1" src="http://example.org/main/image.jpg"></body></html>'
+			'expected' => '<!DOCTYPE html><html><body><img height="1" width="1" src="/wp-content/themes/image.jpg"><img height="1" width="1" src="/main/image.jpg"><img height="1" width="1" src="http://example.org/main/image.jpg"></body></html>'
 		],
 
 		'shouldAddMissingHeightWhenOnlyWidthSpecified' => [
@@ -227,7 +227,7 @@ return [
 				'rocket_specify_image_dimensions_filter' => true,
 				'internal' => true,
 			],
-			'expected'     => '<!DOCTYPE html><html><body><img width="75" height="75" src="http://example.org/wp-content/themes/100x100image.jpg"></body></html>',
+			'expected'     => '<!DOCTYPE html><html><body><img height="75" width="75" src="http://example.org/wp-content/themes/100x100image.jpg"></body></html>',
 		],
 
 		'shouldAddMissingWidthWhenOnlyHeightSpecified' => [
@@ -267,7 +267,7 @@ return [
 				'rocket_specify_image_dimensions_filter' => true,
 				'internal' => true,
 			],
-			'expected'     => '<!DOCTYPE html><html><body><img width="100" height="150" src="http://example.org/wp-content/themes/image.svg"></body></html>',
+			'expected'     => '<!DOCTYPE html><html><body><img height="150" width="100" src="http://example.org/wp-content/themes/image.svg"></body></html>',
 		],
 
 		'shouldAddDimensionsFromVieBoxWhenSVGWithNoDimensionsAttributes' => [
@@ -277,7 +277,7 @@ return [
 				'rocket_specify_image_dimensions_filter' => true,
 				'internal' => true,
 			],
-			'expected'     => '<!DOCTYPE html><html><body><img width="100" height="150" src="http://example.org/wp-content/themes/viewbox.svg"></body></html>',
+			'expected'     => '<!DOCTYPE html><html><body><img height="150" width="100" src="http://example.org/wp-content/themes/viewbox.svg"></body></html>',
 		],
 
 		'testShouldNotAddDimensionsWhenImageInsideAScript' => [
@@ -296,7 +296,7 @@ return [
 				'rocket_specify_image_dimensions_filter' => true,
 				'internal' => true,
 			],
-			'expected' => '<!DOCTYPE html><html><body><img width="1" height="1" data-height="189" src="http://example.org/wp-content/themes/image.jpg"></body></html>'
+			'expected' => '<!DOCTYPE html><html><body><img height="1" width="1" data-height="189" src="http://example.org/wp-content/themes/image.jpg"></body></html>'
 		],
 		'shouldNotChangeImgCustomWidthAttr' => [
 			'html' => '<!DOCTYPE html><html><body><img custom-width="189" src="http://example.org/wp-content/themes/image.jpg"></body></html>',
@@ -305,7 +305,34 @@ return [
 				'rocket_specify_image_dimensions_filter' => true,
 				'internal' => true,
 			],
-			'expected' => '<!DOCTYPE html><html><body><img width="1" height="1" custom-width="189" src="http://example.org/wp-content/themes/image.jpg"></body></html>'
+			'expected' => '<!DOCTYPE html><html><body><img height="1" width="1" custom-width="189" src="http://example.org/wp-content/themes/image.jpg"></body></html>'
+		],
+		'shouldNotReadOrRemoveDimensionInsideAnotherAttributeValue' => [
+			'html' => '<!DOCTYPE html><html><body><img src="http://example.org/wp-content/themes/image.jpg" alt="x width=5" title=" onerror=alert(1) x="></body></html>',
+			'config' => [
+				'image_dimensions' => true,
+				'rocket_specify_image_dimensions_filter' => true,
+				'internal' => true,
+			],
+			'expected' => '<!DOCTYPE html><html><body><img height="1" width="1" src="http://example.org/wp-content/themes/image.jpg" alt="x width=5" title=" onerror=alert(1) x="></body></html>'
+		],
+		'shouldUseRealAttributeWhenAnotherAttributeValueContainsDimension' => [
+			'html' => '<!DOCTYPE html><html><body><img src="http://example.org/wp-content/themes/100x100image.jpg" alt="x height=9" width="75"></body></html>',
+			'config' => [
+				'image_dimensions' => true,
+				'rocket_specify_image_dimensions_filter' => true,
+				'internal' => true,
+			],
+			'expected' => '<!DOCTYPE html><html><body><img height="75" src="http://example.org/wp-content/themes/100x100image.jpg" alt="x height=9" width="75"></body></html>'
+		],
+		'shouldNotChangeImageWhenAttributeValueContainsClosingBracket' => [
+			'html' => '<!DOCTYPE html><html><body><img src="http://example.org/wp-content/themes/image.jpg" alt="a>b"></body></html>',
+			'config' => [
+				'image_dimensions' => true,
+				'rocket_specify_image_dimensions_filter' => true,
+				'internal' => true,
+			],
+			'expected' => '<!DOCTYPE html><html><body><img src="http://example.org/wp-content/themes/image.jpg" alt="a>b"></body></html>'
 		],
 	],
 	'shouldChangeImgWithEmptyWidthAndHeight' => [
