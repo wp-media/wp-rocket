@@ -84,7 +84,9 @@ class Test_MaybeAbandonStale extends TestCase {
 					'ref'      => self::REF,
 					'taken'    => $job['started'],
 					'values'   => $config['copy'],
+					'absent'   => [],
 					'attempts' => 0,
+					'next_try' => 0,
 				],
 				'',
 				false

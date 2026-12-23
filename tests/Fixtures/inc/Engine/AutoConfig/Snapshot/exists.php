@@ -4,7 +4,9 @@ $record = [
 	'ref'      => '0f8fad5b-d9cb-469f-a165-70867728950e',
 	'taken'    => 1000,
 	'values'   => [ 'lazyload' => 1 ],
+	'absent'   => [],
 	'attempts' => 0,
+	'next_try' => 0,
 ];
 $calls  = [
 	'cache_delete:options:wp_rocket_auto_config_snapshot',

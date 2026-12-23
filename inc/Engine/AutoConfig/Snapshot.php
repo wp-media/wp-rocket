@@ -10,7 +10,7 @@ use WP_Rocket\Engine\Abilities\Options\AllowedOptions;
  * Copy of the settings the test may change, taken at Start so the plugin can put them back if the service cannot.
  *
  * One record, never autoloaded nor overwritten: { ref (JobStore `ref`), taken, values, absent (allowlisted settings
- * missing from the row), attempts (failed writes), next_try (earliest retry) }.
+ * missing from the row), attempts (failed writes), next_try (earliest retry, 0 for none) }.
  */
 class Snapshot {
 	/**
@@ -116,6 +116,7 @@ class Snapshot {
 				'values'   => $values,
 				'absent'   => $absent,
 				'attempts' => 0,
+				'next_try' => 0,
 			],
 			'',
 			false
@@ -201,8 +202,7 @@ class Snapshot {
 	}
 
 	/**
-	 * Checks the shape of a stored record. `absent` and `next_try` are optional: copies taken by earlier builds have
-	 * neither, and a copy has no next try until a restore write fails.
+	 * Checks the shape of a stored record. `next_try` is 0 until a restore write fails.
 	 *
 	 * @param mixed $record Stored value.
 	 *
@@ -214,8 +214,9 @@ class Snapshot {
 			&& is_int( $record['taken'] ?? null )
 			&& is_array( $record['values'] ?? null )
 			&& is_int( $record['attempts'] ?? null )
-			&& is_int( $record['next_try'] ?? 0 )
-			&& ( ! array_key_exists( 'absent', $record ) || ( is_array( $record['absent'] ) && array_filter( $record['absent'], 'is_string' ) === $record['absent'] ) );
+			&& is_int( $record['next_try'] ?? null )
+			&& is_array( $record['absent'] ?? null )
+			&& array_filter( $record['absent'], 'is_string' ) === $record['absent'];
 	}
 
 	/**

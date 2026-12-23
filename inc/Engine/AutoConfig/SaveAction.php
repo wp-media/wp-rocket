@@ -106,7 +106,7 @@ class SaveAction {
 			$record = $this->snapshot->get();
 
 			// The next restore try is set by Restorer: the screen prints the wait.
-			if ( null !== $record && ( $record['next_try'] ?? 0 ) > time() ) {
+			if ( null !== $record && $record['next_try'] > time() ) {
 				$answer['retry_after'] = $record['next_try'] - time();
 			}
 

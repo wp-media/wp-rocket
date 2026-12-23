@@ -66,7 +66,9 @@ class Test_Deactivate extends TestCase {
 				'ref'      => self::REF,
 				'taken'    => time() - 60,
 				'values'   => $config['copy'],
+				'absent'   => [],
 				'attempts' => 0,
+				'next_try' => 0,
 			],
 			'',
 			false

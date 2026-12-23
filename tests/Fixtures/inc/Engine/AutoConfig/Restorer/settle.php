@@ -8,7 +8,9 @@ $copy = function ( array $fields = [] ) use ( $ref, $now ): array {
 			'ref'      => $ref,
 			'taken'    => $now - 4000,
 			'values'   => [ 'lazyload' => 1 ],
+			'absent'   => [],
 			'attempts' => 0,
+			'next_try' => 0,
 		],
 		$fields
 	);

@@ -192,6 +192,7 @@ class Test_MaybeAbandonStaleService extends TestCase {
 					'values'   => $config['copy'],
 					'absent'   => $config['absent'] ?? [],
 					'attempts' => 0,
+					'next_try' => 0,
 				],
 				'',
 				false

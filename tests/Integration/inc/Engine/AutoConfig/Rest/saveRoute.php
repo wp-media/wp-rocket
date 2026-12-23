@@ -70,8 +70,10 @@ class Test_SaveRoute extends TestCase {
 					'ref'      => self::REF,
 					'taken'    => time(),
 					'values'   => $config['copy'],
+					'absent'   => [],
 					'attempts' => isset( $config['next_try_in'] ) ? 1 : 0,
-				] + ( isset( $config['next_try_in'] ) ? [ 'next_try' => time() + $config['next_try_in'] ] : [] ),
+					'next_try' => isset( $config['next_try_in'] ) ? time() + $config['next_try_in'] : 0,
+				],
 				'',
 				false
 			);

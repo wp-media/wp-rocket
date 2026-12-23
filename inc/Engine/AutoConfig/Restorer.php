@@ -318,7 +318,7 @@ class Restorer {
 			return self::DONE;
 		}
 
-		if ( ! $force && $now < ( $record['next_try'] ?? 0 ) ) {
+		if ( ! $force && $now < $record['next_try'] ) {
 			if ( $record['attempts'] < self::MAX_ATTEMPTS ) {
 				$this->schedule_at( $record['next_try'] );
 			}
@@ -326,10 +326,10 @@ class Restorer {
 			return self::FAILED;
 		}
 
-		// The copy may come from a build with a shorter denylist: a secret is never written back nor removed.
+		// Safety net: a denylisted setting is never written back nor removed, whatever the copy holds.
 		$result = $this->write(
 			array_diff_key( $record['values'], array_flip( Snapshot::DENYLIST ) ),
-			array_values( array_diff( $record['absent'] ?? [], Snapshot::DENYLIST ) )
+			array_values( array_diff( $record['absent'], Snapshot::DENYLIST ) )
 		);
 
 		if ( $result['ok'] ) {

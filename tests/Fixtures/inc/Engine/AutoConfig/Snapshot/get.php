@@ -4,7 +4,9 @@ $valid = [
 	'ref'      => '0f8fad5b-d9cb-469f-a165-70867728950e',
 	'taken'    => 1000,
 	'values'   => [ 'lazyload' => 1 ],
+	'absent'   => [],
 	'attempts' => 0,
+	'next_try' => 0,
 ];
 
 return [
@@ -70,6 +72,26 @@ return [
 	'testAWrongTypeNextTryShouldBeDeleted' => [
 		'config'   => [
 			'stored' => array_merge( $valid, [ 'next_try' => '1300' ] ),
+			'now'    => 1000,
+		],
+		'expected' => [
+			'result' => null,
+			'kept'   => false,
+		],
+	],
+	'testACopyWithoutAbsentShouldBeDeleted' => [
+		'config'   => [
+			'stored' => array_diff_key( $valid, [ 'absent' => true ] ),
+			'now'    => 1000,
+		],
+		'expected' => [
+			'result' => null,
+			'kept'   => false,
+		],
+	],
+	'testACopyWithoutNextTryShouldBeDeleted' => [
+		'config'   => [
+			'stored' => array_diff_key( $valid, [ 'next_try' => true ] ),
 			'now'    => 1000,
 		],
 		'expected' => [

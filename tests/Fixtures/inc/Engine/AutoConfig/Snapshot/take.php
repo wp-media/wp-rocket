@@ -13,7 +13,9 @@ $existing = [
 	'ref'      => '1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed',
 	'taken'    => 500,
 	'values'   => [ 'lazyload' => 0 ],
+	'absent'   => [],
 	'attempts' => 1,
+	'next_try' => 0,
 ];
 
 return [
@@ -32,6 +34,7 @@ return [
 				'values'   => [ 'lazyload' => 1, 'minify_css' => 0 ],
 				'absent'   => [ 'delay_js' ],
 				'attempts' => 0,
+				'next_try' => 0,
 			],
 			'autoload' => false,
 			'calls'    => [
@@ -56,6 +59,7 @@ return [
 				'values'   => [ 'lazyload' => 1 ],
 				'absent'   => [],
 				'attempts' => 0,
+				'next_try' => 0,
 			],
 		],
 	],
@@ -74,6 +78,7 @@ return [
 				'values'   => [ 'lazyload' => 1 ],
 				'absent'   => [ 'lazyload_css_bg_img' ],
 				'attempts' => 0,
+				'next_try' => 0,
 			],
 		],
 	],
@@ -118,6 +123,7 @@ return [
 				'values'   => [ 'lazyload' => 1 ],
 				'absent'   => [],
 				'attempts' => 0,
+				'next_try' => 0,
 			],
 		],
 	],

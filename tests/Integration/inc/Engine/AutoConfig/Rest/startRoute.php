@@ -137,7 +137,9 @@ class Test_StartRoute extends TestCase {
 				'ref'      => '0f8fad5b-d9cb-469f-a165-70867728950e',
 				'taken'    => time() - 2 * HOUR_IN_SECONDS,
 				'values'   => [ 'lazyload' => 0 ],
+				'absent'   => [],
 				'attempts' => 0,
+				'next_try' => 0,
 			],
 			'',
 			false
