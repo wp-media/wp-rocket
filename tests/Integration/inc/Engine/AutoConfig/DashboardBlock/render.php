@@ -159,8 +159,7 @@ class RenderTest extends TestCase {
 			$this->assertMatchesRegularExpression( '#data-wpr-ac="ui-step-' . $number . '">.*?' . $number . '\.</span>\s*<span>' . $title . '</span>.*?' . preg_quote( $description, '#' ) . '#s', $html );
 		}
 
-		$this->assertMatchesRegularExpression( '#data-wpr-ac="settings-body"[^>]*hidden.*?<input type="checkbox" disabled>.*?Delay JavaScript execution.*?Coming soon#s', $html );
-		$this->assertStringNotContainsString( 'Remove unused CSS</span>', $html );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="settings-body"[^>]*hidden.*?<input type="checkbox" disabled>.*?Delay JavaScript execution.*?Coming soon.*?Remove Unused CSS.*?Coming soon#s', $html );
 		$this->assertMatchesRegularExpression( '#data-wpr-ac="save-wrap" hidden>\s*<button type="button"[^>]*data-wpr-ac="save">Save settings</button>#', $html );
 		$this->assertStringContainsString( 'wpr-table-list wpr-ai-test__settings', $html );
 		$this->assertMatchesRegularExpression( '#data-wpr-ac="cancel">Cancel</button>#', $html );
@@ -215,9 +214,9 @@ class RenderTest extends TestCase {
 
 		remove_filter( 'rocket_auto_config_coming_soon_options', $callback );
 
-		// delay_js is tested now, and Remove unused CSS is never listed.
+		// delay_js is tested now, so it is not listed; Remove Unused CSS stays listed.
 		$this->assertStringNotContainsString( 'Delay JavaScript execution</span>', $html );
-		$this->assertStringNotContainsString( 'Remove unused CSS</span>', $html );
+		$this->assertStringContainsString( 'Remove Unused CSS</span>', $html );
 	}
 
 	public function testShouldShowTheTestCardForTheRunningJob() {

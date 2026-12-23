@@ -97,7 +97,8 @@ class OptionList {
 		 * An empty or unusable result gives back the list chosen by the plugin.
 		 *
 		 * The launcher screen has a row for the options of the dashboard recommendations only: an option that is not
-		 * one of them is tested but not listed there.
+		 * one of them is tested but not listed there. An option added here that is still "Coming soon" is tested and
+		 * also listed as "Coming soon".
 		 *
 		 * @since 3.25
 		 *
@@ -183,7 +184,8 @@ class OptionList {
 	public function get_coming_soon_options(): array {
 		/**
 		 * Filters the options shown as "Coming soon" in the AI auto-configuration test, which the test leaves out.
-		 * Remove an option to test it, for example to try Delay JavaScript internally.
+		 * The test screen lists these options as "Coming soon". Remove an option to test it, for example to try Delay
+		 * JavaScript internally: it is then no longer listed.
 		 *
 		 * @since 3.25
 		 *

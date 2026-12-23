@@ -13,14 +13,6 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\DataManager;
  */
 class DashboardBlock extends Abstract_Render {
 	/**
-	 * Options that may be listed as "Coming soon" in the last step of the test, when OptionList still leaves them out of
-	 * the test (an option the rocket_auto_config_coming_soon_options filter removes is tested, so it is not listed).
-	 */
-	const LISTED_COMING_SOON = [
-		'delay_js',
-	];
-
-	/**
 	 * Config.
 	 *
 	 * @var Config
@@ -100,7 +92,7 @@ class DashboardBlock extends Abstract_Render {
 			'unavailable'   => $available ? [] : array_values( array_filter( [ $this->config->unavailable_reason() ] ) ),
 			'consent'       => $this->credentials->has_consent( get_current_user_id() ),
 			'labels'        => $this->get_option_labels(),
-			'coming_soon'   => array_values( array_intersect( self::LISTED_COMING_SOON, $this->option_list->get_coming_soon_options() ) ),
+			'coming_soon'   => $this->option_list->get_coming_soon_options(),
 			'excluded'      => $this->option_list->get_excluded_options(),
 			'start_tip'     => $available ? $this->get_start_tip() : '',
 			'durations'     => StepMap::durations(),
@@ -202,7 +194,7 @@ class DashboardBlock extends Abstract_Render {
 			'auto_preload_fonts'  => __( 'Preload fonts', 'rocket' ),
 			'defer_all_js'        => __( 'Load JavaScript deferred', 'rocket' ),
 			'delay_js'            => __( 'Delay JavaScript execution', 'rocket' ),
-			'remove_unused_css'   => __( 'Remove unused CSS', 'rocket' ),
+			'remove_unused_css'   => __( 'Remove Unused CSS', 'rocket' ),
 			'minify_css'          => __( 'Minify CSS files', 'rocket' ),
 			'minify_js'           => __( 'Minify JavaScript files', 'rocket' ),
 		];

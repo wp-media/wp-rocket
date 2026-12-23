@@ -74,7 +74,7 @@ Next to the pages and options, the start sends a `context`: who started the test
 Three filters change what a test uses. Each list is checked after the filter, and an empty or unusable result gives back the list chosen by the plugin.
 
 - `rocket_auto_config_targets`: the pages to test (`id` and `url` of this site, the homepage first, 10 at most).
-- `rocket_auto_config_coming_soon_options`: the options shown as "Coming soon" and left out. Remove one to test it, but it is still a recommendation the plugin has to list.
+- `rocket_auto_config_coming_soon_options`: the options left out of the test and listed as "Coming soon" in the last step of the test screen (Delay JavaScript execution and Remove Unused CSS by default). The screen lists exactly this list. Remove an option to test it: it is then tested and no longer listed. It is still a recommendation the plugin has to list.
 - `rocket_auto_config_options`: the options sent to the service. It runs after the refused options and the "Coming soon" options were removed, so it has the last word on which options are tested. Only strings of letters, digits, `_` and `-` (100 characters at most) are kept, duplicates are dropped (the first stays), the order is kept and 100 options at most are sent. It also runs when the plugin has no list (for example without finished recommendations), so a developer can supply options there.
 
 Example: test Remove Unused CSS, which the plugin leaves out.
@@ -94,6 +94,7 @@ Caveats of `rocket_auto_config_options`:
 
 - The refused options are not removed again. The service answers 400 (`unknown_option`) and the whole test fails for any option id it does not know, a typo that passes the id pattern included. `optimize_css_delivery`, `delay_js_execution_safe_mode`, `minify_concatenate_js`, `plugin_imagify` and `plugin_rocketcdn` are not in its catalog, so do not add them. The developer is responsible for the options.
 - The launcher screen has a row only for the options of the dashboard recommendations. An option added by the filter is tested, but has no row there.
+- An option that is still in the "Coming soon" list and that the filter adds is sent and tested, but the screen keeps listing it as "Coming soon" (disabled). Remove it from `rocket_auto_config_coming_soon_options` too to have it tested and not listed.
 - It is meant for internal tests, not a setting for customers.
 
 ## Limits and good to know
