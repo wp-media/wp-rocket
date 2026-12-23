@@ -82,6 +82,7 @@ class DashboardBlock extends Abstract_Render {
 	 * @return array
 	 */
 	public function get_data(): array {
+		// The options are read once for the whole render: the rocket_auto_config_options filter runs on each read.
 		$available = $this->config->is_available();
 		$active    = $this->store->active();
 		$jobs      = $this->store->all();
@@ -96,7 +97,7 @@ class DashboardBlock extends Abstract_Render {
 			// An option the rocket_auto_config_options filter adds is tested: it is neither listed as coming soon nor excluded.
 			'coming_soon'   => array_values( array_diff( $this->option_list->get_coming_soon_options(), $sent ) ),
 			'excluded'      => array_values( array_diff( $this->option_list->get_excluded_options(), $sent ) ),
-			'start_tip'     => $available ? $this->get_start_tip() : '',
+			'start_tip'     => $available ? $this->get_start_tip( $sent ) : '',
 			'durations'     => StepMap::durations(),
 			'active_job'    => $this->get_screen_job( $active, $jobs ),
 			'saved'         => is_array( $last ) && JobStore::FINAL === ( $last['state'] ?? '' ) && ! empty( $last['saved'] ),
@@ -141,16 +142,18 @@ class DashboardBlock extends Abstract_Render {
 	 * Says why Start waits, or gives an empty string when it can start: the recommendations are still loading, or none
 	 * of them can be tested.
 	 *
+	 * @param string[] $sent Options the test sends, read once for the render.
+	 *
 	 * @return string
 	 */
-	private function get_start_tip(): string {
+	private function get_start_tip( array $sent ): string {
 		$strings = $this->get_strings();
 
 		if ( $this->data_manager->has_tracked_pages() && in_array( $this->data_manager->get_status(), [ 'expired', 'pending', 'loading' ], true ) ) {
 			return $strings['start_waiting'];
 		}
 
-		return [] === $this->option_list->get_prefill_options() ? $strings['start_nothing'] : '';
+		return [] === $sent ? $strings['start_nothing'] : '';
 	}
 
 	/**

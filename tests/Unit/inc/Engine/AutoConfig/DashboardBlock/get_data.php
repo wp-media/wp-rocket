@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\DashboardBlock;
 
+use Brain\Monkey\Filters;
+
 /**
  * Test class covering \WP_Rocket\Engine\AutoConfig\DashboardBlock::get_data
  *
@@ -40,5 +42,24 @@ class GetData extends TestCase {
 		if ( isset( $expected['pending_start_contains'] ) ) {
 			$this->assertStringContainsString( $expected['pending_start_contains'], $data['pending_start'] );
 		}
+	}
+
+	public function testShouldRunTheOptionsFilterOncePerRender() {
+		$this->givenConfig(
+			[
+				'available'       => true,
+				'recommendations' => [
+					'status'          => 'completed',
+					'recommendations' => [
+						[ 'option_slug' => 'lazyload' ],
+					],
+				],
+			]
+		);
+		Filters\expectApplied( 'rocket_auto_config_options' )->once()->andReturn( [ 'lazyload' ] );
+
+		$data = $this->block->get_data();
+
+		$this->assertSame( '', $data['start_tip'] );
 	}
 }

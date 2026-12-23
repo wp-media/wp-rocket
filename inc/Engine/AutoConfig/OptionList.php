@@ -100,6 +100,8 @@ class OptionList {
 		 * one of them is tested but not listed there. An option added here that is still "Coming soon" is tested and
 		 * not listed as "Coming soon" any more, and its result row is shown like the others.
 		 *
+		 * The filter may run more than once per request: callbacks must be fast and free of side effects.
+		 *
 		 * @since 3.25
 		 *
 		 * @param string[] $options Option names to test.

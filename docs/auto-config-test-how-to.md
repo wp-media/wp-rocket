@@ -95,6 +95,7 @@ Caveats of `rocket_auto_config_options`:
 - The refused options are not removed again. The service answers 400 (`unknown_option`) and the whole test fails for any option id it does not know, a typo that passes the id pattern included. `optimize_css_delivery`, `delay_js_execution_safe_mode`, `minify_concatenate_js`, `plugin_imagify` and `plugin_rocketcdn` are not in its catalog, so do not add them. The developer is responsible for the options.
 - The launcher screen has a row only for the options of the dashboard recommendations. An option added by the filter is tested, but has no row there.
 - An option of the "Coming soon" list that the filter adds is sent and tested: the screen does not list it as "Coming soon" any more, and its result is shown with the other tested settings. Save does not write it.
+- The filter may run more than once per request, so a callback must be fast and free of side effects.
 - It is meant for internal tests, not a setting for customers.
 
 ## Limits and good to know
