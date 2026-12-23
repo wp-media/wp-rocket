@@ -127,6 +127,7 @@ return [
 			'container_class' => '',
 			'nopromo_variant' => '--no-promo',
 			'error'           => true,
+			'message'         => 'RocketCDN is not available at the moment. Please retry later. <a href="" data-wap-prompt="I need help with \'Content Delivery\' > \'RocketCDN\'" data-wpr_track_button="Documentation Link" data-wpr_track_context="General" rel="noopener noreferrer" target="_blank">More Info</a>',
 		],
 	],
 ];

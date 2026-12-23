@@ -22,7 +22,7 @@ jobs:
     steps:
       - name: Merge develop into transifex
         # Pinned to the last commit that works: the 2026-12-07 update of the action fails with "Could not locate Gemfile".
-        uses: devmasx/merge-branch@dd60e3efede0524f24d3b0e08222634430dddbdf
+        uses: devmasx/merge-branch@0e7a043ca16c505b00b67bc4759394709fd8f944
         with:
           type: now
           from_branch: develop
@@ -43,7 +43,7 @@ jobs:
           coverage: none
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '24'
 
@@ -77,7 +77,7 @@ jobs:
 
       - name: Merge transifex into develop
         # Pinned to the last commit that works: the 2026-12-07 update of the action fails with "Could not locate Gemfile".
-        uses: devmasx/merge-branch@dd60e3efede0524f24d3b0e08222634430dddbdf
+        uses: devmasx/merge-branch@0e7a043ca16c505b00b67bc4759394709fd8f944
         with:
           type: now
           from_branch: transifex

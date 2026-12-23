@@ -158,6 +158,7 @@ class Test_DisplayRocketcdnCta extends TestCase {
 
 			Functions\when( 'esc_url' )->returnArg();
 			Functions\when( 'esc_attr' )->returnArg();
+			Functions\when( 'wp_strip_all_tags' )->returnArg();
 		} else {
 			$pricing = $config['pricing'];
 			$this->api_client->shouldReceive( 'get_pricing_data' )->andReturn( $pricing );

@@ -133,4 +133,10 @@ return [
 		'config'   => [],
 		'expected' => $rejected,
 	],
+	'testShouldRejectPageUrlSentAsAnArray'                => [
+		'config'   => [
+			'url' => [ 'http://example.org/blog' ],
+		],
+		'expected' => $rejected,
+	],
 ];

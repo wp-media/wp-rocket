@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: WP Media (http://wp-rocket.me/)\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T14:51:48+00:00\n"
-"Project-Id-Version: WP Rocket 3.24.4-beta\n"
+"POT-Creation-Date: 2026-12-23T07:57:37+00:00\n"
+"Project-Id-Version: WP Rocket 3.24.5-beta\n"
 "Report-Msgid-Bugs-To: http://wp-rocket.me/\n"
 "X-Domain: rocket\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -225,7 +225,7 @@ msgid "%1$sWP Rocket:%2$s Optimal settings deactivated for Cloudflare, reverted 
 msgstr ""
 
 #: inc/Addon/Cloudflare/Subscriber.php:671
-#: inc/admin/options.php:169
+#: inc/admin/options.php:176
 #: inc/classes/subscriber/Tools/class-detect-missing-tags-subscriber.php:148
 msgid "WP Rocket: "
 msgstr ""
@@ -432,9 +432,22 @@ msgid_plural "The following patterns are invalid and have been removed:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/admin/options.php:161
-#: views/settings/partials/rocket-insights/dashboard-recommendation-row.php:24
-#: views/settings/partials/rocket-insights/recommendations/item.php:90
+#. translators: 1: settings tab name, 2: settings section name.
+#: inc/admin/options.php:163
+#: inc/classes/class-abstract-render.php:222
+#: inc/Engine/Saas/Admin/Notices.php:174
+#: views/settings/partials/need-help.php:26
+#, php-format
+msgid "I need help with '%1$s' > '%2$s'"
+msgstr ""
+
+#: inc/admin/options.php:165
+msgid "Invalid exclusion patterns"
+msgstr ""
+
+#: inc/admin/options.php:168
+#: views/settings/partials/rocket-insights/dashboard-recommendation-row.php:28
+#: views/settings/partials/rocket-insights/recommendations/item.php:94
 msgid "More info"
 msgstr ""
 
@@ -629,6 +642,12 @@ msgstr ""
 msgid "The debug file could not be deleted."
 msgstr ""
 
+#. translators: %s: settings tab name.
+#: inc/classes/class-abstract-render.php:215
+#, php-format
+msgid "I need help with '%s'"
+msgstr ""
+
 #. Translators: %1$s = Plugin name, %2$s = Plugin version.
 #: inc/classes/class-wp-rocket-requirements-check.php:147
 #, php-format
@@ -758,7 +777,7 @@ msgstr ""
 #: inc/Dependencies/WPMedia/PluginFamily/Model/PluginFamily.php:127
 #: views/settings/partials/imagify-banner.php:18
 #: views/settings/partials/rocket-insights/dashboard-recommendation-activate.php:10
-#: views/settings/partials/rocket-insights/recommendations/item.php:59
+#: views/settings/partials/rocket-insights/recommendations/item.php:60
 msgid "Activate"
 msgstr ""
 
@@ -1016,7 +1035,7 @@ msgid "Choose a file from your computer (maximum size: %s)"
 msgstr ""
 
 #: inc/deprecated/deprecated.php:1294
-#: inc/Engine/Admin/Settings/Render.php:1003
+#: inc/Engine/Admin/Settings/Render.php:1055
 msgid "Upload file and import settings"
 msgstr ""
 
@@ -1123,7 +1142,12 @@ msgstr ""
 #: inc/deprecated/deprecated.php:1786
 #: inc/Engine/Admin/Settings/Render.php:164
 #: inc/Engine/Admin/Settings/Subscriber.php:285
+#: views/cpcss/activate-cpcss-mobile.php:11
+#: views/settings/dynamic-lists-update.php:11
+#: views/settings/enable-google-fonts.php:11
+#: views/settings/mobile-cache.php:9
 #: views/settings/page-sections/tools.php:39
+#: views/settings/page-sections/tools.php:59
 msgid "Tools"
 msgstr ""
 
@@ -1414,6 +1438,7 @@ msgstr ""
 #: inc/Engine/Admin/RocketInsights/Abilities/Subscriber.php:125
 #: inc/Engine/Admin/RocketInsights/PostListing/Subscriber.php:256
 #: inc/Engine/Admin/RocketInsights/PostListing/Subscriber.php:264
+#: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:85
 #: inc/Engine/Admin/RocketInsights/Render.php:139
 #: inc/Engine/Admin/RocketInsights/Settings/Controller.php:58
 #: inc/Engine/Admin/Settings/Page.php:1831
@@ -1471,12 +1496,12 @@ msgstr ""
 msgid "Analyzing your page (~1 min)."
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:112
+#: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:105
 #: inc/Engine/Admin/Settings/Page.php:538
 msgid "Dashboard"
 msgstr ""
 
-#: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:113
+#: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:114
 #: views/settings/partials/rocket-insights/dashboard-recommendations.php:21
 #: views/settings/partials/rocket-insights/recommendations/widget.php:27
 msgid "Recommendations"
@@ -1761,8 +1786,13 @@ msgstr ""
 msgid "Optimize CSS Delivery features are disabled on local environments. %1$sLearn more%2$s"
 msgstr ""
 
+#: inc/Engine/Admin/Settings/Page.php:694
+msgid "Optimize CSS Delivery"
+msgstr ""
+
 #: inc/Engine/Admin/Settings/Page.php:713
 #: inc/Engine/Optimization/RUCSS/Admin/OptionSubscriber.php:74
+#: inc/Engine/Saas/Admin/Notices.php:176
 msgid "Remove Unused CSS"
 msgstr ""
 
@@ -2088,6 +2118,7 @@ msgstr ""
 
 #: inc/Engine/Admin/Settings/Page.php:1281
 #: inc/Engine/Admin/Settings/Page.php:1282
+#: inc/Engine/Admin/Settings/Page.php:1383
 msgid "Cache Rules"
 msgstr ""
 
@@ -2127,6 +2158,7 @@ msgid "<br>Cart, checkout and \"my account\" pages set in <strong>%1$s%2$s%3$s</
 msgstr ""
 
 #: inc/Engine/Admin/Settings/Page.php:1324
+#: inc/Engine/Admin/Settings/Page.php:1383
 msgid "Cache Lifespan"
 msgstr ""
 
@@ -2345,6 +2377,7 @@ msgid "Monthly"
 msgstr ""
 
 #: inc/Engine/Admin/Settings/Page.php:1632
+#: inc/Engine/CDN/RocketCDN/NoticesSubscriber.php:249
 msgid "Content Delivery"
 msgstr ""
 
@@ -2837,6 +2870,7 @@ msgstr ""
 
 #: inc/Engine/CDN/Render/Controller.php:202
 #: inc/Engine/CDN/Render/Controller.php:280
+#: inc/Engine/CDN/RocketCDN/NoticesSubscriber.php:249
 #: views/settings/partials/cdn/cdn-driver-tabs.php:26
 #: views/settings/partials/cdn/cdn-driver-tabs.php:29
 msgid "RocketCDN"
@@ -3294,11 +3328,11 @@ msgstr ""
 msgid "%1$s: Stored optimization data for Automatic Lazy Rendering, Critical Images, Preconnect to External Domains, and Preload Fonts has been cleared! New data will be generated as needed."
 msgstr ""
 
-#: inc/Engine/Common/PerformanceHints/AJAX/AJAXControllerTrait.php:19
+#: inc/Engine/Common/PerformanceHints/AJAX/AJAXControllerTrait.php:104
 msgid "Script error"
 msgstr ""
 
-#: inc/Engine/Common/PerformanceHints/AJAX/AJAXControllerTrait.php:22
+#: inc/Engine/Common/PerformanceHints/AJAX/AJAXControllerTrait.php:107
 msgid "Script timeout"
 msgstr ""
 
@@ -3855,7 +3889,7 @@ msgstr ""
 msgid "Lists are successfully updated."
 msgstr ""
 
-#: inc/Engine/Optimization/Minify/AdminSubscriber.php:65
+#: inc/Engine/Optimization/Minify/AdminSubscriber.php:84
 msgid "Minify/combine JavaScript"
 msgstr ""
 
@@ -4013,27 +4047,27 @@ msgstr ""
 msgid "To learn more about the process check our %1$sdocumentation%2$s."
 msgstr ""
 
-#: inc/Engine/Saas/Admin/Notices.php:225
+#: inc/Engine/Saas/Admin/Notices.php:236
 msgid "We couldn't generate the used CSS because you're using a nulled version of WP Rocket. You need an active license to use the Remove Unused CSS feature and further improve your website's performance."
 msgstr ""
 
 #. translators: %1$s = promo percentage.
-#: inc/Engine/Saas/Admin/Notices.php:228
+#: inc/Engine/Saas/Admin/Notices.php:239
 #, php-format
 msgid "Click here to get a WP Rocket single license at %1$s off!"
 msgstr ""
 
 #. translators: %1$s = <a> open tag, %2$s = </a> closing tag.
-#: inc/Engine/Saas/Admin/Notices.php:281
+#: inc/Engine/Saas/Admin/Notices.php:292
 #, php-format
 msgid "It seems a security plugin or the server's firewall prevents WP Rocket from accessing the SaaS features. IPs listed %1$shere in our documentation%2$s should be added to your allowlists:"
 msgstr ""
 
-#: inc/Engine/Saas/Admin/Notices.php:286
+#: inc/Engine/Saas/Admin/Notices.php:297
 msgid "- In the security plugin, if you are using one"
 msgstr ""
 
-#: inc/Engine/Saas/Admin/Notices.php:287
+#: inc/Engine/Saas/Admin/Notices.php:298
 msgid "- In the server's firewall. Your host can help you with this"
 msgstr ""
 
@@ -4489,33 +4523,34 @@ msgstr ""
 msgid "Your Divi template was updated. Clear the Used CSS if the layout, design or CSS styles were changed."
 msgstr ""
 
-#: views/cpcss/activate-cpcss-mobile.php:13
+#: views/cpcss/activate-cpcss-mobile.php:11
+#: views/cpcss/activate-cpcss-mobile.php:17
 msgid "Load CSS asynchronously for mobile"
 msgstr ""
 
-#: views/cpcss/activate-cpcss-mobile.php:14
+#: views/cpcss/activate-cpcss-mobile.php:18
 msgid "Your website currently uses the same Critical Path CSS for both desktop and mobile."
 msgstr ""
 
-#: views/cpcss/activate-cpcss-mobile.php:15
+#: views/cpcss/activate-cpcss-mobile.php:19
 msgid "Click the button to enable mobile-specific CPCSS for your site."
 msgstr ""
 
 #. translators: %1$s = opening link tag, %2$s = closing link tag.
-#: views/cpcss/activate-cpcss-mobile.php:20
-#: views/settings/enable-google-fonts.php:19
-#: views/settings/mobile-cache.php:20
+#: views/cpcss/activate-cpcss-mobile.php:24
+#: views/settings/enable-google-fonts.php:23
+#: views/settings/mobile-cache.php:24
 #, php-format
 msgid "This is a one-time action and this button will be removed afterwards. %1$sMore info%2$s"
 msgstr ""
 
 #. translators: %1$s = opening link tag, %2$s = closing link tag.
-#: views/cpcss/activate-cpcss-mobile.php:30
+#: views/cpcss/activate-cpcss-mobile.php:34
 #, php-format
 msgid "Your site is now using mobile-specific critical path CSS. %1$sMore info%2$s"
 msgstr ""
 
-#: views/cpcss/activate-cpcss-mobile.php:39
+#: views/cpcss/activate-cpcss-mobile.php:43
 msgid "Generate Mobile Specific CPCSS"
 msgstr ""
 
@@ -4603,35 +4638,37 @@ msgstr ""
 msgid " %1$sWP Rocket %2$s%3$s is available. %4$sLearn more%5$s about the updates and enhancements of this major version. You need an active license to use them on your website, don’t miss out! %6$sRenew Now%5$s"
 msgstr ""
 
-#: views/settings/dynamic-lists-update.php:14
+#: views/settings/dynamic-lists-update.php:11
+#: views/settings/dynamic-lists-update.php:18
 msgid "Update Inclusion and Exclusion Lists"
 msgstr ""
 
 #. translators: %1$s = opening link tag, %2$s = closing link tag.
-#: views/settings/dynamic-lists-update.php:19
+#: views/settings/dynamic-lists-update.php:23
 #, php-format
 msgid "Compatibility lists are downloaded automatically every week. Click the button if you want to update them manually. %1$sMore info%2$s"
 msgstr ""
 
-#: views/settings/dynamic-lists-update.php:29
+#: views/settings/dynamic-lists-update.php:33
 msgid "Update lists"
 msgstr ""
 
-#: views/settings/enable-google-fonts.php:13
+#: views/settings/enable-google-fonts.php:11
+#: views/settings/enable-google-fonts.php:17
 msgid "Enable Google Font Optimization"
 msgstr ""
 
-#: views/settings/enable-google-fonts.php:14
+#: views/settings/enable-google-fonts.php:18
 msgid "Improves font performance and combines multiple font requests to reduce the number of HTTP requests."
 msgstr ""
 
 #. translators: %1$s = opening link tag, %2$s = closing link tag.
-#: views/settings/enable-google-fonts.php:29
+#: views/settings/enable-google-fonts.php:33
 #, php-format
 msgid "Google Fonts Optimization is now enabled for your site. %1$sMore info%2$s"
 msgstr ""
 
-#: views/settings/enable-google-fonts.php:38
+#: views/settings/enable-google-fonts.php:42
 msgid "Optimize Google Fonts"
 msgstr ""
 
@@ -4718,19 +4755,20 @@ msgstr ""
 msgid "Clear all RocketCDN cache files"
 msgstr ""
 
-#: views/settings/mobile-cache.php:11
+#: views/settings/mobile-cache.php:9
+#: views/settings/mobile-cache.php:15
 msgid "Mobile Cache"
 msgstr ""
 
-#: views/settings/mobile-cache.php:14
+#: views/settings/mobile-cache.php:18
 msgid "Speed your site for mobile visitors."
 msgstr ""
 
-#: views/settings/mobile-cache.php:28
+#: views/settings/mobile-cache.php:32
 msgid "Mobile Cache is now enabled for your site."
 msgstr ""
 
-#: views/settings/mobile-cache.php:34
+#: views/settings/mobile-cache.php:38
 msgid "Enable Mobile Cache"
 msgstr ""
 
@@ -4883,6 +4921,7 @@ msgid "%1$sDelete the file%2$s."
 msgstr ""
 
 #: views/settings/page-sections/tools.php:43
+#: views/settings/page-sections/tools.php:59
 msgid "MCP Server"
 msgstr ""
 
@@ -4894,45 +4933,45 @@ msgstr ""
 msgid "How to set up MCP"
 msgstr ""
 
-#: views/settings/page-sections/tools.php:68
+#: views/settings/page-sections/tools.php:72
 msgid "Export settings"
 msgstr ""
 
-#: views/settings/page-sections/tools.php:69
+#: views/settings/page-sections/tools.php:73
 msgid "Download a backup file of your settings"
 msgstr ""
 
-#: views/settings/page-sections/tools.php:77
+#: views/settings/page-sections/tools.php:81
 msgid "Download settings"
 msgstr ""
 
-#: views/settings/page-sections/tools.php:91
+#: views/settings/page-sections/tools.php:95
 msgid "Rollback"
 msgstr ""
 
 #. translators: %s = WP Rocket version number.
-#: views/settings/page-sections/tools.php:95
+#: views/settings/page-sections/tools.php:99
 #, php-format
 msgid "Has version %s caused an issue on your website?"
 msgstr ""
 
 #. translators: %s = <br>.
-#: views/settings/page-sections/tools.php:100
+#: views/settings/page-sections/tools.php:104
 #, php-format
 msgid "You can rollback to the previous major version here.%sThen send us a support request."
 msgstr ""
 
 #. translators: %s = WP Rocket previous version.
-#: views/settings/page-sections/tools.php:111
+#: views/settings/page-sections/tools.php:115
 #, php-format
 msgid "Reinstall version %s"
 msgstr ""
 
-#: views/settings/page-sections/tools.php:137
+#: views/settings/page-sections/tools.php:141
 msgid "Debug mode"
 msgstr ""
 
-#: views/settings/page-sections/tools.php:142
+#: views/settings/page-sections/tools.php:146
 msgid "Create a debug log file."
 msgstr ""
 
@@ -5099,12 +5138,6 @@ msgstr ""
 msgid "Images can account for 50% of your loading time."
 msgstr ""
 
-#. translators: 1: settings tab name, 2: settings section name.
-#: views/settings/partials/need-help.php:26
-#, php-format
-msgid "I need help with '%1$s' > '%2$s'"
-msgstr ""
-
 #: views/settings/partials/need-help.php:44
 msgid "Need Help?"
 msgstr ""
@@ -5149,7 +5182,7 @@ msgid "0-49 Poor"
 msgstr ""
 
 #: views/settings/partials/rocket-insights/dashboard-recommendation-row.php:14
-#: views/settings/partials/rocket-insights/recommendations/item.php:70
+#: views/settings/partials/rocket-insights/recommendations/item.php:71
 msgid "Impact on"
 msgstr ""
 
@@ -5272,15 +5305,15 @@ msgstr ""
 msgid "See GTmetrix Report"
 msgstr ""
 
-#: views/settings/partials/rocket-insights/table-row.php:107
+#: views/settings/partials/rocket-insights/table-row.php:111
 msgid "Upgrade your plan to see the report"
 msgstr ""
 
-#: views/settings/partials/rocket-insights/table-row.php:119
+#: views/settings/partials/rocket-insights/table-row.php:123
 msgid "Delete"
 msgstr ""
 
-#: views/settings/partials/rocket-insights/table-row.php:160
+#: views/settings/partials/rocket-insights/table-row.php:164
 msgid "Upgrade your plan to see more details."
 msgstr ""
 

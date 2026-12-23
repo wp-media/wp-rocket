@@ -200,6 +200,10 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 		$url = home_url( add_query_arg( [], $wp->request ) );
 
+		if ( $this->is_unsafe_url( $url ) ) {
+			return;
+		}
+
 		$detected = $this->mobile_detect->isMobile() && ! $this->mobile_detect->isTablet() ? 'mobile' : 'desktop';
 
 		/**
@@ -525,5 +529,23 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 		}
 
 		return $is_private;
+	}
+
+	/**
+	 * Checks if a URL has a dot segment or a wildcard once fully decoded.
+	 *
+	 * Such a URL could leave the cache folder or act as a pattern when its cache is cleared.
+	 *
+	 * @param string $url URL to check.
+	 *
+	 * @return bool
+	 */
+	private function is_unsafe_url( string $url ): bool {
+		do {
+			$previous = $url;
+			$url      = rawurldecode( $url );
+		} while ( $previous !== $url );
+
+		return str_contains( $url, '*' ) || _rocket_has_dot_segment( $url );
 	}
 }

@@ -163,6 +163,7 @@ return [
 				'Enable Delay JavaScript Execution',
 				'Defer loading of non-critical JavaScript files.',
 				'More info',
+				'data-wap-prompt="I need help with &#039;Rocket Insights&#039; &gt; &#039;Enable Delay JavaScript Execution&#039;"',
 				'Activate',
 			],
 			'impact_tags'          => [

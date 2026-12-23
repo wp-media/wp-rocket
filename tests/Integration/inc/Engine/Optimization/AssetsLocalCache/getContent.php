@@ -21,7 +21,8 @@ class Test_GetContent extends FilesystemTestCase {
 		$local_cache = new AssetsLocalCache(
 			$this->filesystem->getUrl( 'wp-content/cache/min/' ),
 			$this->filesystem,
-			$config['reject_html']
+			$config['reject_html'],
+			$config['extension']
 		);
 
 		// A content already cached locally must not be fetched again.

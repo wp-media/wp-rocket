@@ -77,8 +77,11 @@ class Test_DisableImageDimensionsHeightPercentage extends WPThemeTestcase {
 
 		switch_theme( $config['stylesheet'] );
 
+		// Images are left untouched below WordPress 6.3.
+		$expected = is_wp_version_compatible( '6.3' ) ? $html['expected'] : $html['original'];
+
 		$this->assertSame(
-			$this->format_the_html( $html['expected'] ),
+			$this->format_the_html( $expected ),
 			$this->format_the_html( apply_filters( 'rocket_buffer', $html['original'] ) )
 		);
 	}

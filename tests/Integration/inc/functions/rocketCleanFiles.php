@@ -58,6 +58,10 @@ class Test_RocketCleanFiles extends FilesystemTestCase {
 
 		$this->checkEntriesDeleted( $expected['cleaned'] );
 		$this->checkShouldNotDeleteEntries();
+
+		foreach ( $expected['kept'] ?? [] as $entry ) {
+			$this->assertTrue( $this->filesystem->exists( $entry ), "{$entry} should not be deleted." );
+		}
 	}
 
 	public function set_ignored_params() {
