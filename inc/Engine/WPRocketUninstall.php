@@ -54,6 +54,7 @@ class WPRocketUninstall {
 		'wpr_rucss_used_css_upgrade_lock',
 		'rocket_auto_config_jobs',
 		'rocket_auto_config_lock',
+		'wp_rocket_auto_config_snapshot',
 	];
 
 	/**
@@ -151,6 +152,7 @@ class WPRocketUninstall {
 		'rocket_cdn_create_request_timeout_active',
 		'rocket_cron_refresh_trial_customer_data',
 		'rocket_rucss_delete_duplicate_rows',
+		'rocket_auto_config_restore',
 	];
 
 	/**

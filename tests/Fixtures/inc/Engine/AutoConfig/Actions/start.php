@@ -17,6 +17,7 @@ $job     = [
 	'summary'     => null,
 ];
 $starting = array_merge( $job, [ 'state' => JobStore::STARTING, 'id' => '' ] );
+$ref      = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
 $targets = [
 	[
@@ -37,28 +38,47 @@ $lock = [
 	'store.unlock' => [ 'times' => 1 ],
 ];
 
-// A start going up to the call of the service, the job the start saved being the active one afterwards.
-$until_the_call = function ( $active_after = null ) use ( $lock, $service, $targets ) {
+// A start going up to the call of the service, the job the start saved being the active one afterwards: the
+// settings are copied under the job's ref and the restore event set at once, then the job is saved, then the password.
+$until_the_call = function ( $active_after = null ) use ( $lock, $service, $targets, $ref ) {
 	return array_merge(
 		$lock,
 		[
-			'store.abandon_stale' => [
+			'store.abandon_stale'     => [
 				'times'  => 1,
 				'return' => [],
 			],
-			'store.active'        => [ 'returns' => [ null, $active_after ] ],
-			'selector.select'     => [
+			'store.active'            => [ 'returns' => [ null, $active_after ] ],
+			'restorer.clear_leftover' => [
 				'times'  => 1,
-				'return' => $targets,
+				'return' => true,
 			],
-			'store.save_starting' => [
-				'times' => 1,
-				'with'  => [ 7, $service, null, $targets ],
+			'snapshot.take'           => [
+				'times'   => 1,
+				'with'    => [ $ref, \Mockery::type( 'int' ) ],
+				'return'  => true,
+				'ordered' => true,
+			],
+			'restorer.schedule_at'    => [
+				'times'   => 1,
+				'with'    => [ \Mockery::type( 'int' ) ],
+				'ordered' => true,
+			],
+			'selector.select'         => [
+				'times'   => 1,
+				'return'  => $targets,
+				'ordered' => true,
+			],
+			'store.save_starting'     => [
+				'times'   => 1,
+				'with'    => [ 7, $service, \Mockery::type( 'int' ), $targets, $ref ],
+				'ordered' => true,
 			],
 			'credentials.mint'    => [
-				'times'  => 1,
-				'with'   => [ 7 ],
-				'return' => 'the password',
+				'times'   => 1,
+				'with'    => [ 7 ],
+				'return'  => 'the password',
+				'ordered' => true,
 			],
 		]
 	);
@@ -87,6 +107,7 @@ $failed = function ( $kind, $fields, $options = [], $retry_after = 0 ) use ( $un
 					'credentials.revoke'  => [ 'times' => 1 ],
 					'store.drop_starting' => [ 'times' => 1 ],
 					'store.set_running'   => [ 'times' => 0 ],
+					'restorer.discard'    => [ 'times' => 1 ],
 				]
 			),
 		],
@@ -143,6 +164,7 @@ $conflict_without_usable_id = function ( $id ) use ( $until_the_call ) {
 						'return' => false,
 					],
 					'store.drop_starting'   => [ 'times' => 1 ],
+					'restorer.discard'      => [ 'times' => 1 ],
 				]
 			),
 		],
@@ -231,10 +253,12 @@ return [
 						'times'  => 1,
 						'return' => [],
 					],
-					'store.active'        => [
+					'store.active'            => [
 						'times'  => 1,
 						'return' => $job,
 					],
+					'restorer.clear_leftover' => [ 'times' => 0 ],
+					'snapshot.take'           => [ 'times' => 0 ],
 					'selector.select'     => [ 'times' => 0 ],
 					'store.save_starting' => [ 'times' => 0 ],
 					'credentials.mint'    => [ 'times' => 0 ],
@@ -254,6 +278,11 @@ return [
 					'store.abandon_stale' => [
 						'times'  => 1,
 						'return' => [ $job ],
+					],
+					'restorer.settle'     => [
+						'times'  => 1,
+						'with'   => [ $job ],
+						'return' => 'done',
 					],
 					'store.active'        => [ 'returns' => [ null, $starting ] ],
 					'store.save_starting' => [ 'times' => 1 ],
@@ -349,6 +378,56 @@ return [
 			'message_contains' => 'try again',
 		],
 	],
+	'testALeftoverCopyThatCannotBePutBackShouldRefuseTheStart'           => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => null ],
+					'restorer.clear_leftover' => [
+						'times'  => 1,
+						'return' => false,
+					],
+					'snapshot.take'           => [ 'times' => 0 ],
+					'selector.select'         => [ 'times' => 0 ],
+					'store.save_starting'     => [ 'times' => 0 ],
+					'credentials.mint'        => [ 'times' => 0 ],
+					'client.start'            => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success' => false,
+			'code'    => 'restore_failed',
+			'message' => 'The test could not start because the settings saved before your last test could not be put back. Check your WP Rocket settings and try again. If this keeps happening, contact support.',
+		],
+	],
+	'testSettingsThatCannotBeCopiedShouldRefuseTheStartBeforeThePassword' => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.abandon_stale'     => [ 'return' => [] ],
+					'store.active'            => [ 'return' => null ],
+					'restorer.clear_leftover' => [ 'return' => true ],
+					'snapshot.take'           => [
+						'times'  => 1,
+						'return' => false,
+					],
+					'store.save_starting'     => [ 'times' => 0 ],
+					'restorer.schedule_at'    => [ 'times' => 0 ],
+					'credentials.mint'        => [ 'times' => 0 ],
+					'client.start'            => [ 'times' => 0 ],
+				]
+			),
+		],
+		'expected' => [
+			'success' => false,
+			'code'    => 'snapshot_failed',
+			'message' => 'The test could not start because your current settings could not be saved first. Try again in a moment.',
+		],
+	],
 	'testStartShouldSendTheChosenPagesAndTheOptionListAndKeepTheJob'     => [
 		'config'   => [
 			'mocks' => array_merge(
@@ -374,6 +453,7 @@ return [
 					],
 					'credentials.revoke'  => [ 'times' => 0 ],
 					'store.drop_starting' => [ 'times' => 0 ],
+					'restorer.discard'    => [ 'times' => 0 ],
 				]
 			),
 		],
@@ -402,6 +482,7 @@ return [
 					],
 					'credentials.revoke'  => [ 'times' => 1 ],
 					'store.drop_starting' => [ 'times' => 1 ],
+					'restorer.discard'    => [ 'times' => 1 ],
 					'client.start'        => [ 'times' => 0 ],
 				]
 			),
@@ -422,6 +503,7 @@ return [
 					'credentials.mint'    => [ 'return' => [ 'wp_error' => [ 'code' => 'wap_client_consent_required' ] ] ],
 					'credentials.revoke'  => [ 'times' => 1 ],
 					'store.drop_starting' => [ 'times' => 1 ],
+					'restorer.discard'    => [ 'times' => 1 ],
 				]
 			),
 		],
@@ -458,6 +540,7 @@ return [
 						'return' => true,
 					],
 					'store.drop_starting'  => [ 'times' => 0 ],
+					'restorer.discard'     => [ 'times' => 1 ],
 					'store.get'            => [
 						'with'   => [ $other ],
 						'return' => array_merge( $job, [ 'id' => $other, 'user_id' => 0 ] ),
@@ -487,6 +570,7 @@ return [
 					'credentials.revoke'  => [ 'times' => 0 ],
 					'store.drop_starting' => [ 'times' => 0 ],
 					'store.set_running'   => [ 'times' => 0 ],
+					'restorer.discard'    => [ 'times' => 0 ],
 				]
 			),
 		],
@@ -510,6 +594,7 @@ return [
 						'return' => false,
 					],
 					'credentials.revoke' => [ 'times' => 0 ],
+					'restorer.discard'   => [ 'times' => 0 ],
 				]
 			),
 		],

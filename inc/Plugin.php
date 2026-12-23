@@ -325,6 +325,7 @@ class Plugin {
 			'admin_bar_subscriber',
 			'auto_config_credentials_subscriber',
 			'auto_config_rest_subscriber',
+			'auto_config_restore_subscriber',
 			'license_subscriber',
 			'cdn_subscriber',
 			'cdn_admin_subscriber',

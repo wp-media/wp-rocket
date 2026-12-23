@@ -10,6 +10,7 @@
 	const POLL_INTERVAL = 20000;
 	const SCREEN_RUNNING = 'running';
 	const SCREEN_FINISHED = 'finished';
+	const ENDED_KEY = 'wpr_ac_ended_';
 	const UI_STEPS = [ 1, 2, 3, 4 ];
 	const UI_STATUSES = [ 'pending', 'running', 'done', 'skipped' ];
 
@@ -285,7 +286,7 @@
 		}
 
 		/**
-		 * Lists the tested settings the customer unticked, among the ones Save can switch off.
+		 * Lists the tested settings the customer unticked, among the ones Save can write.
 		 *
 		 * @return {string[]}
 		 */
@@ -472,10 +473,13 @@
 		/**
 		 * Builds a row of the settings list, with the markup of the table list component.
 		 *
+		 * A passed setting Save can write is ticked. A passed setting Save cannot write is unticked and disabled, and
+		 * says it is not applied: the test put it back as it was, so it is not on.
+		 *
 		 * @param {string} name Name of the setting.
 		 * @param {string} status enabled|enabled_unverified|disabled|could_not_verify.
 		 * @param {string} option Name of the option.
-		 * @param {boolean} toggleable Whether Save can switch it off.
+		 * @param {boolean} toggleable Whether Save can write it.
 		 *
 		 * @return {HTMLDivElement}
 		 */
@@ -487,6 +491,7 @@
 			const box = document.createElement( 'input' );
 			const label = document.createElement( 'span' );
 			const chip = document.createElement( 'span' );
+			const passed = 'enabled' === status || 'enabled_unverified' === status;
 
 			row.className = 'wpr-table-list__row wpr-ai-test__setting';
 			cell.className = 'wpr-table-list__cell';
@@ -494,7 +499,7 @@
 			check.className = 'wpr-ai-test__check';
 			box.type = 'checkbox';
 			box.dataset.option = option;
-			box.checked = 'enabled' === status || 'enabled_unverified' === status;
+			box.checked = passed && toggleable;
 			box.disabled = ! toggleable;
 
 			if ( toggleable ) {
@@ -505,7 +510,9 @@
 			label.className = 'wpr-ai-test__setting-name';
 			label.textContent = name;
 			chip.className = 'wpr-ai-test__setting-status is-' + status;
-			chip.textContent = this.strings[ 'setting_' + status ] || status;
+			chip.textContent = passed && ! toggleable
+				? this.strings.setting_not_applied || status
+				: this.strings[ 'setting_' + status ] || status;
 
 			check.appendChild( box );
 			check.appendChild( label );
@@ -567,6 +574,17 @@
 		}
 
 		/**
+		 * Adds a message to the status line, under the ones it already has.
+		 *
+		 * @param {string} message Message, nothing is added when it is empty.
+		 */
+		addMessage( message ) {
+			if ( this.els.status && message ) {
+				this.addLine( this.els.status, message );
+			}
+		}
+
+		/**
 		 * Prints the answer of an action in the status line.
 		 *
 		 * @param {Object} answer Answer of the action.
@@ -613,6 +631,8 @@
 			this.polling = false;
 			this.actions = 0;
 			this.timer = null;
+			// A job this page was loaded with while it ran: the page reloads once when it ends (see endedWhileOpen()).
+			this.openedWhileRunning = state.job && SCREEN_RUNNING === state.job.screen_state ? String( state.job.id || '' ) : '';
 
 			this.bind();
 			this.setBusy( false );
@@ -620,6 +640,8 @@
 			if ( state.job ) {
 				this.showJob( state.job );
 			}
+
+			this.showEndedMessage( !! state.job );
 		}
 
 		/**
@@ -635,18 +657,26 @@
 		 * Shows a job and polls again while it runs.
 		 *
 		 * A finished job stays on the test card; a failed, cancelled or untestable one gives the launcher back, with
-		 * its message.
+		 * its message. A job that is over also says whether the settings are back as they were before the test.
+		 * The end of a job this page was loaded with reloads the page instead, once (endedWhileOpen()).
 		 *
 		 * @param {Object} job Presented job.
 		 */
 		showJob( job ) {
 			const screenState = String( job.screen_state || '' );
+			const ended = this.endedWhileOpen( job );
+
+			if ( 'reload' === ended ) {
+				return;
+			}
 
 			this.job = job;
 
 			if ( SCREEN_RUNNING !== screenState && SCREEN_FINISHED !== screenState ) {
 				this.view.showScreen( false );
 				this.view.showMessage( String( job.screen_message || '' ) );
+				this.view.addMessage( String( job.restore_message || '' ) );
+				this.addReloadNotice( ended );
 				this.schedulePoll();
 				return;
 			}
@@ -657,7 +687,94 @@
 			this.view.renderSettings( job.settings, this.labels, SCREEN_FINISHED === screenState );
 			this.view.renderSave( job );
 
+			if ( SCREEN_FINISHED === screenState ) {
+				this.view.addMessage( String( job.restore_message || '' ) );
+			}
+
+			this.addReloadNotice( ended );
 			this.schedulePoll();
+		}
+
+		/**
+		 * Handles the end of the job this page was loaded with. The settings on the page were read while the test
+		 * ran, so the page reloads once to show them as stored and to draw step 4 from the server. A sessionStorage
+		 * key per job stops a second reload: then, or when sessionStorage is unavailable, the page asks for a reload.
+		 * The end messages are kept for the reloaded page, which may show no job (showEndedMessage()).
+		 *
+		 * @param {Object} job Presented job.
+		 *
+		 * @return {string} 'reload' when the page reloads, 'notice' when it must ask for a reload, else ''.
+		 */
+		endedWhileOpen( job ) {
+			if ( '' === this.openedWhileRunning || String( job.id || '' ) !== this.openedWhileRunning || SCREEN_RUNNING === job.screen_state ) {
+				return '';
+			}
+
+			const jobId = this.openedWhileRunning;
+			const key = 'wpr_ac_reloaded_' + jobId;
+
+			this.openedWhileRunning = '';
+
+			try {
+				if ( ! window.sessionStorage.getItem( key ) ) {
+					window.sessionStorage.setItem(
+						ENDED_KEY + jobId,
+						JSON.stringify( { screen_message: String( job.screen_message || '' ), restore_message: String( job.restore_message || '' ) } )
+					);
+					window.sessionStorage.setItem( key, '1' );
+					window.clearTimeout( this.timer );
+					window.location.reload();
+
+					return 'reload';
+				}
+			} catch ( error ) {
+				// sessionStorage can be blocked: without the key, a reload could loop.
+			}
+
+			return 'notice';
+		}
+
+		/**
+		 * Shows, once, the end messages kept before the automatic reload (endedWhileOpen()) when the reloaded page shows
+		 * no job, as for a failed or cancelled test whose settings are back. The kept messages are dropped either way.
+		 * The reloaded page does not know the job id then, so the keys are found by their prefix.
+		 *
+		 * @param {boolean} shown Whether the page shows a job.
+		 */
+		showEndedMessage( shown ) {
+			let ended = null;
+
+			try {
+				for ( let index = window.sessionStorage.length - 1; index >= 0; index-- ) {
+					const key = window.sessionStorage.key( index );
+
+					if ( key && 0 === key.indexOf( ENDED_KEY ) ) {
+						ended = ended || window.sessionStorage.getItem( key );
+						window.sessionStorage.removeItem( key );
+					}
+				}
+
+				ended = shown || ! ended ? null : JSON.parse( ended );
+			} catch ( error ) {
+				// sessionStorage can be blocked, or the kept value unreadable: nothing to show then.
+				return;
+			}
+
+			if ( ended && 'object' === typeof ended ) {
+				this.view.showMessage( String( ended.screen_message || '' ) );
+				this.view.addMessage( String( ended.restore_message || '' ) );
+			}
+		}
+
+		/**
+		 * Asks for a reload in the status line when the automatic one already ran or cannot run.
+		 *
+		 * @param {string} ended What endedWhileOpen() returned.
+		 */
+		addReloadNotice( ended ) {
+			if ( 'notice' === ended ) {
+				this.view.addMessage( this.strings.reload_page || '' );
+			}
 		}
 
 		/**
@@ -870,8 +987,8 @@
 		}
 
 		/**
-		 * Saves the settings: the ones the customer unticked are switched off, then the page reloads so every screen
-		 * shows the saved state.
+		 * Saves the settings: the ones the customer kept ticked are turned on and the unticked ones off, then the page
+		 * reloads so every screen shows the saved state.
 		 */
 		save() {
 			if ( ! this.job || true !== this.job.saveable ) {
@@ -890,7 +1007,10 @@
 					return;
 				}
 
-				this.view.showMessage( String( answer.message || this.strings.save_failed ) );
+				// The answer is already printed, with its retry_after line: only a missing message is filled in.
+				if ( ! answer.message ) {
+					this.view.showMessage( this.strings.save_failed || '' );
+				}
 			} );
 		}
 

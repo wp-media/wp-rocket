@@ -35,6 +35,7 @@ class Activation {
 		'action_scheduler_check',
 		'preload_activation',
 		'performance_hints_activation',
+		'auto_config_restore_activation',
 	];
 
 	/**

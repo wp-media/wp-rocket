@@ -121,6 +121,21 @@ class JobStore {
 	const MAX_SETTINGS = 100;
 
 	/**
+	 * Values of a job's plugin_restored field once the plugin put the settings back itself: all of them as they were
+	 * (full), or some changed by another plugin or setting (partial). An empty string means it did not.
+	 *
+	 * @var string[]
+	 */
+	const PLUGIN_RESTORED_VALUES = [ 'full', 'partial' ];
+
+	/**
+	 * Shape of a job's ref, the link to its settings copy (Snapshot): the output of wp_generate_uuid4().
+	 *
+	 * @var string
+	 */
+	const REF_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';
+
+	/**
 	 * Options a customer can switch off with Save: the tested options a job can keep on, a fixed list so a row of the
 	 * service never names the setting that gets written.
 	 *
@@ -329,6 +344,27 @@ class JobStore {
 	}
 
 	/**
+	 * Gets a job by its ref, the link to its settings copy.
+	 *
+	 * @param string $ref Job ref.
+	 *
+	 * @return array|null Null for an empty ref or when no job has it.
+	 */
+	public function find_by_ref( string $ref ): ?array {
+		if ( '' === $ref ) {
+			return null;
+		}
+
+		foreach ( $this->read() as $job ) {
+			if ( $ref === $job['ref'] ) {
+				return $job;
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Gets the newest kept job.
 	 *
 	 * @return array|null
@@ -387,6 +423,24 @@ class JobStore {
 	}
 
 	/**
+	 * Tells whether the settings of a job are proven to be back as they were before the test: the service verified a
+	 * full restore of a final job, or the plugin put them back itself. Any other job may still have test settings on.
+	 *
+	 * @param array $job Job.
+	 *
+	 * @return bool
+	 */
+	public static function is_restore_proven( array $job ): bool {
+		if ( in_array( $job['plugin_restored'] ?? '', self::PLUGIN_RESTORED_VALUES, true ) ) {
+			return true;
+		}
+
+		return self::FINAL === ( $job['state'] ?? '' )
+			&& true === ( $job['summary']['restore_verified'] ?? null )
+			&& true === ( $job['summary']['restore_full'] ?? null );
+	}
+
+	/**
 	 * Marks a final job as saved, so Save is never offered again.
 	 *
 	 * @param string $job_id Job id.
@@ -407,6 +461,34 @@ class JobStore {
 		$stored = $this->get( $job_id );
 
 		return null !== $stored && $stored['saved'];
+	}
+
+	/**
+	 * Records that the plugin put the job's settings back itself: 'full' when every copied value was read back,
+	 * 'partial' when another plugin or setting changed some of them.
+	 *
+	 * @param string $ref   Job ref.
+	 * @param bool   $exact Whether every copied value was read back.
+	 *
+	 * @return bool False when no job has the ref.
+	 */
+	public function mark_plugin_restored( string $ref, bool $exact ): bool {
+		if ( '' === $ref ) {
+			return false;
+		}
+
+		$jobs = $this->read();
+
+		foreach ( $jobs as $index => $job ) {
+			if ( $ref === $job['ref'] ) {
+				$jobs[ $index ]['plugin_restored'] = $exact ? 'full' : 'partial';
+				$this->write( $jobs );
+
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -451,10 +533,11 @@ class JobStore {
 	 * @param string   $service_url Service address used.
 	 * @param int|null $now         Current time, for tests.
 	 * @param array    $targets     Pages the test covers, each one `array{id: string, url: string}`.
+	 * @param string   $ref         Link to the settings copy taken for this job, empty when there is none.
 	 *
 	 * @return void
 	 */
-	public function save_starting( int $user_id, string $service_url, ?int $now = null, array $targets = [] ): void {
+	public function save_starting( int $user_id, string $service_url, ?int $now = null, array $targets = [], string $ref = '' ): void {
 		$jobs   = $this->read();
 		$jobs[] = [
 			'id'          => '',
@@ -466,6 +549,7 @@ class JobStore {
 			'error'       => '',
 			'summary'     => null,
 			'targets'     => $targets,
+			'ref'         => $ref,
 		];
 
 		$this->write( $jobs );
@@ -660,12 +744,41 @@ class JobStore {
 	 * @return array[] The jobs it just moved: the caller revokes the password when this is not empty.
 	 */
 	public function abandon_stale( ?int $now = null ): array {
-		$now   = $now ?? time();
+		$now = $now ?? time();
+
+		return $this->abandon_where(
+			function ( array $job ) use ( $now ): bool {
+				return $this->is_stale( $job, $now );
+			}
+		);
+	}
+
+	/**
+	 * Moves every active job to abandoned, whatever its age.
+	 *
+	 * @return array[] The jobs it just moved.
+	 */
+	public function abandon_active(): array {
+		return $this->abandon_where(
+			function ( array $job ): bool {
+				return in_array( $job['state'], self::ACTIVE_STATES, true );
+			}
+		);
+	}
+
+	/**
+	 * Moves the jobs a test matches to abandoned, in one write.
+	 *
+	 * @param callable $matches Gets a job, returns true when it is abandoned.
+	 *
+	 * @return array[] The jobs it just moved.
+	 */
+	private function abandon_where( callable $matches ): array {
 		$jobs  = $this->read();
 		$moved = [];
 
 		foreach ( $jobs as $index => $job ) {
-			if ( $this->is_stale( $job, $now ) ) {
+			if ( $matches( $job ) ) {
 				$jobs[ $index ]['state'] = self::ABANDONED;
 				$moved[]                 = $jobs[ $index ];
 			}
@@ -787,6 +900,7 @@ class JobStore {
 			$summary = [
 				'outcome'          => self::cut( (string) ( $job['summary']['outcome'] ?? '' ), 50 ),
 				'restore_verified' => ! empty( $job['summary']['restore_verified'] ),
+				'restore_full'     => ! empty( $job['summary']['restore_full'] ),
 				'enabled'          => (int) ( $job['summary']['enabled'] ?? 0 ),
 				'disabled'         => (int) ( $job['summary']['disabled'] ?? 0 ),
 				'failure_reason'   => self::cut( (string) ( $job['summary']['failure_reason'] ?? '' ), 100 ),
@@ -805,20 +919,25 @@ class JobStore {
 			$service_state = '';
 		}
 
+		$plugin_restored = $job['plugin_restored'] ?? '';
+		$ref             = $job['ref'] ?? '';
+
 		return [
-			'id'            => (string) ( $job['id'] ?? '' ),
-			'user_id'       => (int) ( $job['user_id'] ?? 0 ),
-			'service_url'   => self::cut( (string) ( $job['service_url'] ?? '' ), 300 ),
-			'started'       => (int) ( $job['started'] ?? 0 ),
-			'state'         => $state,
-			'service_state' => $service_state,
-			'step'          => self::cut( (string) ( $job['step'] ?? '' ), 50 ),
-			'ui_steps'      => StepMap::clean_ui_steps( $job['ui_steps'] ?? null ),
-			'error'         => self::cut( (string) ( $job['error'] ?? '' ), 100 ),
-			'summary'       => $summary,
-			'settings'      => self::clean_settings( $job['settings'] ?? null ),
-			'targets'       => $this->clean_targets( $job['targets'] ?? [] ),
-			'saved'         => ! empty( $job['saved'] ),
+			'id'              => (string) ( $job['id'] ?? '' ),
+			'user_id'         => (int) ( $job['user_id'] ?? 0 ),
+			'service_url'     => self::cut( (string) ( $job['service_url'] ?? '' ), 300 ),
+			'started'         => (int) ( $job['started'] ?? 0 ),
+			'state'           => $state,
+			'service_state'   => $service_state,
+			'step'            => self::cut( (string) ( $job['step'] ?? '' ), 50 ),
+			'ui_steps'        => StepMap::clean_ui_steps( $job['ui_steps'] ?? null ),
+			'error'           => self::cut( (string) ( $job['error'] ?? '' ), 100 ),
+			'summary'         => $summary,
+			'settings'        => self::clean_settings( $job['settings'] ?? null ),
+			'targets'         => $this->clean_targets( $job['targets'] ?? [] ),
+			'saved'           => ! empty( $job['saved'] ),
+			'plugin_restored' => in_array( $plugin_restored, self::PLUGIN_RESTORED_VALUES, true ) ? $plugin_restored : '',
+			'ref'             => is_string( $ref ) && 1 === preg_match( self::REF_PATTERN, $ref ) ? $ref : '',
 		];
 	}
 

@@ -136,8 +136,10 @@ class DashboardBlock extends Abstract_Render {
 			'setting_enabled_unverified' => __( 'Safe to use (not fully verified)', 'rocket' ),
 			'setting_disabled'           => __( 'Not safe to use', 'rocket' ),
 			'setting_could_not_verify'   => __( 'Could not be tested', 'rocket' ),
+			'setting_not_applied'        => __( 'Safe to use, not applied. Turn it on in its settings tab.', 'rocket' ),
 			'save_settings'              => __( 'Save settings', 'rocket' ),
 			'save_failed'                => __( 'Your settings could not be saved. Try again.', 'rocket' ),
+			'reload_page'                => __( 'Reload this page before you change other settings.', 'rocket' ),
 		];
 	}
 
@@ -207,10 +209,12 @@ class DashboardBlock extends Abstract_Render {
 	}
 
 	/**
-	 * Gives the job the Beta screen shows: the active job, or else the last job when it finished and was not saved.
+	 * Gives the job the Beta screen shows: the active job, or else the last job when it is over (final or abandoned)
+	 * and was not saved.
 	 *
-	 * A job without a service job id is left out: it cannot be followed. A failed or cancelled job is left out too, so
-	 * the Start button is back, except a job whose settings may not have been restored: the launcher keeps its warning.
+	 * An active job without a service job id is left out: it cannot be followed (get_pending_start_message() covers
+	 * it). A job that is over is left out once its settings are proven to be back, unless it finished; until then it
+	 * keeps its warning, a start that timed out included.
 	 *
 	 * @param array|null $active Active job.
 	 * @param array[]    $jobs   Kept jobs, oldest first.
@@ -218,14 +222,9 @@ class DashboardBlock extends Abstract_Render {
 	 * @return array|null The screen fields of the job, or null when there is none to show.
 	 */
 	private function get_screen_job( ?array $active, array $jobs ): ?array {
-		$job = $active;
+		$job = $active ?? $this->get_last_ended_job( $jobs );
 
-		if ( null === $job ) {
-			$last = end( $jobs );
-			$job  = is_array( $last ) && JobStore::FINAL === ( $last['state'] ?? '' ) && empty( $last['saved'] ) ? $last : null;
-		}
-
-		if ( null === $job || '' === (string) ( $job['id'] ?? '' ) ) {
+		if ( null === $job || ( null !== $active && '' === (string) ( $active['id'] ?? '' ) ) ) {
 			return null;
 		}
 
@@ -236,20 +235,34 @@ class DashboardBlock extends Abstract_Render {
 		}
 
 		return [
-			'id'             => $job['id'],
-			'state'          => $job['state'],
-			'screen_state'   => $job['screen_state'],
-			'screen_message' => $job['screen_message'],
-			'ui_steps'       => $job['ui_steps'] ?? [],
-			'settings'       => $job['settings'] ?? [],
-			'log_url'        => $job['log_url'],
-			'saveable'       => $this->store->is_saveable( $job ),
+			'id'              => $job['id'],
+			'state'           => $job['state'],
+			'screen_state'    => $job['screen_state'],
+			'screen_message'  => $job['screen_message'],
+			'restore_message' => $job['restore_message'],
+			'ui_steps'        => $job['ui_steps'] ?? [],
+			'settings'        => $job['settings'] ?? [],
+			'log_url'         => $job['log_url'],
+			'saveable'        => $this->store->is_saveable( $job ),
 		];
 	}
 
 	/**
-	 * Whether a presented job that is no longer active stays on screen: a finished one, or one that failed while
-	 * putting the settings back, whose warning must stay.
+	 * Gives the last kept job when it is over (final or abandoned) and was not saved.
+	 *
+	 * @param array[] $jobs Kept jobs, oldest first.
+	 *
+	 * @return array|null
+	 */
+	private function get_last_ended_job( array $jobs ): ?array {
+		$last = end( $jobs );
+
+		return is_array( $last ) && in_array( $last['state'] ?? '', [ JobStore::FINAL, JobStore::ABANDONED ], true ) && empty( $last['saved'] ) ? $last : null;
+	}
+
+	/**
+	 * Whether a presented job that is no longer active stays on screen: a finished one, or one whose settings are not
+	 * proven to be back, whose warning must stay.
 	 *
 	 * @param array $job Presented job.
 	 *
@@ -260,7 +273,7 @@ class DashboardBlock extends Abstract_Render {
 			return true;
 		}
 
-		return StepMap::SCREEN_FAILED === $job['screen_state'] && StepMap::FINALIZE_FAILED === (string) ( $job['error'] ?? '' );
+		return ! JobStore::is_restore_proven( $job );
 	}
 
 	/**

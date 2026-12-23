@@ -18,6 +18,9 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_credentials_subscriber',
 		'auto_config_client',
 		'auto_config_job_store',
+		'auto_config_snapshot',
+		'auto_config_restorer',
+		'auto_config_restore_subscriber',
 		'auto_config_input_parser',
 		'auto_config_context_builder',
 		'auto_config_page_resolver',
@@ -67,6 +70,21 @@ class ServiceProvider extends AbstractServiceProvider {
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_job_store', JobStore::class );
+		$this->getContainer()->addShared( 'auto_config_snapshot', Snapshot::class )
+			->addArguments(
+				[
+					'options_api',
+					'abilities_allowed_options',
+				]
+			);
+		$this->getContainer()->addShared( 'auto_config_restorer', Restorer::class )
+			->addArguments(
+				[
+					'options_api',
+					'auto_config_job_store',
+					'auto_config_snapshot',
+				]
+			);
 		$this->getContainer()->addShared( 'auto_config_credentials_subscriber', CredentialsSubscriber::class )
 			->addArgument( 'auto_config_credentials' );
 		$this->getContainer()->addShared( 'auto_config_input_parser', InputParser::class );
@@ -117,6 +135,8 @@ class ServiceProvider extends AbstractServiceProvider {
 					'auto_config_option_list',
 					'auto_config_target_selector',
 					'auto_config_context_builder',
+					'auto_config_snapshot',
+					'auto_config_restorer',
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_log_action', LogAction::class )
@@ -128,8 +148,10 @@ class ServiceProvider extends AbstractServiceProvider {
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_save_action', SaveAction::class )
-			->addArguments( [ 'auto_config_job_store', 'options_api' ] );
+			->addArguments( [ 'auto_config_job_store', 'auto_config_restorer', 'auto_config_snapshot' ] );
 		$this->getContainer()->addShared( 'auto_config_subscriber', Subscriber::class )
+			->addArgument( 'auto_config_actions' );
+		$this->getContainer()->addShared( 'auto_config_restore_subscriber', RestoreSubscriber::class )
 			->addArgument( 'auto_config_actions' );
 		$this->getContainer()->addShared( 'auto_config_dashboard_block', DashboardBlock::class )
 			->addArguments(

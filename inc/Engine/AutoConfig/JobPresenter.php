@@ -49,16 +49,17 @@ class JobPresenter {
 	 *
 	 * @param array $job Kept job.
 	 *
-	 * @return array The job with targets (the pages it covers, empty when unknown), settings (each with a toggleable flag), log_url, started_label, state_label, summary_text, screen_state and screen_message.
+	 * @return array The job with targets (the pages it covers, empty when unknown), settings (each with a toggleable flag), log_url, started_label, state_label, summary_text, screen_state, screen_message and restore_message.
 	 */
 	public static function present( array $job ): array {
-		$job['targets']        = isset( $job['targets'] ) && is_array( $job['targets'] ) ? array_values( $job['targets'] ) : [];
-		$job['log_url']        = self::log_url( (string) ( $job['id'] ?? '' ) );
-		$job['started_label']  = empty( $job['started'] ) ? '' : wp_date( 'Y-m-d H:i', (int) $job['started'] );
-		$job['state_label']    = self::state_label( (string) ( $job['state'] ?? '' ) );
-		$job['summary_text']   = self::summary_text( $job['summary'] ?? null );
-		$job['screen_state']   = self::screen_state( $job );
-		$job['screen_message'] = self::screen_message( $job, $job['screen_state'] );
+		$job['targets']         = isset( $job['targets'] ) && is_array( $job['targets'] ) ? array_values( $job['targets'] ) : [];
+		$job['log_url']         = self::log_url( (string) ( $job['id'] ?? '' ) );
+		$job['started_label']   = empty( $job['started'] ) ? '' : wp_date( 'Y-m-d H:i', (int) $job['started'] );
+		$job['state_label']     = self::state_label( (string) ( $job['state'] ?? '' ) );
+		$job['summary_text']    = self::summary_text( $job );
+		$job['screen_state']    = self::screen_state( $job );
+		$job['screen_message']  = self::screen_message( $job, $job['screen_state'] );
+		$job['restore_message'] = self::restore_message( $job );
 
 		if ( isset( $job['settings'] ) ) {
 			$job['settings'] = self::present_settings( $job['settings'] );
@@ -128,10 +129,6 @@ class JobPresenter {
 			return __( 'There was nothing to test: no setting needed to be tried on your website.', 'rocket' );
 		}
 
-		if ( StepMap::SCREEN_FAILED === $screen_state && StepMap::FINALIZE_FAILED === ( $job['error'] ?? '' ) ) {
-			return __( 'The test failed and your settings may not have been restored. Please check your WP Rocket settings.', 'rocket' );
-		}
-
 		if ( StepMap::SCREEN_RUNNING === $screen_state && JobStore::CANCEL_REQUESTED === ( $job['state'] ?? '' ) ) {
 			return __( 'The test is being cancelled.', 'rocket' );
 		}
@@ -144,6 +141,32 @@ class JobPresenter {
 		];
 
 		return $messages[ $screen_state ] ?? __( 'The test is running.', 'rocket' );
+	}
+
+	/**
+	 * Says whether the settings are back as they were before the test, for a job that is over.
+	 *
+	 * Only a proven restore (JobStore::is_restore_proven()) is announced as done; a plugin restore that read back
+	 * values changed by another plugin or setting says so. Any other ended job asks the customer to check the settings.
+	 *
+	 * @param array $job Kept job.
+	 *
+	 * @return string An empty string while the job is active.
+	 */
+	public static function restore_message( array $job ): string {
+		if ( in_array( $job['state'] ?? '', JobStore::ACTIVE_STATES, true ) ) {
+			return '';
+		}
+
+		if ( 'partial' === ( $job['plugin_restored'] ?? '' ) ) {
+			return __( 'Your settings are as they were before the test, except some that another plugin or setting changed.', 'rocket' );
+		}
+
+		if ( JobStore::is_restore_proven( $job ) ) {
+			return __( 'Your settings are as they were before the test.', 'rocket' );
+		}
+
+		return __( 'We could not confirm your settings were put back after the test. Please check your WP Rocket settings.', 'rocket' );
 	}
 
 	/**
@@ -180,11 +203,16 @@ class JobPresenter {
 	/**
 	 * Describes the final result of a job in one line.
 	 *
-	 * @param mixed $summary Kept summary, or null while the job has no result.
+	 * The site counts as restored only when the restore is proven (JobStore::is_restore_proven()). The enabled count is
+	 * the number of settings Save can apply; a job kept before its settings list existed gives the summary's count.
+	 *
+	 * @param array $job Kept job. Its summary is null while it has no result.
 	 *
 	 * @return string
 	 */
-	public static function summary_text( $summary ): string {
+	public static function summary_text( array $job ): string {
+		$summary = $job['summary'] ?? null;
+
 		if ( ! is_array( $summary ) ) {
 			return '';
 		}
@@ -193,8 +221,8 @@ class JobPresenter {
 			// translators: 1 = outcome, 2 = site restored (Yes/No), 3 = number of options enabled, 4 = number of options disabled.
 			__( 'Outcome: %1$s. Site restored: %2$s. Enabled: %3$d, disabled: %4$d.', 'rocket' ),
 			(string) ( $summary['outcome'] ?? '' ),
-			empty( $summary['restore_verified'] ) ? __( 'No', 'rocket' ) : __( 'Yes', 'rocket' ),
-			(int) ( $summary['enabled'] ?? 0 ),
+			JobStore::is_restore_proven( $job ) ? __( 'Yes', 'rocket' ) : __( 'No', 'rocket' ),
+			empty( $job['settings'] ) ? (int) ( $summary['enabled'] ?? 0 ) : count( JobStore::toggleable_options( $job ) ),
 			(int) ( $summary['disabled'] ?? 0 )
 		);
 

@@ -64,13 +64,6 @@ class StepMap {
 		'target_failed',
 	];
 
-	/**
-	 * Error reason when the service could not restore the settings at the end.
-	 *
-	 * @var string
-	 */
-	const FINALIZE_FAILED = 'finalize_failed';
-
 	const SCREEN_RUNNING        = 'running';
 	const SCREEN_FINISHED       = 'finished';
 	const SCREEN_FAILED         = 'failed';

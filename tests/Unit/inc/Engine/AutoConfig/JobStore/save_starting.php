@@ -16,7 +16,11 @@ class SaveStarting extends StateTestCase {
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
 		for ( $i = 1; $i <= $config['saves']; $i++ ) {
-			$this->store->save_starting( $i, self::URL, 1000 + $i, $config['targets'] ?? [] );
+			if ( array_key_exists( 'ref', $config ) ) {
+				$this->store->save_starting( $i, self::URL, 1000 + $i, $config['targets'] ?? [], $config['ref'] );
+			} else {
+				$this->store->save_starting( $i, self::URL, 1000 + $i, $config['targets'] ?? [] );
+			}
 			$this->saved[ JobStore::OPTION ][ count( $this->saved[ JobStore::OPTION ] ) - 1 ]['state'] = 'final';
 		}
 
@@ -30,6 +34,10 @@ class SaveStarting extends StateTestCase {
 
 		if ( isset( $expected['targets'] ) ) {
 			$this->assertSame( $expected['targets'], $jobs[ count( $jobs ) - 1 ]['targets'] );
+		}
+
+		if ( isset( $expected['ref'] ) ) {
+			$this->assertSame( $expected['ref'], $jobs[ count( $jobs ) - 1 ]['ref'] );
 		}
 
 		$this->assertSame( $expected['autoload'], $this->autoload );

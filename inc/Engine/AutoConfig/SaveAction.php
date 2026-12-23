@@ -3,21 +3,9 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\AutoConfig;
 
-use WP_Rocket\Admin\Options;
-use WP_Rocket\Admin\Options_Data;
-
 /**
- * Save of the test: switches off the tested settings the customer unticked, then marks the job as saved.
- *
- * The tested settings are already on, the test kept them. So Save only ever turns settings off, and only the ones
- * named in `rejected` that the job kept and that JobStore::TOGGLE_OPTIONS allows, whose stored value is exactly 1.
- * One exception: rejecting lazyload_iframes also switches lazyload_youtube off, even though it is not in the job's
- * rows, as the settings page sanitizer does (that sanitizer does not run on a REST write).
- *
- * The answer has the shape of the answers of Actions, plus:
- * - saveable: bool, whether Save is still offered for the job.
- * - changed: string[], the settings that are off now because of this Save, as read back from the stored option
- *   (it holds lazyload_youtube when lazyload_iframes is switched off, as the settings page does).
+ * Save of the test: puts the settings back first when the test did not (Restorer::settle()), then writes the state
+ * the customer chose for each tested setting (apply_state()) and marks the job as saved.
  */
 class SaveAction {
 	/**
@@ -28,30 +16,41 @@ class SaveAction {
 	private $store;
 
 	/**
-	 * Options API.
+	 * Restorer.
 	 *
-	 * @var Options
+	 * @var Restorer
 	 */
-	private $options_api;
+	private $restorer;
+
+	/**
+	 * Settings copy.
+	 *
+	 * @var Snapshot
+	 */
+	private $snapshot;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param JobStore $store       Job store.
-	 * @param Options  $options_api Options API.
+	 * @param JobStore $store    Job store.
+	 * @param Restorer $restorer Restorer.
+	 * @param Snapshot $snapshot Settings copy.
 	 */
-	public function __construct( JobStore $store, Options $options_api ) {
-		$this->store       = $store;
-		$this->options_api = $options_api;
+	public function __construct( JobStore $store, Restorer $restorer, Snapshot $snapshot ) {
+		$this->store    = $store;
+		$this->restorer = $restorer;
+		$this->snapshot = $snapshot;
 	}
 
 	/**
-	 * Switches off the rejected settings and marks the job as saved.
+	 * Writes the chosen state of the tested settings and marks the job as saved.
 	 *
 	 * @param string   $job_id   Id of the job shown to the customer.
 	 * @param string[] $rejected Settings the customer unticked.
 	 *
-	 * @return array
+	 * @return array The shape of the answers of Actions, plus `changed` (the settings whose on/off state differs after
+	 *               this Save, as read back), the job's `saveable` (whether Save is still offered) and, when the
+	 *               restore waits for its next try, `retry_after` in seconds.
 	 */
 	public function save( string $job_id, array $rejected ): array {
 		$job = JobStore::is_valid_id( $job_id ) ? $this->store->get( $job_id ) : null;
@@ -90,7 +89,26 @@ class SaveAction {
 			return $this->answer( false, 'not_saveable', __( 'This test cannot be saved.', 'rocket' ), $job );
 		}
 
-		$changed = $this->switch_off( array_values( array_intersect( $rejected, JobStore::toggleable_options( $job ) ) ) );
+		// The chosen state is written over the settings as they were before the test, never over test values.
+		if ( Restorer::FAILED === $this->restorer->settle( $job ) ) {
+			$answer = $this->answer( false, 'restore_failed', __( 'Your settings could not be put back before saving, so nothing was saved. Try again in a moment.', 'rocket' ), $job );
+			$record = $this->snapshot->get();
+
+			// The next restore try is set by Restorer: the screen prints the wait.
+			if ( null !== $record && $record['next_try'] > time() ) {
+				$answer['retry_after'] = $record['next_try'] - time();
+			}
+
+			return $answer;
+		}
+
+		$job = $this->store->get( $job_id ) ?? $job;
+
+		$changed = $this->apply_state( $job, $rejected );
+
+		if ( null === $changed ) {
+			return $this->answer( false, 'save_failed', __( 'We could not save your settings. Please try again.', 'rocket' ), $job );
+		}
 
 		if ( ! $this->store->mark_saved( $job_id ) ) {
 			return $this->answer( false, 'error', __( 'Your settings were saved, but the test could not be marked as saved. Try again.', 'rocket' ), $this->store->get( $job_id ), $changed );
@@ -100,27 +118,44 @@ class SaveAction {
 	}
 
 	/**
-	 * Sets the given settings to 0 in one write, the ones whose stored value is exactly 1 only.
+	 * Writes 1 for each setting Save can apply that the customer kept ticked and 0 for each one unticked, in one write
+	 * through Restorer::write(), only for the settings whose on/off state changes. No other setting is written, except
+	 * lazyload_youtube: 0 when lazyload_iframes ends at 0, as the settings page sanitizer does (it does not run on a
+	 * REST write).
 	 *
-	 * @param string[] $keys Settings to switch off.
+	 * @param array    $job      Job, as the store has it.
+	 * @param string[] $rejected Settings the customer unticked.
 	 *
-	 * @return string[] The settings that are 0 now and were on before, as read back after the write.
+	 * @return string[]|null The written settings whose on/off state differs after the write, as read back. Null when
+	 *                       the row is missing, empty or not an array, or the write failed: nothing is saved.
 	 */
-	private function switch_off( array $keys ): array {
-		$before = (array) $this->options_api->get( 'settings', [] );
+	private function apply_state( array $job, array $rejected ): ?array {
+		$before = $this->restorer->read_settings();
 
-		// The settings page sanitizer does not run in a REST request: YouTube goes off with iframes here.
-		if ( in_array( 'lazyload_iframes', $keys, true ) ) {
-			$keys[] = 'lazyload_youtube';
+		if ( [] === $before ) {
+			return null;
 		}
 
-		$settings = new Options_Data( $before );
-		$keys     = array_values(
+		$wanted = [];
+
+		foreach ( JobStore::toggleable_options( $job ) as $key ) {
+			$wanted[ $key ] = in_array( $key, $rejected, true ) ? 0 : 1;
+		}
+
+		// The settings page sanitizer does not run in a REST request: YouTube goes off with iframes here.
+		$iframes_on = $wanted['lazyload_iframes'] ?? ( $this->is_on( $before['lazyload_iframes'] ?? null ) ? 1 : 0 );
+
+		if ( 0 === $iframes_on ) {
+			$wanted['lazyload_youtube'] = 0;
+		}
+
+		$keys = array_keys(
 			array_filter(
-				$keys,
-				function ( string $key ) use ( $before ): bool {
-					return isset( $before[ $key ] ) && $this->is_on( $before[ $key ] );
-				}
+				$wanted,
+				function ( int $value, string $key ) use ( $before ): bool {
+					return ( 1 === $value ) !== $this->is_on( $before[ $key ] ?? null );
+				},
+				ARRAY_FILTER_USE_BOTH
 			)
 		);
 
@@ -128,13 +163,11 @@ class SaveAction {
 			return [];
 		}
 
-		foreach ( $keys as $key ) {
-			$settings->set( $key, 0 );
+		if ( ! $this->restorer->write( array_intersect_key( $wanted, array_flip( $keys ) ) )['ok'] ) {
+			return null;
 		}
 
-		$this->options_api->set( 'settings', $settings->get_options() );
-
-		return $this->changed_keys( $before, (array) $this->options_api->get( 'settings', [] ) );
+		return $this->changed_keys( $keys, $before, $this->restorer->read_settings() );
 	}
 
 	/**
@@ -149,19 +182,20 @@ class SaveAction {
 	}
 
 	/**
-	 * Lists the settings that were on before and are set but not on after.
+	 * Lists the written settings whose on/off state differs between before and after the write.
 	 *
-	 * @param array $before Settings before the write.
-	 * @param array $after  Settings read back after the write.
+	 * @param string[] $keys   Written settings.
+	 * @param array    $before Settings before the write.
+	 * @param array    $after  Settings read back after the write.
 	 *
 	 * @return string[]
 	 */
-	private function changed_keys( array $before, array $after ): array {
+	private function changed_keys( array $keys, array $before, array $after ): array {
 		$changed = [];
 
-		foreach ( $before as $key => $value ) {
-			if ( $this->is_on( $value ) && isset( $after[ $key ] ) && ! $this->is_on( $after[ $key ] ) ) {
-				$changed[] = (string) $key;
+		foreach ( $keys as $key ) {
+			if ( $this->is_on( $before[ $key ] ?? null ) !== $this->is_on( $after[ $key ] ?? null ) ) {
+				$changed[] = $key;
 			}
 		}
 
@@ -175,7 +209,7 @@ class SaveAction {
 	 * @param string     $code    Outcome.
 	 * @param string     $message Plain message.
 	 * @param array|null $job     Job the action is about.
-	 * @param string[]   $changed Settings switched off.
+	 * @param string[]   $changed Settings whose on/off state this Save changed.
 	 *
 	 * @return array
 	 */

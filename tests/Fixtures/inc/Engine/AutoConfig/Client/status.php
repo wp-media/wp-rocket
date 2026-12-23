@@ -92,9 +92,130 @@ return [
 			'summary' => [
 				'outcome'          => 'failed',
 				'restore_verified' => true,
+				'restore_full'     => false,
 				'enabled'          => 2,
 				'disabled'         => 1,
 				'failure_reason'   => 'finalize_failed',
+			],
+		],
+	],
+	'testStatusShouldReadAFullVerifiedRestore' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => array_merge(
+					$status_body,
+					[
+						'state'  => 'succeeded',
+						'result' => [
+							'outcome' => 'succeeded',
+							'enabled' => [ [ 'option' => 'lazyload', 'status' => 'enabled' ] ],
+							'restore' => [
+								'verified' => true,
+								'mode'     => 'full',
+							],
+						],
+					]
+				),
+			],
+		],
+		'expected' => [
+			'summary' => [
+				'outcome'          => 'succeeded',
+				'restore_verified' => true,
+				'restore_full'     => true,
+				'enabled'          => 1,
+				'disabled'         => 0,
+				'failure_reason'   => '',
+			],
+		],
+	],
+	'testStatusShouldNotReadAnotherModeAsFull' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => array_merge(
+					$status_body,
+					[
+						'state'  => 'succeeded',
+						'result' => [
+							'outcome' => 'succeeded',
+							'restore' => [
+								'verified' => true,
+								'mode'     => 'partial',
+							],
+						],
+					]
+				),
+			],
+		],
+		'expected' => [
+			'summary' => [
+				'outcome'          => 'succeeded',
+				'restore_verified' => true,
+				'restore_full'     => false,
+				'enabled'          => 0,
+				'disabled'         => 0,
+				'failure_reason'   => '',
+			],
+		],
+	],
+	'testStatusShouldReadATimedOutJobWhoseRestoreFailedAsNotVerified' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => array_merge(
+					$status_body,
+					[
+						'state'  => 'failed',
+						'error'  => 'job_timeout',
+						'result' => [
+							'outcome' => 'failed',
+							'failure' => [ 'reason' => 'job_timeout' ],
+							'restore' => [ 'verified' => false ],
+						],
+					]
+				),
+			],
+		],
+		'expected' => [
+			'summary' => [
+				'outcome'          => 'failed',
+				'restore_verified' => false,
+				'restore_full'     => false,
+				'enabled'          => 0,
+				'disabled'         => 0,
+				'failure_reason'   => 'job_timeout',
+			],
+		],
+	],
+	'testStatusShouldReadOnlyTheBooleanTrueAsVerified' => [
+		'config'   => [
+			'answer' => [
+				'code' => 200,
+				'body' => array_merge(
+					$status_body,
+					[
+						'state'  => 'succeeded',
+						'result' => [
+							'outcome' => 'succeeded',
+							'restore' => [
+								'verified' => 'true',
+								'mode'     => 'full',
+							],
+						],
+					]
+				),
+			],
+		],
+		'expected' => [
+			'summary' => [
+				'outcome'          => 'succeeded',
+				'restore_verified' => false,
+				'restore_full'     => true,
+				'enabled'          => 0,
+				'disabled'         => 0,
+				'failure_reason'   => '',
 			],
 		],
 	],

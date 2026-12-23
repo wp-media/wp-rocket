@@ -112,6 +112,11 @@ return [
 						'return' => [],
 					],
 					'credentials.revoke'  => [ 'times' => 1 ],
+					'restorer.settle'     => [
+						'times'  => 1,
+						'with'   => [ $job ],
+						'return' => 'changed',
+					],
 				]
 			),
 		],
@@ -128,6 +133,7 @@ return [
 					'store.apply_status'  => [ 'return' => false ],
 					'store.abandon_stale' => [ 'return' => [] ],
 					'store.is_saveable'   => [ 'return' => true ],
+					'restorer.settle'     => [ 'times' => 0 ],
 				]
 			),
 		],
@@ -227,6 +233,10 @@ return [
 						'return' => [ $job ],
 					],
 					'credentials.revoke'  => [ 'times' => 1 ],
+					'restorer.settle'     => [
+						'times'  => 1,
+						'with'   => [ $job ],
+					],
 				]
 			),
 		],

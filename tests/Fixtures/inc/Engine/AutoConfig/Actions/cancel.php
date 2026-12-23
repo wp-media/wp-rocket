@@ -52,6 +52,8 @@ return [
 					],
 					'store.mark_cancel_failed'    => [ 'times' => 0 ],
 					'credentials.revoke'          => [ 'times' => 0 ],
+					// The service restores the site while it cancels: nothing is put back until the job ends.
+					'restorer.settle'             => [ 'times' => 0 ],
 				]
 			),
 		],

@@ -1,6 +1,6 @@
 <?php
 
-return [
+$rocket_cases = [
 	'testShouldContainKnownAllowedKeyByDefault'  => [
 		'config'   => [
 			'filter_callback' => null,
@@ -50,3 +50,18 @@ return [
 		],
 	],
 ];
+
+// The settings copy of the AI configurator test (Snapshot) relies on the default allowlist holding no secret.
+foreach ( WP_Rocket\Engine\AutoConfig\Snapshot::DENYLIST as $rocket_denied ) {
+	$rocket_cases[ 'testShouldNotContainTheSecret_' . $rocket_denied ] = [
+		'config'   => [
+			'filter_callback' => null,
+		],
+		'expected' => [
+			'contains'         => 'lazyload',
+			'does_not_contain' => $rocket_denied,
+		],
+	];
+}
+
+return $rocket_cases;

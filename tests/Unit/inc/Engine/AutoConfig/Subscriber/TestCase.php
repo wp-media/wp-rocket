@@ -19,6 +19,7 @@ abstract class TestCase extends UnitTestCase {
 		parent::set_up();
 
 		$this->actions    = Mockery::mock( Actions::class );
-		$this->subscriber = new Subscriber( $this->actions );
+		// headers_sent() is always true under the PHPUnit CLI once output started: stubbed per scenario.
+		$this->subscriber = Mockery::mock( Subscriber::class, [ $this->actions ] )->makePartial()->shouldAllowMockingProtectedMethods();
 	}
 }

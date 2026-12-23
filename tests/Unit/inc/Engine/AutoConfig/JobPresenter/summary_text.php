@@ -15,10 +15,6 @@ class SummaryText extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
-		$text = JobPresenter::summary_text( $config['summary'] );
-
-		foreach ( $expected['contains'] as $part ) {
-			$this->assertStringContainsString( $part, $text );
-		}
+		$this->assertSame( $expected, JobPresenter::summary_text( $config['job'] ) );
 	}
 }

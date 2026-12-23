@@ -13,6 +13,8 @@ use WP_Rocket\Engine\AutoConfig\ContextBuilder;
 use WP_Rocket\Engine\AutoConfig\Credentials;
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\OptionList;
+use WP_Rocket\Engine\AutoConfig\Restorer;
+use WP_Rocket\Engine\AutoConfig\Snapshot;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
@@ -20,10 +22,11 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * Shared setup of the tests covering \WP_Rocket\Engine\AutoConfig\Actions.
  *
  * A scenario 'config' holds 'mocks', keyed 'collaborator.method' with the collaborator being
- * config, credentials, client, option_list, selector or store. Each mock can hold:
+ * config, credentials, client, option_list, selector, store, context, snapshot or restorer. Each mock can hold:
  * - 'with': the arguments the call must receive.
  * - 'record': true to keep the arguments of each call in $this->recorded instead of checking them.
  * - 'times': how many calls are expected, 0 for never.
+ * - 'ordered': true when the call must come after the earlier 'ordered' calls of the scenario, whatever the collaborator.
  * - 'return': the value returned; 'returns': the values returned by successive calls; 'throw': message of the exception thrown.
  * A returned ['result' => kind, 'fields' => [...]] becomes a ClientResult, a ['wp_error' => ['code', 'message']] a WP_Error.
  *
@@ -33,6 +36,7 @@ abstract class TestCase extends UnitTestCase {
 	const JOB_ID  = 'CONFIG--01HZX0000000000000000000AA';
 	const OTHER   = 'CONFIG--01HZX0000000000000000000BB';
 	const SERVICE = 'https://service.example.com';
+	const REF     = '0f8fad5b-d9cb-469f-a165-70867728950e';
 	const TARGETS = [
 		[
 			'id'  => 'home',
@@ -51,6 +55,8 @@ abstract class TestCase extends UnitTestCase {
 	protected $option_list;
 	protected $selector;
 	protected $context_builder;
+	protected $snapshot;
+	protected $restorer;
 	protected $actions;
 
 	/**
@@ -67,9 +73,14 @@ abstract class TestCase extends UnitTestCase {
 			define( 'HOUR_IN_SECONDS', 3600 );
 		}
 
+		if ( ! defined( 'MINUTE_IN_SECONDS' ) ) {
+			define( 'MINUTE_IN_SECONDS', 60 );
+		}
+
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
 		Functions\when( 'home_url' )->justReturn( 'https://site.example.com' );
+		Functions\when( 'wp_generate_uuid4' )->justReturn( self::REF );
 		Functions\when( 'wp_date' )->alias(
 			function ( $format, $timestamp ) {
 				return gmdate( $format, $timestamp );
@@ -88,7 +99,9 @@ abstract class TestCase extends UnitTestCase {
 		$this->option_list     = Mockery::mock( OptionList::class );
 		$this->selector        = Mockery::mock( TargetSelector::class );
 		$this->context_builder = Mockery::mock( ContextBuilder::class );
-		$this->actions         = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, $this->option_list, $this->selector, $this->context_builder );
+		$this->snapshot        = Mockery::mock( Snapshot::class );
+		$this->restorer        = Mockery::mock( Restorer::class );
+		$this->actions         = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, $this->option_list, $this->selector, $this->context_builder, $this->snapshot, $this->restorer );
 
 		$this->context_builder->shouldReceive( 'build' )->andReturn( [] )->byDefault();
 
@@ -99,6 +112,13 @@ abstract class TestCase extends UnitTestCase {
 		$this->store->shouldReceive( 'all' )->andReturn( [] )->byDefault();
 		$this->store->shouldReceive( 'stale_jobs' )->andReturn( [] )->byDefault();
 		$this->store->shouldReceive( 'is_saveable' )->andReturn( false )->byDefault();
+		$this->snapshot->shouldReceive( 'take' )->andReturn( true )->byDefault();
+		$this->snapshot->shouldReceive( 'exists' )->andReturn( true )->byDefault();
+		$this->restorer->shouldReceive( 'clear_leftover' )->andReturn( true )->byDefault();
+		$this->restorer->shouldReceive( 'settle' )->andReturn( Restorer::DONE )->byDefault();
+		$this->restorer->shouldReceive( 'settle_snapshot' )->andReturn( Restorer::DONE )->byDefault();
+		$this->restorer->shouldReceive( 'schedule_at' )->byDefault();
+		$this->restorer->shouldReceive( 'discard' )->byDefault();
 	}
 
 	/**
@@ -115,6 +135,8 @@ abstract class TestCase extends UnitTestCase {
 			'option_list' => $this->option_list,
 			'selector'    => $this->selector,
 			'context'     => $this->context_builder,
+			'snapshot'    => $this->snapshot,
+			'restorer'    => $this->restorer,
 		];
 
 		foreach ( $mocks as $call => $mock ) {
@@ -138,6 +160,10 @@ abstract class TestCase extends UnitTestCase {
 
 			if ( isset( $mock['times'] ) ) {
 				$expectation->times( $mock['times'] );
+			}
+
+			if ( ! empty( $mock['ordered'] ) ) {
+				$expectation->globally()->ordered();
 			}
 
 			if ( array_key_exists( 'throw', $mock ) ) {

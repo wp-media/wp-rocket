@@ -332,7 +332,17 @@ class RenderTest extends TestCase {
 	}
 
 	public function testTheDashboardShouldPrintTheSameBlockWithJobs() {
-		$this->store( $this->two_jobs() );
+		// Jobs whose settings are proven back leave the dashboard as it is; an unproven restore keeps its warning on screen.
+		$this->store(
+			array_map(
+				static function ( array $job ): array {
+					$job['plugin_restored'] = 'full';
+
+					return $job;
+				},
+				$this->two_jobs()
+			)
+		);
 
 		$this->assertSame( file_get_contents( self::FIXTURES . 'dashboard-block-with-jobs.html' ), $this->dashboard_html() );
 	}
