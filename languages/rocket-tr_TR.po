@@ -491,7 +491,7 @@ msgstr "%1$s: <em>%2$s</em>"
 msgid "The following pattern is invalid and has been removed:"
 msgid_plural "The following patterns are invalid and have been removed:"
 msgstr[0] "Aşağıdaki desen geçersizdir ve kaldırıldı:"
-msgstr[1] "Aşağıdaki desenler geçersizdir ve kaldırıldı:"
+msgstr[1] "Aşağıdaki kalıplar geçersizdir ve kaldırıldı:"
 
 #. translators: 1: settings tab name, 2: settings section name.
 #: inc/admin/options.php:163 inc/classes/class-abstract-render.php:222
