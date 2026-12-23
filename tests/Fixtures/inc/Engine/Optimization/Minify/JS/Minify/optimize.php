@@ -601,5 +601,19 @@ EXPECTED_HTML
 			[ 'wp-content/cache/min/1/ajax/libs/lodash.js/4.17.21/lodash.min.js' ],
 			'ajax/libs/lodash-js/4.17.21/'
 		),
+
+		'minifyExternalJsFileKeepsAtSignInPackageFolders' => $hashed_script(
+			'https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js',
+			'slick.min',
+			[ 'wp-content/cache/min/1/npm/slick-carousel@1.8.1/slick/slick.min.js' ],
+			'npm/slick-carousel@1.8.1/slick/'
+		),
+
+		'minifyExternalJsFileKeepsAtSignInScopedPackageFolders' => $hashed_script(
+			'https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js',
+			'fancybox-umd',
+			[ 'wp-content/cache/min/1/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js' ],
+			'npm/@fancyapps/ui@5.0/dist/fancybox/'
+		),
 	],
 ];

@@ -670,5 +670,12 @@ EXPECTED_HTML
 			[ 'wp-content/cache/min/1/ajax/libs/font-awesome/6.5.1/css/all.min.css' ],
 			'ajax/libs/font-awesome/6.5.1/css/'
 		),
+
+		'minifyExternalCssFileKeepsAtSignInPackageFolders' => $hashed_style(
+			'https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css',
+			'slick',
+			[ 'wp-content/cache/min/1/npm/slick-carousel@1.8.1/slick/slick.css' ],
+			'npm/slick-carousel@1.8.1/slick/'
+		),
 	],
 ];
