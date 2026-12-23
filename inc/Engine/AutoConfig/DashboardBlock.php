@@ -82,12 +82,13 @@ class DashboardBlock extends Abstract_Render {
 	 * @return array
 	 */
 	public function get_data(): array {
-		// The options are read once for the whole render: the rocket_auto_config_options filter runs on each read.
 		$available = $this->config->is_available();
 		$active    = $this->store->active();
 		$jobs      = $this->store->all();
 		$last      = end( $jobs );
-		$sent      = $available ? $this->option_list->get_prefill_options() : [];
+
+		// The options are read once for the whole render: the rocket_auto_config_options filter runs on each read.
+		$sent = $available ? $this->option_list->get_prefill_options() : [];
 
 		return [
 			'available'     => $available,
