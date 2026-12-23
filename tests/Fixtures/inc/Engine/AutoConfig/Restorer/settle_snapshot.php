@@ -82,4 +82,8 @@ return [
 		'config'   => [ 'now' => $now, 'snapshot' => $copy( [ 'taken' => $now - 3660, 'attempts' => 1, 'next_try' => $now + 120 ] ), 'next_scheduled' => $now + 120 ],
 		'expected' => [ 'outcome' => 'failed', 'deleted' => false, 'events' => [] ],
 	],
+	'testAnActiveJobAlreadyStaleShouldScheduleTheEventAMinuteFromNowNotInThePast' => [
+		'config'   => [ 'now' => $now, 'snapshot' => $copy(), 'found' => $job( [ 'state' => 'running', 'started' => $now - 7200 ] ) ],
+		'expected' => [ 'outcome' => 'done', 'deleted' => false, 'events' => [ 'clear', 'schedule:100060' ] ],
+	],
 ];

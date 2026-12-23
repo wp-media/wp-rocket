@@ -207,7 +207,8 @@ class Restorer {
 		$job = $this->store->find_by_ref( $record['ref'] );
 
 		if ( null !== $job && in_array( $job['state'], JobStore::ACTIVE_STATES, true ) ) {
-			$this->schedule_at( (int) $job['started'] + JobStore::STALE_AFTER + MINUTE_IN_SECONDS );
+			// A job past its stale limit (its settle was skipped on a busy lock) is checked again in a minute, never in the past.
+			$this->schedule_at( max( $now + MINUTE_IN_SECONDS, (int) $job['started'] + JobStore::STALE_AFTER + MINUTE_IN_SECONDS ) );
 
 			return self::DONE;
 		}
