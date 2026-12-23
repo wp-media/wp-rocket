@@ -97,6 +97,7 @@ class DashboardBlock extends Abstract_Render {
 			'labels'        => $this->get_option_labels(),
 			// An option the rocket_auto_config_options filter adds is tested: it is neither listed as coming soon nor excluded.
 			'coming_soon'   => array_values( array_diff( $this->option_list->get_coming_soon_options(), $sent ) ),
+			// The recommended list is read again on purpose: it is cached data and this read does not run the options filter.
 			'added'         => array_values( array_diff( $sent, $available ? $this->option_list->get_recommended_options() : [] ) ),
 			'excluded'      => array_values( array_diff( $this->option_list->get_excluded_options(), $sent ) ),
 			'start_tip'     => $available ? $this->get_start_tip( $sent ) : '',

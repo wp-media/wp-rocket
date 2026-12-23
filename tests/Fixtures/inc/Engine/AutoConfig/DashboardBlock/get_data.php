@@ -117,6 +117,25 @@ return [
 			'start_tip'   => '',
 		],
 	],
+	'testAFilterThatOnlyNarrowsTheListShouldAddNothing' => [
+		'config'   => [
+			'available'       => true,
+			'options'         => [ 'lazyload' ],
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'lazyload' ],
+					[ 'option_slug' => 'minify_css' ],
+				],
+			],
+		],
+		'expected' => [
+			'coming_soon' => [ 'delay_js', 'remove_unused_css' ],
+			'added'       => [],
+			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ],
+			'start_tip'   => '',
+		],
+	],
 	'testAnOptionTheFilterAddsWithoutAnyRecommendationShouldBeAddedAndEnableStart' => [
 		'config'   => [
 			'available'       => true,
