@@ -135,7 +135,7 @@
 		/**
 		 * Reads the data the page was rendered with.
 		 *
-		 * @return {{available: boolean, saved: boolean, consent: boolean, excluded: string[], comingSoon: string[], labels: Object, durations: Object, job: (Object|null)}}
+		 * @return {{available: boolean, saved: boolean, consent: boolean, excluded: string[], comingSoon: string[], added: string[], labels: Object, durations: Object, job: (Object|null)}}
 		 */
 		readState() {
 			let state = {};
@@ -155,6 +155,7 @@
 				consent: !! state.consent,
 				excluded: list( state.excluded ),
 				comingSoon: list( state.comingSoon ),
+				added: list( state.added ),
 				labels: object( state.labels ),
 				durations: object( state.durations ),
 				job: state.job && typeof state.job === 'object' ? state.job : null,
@@ -622,6 +623,7 @@
 			this.consent = state.consent;
 			this.excluded = state.excluded;
 			this.comingSoon = state.comingSoon;
+			this.added = state.added;
 			this.labels = state.labels;
 			this.waiting = false;
 			this.nothing = false;
@@ -925,7 +927,8 @@
 			const recommendations = this.view.readRecommendations();
 
 			this.waiting = recommendations.loading;
-			this.nothing = ! this.waiting && ! recommendations.recommended.some( ( { option } ) => ! this.excluded.includes( option ) );
+			// Options a filter adds are tested whatever the recommendations say.
+			this.nothing = ! this.waiting && 0 === this.added.length && ! recommendations.recommended.some( ( { option } ) => ! this.excluded.includes( option ) );
 
 			if ( ! this.waiting ) {
 				const labels = Object.assign( {}, this.labels );

@@ -79,7 +79,7 @@ class OptionList {
 	 * @return string[]
 	 */
 	public function get_prefill_options(): array {
-		$options = $this->recommended_options();
+		$options = $this->get_recommended_options();
 
 		/**
 		 * Filters the options the AI auto-configuration test sends to the service.
@@ -115,10 +115,11 @@ class OptionList {
 
 	/**
 	 * Lists the options the plugin chooses: the visible recommendations, without the refused and the "Coming soon" options.
+	 * The rocket_auto_config_options filter is not applied.
 	 *
 	 * @return string[] Empty when Rocket Insights has no finished recommendations or none is left.
 	 */
-	private function recommended_options(): array {
+	public function get_recommended_options(): array {
 		if ( ! $this->data_manager->has_tracked_pages() ) {
 			return [];
 		}

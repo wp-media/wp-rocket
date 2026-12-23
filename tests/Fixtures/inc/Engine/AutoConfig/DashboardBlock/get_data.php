@@ -64,6 +64,7 @@ return [
 			'consent'     => true,
 			'labels'      => array_merge( $default_labels, [ 'cache_webp' => 'Serve WebP images' ] ),
 			'coming_soon' => [ 'delay_js', 'remove_unused_css' ],
+			'added'       => [],
 			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ],
 			'start_tip'   => '',
 			'durations'   => [
@@ -111,8 +112,36 @@ return [
 		],
 		'expected' => [
 			'coming_soon' => [ 'delay_js' ],
+			'added'       => [ 'remove_unused_css' ],
 			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js' ],
 			'start_tip'   => '',
+		],
+	],
+	'testAnOptionTheFilterAddsWithoutAnyRecommendationShouldBeAddedAndEnableStart' => [
+		'config'   => [
+			'available'       => true,
+			'options'         => [ 'remove_unused_css' ],
+			'recommendations' => false,
+			'status'          => 'failed',
+		],
+		'expected' => [
+			'added'     => [ 'remove_unused_css' ],
+			'start_tip' => '',
+		],
+	],
+	'testOnlyExcludedRecommendationsAndNoFilterShouldAddNothingAndSayNothingToTest' => [
+		'config'   => [
+			'available'       => true,
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'delay_js' ],
+				],
+			],
+		],
+		'expected' => [
+			'added'     => [],
+			'start_tip' => 'There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.',
 		],
 	],
 	'testRemoveUnusedCssShouldBeListedWhenTheFilterRemovesDelayJs' => [

@@ -66,6 +66,7 @@ $rocket_ac_state = [
 	'consent'    => (bool) $data['consent'],
 	'excluded'   => $data['excluded'] ?? [],
 	'comingSoon' => $data['coming_soon'] ?? [],
+	'added'      => $data['added'] ?? [],
 	'labels'     => (object) ( $data['labels'] ?? [] ),
 	'durations'  => (object) ( $data['durations'] ?? [] ),
 	'job'        => $rocket_ac_job,

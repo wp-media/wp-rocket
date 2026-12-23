@@ -223,6 +223,7 @@ class RenderTest extends TestCase {
 		$state = $this->state( $this->html( $this->block( true ) ) );
 
 		$this->assertSame( [ 'delay_js', 'remove_unused_css' ], $state['comingSoon'] );
+		$this->assertSame( [], $state['added'] );
 	}
 
 	public function testAComingSoonOptionTheOptionsFilterAddsShouldNotBeListedAsComingSoon() {
@@ -240,6 +241,7 @@ class RenderTest extends TestCase {
 		$state = $this->state( $html );
 
 		$this->assertSame( [ 'delay_js' ], $state['comingSoon'] );
+		$this->assertSame( [ 'remove_unused_css' ], $state['added'] );
 		$this->assertNotContains( 'remove_unused_css', $state['excluded'] );
 		$this->assertStringContainsString( 'Delay JavaScript execution</span>', $html );
 		$this->assertStringNotContainsString( 'Remove Unused CSS</span>', $html );
