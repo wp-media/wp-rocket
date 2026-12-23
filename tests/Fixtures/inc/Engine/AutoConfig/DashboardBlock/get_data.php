@@ -98,6 +98,23 @@ return [
 			'coming_soon' => [ 'delay_js', 'remove_unused_css', 'minify_js' ],
 		],
 	],
+	'testAComingSoonOptionTheOptionsFilterAddsShouldBeTestedNotListedNorExcluded' => [
+		'config'   => [
+			'available'       => true,
+			'options'         => [ 'lazyload', 'remove_unused_css' ],
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'lazyload' ],
+				],
+			],
+		],
+		'expected' => [
+			'coming_soon' => [ 'delay_js' ],
+			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js' ],
+			'start_tip'   => '',
+		],
+	],
 	'testRemoveUnusedCssShouldBeListedWhenTheFilterRemovesDelayJs' => [
 		'config'   => [
 			'available'       => true,

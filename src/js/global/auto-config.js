@@ -135,7 +135,7 @@
 		/**
 		 * Reads the data the page was rendered with.
 		 *
-		 * @return {{available: boolean, saved: boolean, consent: boolean, excluded: string[], labels: Object, durations: Object, job: (Object|null)}}
+		 * @return {{available: boolean, saved: boolean, consent: boolean, excluded: string[], comingSoon: string[], labels: Object, durations: Object, job: (Object|null)}}
 		 */
 		readState() {
 			let state = {};
@@ -154,6 +154,7 @@
 				saved: !! state.saved,
 				consent: !! state.consent,
 				excluded: list( state.excluded ),
+				comingSoon: list( state.comingSoon ),
 				labels: object( state.labels ),
 				durations: object( state.durations ),
 				job: state.job && typeof state.job === 'object' ? state.job : null,
@@ -441,8 +442,9 @@
 		 * @param {Array} settings Rows {option, status}.
 		 * @param {Object} labels Option name => title.
 		 * @param {boolean} visible Whether the list is shown: only once the test ended.
+		 * @param {string[]} comingSoon Options listed as coming soon, below: a job row for one of them is skipped.
 		 */
-		renderSettings( settings, labels, visible ) {
+		renderSettings( settings, labels, visible, comingSoon ) {
 			const list = this.settingsList;
 
 			if ( ! list ) {
@@ -458,9 +460,7 @@
 				const option = String( entry && entry.option ? entry.option : '' );
 				const status = String( entry && entry.status ? entry.status : '' ).replace( /[^a-z_]/g, '' );
 
-				// Delay JavaScript is disabled in beta-v1 and always listed as coming soon, below, so a job row for it is
-				// skipped on purpose.
-				if ( 'delay_js' === option ) {
+				if ( comingSoon.includes( option ) ) {
 					return;
 				}
 
@@ -621,6 +621,7 @@
 			this.saved = state.saved;
 			this.consent = state.consent;
 			this.excluded = state.excluded;
+			this.comingSoon = state.comingSoon;
 			this.labels = state.labels;
 			this.waiting = false;
 			this.nothing = false;
@@ -684,7 +685,7 @@
 			this.view.showScreen( true );
 			this.view.renderHead( job );
 			this.view.renderSteps( this.displayedSteps( job ), this.durations );
-			this.view.renderSettings( job.settings, this.labels, SCREEN_FINISHED === screenState );
+			this.view.renderSettings( job.settings, this.labels, SCREEN_FINISHED === screenState, this.comingSoon );
 			this.view.renderSave( job );
 
 			if ( SCREEN_FINISHED === screenState ) {

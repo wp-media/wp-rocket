@@ -98,7 +98,7 @@ class OptionList {
 		 *
 		 * The launcher screen has a row for the options of the dashboard recommendations only: an option that is not
 		 * one of them is tested but not listed there. An option added here that is still "Coming soon" is tested and
-		 * also listed as "Coming soon".
+		 * not listed as "Coming soon" any more, and its result row is shown like the others.
 		 *
 		 * @since 3.25
 		 *

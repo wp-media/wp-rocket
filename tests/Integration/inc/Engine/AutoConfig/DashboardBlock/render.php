@@ -219,6 +219,32 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'Remove Unused CSS</span>', $html );
 	}
 
+	public function testShouldGiveTheComingSoonOptionsToTheScript() {
+		$state = $this->state( $this->html( $this->block( true ) ) );
+
+		$this->assertSame( [ 'delay_js', 'remove_unused_css' ], $state['comingSoon'] );
+	}
+
+	public function testAComingSoonOptionTheOptionsFilterAddsShouldNotBeListedAsComingSoon() {
+		$callback = function ( $options ) {
+			$options[] = 'remove_unused_css';
+
+			return $options;
+		};
+		add_filter( 'rocket_auto_config_options', $callback );
+
+		$html = $this->html( $this->block( true ) );
+
+		remove_filter( 'rocket_auto_config_options', $callback );
+
+		$state = $this->state( $html );
+
+		$this->assertSame( [ 'delay_js' ], $state['comingSoon'] );
+		$this->assertNotContains( 'remove_unused_css', $state['excluded'] );
+		$this->assertStringContainsString( 'Delay JavaScript execution</span>', $html );
+		$this->assertStringNotContainsString( 'Remove Unused CSS</span>', $html );
+	}
+
 	public function testShouldShowTheTestCardForTheRunningJob() {
 		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
 			JobStore::OPTION,

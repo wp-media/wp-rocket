@@ -86,14 +86,16 @@ class DashboardBlock extends Abstract_Render {
 		$active    = $this->store->active();
 		$jobs      = $this->store->all();
 		$last      = end( $jobs );
+		$sent      = $available ? $this->option_list->get_prefill_options() : [];
 
 		return [
 			'available'     => $available,
 			'unavailable'   => $available ? [] : array_values( array_filter( [ $this->config->unavailable_reason() ] ) ),
 			'consent'       => $this->credentials->has_consent( get_current_user_id() ),
 			'labels'        => $this->get_option_labels(),
-			'coming_soon'   => $this->option_list->get_coming_soon_options(),
-			'excluded'      => $this->option_list->get_excluded_options(),
+			// An option the rocket_auto_config_options filter adds is tested: it is neither listed as coming soon nor excluded.
+			'coming_soon'   => array_values( array_diff( $this->option_list->get_coming_soon_options(), $sent ) ),
+			'excluded'      => array_values( array_diff( $this->option_list->get_excluded_options(), $sent ) ),
 			'start_tip'     => $available ? $this->get_start_tip() : '',
 			'durations'     => StepMap::durations(),
 			'active_job'    => $this->get_screen_job( $active, $jobs ),
