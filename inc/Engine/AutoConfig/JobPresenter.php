@@ -129,6 +129,11 @@ class JobPresenter {
 			return __( 'There was nothing to test: no setting needed to be tried on your website.', 'rocket' );
 		}
 
+		// Whether the settings are back is said by restore_message(), only when the restore is proven.
+		if ( StepMap::SCREEN_FAILED === $screen_state && StepMap::CREDENTIAL_DEADLINE === ( $job['error'] ?? '' ) ) {
+			return __( 'The test took too long and was stopped before its access to your website expired.', 'rocket' );
+		}
+
 		if ( StepMap::SCREEN_RUNNING === $screen_state && JobStore::CANCEL_REQUESTED === ( $job['state'] ?? '' ) ) {
 			return __( 'The test is being cancelled.', 'rocket' );
 		}

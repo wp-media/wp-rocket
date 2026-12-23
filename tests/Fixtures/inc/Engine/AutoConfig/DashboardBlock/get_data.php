@@ -29,6 +29,37 @@ return [
 			'start_tip'   => '',
 		],
 	],
+	'testUnavailableWithAnActiveTestShouldSayATestIsActive' => [
+		'config'   => [
+			'available' => false,
+			'reason'    => 'Needs an active licence.',
+			'active'    => [ 'id' => 'CONFIG--01HZX0000000000000000000AA', 'started' => 3600, 'user_id' => 7, 'state' => 'running' ],
+		],
+		'expected' => [
+			'available'     => false,
+			'unavailable'   => [ 'Needs an active licence.' ],
+			'has_active'    => true,
+			'pending_start' => '',
+		],
+	],
+	'testUnavailableWithAPendingStartShouldNotSayToPressStart' => [
+		'config'   => [
+			'available' => false,
+			'reason'    => 'Needs an active licence.',
+			'active'    => [ 'id' => '', 'started' => 3600, 'user_id' => 7 ],
+		],
+		'expected' => [
+			'has_active'             => true,
+			'pending_start_contains' => 'Start is available again at 02:00',
+		],
+	],
+	'testWithoutAnActiveTestShouldSayNoneIsActive' => [
+		'config'   => [
+			'available' => false,
+			'reason'    => 'Needs HTTPS.',
+		],
+		'expected' => [ 'has_active' => false ],
+	],
 	'testUnavailableShouldListNothingWhenThereIsNoReason' => [
 		'config'   => [
 			'available' => false,
@@ -222,6 +253,13 @@ return [
 			'pending_start_contains' => 'Start is available again at 02:00',
 			'active_job'             => null,
 		],
+	],
+	'testShouldTellTheUserWhoStartedToPressStartAgainAfterATimedOutStart' => [
+		'config'   => [
+			'available' => true,
+			'active'    => [ 'id' => '', 'started' => 3600, 'user_id' => 7 ],
+		],
+		'expected' => [ 'pending_start_contains' => 'Press Start again to find it: it does not start a second test. Otherwise, Start is available to other users again at 02:00' ],
 	],
 	'testShouldNotAnnounceATimedOutStartForAJobWithAServiceId' => [
 		'config'   => [

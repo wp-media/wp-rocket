@@ -9,6 +9,8 @@
  * @param array $data {
  *     @type bool       $available     Whether the test can run on this site.
  *     @type string[]   $unavailable   Why it cannot run. Empty when the block is hidden.
+ *     @type bool       $has_active    Whether a test is active. While one is, its card stays, with Cancel, even when a
+ *                                     new test cannot start.
  *     @type bool       $consent       Whether the current user already gave the consent.
  *     @type array      $labels        Option name => title.
  *     @type string[]   $coming_soon   Options shown as "Coming soon", after the tested ones.
@@ -33,6 +35,8 @@ $rocket_ac_job = $data['active_job'] ?? null;
 // A failed job is only shown for its message, on the launcher.
 $rocket_ac_test  = null !== $rocket_ac_job && in_array( $rocket_ac_job['screen_state'], [ \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_RUNNING, \WP_Rocket\Engine\AutoConfig\StepMap::SCREEN_FINISHED ], true );
 $rocket_ac_saved = ! empty( $data['saved'] );
+// A test that runs when the site stops qualifying (licence expired, a requirement gone) stays visible and cancellable.
+$rocket_ac_has_card = $data['available'] || ! empty( $data['has_active'] );
 
 $rocket_ac_steps = [
 	1 => [
@@ -85,6 +89,9 @@ $rocket_ac_state = [
 				<?php foreach ( $data['unavailable'] as $rocket_ac_reason ) : ?>
 					<p class="wpr-ai-test__note"><?php echo esc_html( $rocket_ac_reason ); ?></p>
 				<?php endforeach; ?>
+				<?php if ( '' !== $data['pending_start'] ) : ?>
+					<p class="wpr-ai-test__note" data-wpr-ac="pending-start"><?php echo esc_html( $data['pending_start'] ); ?></p>
+				<?php endif; ?>
 			<?php elseif ( ! $rocket_ac_saved ) : ?>
 				<p class="wpr-ai-test__note"><?php esc_html_e( 'During the test, WP Rocket AI turns settings on and off on your site through a temporary application password created for your account. Your settings are put back at the end of the test.', 'rocket' ); ?></p>
 				<?php if ( '' !== $data['pending_start'] ) : ?>
@@ -108,8 +115,16 @@ $rocket_ac_state = [
 		</span>
 	</div>
 
-	<?php if ( $data['available'] ) : ?>
+	<?php if ( $rocket_ac_has_card ) : ?>
 		<div class="wpr-ai-test__card" data-wpr-ac="test" <?php echo $rocket_ac_test ? '' : 'hidden'; ?>>
+			<?php if ( ! $data['available'] ) : ?>
+				<div data-wpr-ac="active-only">
+					<p class="wpr-ai-test__note"><?php esc_html_e( 'A test is still active: you can follow it and cancel it here. A new test cannot start:', 'rocket' ); ?></p>
+					<?php foreach ( $data['unavailable'] as $rocket_ac_reason ) : ?>
+						<p class="wpr-ai-test__note"><?php echo esc_html( $rocket_ac_reason ); ?></p>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
 			<div class="wpr-ai-test__head">
 				<span class="wpr-ai-test__head-icon" data-wpr-ac="head-icon" aria-hidden="true"></span>
 				<p class="wpr-ai-test__head-title" data-wpr-ac="head-title" role="status" aria-live="polite"></p>

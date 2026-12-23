@@ -50,7 +50,7 @@ return [
 			'request'       => [
 				'method'  => 'GET',
 				'url'     => 'https://service.example.com/jobs/' . $job_id,
-				'headers' => [ 'x-license-email' => 'owner@example.com' ],
+				'headers' => [ 'Authorization' => 'Bearer header.payload.signature-TOKEN' ],
 				'args'    => [ 'limit_response_size' => 8388608 ],
 			],
 			'data'          => [
@@ -455,8 +455,8 @@ return [
 		],
 		'expected' => [
 			'data_clean' => [
-				'error'                 => [ '<', $key ],
-				'summary.failure_reason' => [ '<', $key ],
+				'error'                 => [ '<' ],
+				'summary.failure_reason' => [ '<' ],
 			],
 		],
 	],
@@ -618,9 +618,9 @@ return [
 			'request' => [ 'url' => 'https://service.example.com/api/jobs/' . $job_id ],
 		],
 	],
-	'testShouldRefuseWithAnEmptyLicenseEmail' => [
+	'testShouldRefuseWithAnEmptyToken' => [
 		'config'   => [
-			'email' => '',
+			'token' => '',
 		],
 		'expected' => [
 			'kind'     => ClientResult::REFUSED,

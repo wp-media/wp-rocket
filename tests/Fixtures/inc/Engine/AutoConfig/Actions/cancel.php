@@ -39,7 +39,7 @@ return [
 					'store.get'                   => $get,
 					'client.cancel'               => [
 						'times'  => 1,
-						'with'   => [ $service, $job_id ],
+						'with'   => [ $service, $job_id, 'read-token' ],
 						'return' => [
 							'result' => ClientResult::OK,
 							'fields' => [ 'http_status' => 202 ],
@@ -227,5 +227,36 @@ return [
 			'mocks'  => [ 'store.active' => [ 'return' => null ] ],
 		],
 		'expected' => [ 'code' => 'no_job' ],
+	],
+	'testWithoutConsentNothingIsSentAndTheJobIsNotMarked'                       => [
+		'config'   => [
+			'job_id' => $job_id,
+			'mocks'  => [
+				'store.lock'                 => [ 'times' => 0 ],
+				'store.get'                  => [
+					'with'   => [ $job_id ],
+					'return' => $job,
+				],
+				'token.for_read'             => [
+					'times'  => 1,
+					'with'   => [ 7 ],
+					'return' => [
+						'wp_error' => [
+							'code'    => 'wap_client_consent_required',
+							'message' => 'Consent is required.',
+						],
+					],
+				],
+				'client.cancel'              => [ 'times' => 0 ],
+				'store.mark_cancel_requested' => [ 'times' => 0 ],
+				'store.mark_cancel_failed'   => [ 'times' => 0 ],
+			],
+		],
+		'expected' => [
+			'success'          => false,
+			'code'             => ClientResult::REFUSED,
+			'message_contains' => 'consent',
+			'job.state'        => 'running',
+		],
 	],
 ];

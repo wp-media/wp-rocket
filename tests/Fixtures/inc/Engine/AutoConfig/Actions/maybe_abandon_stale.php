@@ -214,7 +214,7 @@ return [
 					'store.stale_jobs'    => [ 'return' => [ $job ] ],
 					'client.status'       => [
 						'times'  => 1,
-						'with'   => [ $service, $job_id ],
+						'with'   => [ $service, $job_id, 'read-token' ],
 						'return' => $succeeded,
 					],
 					'store.get'           => [
@@ -231,6 +231,104 @@ return [
 						'times'  => 1,
 						'return' => [],
 					],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testAStaleJobShouldBeAskedAboutAsTheUserWhoStartedIt'               => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ array_merge( $job, [ 'user_id' => 8 ] ) ] ],
+					'token.for_read'      => [
+						'times'  => 1,
+						'with'   => [ 8, 'editor' ],
+						'return' => 'editor-token',
+					],
+					'client.status'       => [
+						'times'  => 1,
+						'with'   => [ $service, $job_id, 'editor-token' ],
+						'return' => $succeeded,
+					],
+					'store.get'           => [
+						'with'   => [ $job_id ],
+						'return' => $job,
+					],
+					'store.apply_status'  => [
+						'times'  => 1,
+						'return' => true,
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'store.abandon_stale' => [
+						'times'  => 1,
+						'return' => [],
+					],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testAStaleJobOfADeletedUserShouldBeAskedAboutAsTheCurrentUser'     => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ array_merge( $job, [ 'user_id' => 99 ] ) ] ],
+					'token.for_read'      => [
+						'times'  => 1,
+						'with'   => [ 7 ],
+						'return' => 'read-token',
+					],
+					'client.status'       => [
+						'times'  => 1,
+						'with'   => [ $service, $job_id, 'read-token' ],
+						'return' => $succeeded,
+					],
+					'store.get'           => [
+						'with'   => [ $job_id ],
+						'return' => $job,
+					],
+					'store.apply_status'  => [
+						'times'  => 1,
+						'return' => true,
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
+					'store.abandon_stale' => [
+						'times'  => 1,
+						'return' => [],
+					],
+				]
+			),
+		],
+		'expected' => [],
+	],
+	'testTwoStaleJobsOfTheSameUserShouldAskForOneToken'                  => [
+		'config'   => [
+			'mocks' => array_merge(
+				$lock,
+				[
+					'store.stale_jobs'    => [ 'return' => [ $job, $other ] ],
+					'token.for_read'      => [
+						'times'  => 1,
+						'with'   => [ 7, 'admin' ],
+						'return' => 'read-token',
+					],
+					'client.status'       => [
+						'times'   => 2,
+						'returns' => [ $succeeded, [ 'result' => ClientResult::NOT_FOUND ] ],
+					],
+					'store.get'           => [ 'return' => $job ],
+					'store.apply_status'  => [
+						'times'  => 1,
+						'return' => true,
+					],
+					'store.abandon_stale' => [
+						'times'  => 1,
+						'return' => [ $other ],
+					],
+					'credentials.revoke'  => [ 'times' => 1 ],
 				]
 			),
 		],

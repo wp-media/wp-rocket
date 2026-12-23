@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace WP_Rocket\Engine\AutoConfig;
 
 use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager;
+use WP_Rocket\Engine\License\API\User;
 use WP_Rocket\Logger\Logger;
 
 /**
@@ -21,6 +22,15 @@ class Config {
 	const URL_CONSTANT = 'WP_ROCKET_AUTOCONFIG_URL';
 
 	/**
+	 * Name of the testing constant that skips the licence check, for test sites whose licence data does not carry
+	 * can_use_ai_configurator yet. Only boolean true counts. wp-rocket.me still refuses the token to a licence
+	 * without the right, so this never grants the feature, it only shows it.
+	 *
+	 * @var string
+	 */
+	const FORCE_ENTITLED_CONSTANT = 'WP_ROCKET_AUTOCONFIG_FORCE_ENTITLED';
+
+	/**
 	 * Built-in service address, used when the constant is not defined. Empty until the service is published.
 	 *
 	 * @var string
@@ -33,6 +43,22 @@ class Config {
 	 * @var string|null
 	 */
 	private $url;
+
+	/**
+	 * Licence data, for the entitlement.
+	 *
+	 * @var User
+	 */
+	private $user;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param User $user Licence data.
+	 */
+	public function __construct( User $user ) {
+		$this->user = $user;
+	}
 
 	/**
 	 * Gets the service address: the valid override, else the built-in one, else an empty string.
@@ -118,6 +144,8 @@ class Config {
 		switch ( $this->unavailable_code() ) {
 			case '':
 				return '';
+			case 'not_entitled':
+				return __( 'The auto-config test needs an active WP Rocket licence that includes AI features. It is not available for an expired licence or a licence provided through a reseller.', 'rocket' );
 			case 'multisite':
 				return __( 'The auto-config test needs WP Rocket to be network-activated on a multisite network.', 'rocket' );
 			case 'https':
@@ -184,11 +212,16 @@ class Config {
 	}
 
 	/**
-	 * Gets the code of why the site cannot run the feature: multisite, https, disabled, mcp_adapter, or '' when it can.
+	 * Gets the code of why the site cannot run the feature: not_entitled, multisite, https, disabled, mcp_adapter, or '' when it can.
+	 * The licence comes first: no site setting can make up for it.
 	 *
 	 * @return string
 	 */
 	private function unavailable_code(): string {
+		if ( ! $this->is_entitled() ) {
+			return 'not_entitled';
+		}
+
 		$code = AppPasswordManager::unavailable_reason();
 
 		if ( '' !== $code ) {
@@ -196,5 +229,18 @@ class Config {
 		}
 
 		return class_exists( 'WP\MCP\Core\McpAdapter' ) ? '' : 'mcp_adapter';
+	}
+
+	/**
+	 * Checks the licence: its can_use_ai_configurator right, or the testing constant set to true.
+	 *
+	 * @return bool
+	 */
+	private function is_entitled(): bool {
+		if ( true === rocket_get_constant( self::FORCE_ENTITLED_CONSTANT, false ) ) {
+			return true;
+		}
+
+		return $this->user->can_use_ai_configurator();
 	}
 }

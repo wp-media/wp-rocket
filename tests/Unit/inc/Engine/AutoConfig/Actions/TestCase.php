@@ -16,28 +16,32 @@ use WP_Rocket\Engine\AutoConfig\OptionList;
 use WP_Rocket\Engine\AutoConfig\Restorer;
 use WP_Rocket\Engine\AutoConfig\Snapshot;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
+use WP_Rocket\Engine\AutoConfig\Token;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
 /**
  * Shared setup of the tests covering \WP_Rocket\Engine\AutoConfig\Actions.
  *
  * A scenario 'config' holds 'mocks', keyed 'collaborator.method' with the collaborator being
- * config, credentials, client, option_list, selector, store, context, snapshot or restorer. Each mock can hold:
+ * config, credentials, client, option_list, selector, store, context, snapshot, restorer or token. By default the
+ * token gives READ_TOKEN for reads and the current user is 7, who has consent and a cached start token; users 7 (admin)
+ * and 8 (editor) exist. Each mock can hold:
  * - 'with': the arguments the call must receive.
  * - 'record': true to keep the arguments of each call in $this->recorded instead of checking them.
  * - 'times': how many calls are expected, 0 for never.
  * - 'ordered': true when the call must come after the earlier 'ordered' calls of the scenario, whatever the collaborator.
  * - 'return': the value returned; 'returns': the values returned by successive calls; 'throw': message of the exception thrown.
- * A returned ['result' => kind, 'fields' => [...]] becomes a ClientResult, a ['wp_error' => ['code', 'message']] a WP_Error.
+ * A returned ['result' => kind, 'fields' => [...]] becomes a ClientResult, a ['wp_error' => ['code', 'message', 'data']] a WP_Error.
  *
  * A scenario 'expected' holds response fields, a dotted key reaching a nested field, or 'message_contains'.
  */
 abstract class TestCase extends UnitTestCase {
-	const JOB_ID  = 'CONFIG--01HZX0000000000000000000AA';
-	const OTHER   = 'CONFIG--01HZX0000000000000000000BB';
-	const SERVICE = 'https://service.example.com';
-	const REF     = '0f8fad5b-d9cb-469f-a165-70867728950e';
-	const TARGETS = [
+	const JOB_ID     = 'CONFIG--01HZX0000000000000000000AA';
+	const OTHER      = 'CONFIG--01HZX0000000000000000000BB';
+	const SERVICE    = 'https://service.example.com';
+	const READ_TOKEN = 'read-token';
+	const REF        = '0f8fad5b-d9cb-469f-a165-70867728950e';
+	const TARGETS    = [
 		[
 			'id'  => 'home',
 			'url' => 'https://site.example.com/',
@@ -57,6 +61,12 @@ abstract class TestCase extends UnitTestCase {
 	protected $context_builder;
 	protected $snapshot;
 	protected $restorer;
+	/**
+	 * Token source mock: gives 'read-token' for reads by default.
+	 *
+	 * @var \Mockery\MockInterface|\WP_Rocket\Engine\AutoConfig\Token
+	 */
+	protected $token;
 	protected $actions;
 
 	/**
@@ -78,6 +88,11 @@ abstract class TestCase extends UnitTestCase {
 		}
 
 		Functions\when( '__' )->returnArg();
+		Functions\when( '_n' )->alias(
+			function ( $single, $plural, $number ) {
+				return 1 === $number ? $single : $plural;
+			}
+		);
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
 		Functions\when( 'home_url' )->justReturn( 'https://site.example.com' );
 		Functions\when( 'wp_generate_uuid4' )->justReturn( self::REF );
@@ -101,9 +116,35 @@ abstract class TestCase extends UnitTestCase {
 		$this->context_builder = Mockery::mock( ContextBuilder::class );
 		$this->snapshot        = Mockery::mock( Snapshot::class );
 		$this->restorer        = Mockery::mock( Restorer::class );
-		$this->actions         = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, $this->option_list, $this->selector, $this->context_builder, $this->snapshot, $this->restorer );
+		$this->token           = Mockery::mock( Token::class );
+		$this->actions         = new Actions( $this->service_config, $this->credentials, $this->client, $this->store, $this->option_list, $this->selector, $this->context_builder, $this->snapshot, $this->restorer, $this->token );
 
 		$this->context_builder->shouldReceive( 'build' )->andReturn( [] )->byDefault();
+
+		Functions\when( 'get_current_user_id' )->justReturn( 7 );
+		// Users 7 (admin) and 8 (editor) exist; any other id is a deleted user.
+		Functions\when( 'get_userdata' )->alias(
+			function ( $id ) {
+				$logins = [
+					7 => 'admin',
+					8 => 'editor',
+				];
+
+				if ( ! isset( $logins[ $id ] ) ) {
+					return false;
+				}
+
+				return (object) [
+					'ID'         => $id,
+					'user_login' => $logins[ $id ],
+				];
+			}
+		);
+		$this->token->shouldReceive( 'for_read' )->with( 7 )->andReturn( self::READ_TOKEN )->byDefault();
+		$this->token->shouldReceive( 'for_read' )->with( 7, 'admin' )->andReturn( self::READ_TOKEN )->byDefault();
+		$this->token->shouldReceive( 'forget' )->byDefault();
+		$this->token->shouldReceive( 'has_cached_start' )->andReturn( true )->byDefault();
+		$this->credentials->shouldReceive( 'has_consent' )->andReturn( true )->byDefault();
 
 		$this->service_config->shouldReceive( 'is_available' )->andReturn( true )->byDefault();
 		$this->service_config->shouldReceive( 'get_url' )->andReturn( self::SERVICE )->byDefault();
@@ -137,6 +178,7 @@ abstract class TestCase extends UnitTestCase {
 			'context'     => $this->context_builder,
 			'snapshot'    => $this->snapshot,
 			'restorer'    => $this->restorer,
+			'token'       => $this->token,
 		];
 
 		foreach ( $mocks as $call => $mock ) {
@@ -222,6 +264,8 @@ abstract class TestCase extends UnitTestCase {
 			if ( isset( $value['wp_error']['message'] ) ) {
 				$error->shouldReceive( 'get_error_message' )->andReturn( $value['wp_error']['message'] );
 			}
+
+			$error->shouldReceive( 'get_error_data' )->andReturn( $value['wp_error']['data'] ?? null );
 
 			return $error;
 		}

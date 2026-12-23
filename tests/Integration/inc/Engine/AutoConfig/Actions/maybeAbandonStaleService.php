@@ -6,7 +6,6 @@ namespace WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\Actions;
 use Mockery;
 use WP_Error;
 use WP_Rocket\Admin\Options;
-use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\Abilities\Options\AllowedOptions;
 use WP_Rocket\Engine\AutoConfig\Actions;
 use WP_Rocket\Engine\AutoConfig\Client;
@@ -24,6 +23,7 @@ use WP_Rocket\Engine\AutoConfig\PluginPages;
 use WP_Rocket\Engine\AutoConfig\Restorer;
 use WP_Rocket\Engine\AutoConfig\Snapshot;
 use WP_Rocket\Engine\AutoConfig\TargetSelector;
+use WP_Rocket\Engine\AutoConfig\Token;
 use WP_Rocket\Tests\Integration\CapTrait;
 use WPMedia\PHPUnit\Integration\HttpRequestTrait;
 use WPMedia\PHPUnit\Integration\TestCase;
@@ -53,7 +53,6 @@ class Test_MaybeAbandonStaleService extends TestCase {
 	const SERVICE = 'https://service.example.com';
 	const JOB_ID  = 'CONFIG--01HZX0000000000000000000AA';
 	const URL     = 'https://service.example.com/jobs/CONFIG--01HZX0000000000000000000AA';
-	const EMAIL   = 'owner@example.com';
 	const REF     = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
 	/**
@@ -102,14 +101,6 @@ class Test_MaybeAbandonStaleService extends TestCase {
 		$this->revokes       = 0;
 		$this->failed_writes = 0;
 
-		// A license set in the environment wins over the options object: the pre-filters win over both.
-		add_filter(
-			'pre_get_rocket_option_consumer_email',
-			function () {
-				return self::EMAIL;
-			}
-		);
-
 		$config = Mockery::mock( Config::class );
 		$config->shouldReceive( 'get_url' )->andReturn( self::SERVICE );
 		$config->shouldReceive( 'allow_host' )->andReturnArg( 0 );
@@ -122,7 +113,9 @@ class Test_MaybeAbandonStaleService extends TestCase {
 			}
 		);
 
-		$options = new Options_Data( [ 'consumer_email' => self::EMAIL ] );
+		// The token comes from wp-rocket.me through the library: this test is about the stale jobs, so it is given one.
+		$token = Mockery::mock( Token::class );
+		$token->shouldReceive( 'for_read' )->andReturn( 'read-token' );
 
 		$this->options_api = new Options( 'wp_rocket_' );
 		$this->options_api->delete( Snapshot::OPTION );
@@ -133,13 +126,14 @@ class Test_MaybeAbandonStaleService extends TestCase {
 		$this->actions = new Actions(
 			$config,
 			$credentials,
-			new Client( $config, $options ),
+			new Client( $config ),
 			$store,
 			Mockery::mock( OptionList::class ),
 			$this->make_selector( $parser ),
 			new ContextBuilder(),
 			$snapshot,
-			new Restorer( $this->options_api, $store, $snapshot )
+			new Restorer( $this->options_api, $store, $snapshot ),
+			$token
 		);
 	}
 

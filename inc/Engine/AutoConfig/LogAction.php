@@ -42,16 +42,25 @@ class LogAction {
 	private $options;
 
 	/**
+	 * Sign-in token source.
+	 *
+	 * @var Token
+	 */
+	private $token;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param JobStore     $store   Job store.
 	 * @param Client       $client  Service client.
 	 * @param Options_Data $options Options.
+	 * @param Token        $token   Sign-in token source.
 	 */
-	public function __construct( JobStore $store, Client $client, Options_Data $options ) {
+	public function __construct( JobStore $store, Client $client, Options_Data $options, Token $token ) {
 		$this->store   = $store;
 		$this->client  = $client;
 		$this->options = $options;
+		$this->token   = $token;
 	}
 
 	/**
@@ -74,13 +83,15 @@ class LogAction {
 			return $this->text( 404, __( 'This job is not in the list of this site.', 'rocket' ) );
 		}
 
-		// The service cannot tell whose job this is without the license email: that is a request problem on this site, not a service failure.
-		if ( '' === trim( (string) $this->options->get( 'consumer_email', '' ) ) ) {
-			return $this->text( 400, __( 'The WP Rocket license email is empty, so the service cannot tell whose job this is.', 'rocket' ) );
+		$token = $this->token->for_read( get_current_user_id() );
+
+		// No token (no consent, no license, wp-rocket.me refused or unreachable): nothing was sent to the service.
+		if ( is_wp_error( $token ) ) {
+			return $this->text( 400, $this->clean( (string) $token->get_error_message() ) );
 		}
 
 		if ( self::FORMAT_TEXT === $format ) {
-			$result = $this->client->log( (string) ( $job['service_url'] ?? '' ), $job_id );
+			$result = $this->client->log( (string) ( $job['service_url'] ?? '' ), $job_id, $token );
 
 			if ( $result->is_ok() ) {
 				return $this->text( 200, OptionLabels::translate_log( (string) $this->clean( (string) ( $result->data()['text'] ?? '' ) ) ) );
@@ -89,7 +100,7 @@ class LogAction {
 			return $this->failure( $result, true );
 		}
 
-		$result = $this->client->job( (string) ( $job['service_url'] ?? '' ), $job_id );
+		$result = $this->client->job( (string) ( $job['service_url'] ?? '' ), $job_id, $token );
 
 		if ( $result->is_ok() ) {
 			return $this->text( 200, $this->describe( $job ) . "\n\n" . $this->encode( $result->data() ) );
@@ -116,7 +127,7 @@ class LogAction {
 					return $this->text( 404, __( 'This log is not available: the job is no longer on the service, or the service does not support readable logs yet.', 'rocket' ) );
 				}
 
-				return $this->text( 404, __( 'The service no longer has this job, or the license email changed (404).', 'rocket' ) );
+				return $this->text( 404, __( 'The service does not have this job, or it belongs to another license or site (404).', 'rocket' ) );
 			case ClientResult::INVALID:
 				if ( $text_mode ) {
 					return $this->text( 502, __( 'The service could not give the log in this format.', 'rocket' ) );

@@ -4,13 +4,17 @@ declare(strict_types=1);
 namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Config;
 
 use Brain\Monkey\Functions;
+use Mockery;
 use WP_Rocket\Engine\AutoConfig\Config;
+use WP_Rocket\Engine\License\API\User;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
 /**
  * Shared setup of the tests covering \WP_Rocket\Engine\AutoConfig\Config.
  *
- * A scenario 'config' holds 'url', the value of WP_ROCKET_AUTOCONFIG_URL: the constant stays undefined when it is null or absent.
+ * A scenario 'config' holds 'url', the value of WP_ROCKET_AUTOCONFIG_URL: the constant stays undefined when it is null or absent,
+ * 'entitled', what User::can_use_ai_configurator() answers (true when absent), and 'force_entitled', the value of
+ * WP_ROCKET_AUTOCONFIG_FORCE_ENTITLED (undefined when absent).
  */
 abstract class TestCase extends UnitTestCase {
 	public function set_up() {
@@ -32,6 +36,13 @@ abstract class TestCase extends UnitTestCase {
 			$this->constants['WP_ROCKET_AUTOCONFIG_URL'] = $config['url'];
 		}
 
-		return new Config();
+		if ( array_key_exists( 'force_entitled', $config ) ) {
+			$this->constants['WP_ROCKET_AUTOCONFIG_FORCE_ENTITLED'] = $config['force_entitled'];
+		}
+
+		$user = Mockery::mock( User::class );
+		$user->shouldReceive( 'can_use_ai_configurator' )->andReturn( $config['entitled'] ?? true );
+
+		return new Config( $user );
 	}
 }

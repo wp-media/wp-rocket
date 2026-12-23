@@ -11,7 +11,7 @@ For perf, QA, product and support. This is an internal test screen on a feature 
    ```
 
    It must be an `https://` address, without a user name or password. The plugin has a built-in address, but it is empty until the service is published, so the constant is required for now. Without a usable address the Auto-config test block is hidden, unless another reason (HTTPS, Application Passwords, MCP Adapter, multisite) applies, in which case that reason shows. An invalid value (not `https://`, or containing a user name or password) is ignored and logged once in the WP Rocket debug log (with `WP_ROCKET_DEBUG` on), by constant name only.
-2. The site needs a WP Rocket license (email and key), HTTPS, WordPress Application Passwords enabled, and the MCP Adapter plugin active.
+2. The site needs a WP Rocket license (email and key) that includes the AI auto-configuration, HTTPS, WordPress Application Passwords enabled, and the MCP Adapter plugin active. The license right comes from wp-rocket.me (`can_use_ai_configurator`); an expired license or a reseller license does not have it. On a test site whose license data does not carry it yet, add `define( 'WP_ROCKET_AUTOCONFIG_FORCE_ENTITLED', true );` to `wp-config.php`: it only shows the block, wp-rocket.me still refuses a license without the right. Never use it in production.
 3. For local testing without HTTPS, add `define( 'WAP_CLIENT_DEV_MODE', true );` to `wp-config.php`. It skips only the HTTPS check. Never use it in production.
 4. On a multisite network, WP Rocket must be network-activated, and the test runs as the AI support agent.
 
@@ -46,9 +46,9 @@ Plain texts you can meet instead of the log:
 - "The service could not be reached." The service is down or the address is wrong.
 - "The service did not answer in time or the connection dropped. The outcome is unknown."
 - "The log is too large to show here; read it with the API."
-- "The service no longer has this job, or the license email changed (404)." Both cases give the same text.
+- "The service does not have this job, or it belongs to another license or site (404)." All these cases give the same text.
 - "This is not a valid job id." (400) and "This job is not in the list of this site." (404).
-- "The WP Rocket license email is empty, so the service cannot tell whose job this is." (400)
+- The reason no sign-in token could be had (400), for example a missing consent, no license, or wp-rocket.me refusing the license or not answering. Nothing is sent to the service then.
 
 The answer is plain text (`Content-Type: text/plain; charset=utf-8`, `X-Content-Type-Options: nosniff`) and its HTTP status follows the case (200, 400, 404, 413, 502 or 504).
 
@@ -101,9 +101,12 @@ Caveats of `rocket_auto_config_options`:
 ## Limits and good to know
 
 - A test that lasts more than 1 hour cannot restore the site. When the settings page is opened (or Start is pressed) the plugin asks the service first: a test the service finished keeps its result, and only the others are marked as abandoned. The library refuses the password after 1 hour.
-- If a start does not get an answer in time, Start stays locked for 1 hour (the block shows the time it is available again), because the service may have started the job.
-- A job started elsewhere (for example with Postman) for this site loses its password when you click **Start**, because only one job can run per site.
-- The temporary password is listed in **Users > Profile > Application Passwords** (named `wpr-ai-auto-config`). You can remove it there. Without a visit to the settings page, the password of a finished or stale job stays listed until the next settings page load.
+- If a start does not get an answer in time, press **Start** again: the same request is sent again, so you get the test if it started, and it starts now if the first request never arrived. It never starts a second test. If that second press gets no clear answer either (service busy or unreachable), the start is kept and you can press **Start** again later. If the sign-in of the first start is gone (about 50 minutes after it, or after a cache flush), Start cannot resend it and stays locked until the time shown, so the password of a test that may be running is never replaced. For other users, Start stays locked for 1 hour (the block shows the time it is available again), because the service may have started the job.
+- Only one job can run per site. If one started elsewhere (for example with Postman) with the same license is running, **Start** shows that job instead of starting a new one. If it was started with another license, Start says the site is busy. A refused start removes only the password created for it. If the answer leaves it unknown whether the job was created (no connection, a server error other than 503, or an answer that cannot be read), the start and its password are kept as after a timeout: press **Start** again to find the job.
+- A site is its domain: two WordPress installs in subdirectories of the same domain (`example.com/a` and `example.com/b`) on the same license share their jobs, and only one of them can run a test at a time. This is accepted for the beta.
+- If the site stops qualifying while a test is active (the license expires, Application Passwords are disabled, the MCP Adapter is deactivated), the test card stays, with its steps and **Cancel**, and says why a new test cannot start. Start stays off. wp-rocket.me still issues the sign-in to check or cancel a test for an expired license.
+- Clicking Start records the consent of the user. The test is checked, cancelled and its log read with the sign-in of the user who opens the page, so a user who never started a test cannot cancel or read the log of a test another user started. A cancel that could not be sent (for example without consent) leaves the test as it was: it is not marked "Cancel failed".
+- The temporary password is listed in **Users > Profile > Application Passwords** (named `WP Rocket auto-config test`). You can remove it there. Without a visit to the settings page, the password of a finished or stale job stays listed until the next settings page load.
 - Deactivating WP Rocket during a test revokes the password, so the options are not restored.
 - On a network, jobs saved on the other sites are not removed when WP Rocket is uninstalled.
-- On a multisite network, removing the password removes the `wpr-ai-auto-config` passwords on every site, so every job on the other sites must be finished or abandoned first.
+- On a multisite network, removing the password removes the `WP Rocket auto-config test` passwords on every site, so every job on the other sites must be finished or abandoned first.

@@ -18,9 +18,14 @@ use WP_Rocket\Logger\Logger;
  * - service_options: option names the service listed on a 400.
  * - retry_after: seconds to wait, from the service.
  *
- * The Application Password is revoked only on a state change, under the lock: a failed start, a move to `final`
- * and a move to `abandoned`. A guess (a 404, a 400, an unreadable answer) never revokes: the job may still be
- * running and needs the password to restore the site. A job that ends has its settings copy settled right after.
+ * The Application Password is revoked only on a state change, under the lock: a failed start (that user's password
+ * only), a move to `final` and a move to `abandoned`. A guess (a 404, a 400, an unreadable answer) never revokes: the
+ * job may still be running and needs the password to restore the site. A job that ends has its settings copy settled
+ * right after.
+ *
+ * A start that timed out stays `starting`. Start pressed again by the same user resends the same token (the library
+ * still has it cached), so the service answers with the job it created, or creates it if the first request never
+ * arrived. It never mints a second password while a job may be using the first.
  */
 class Actions {
 	/**
@@ -87,6 +92,13 @@ class Actions {
 	private $restorer;
 
 	/**
+	 * Sign-in token source.
+	 *
+	 * @var Token
+	 */
+	private $token;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Config         $config          Config.
@@ -98,8 +110,9 @@ class Actions {
 	 * @param ContextBuilder $context_builder Context builder.
 	 * @param Snapshot       $snapshot        Settings copy.
 	 * @param Restorer       $restorer        Restorer.
+	 * @param Token          $token           Sign-in token source.
 	 */
-	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, OptionList $option_list, TargetSelector $selector, ContextBuilder $context_builder, Snapshot $snapshot, Restorer $restorer ) {
+	public function __construct( Config $config, Credentials $credentials, Client $client, JobStore $store, OptionList $option_list, TargetSelector $selector, ContextBuilder $context_builder, Snapshot $snapshot, Restorer $restorer, Token $token ) {
 		$this->config          = $config;
 		$this->credentials     = $credentials;
 		$this->client          = $client;
@@ -109,6 +122,7 @@ class Actions {
 		$this->context_builder = $context_builder;
 		$this->snapshot        = $snapshot;
 		$this->restorer        = $restorer;
+		$this->token           = $token;
 	}
 
 	/**
@@ -153,6 +167,11 @@ class Actions {
 		// An empty list would make the service test every option it knows, the excluded ones included.
 		if ( [] === $options ) {
 			return $this->failure( 'invalid_options', __( 'There is no recommended setting to test.', 'rocket' ) );
+		}
+
+		// The library checks consent only when it mints a start token, so a retry resending the cached one would skip it.
+		if ( ! $this->credentials->has_consent( $user_id ) ) {
+			return $this->failure( 'wap_client_consent_required', __( 'Your consent is missing. Reload the page and start the test again.', 'rocket' ) );
 		}
 
 		// A test that ended while nobody looked is settled first, so its result is kept.
@@ -206,11 +225,17 @@ class Actions {
 			return $this->failure( 'not_running', __( 'This test is not running, so it cannot be cancelled.', 'rocket' ), $job );
 		}
 
-		$result = $this->client->cancel( $job['service_url'], $job['id'] );
+		$token  = $this->token->for_read( get_current_user_id() );
+		$result = is_wp_error( $token ) ? $this->token_error( $token ) : $this->client->cancel( $job['service_url'], $job['id'], $token );
 
 		// The test ended before the cancel arrived: the answer is a fresh status, not a failure.
 		if ( ClientResult::FINISHED === $result->kind() ) {
 			return $this->refresh( $job );
+		}
+
+		// Nothing was sent (no token, or the call was refused before it left): the job is not marked as a failed cancel.
+		if ( ClientResult::REFUSED === $result->kind() ) {
+			return $this->failure_from( $result, $job );
 		}
 
 		if ( ! $this->store->lock() ) {
@@ -330,13 +355,24 @@ class Actions {
 	 */
 	private function ask_stale( array $stale ): array {
 		$answers = [];
+		$tokens  = [];
 
 		foreach ( $stale as $job ) {
 			if ( '' === $job['id'] ) {
 				continue;
 			}
 
-			$result = $this->client->status( $job['service_url'], $job['id'] );
+			// Asked as the user who started the job, who gave consent: the admin opening the page may not have.
+			// One token per user, asked for only once a job has an id.
+			$user = get_userdata( (int) ( $job['user_id'] ?? 0 ) );
+			$key  = $user ? (int) $user->ID : 0;
+
+			if ( ! array_key_exists( $key, $tokens ) ) {
+				$tokens[ $key ] = $user ? $this->token->for_read( (int) $user->ID, (string) $user->user_login ) : $this->token->for_read( get_current_user_id() );
+			}
+
+			$token  = $tokens[ $key ];
+			$result = is_wp_error( $token ) ? $this->token_error( $token ) : $this->client->status( $job['service_url'], $job['id'], $token );
 
 			if ( $result->is_ok() ) {
 				$answers[ $job['id'] ] = $result->data();
@@ -366,6 +402,10 @@ class Actions {
 
 		$active = $this->store->active();
 
+		if ( null !== $active && $this->is_pending_start_of( $active, $user_id ) ) {
+			return $this->retry_start( $active, $user_id, $user_login, $options );
+		}
+
 		if ( null !== $active ) {
 			return $this->failure( 'active', __( 'A test is already active. Check its status or cancel it first.', 'rocket' ), $active );
 		}
@@ -393,42 +433,125 @@ class Actions {
 
 		$this->store->save_starting( $user_id, $this->config->get_url(), $now, $targets, $ref );
 
-		$password = $this->credentials->mint( $user_id );
+		// A new token, so a new Application Password: the cached one may belong to a job that already ended.
+		$this->token->forget( $user_id );
 
-		if ( is_wp_error( $password ) ) {
-			$this->credentials->revoke();
+		$token = $this->token->for_start( $user_id );
+
+		if ( is_wp_error( $token ) ) {
+			// The library may have created the password before the exchange failed.
+			$this->credentials->revoke_user( $user_id );
 			$this->store->drop_starting();
 			$this->restorer->discard();
 
+			return $this->failure( (string) $token->get_error_code(), $this->token_message( $token, true ) );
+		}
+
+		return $this->finish_start( $this->send_start( $user_login, $token, $targets, $options, $context ), $user_id );
+	}
+
+	/**
+	 * Checks if the active job is a start of this user that got no answer (no job id yet).
+	 *
+	 * @param array $job     Active job.
+	 * @param int   $user_id User pressing Start.
+	 *
+	 * @return bool
+	 */
+	private function is_pending_start_of( array $job, int $user_id ): bool {
+		return JobStore::STARTING === $job['state'] && '' === $job['id'] && (int) ( $job['user_id'] ?? 0 ) === $user_id;
+	}
+
+	/**
+	 * Resends a start that timed out, with the token the library still caches: never a new one, which would replace
+	 * the password the first request carried. The pages are the ones saved with the start.
+	 *
+	 * @param array    $job        The pending start.
+	 * @param int      $user_id    User ID.
+	 * @param string   $user_login User login.
+	 * @param string[] $options    Option names.
+	 *
+	 * @return array
+	 */
+	private function retry_start( array $job, int $user_id, string $user_login, array $options ): array {
+		// Without the cached token (flushed, or its password due for rotation), the library would mint a new password
+		// and revoke the one the first request carried, which a running job needs to restore the site.
+		if ( ! $this->token->has_cached_start( $user_id ) ) {
 			return $this->failure(
-				(string) $password->get_error_code(),
-				'wap_client_consent_required' === $password->get_error_code()
-					? __( 'Your consent is missing. Reload the page and start the test again.', 'rocket' )
-					: $password->get_error_message()
+				'start_expired',
+				sprintf(
+					// translators: %s = time of day.
+					__( 'The earlier start can no longer be sent again, and a test may still be running. Start is available again at %s.', 'rocket' ),
+					wp_date( 'H:i', (int) $job['started'] + JobStore::STALE_AFTER )
+				),
+				$job
 			);
 		}
 
-		$result = $this->client->start( $user_login, (string) $password, $targets, $options, $context );
+		$token = $this->token->for_start( $user_id );
 
-		// A 400 creates no job, so the same credentials are used again. The job is never lost to the context: only a refusal of the context itself is retried.
+		if ( is_wp_error( $token ) ) {
+			// Nothing is dropped: the first request may have started a job, and the stale rule settles it.
+			return $this->failure( (string) $token->get_error_code(), $this->token_message( $token, true ), $job );
+		}
+
+		$result = $this->send_start( $user_login, $token, (array) ( $job['targets'] ?? [] ), $options, $this->context_builder->build( $user_id ) );
+
+		// Refused without a job: the first request never reached the service and the token is now too old to start one.
+		if ( ClientResult::UNAUTHORIZED === $result->kind() ) {
+			$this->credentials->revoke_user( $user_id );
+			$this->token->forget( $user_id );
+			$this->store->drop_starting();
+			$this->restorer->discard();
+
+			return $this->failure( 'start_lost', __( 'The earlier start never reached the service, so no test is running. Start again.', 'rocket' ) );
+		}
+
+		// No answer about the job: the first request may have started one, so the start and its password are kept.
+		if ( in_array( $result->kind(), [ ClientResult::BUSY, ClientResult::ERROR, ClientResult::INVALID_RESPONSE, ClientResult::REFUSED ], true ) ) {
+			$response            = $this->failure_from( $result, $job );
+			$response['message'] = trim( $response['message'] . ' ' . __( 'A test may still be running: press Start again to find it.', 'rocket' ) );
+
+			return $response;
+		}
+
+		return $this->finish_start( $result, $user_id );
+	}
+
+	/**
+	 * Sends a start. A 400 creates no job, so the same token is sent again when only the context was refused: the job
+	 * is never lost to the context.
+	 *
+	 * @param string   $user_login User login.
+	 * @param string   $token      Start token.
+	 * @param array    $targets    Pages to test.
+	 * @param string[] $options    Option names.
+	 * @param array    $context    Context of the test. Empty: none is sent.
+	 *
+	 * @return ClientResult
+	 */
+	private function send_start( string $user_login, string $token, array $targets, array $options, array $context ): ClientResult {
+		$result = $this->client->start( $user_login, $token, $targets, $options, $context );
+
 		if ( [] !== $context && $this->is_context_refused( $result ) ) {
 			Logger::debug( 'The service refused the context of the test, the start is sent again without it.', [ 'AutoConfig' ] );
 
-			$result = $this->client->start( $user_login, (string) $password, $targets, $options );
+			$result = $this->client->start( $user_login, $token, $targets, $options );
 		}
 
-		return $this->finish_start( $result );
+		return $result;
 	}
 
 	/**
 	 * Turns the answer of the service to Start into the answer of the action, and cleans up after a refusal: the
 	 * settings copy is kept only when a job may be running (a timeout, an id that cannot be tracked).
 	 *
-	 * @param ClientResult $result Answer of the service.
+	 * @param ClientResult $result  Answer of the service.
+	 * @param int          $user_id User who started.
 	 *
 	 * @return array
 	 */
-	private function finish_start( ClientResult $result ): array {
+	private function finish_start( ClientResult $result, int $user_id ): array {
 		if ( $result->is_ok() ) {
 			if ( ! $this->store->set_running( $result->job_id() ) ) {
 				// The service started a job whose id cannot be tracked: the password stays and the stale rule revokes it.
@@ -445,14 +568,31 @@ class Actions {
 				'timeout',
 				sprintf(
 					// translators: %s = time of day.
-					__( 'The start timed out, so a test may be running. Start is available again at %s.', 'rocket' ),
+					__( 'The start timed out, so a test may be running. Press Start again to find it: it does not start a second test. Otherwise, Start is available to other users again at %s.', 'rocket' ),
 					null === $job ? '' : wp_date( 'H:i', $job['started'] + JobStore::STALE_AFTER )
 				),
 				$job
 			);
 		}
 
-		$this->credentials->revoke();
+		// The service may have created the job before this went wrong: keep the start and its password, as for a timeout.
+		if ( $this->is_unknown_outcome( $result ) ) {
+			$job = $this->store->active();
+
+			$response            = $this->failure_from( $result, $job );
+			$response['message'] = trim(
+				$response['message'] . ' ' . sprintf(
+					// translators: %s = time of day.
+					__( 'A test may be running. Press Start again to find it: it does not start a second test. Otherwise, Start is available to other users again at %s.', 'rocket' ),
+					null === $job ? '' : wp_date( 'H:i', $job['started'] + JobStore::STALE_AFTER )
+				)
+			);
+
+			return $response;
+		}
+
+		// Refused: the password made for this start is not used by any job. Other users' passwords are kept.
+		$this->credentials->revoke_user( $user_id );
 		$this->restorer->discard();
 
 		if ( ClientResult::CONFLICT === $result->kind() ) {
@@ -469,6 +609,26 @@ class Actions {
 		$this->store->drop_starting();
 
 		return $this->failure_from( $result );
+	}
+
+	/**
+	 * Checks if an answer to Start leaves it unknown whether the service created the job: a connection error, a server
+	 * error other than 503 (a 503 is the service saying it is busy), or a success whose body cannot be read.
+	 *
+	 * @param ClientResult $result Answer of the service.
+	 *
+	 * @return bool
+	 */
+	private function is_unknown_outcome( ClientResult $result ): bool {
+		switch ( $result->kind() ) {
+			case ClientResult::INVALID_RESPONSE:
+			case ClientResult::TOO_LARGE:
+				return true;
+			case ClientResult::ERROR:
+				return 0 === $result->http_status() || $result->http_status() >= 500;
+			default:
+				return false;
+		}
 	}
 
 	/**
@@ -503,7 +663,8 @@ class Actions {
 		$result = null;
 
 		if ( '' !== $job['id'] ) {
-			$result = $this->client->status( $job['service_url'], $job['id'] );
+			$token  = $this->token->for_read( get_current_user_id() );
+			$result = is_wp_error( $token ) ? $this->token_error( $token ) : $this->client->status( $job['service_url'], $job['id'], $token );
 		}
 
 		if ( ! $this->store->lock() ) {
@@ -604,6 +765,73 @@ class Actions {
 		}
 
 		return $changed;
+	}
+
+	/**
+	 * Turns a token error into a result: nothing was sent to the service.
+	 *
+	 * @param \WP_Error $error Error of the library or of Token.
+	 *
+	 * @return ClientResult
+	 */
+	private function token_error( \WP_Error $error ): ClientResult {
+		return new ClientResult(
+			ClientResult::REFUSED,
+			[ 'message' => $this->token_message( $error, false ) ]
+		);
+	}
+
+	/**
+	 * Gives the message for an error of the library or of Token.
+	 *
+	 * @param \WP_Error $error    Error.
+	 * @param bool      $starting True for a start, false for a check or a cancel.
+	 *
+	 * @return string
+	 */
+	private function token_message( \WP_Error $error, bool $starting ): string {
+		switch ( $error->get_error_code() ) {
+			case 'wap_client_consent_required':
+				return $starting
+					? __( 'Your consent is missing. Reload the page and start the test again.', 'rocket' )
+					: __( 'Your consent is missing, so this test cannot be checked or cancelled from your account. The user who started it can.', 'rocket' );
+			case 'wap_grnd_not_entitled':
+				return __( 'wp-rocket.me refused access: the license must be active and include AI features.', 'rocket' );
+			case 'wap_grnd_backoff':
+				// The library waits before asking wp-rocket.me again; its data says why the last request failed.
+				$data = $error->get_error_data();
+				$data = is_array( $data ) ? $data : [];
+				$wait = isset( $data['retry_after'] ) ? max( 1, (int) $data['retry_after'] ) : 60;
+
+				if ( 'wap_grnd_not_entitled' === ( $data['wap_error_code'] ?? '' ) ) {
+					return sprintf(
+						// translators: %d = number of seconds.
+						_n( 'wp-rocket.me refused access a moment ago: the license must be active and include AI features. Try again in %d second.', 'wp-rocket.me refused access a moment ago: the license must be active and include AI features. Try again in %d seconds.', $wait, 'rocket' ),
+						$wait
+					);
+				}
+
+				if ( 'outage' !== ( $data['kind'] ?? 'outage' ) ) {
+					return sprintf(
+						// translators: %d = number of seconds.
+						_n( 'wp-rocket.me refused the request a moment ago. Try again in %d second.', 'wp-rocket.me refused the request a moment ago. Try again in %d seconds.', $wait, 'rocket' ),
+						$wait
+					);
+				}
+
+				return sprintf(
+					// translators: %d = number of seconds.
+					_n( 'wp-rocket.me could not be reached a moment ago. Try again in %d second.', 'wp-rocket.me could not be reached a moment ago. Try again in %d seconds.', $wait, 'rocket' ),
+					$wait
+				);
+			case 'wap_grnd_issuer_unreachable':
+			case 'wap_grnd_exchange_failed':
+				return __( 'wp-rocket.me could not be reached. Try again in a few minutes.', 'rocket' );
+			case 'wap_wrap_key_unavailable':
+				return __( 'The service could not be reached to protect the password. Try again in a few minutes.', 'rocket' );
+			default:
+				return (string) $error->get_error_message();
+		}
 	}
 
 	/**

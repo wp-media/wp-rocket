@@ -298,7 +298,7 @@ class Test_ExecuteThroughAbility extends FilesystemTestCase {
 		$user_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
 		$uuid    = 'a1b2c3d4-0000-4000-8000-000000000021';
 
-		update_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'wpr-ai-auto-config' ), $uuid );
+		update_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'wprocket-ai-config' ), $uuid );
 		wp_set_current_user( $user_id );
 
 		$GLOBALS['wp_rest_application_password_uuid'] = $uuid;
