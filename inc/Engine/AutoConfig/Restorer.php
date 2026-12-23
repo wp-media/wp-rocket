@@ -123,7 +123,7 @@ class Restorer {
 		}
 
 		try {
-			$before = $this->read_settings( $name );
+			$before = $this->read_settings();
 
 			// A missing row must not be recreated from the copy alone: every other setting would be lost.
 			if ( [] === $before ) {
@@ -134,7 +134,7 @@ class Restorer {
 			$this->options_api->set( 'settings', array_diff_key( array_merge( $before, $values ), array_flip( $remove ) ) );
 			$error = $this->db_error();
 
-			$after = $this->read_settings( $name );
+			$after = $this->read_settings();
 		} finally {
 			if ( null !== $args ) {
 				register_setting( $args['group'], $name, $args );
@@ -394,12 +394,10 @@ class Restorer {
 	/**
 	 * Reads the settings row from the database, past the object cache.
 	 *
-	 * @param string $name Settings option name.
-	 *
 	 * @return array The row, or [] when it is missing or not an array.
 	 */
-	private function read_settings( string $name ): array {
-		wp_cache_delete( $name, 'options' );
+	public function read_settings(): array {
+		wp_cache_delete( $this->options_api->get_option_name( 'settings' ), 'options' );
 		wp_cache_delete( 'alloptions', 'options' );
 
 		// A null default: with an array default, the options API casts a scalar row to a non-empty array.

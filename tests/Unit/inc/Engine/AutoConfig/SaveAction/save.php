@@ -5,7 +5,6 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\SaveAction;
 
 use Brain\Monkey\Functions;
 use Mockery;
-use WP_Rocket\Admin\Options;
 use WP_Rocket\Engine\AutoConfig\JobStore;
 use WP_Rocket\Engine\AutoConfig\Restorer;
 use WP_Rocket\Engine\AutoConfig\SaveAction;
@@ -47,7 +46,6 @@ class Test_Save extends TestCase {
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
 		Functions\when( '__' )->returnArg();
-		Functions\when( 'wp_cache_delete' )->justReturn( true );
 
 		$this->settings = array_key_exists( 'stored', $config ) ? $config['stored'] : [];
 		$this->writes   = [];
@@ -80,16 +78,12 @@ class Test_Save extends TestCase {
 			}
 		);
 
-		$options = Mockery::mock( Options::class );
-		$options->shouldReceive( 'get_option_name' )->with( 'settings' )->andReturn( 'wp_rocket_settings' );
-		$options->shouldReceive( 'get' )->with( 'settings', null )->andReturnUsing(
+		$restorer = Mockery::mock( Restorer::class );
+		$restorer->shouldReceive( 'read_settings' )->andReturnUsing(
 			function () {
-				return $this->settings;
+				return is_array( $this->settings ) ? $this->settings : [];
 			}
 		);
-		$options->shouldReceive( 'set' )->never();
-
-		$restorer = Mockery::mock( Restorer::class );
 		$restorer->shouldReceive( 'write' )->andReturnUsing(
 			function ( $values ) use ( $config ) {
 				$result         = $config['write'] ?? [ 'ok' => true, 'changed' => true, 'exact' => true ];
@@ -121,7 +115,7 @@ class Test_Save extends TestCase {
 			isset( $config['next_try_in'] ) ? [ 'next_try' => time() + $config['next_try_in'] ] : null
 		);
 
-		$action = new SaveAction( $store, $options, $restorer, $snapshot );
+		$action = new SaveAction( $store, $restorer, $snapshot );
 
 		$answer = [];
 

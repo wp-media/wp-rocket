@@ -3,8 +3,6 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\AutoConfig;
 
-use WP_Rocket\Admin\Options;
-
 /**
  * Save of the test: puts the settings back first when the test did not (Restorer::settle()), then writes the state
  * the customer chose for each tested setting (apply_state()) and marks the job as saved.
@@ -16,13 +14,6 @@ class SaveAction {
 	 * @var JobStore
 	 */
 	private $store;
-
-	/**
-	 * Options API.
-	 *
-	 * @var Options
-	 */
-	private $options_api;
 
 	/**
 	 * Restorer.
@@ -41,16 +32,14 @@ class SaveAction {
 	/**
 	 * Constructor.
 	 *
-	 * @param JobStore $store       Job store.
-	 * @param Options  $options_api Options API.
-	 * @param Restorer $restorer    Restorer.
-	 * @param Snapshot $snapshot    Settings copy.
+	 * @param JobStore $store    Job store.
+	 * @param Restorer $restorer Restorer.
+	 * @param Snapshot $snapshot Settings copy.
 	 */
-	public function __construct( JobStore $store, Options $options_api, Restorer $restorer, Snapshot $snapshot ) {
-		$this->store       = $store;
-		$this->options_api = $options_api;
-		$this->restorer    = $restorer;
-		$this->snapshot    = $snapshot;
+	public function __construct( JobStore $store, Restorer $restorer, Snapshot $snapshot ) {
+		$this->store    = $store;
+		$this->restorer = $restorer;
+		$this->snapshot = $snapshot;
 	}
 
 	/**
@@ -141,7 +130,7 @@ class SaveAction {
 	 *                       the row is missing, empty or not an array, or the write failed: nothing is saved.
 	 */
 	private function apply_state( array $job, array $rejected ): ?array {
-		$before = $this->read_settings();
+		$before = $this->restorer->read_settings();
 
 		if ( [] === $before ) {
 			return null;
@@ -178,22 +167,7 @@ class SaveAction {
 			return null;
 		}
 
-		return $this->changed_keys( $keys, $before, $this->read_settings() );
-	}
-
-	/**
-	 * Reads the settings row past the object cache. Keep in sync with Restorer::read_settings().
-	 *
-	 * @return array The row, or [] when it is missing or not an array.
-	 */
-	private function read_settings(): array {
-		wp_cache_delete( $this->options_api->get_option_name( 'settings' ), 'options' );
-		wp_cache_delete( 'alloptions', 'options' );
-
-		// A null default: with an array default, the options API casts a scalar row to a non-empty array.
-		$settings = $this->options_api->get( 'settings', null );
-
-		return is_array( $settings ) ? $settings : [];
+		return $this->changed_keys( $keys, $before, $this->restorer->read_settings() );
 	}
 
 	/**
