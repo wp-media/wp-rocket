@@ -88,9 +88,9 @@ class OptionList {
 		 * and the "Coming soon" options were removed (see rocket_auto_config_coming_soon_options). It is empty when
 		 * Rocket Insights has no finished recommendations. The filter has the last word on which options are tested:
 		 * the refused options are NOT removed again, so for example `remove_unused_css` can be added to test it.
-		 * The developer is responsible for the options: the service answers 400 for `optimize_css_delivery`,
-		 * `delay_js_execution_safe_mode` and `minify_concatenate_js`, and `plugin_imagify` and `plugin_rocketcdn`
-		 * are plugins, not options.
+		 * The developer is responsible for the options: the service answers 400 (unknown_option) and the whole test
+		 * fails for any id it does not know, a typo included. `optimize_css_delivery`, `delay_js_execution_safe_mode`,
+		 * `minify_concatenate_js`, `plugin_imagify` and `plugin_rocketcdn` are not in its catalog.
 		 *
 		 * The list is checked after the filter: an option needs a string id of letters, digits, `_` or `-` (100 at
 		 * most). Other items and duplicates are dropped, the order is kept and only the first 100 options are kept.
@@ -141,7 +141,6 @@ class OptionList {
 
 		return array_values( array_unique( $slugs ) );
 	}
-
 
 	/**
 	 * Checks the list returned by the filter.

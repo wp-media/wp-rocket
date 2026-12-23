@@ -7,6 +7,8 @@ $many = array_map(
 	range( 1, 120 )
 );
 
+$long = str_repeat( 'a', 100 );
+
 return [
 	'testFilterNotUsedShouldGiveThePluginList' => [
 		'config'   => [
@@ -125,5 +127,21 @@ return [
 			'received'    => [ 'minify_css' ],
 		],
 		'expected' => array_slice( $many, 0, 100 ),
+	],
+	'testFilterShouldKeepAnIdOf100Characters' => [
+		'config'   => [
+			'plugin_list' => [ 'minify_css' ],
+			'filtered'    => [ $long ],
+			'received'    => [ 'minify_css' ],
+		],
+		'expected' => [ $long ],
+	],
+	'testFilterShouldDropAnIdOf101Characters' => [
+		'config'   => [
+			'plugin_list' => [ 'minify_css' ],
+			'filtered'    => [ $long . 'a', 'lazyload' ],
+			'received'    => [ 'minify_css' ],
+		],
+		'expected' => [ 'lazyload' ],
 	],
 ];

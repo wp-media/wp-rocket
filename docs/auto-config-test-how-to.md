@@ -92,7 +92,7 @@ add_filter(
 
 Caveats of `rocket_auto_config_options`:
 
-- The refused options are not removed again. The service answers 400 for `optimize_css_delivery`, `delay_js_execution_safe_mode` and `minify_concatenate_js`, and `plugin_imagify` and `plugin_rocketcdn` are plugins, not options. Do not add them: the developer is responsible for the options.
+- The refused options are not removed again. The service answers 400 (`unknown_option`) and the whole test fails for any option id it does not know, a typo that passes the id pattern included. `optimize_css_delivery`, `delay_js_execution_safe_mode`, `minify_concatenate_js`, `plugin_imagify` and `plugin_rocketcdn` are not in its catalog, so do not add them. The developer is responsible for the options.
 - The launcher screen has a row only for the options of the dashboard recommendations. An option added by the filter is tested, but has no row there.
 - It is meant for internal tests, not a setting for customers.
 
