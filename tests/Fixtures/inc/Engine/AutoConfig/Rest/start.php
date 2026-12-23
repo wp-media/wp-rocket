@@ -172,6 +172,17 @@ return [
 			],
 		],
 	],
+	'testStartFailing_site_busy_ShouldAnswer409' => [
+		'config'   => [ 'params' => [] ],
+		'expected' => [
+			'status' => 409,
+			'action' => [
+				'method' => 'start',
+				'args'   => [ 7, 'admin', '' ],
+				'return' => [ 'success' => false, 'code' => 'site_busy' ],
+			],
+		],
+	],
 	'testStartFailing_wap_grnd_issuer_unreachable_ShouldAnswer503' => [
 		'config'   => [ 'params' => [] ],
 		'expected' => [

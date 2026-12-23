@@ -31,6 +31,7 @@ class Rest extends WP_REST_Controller {
 		'not_found'                   => 404,
 		'active'                      => 409,
 		'busy'                        => 409,
+		'site_busy'                   => 409,
 		'conflict'                    => 409,
 		'not_started'                 => 409,
 		'not_running'                 => 409,
