@@ -61,13 +61,15 @@ foreach ( $data['coming_soon'] ?? [] as $rocket_ac_option ) {
 }
 
 $rocket_ac_state = [
-	'available' => (bool) $data['available'],
-	'saved'     => $rocket_ac_saved,
-	'consent'   => (bool) $data['consent'],
-	'excluded'  => $data['excluded'] ?? [],
-	'labels'    => (object) ( $data['labels'] ?? [] ),
-	'durations' => (object) ( $data['durations'] ?? [] ),
-	'job'       => $rocket_ac_job,
+	'available'  => (bool) $data['available'],
+	'saved'      => $rocket_ac_saved,
+	'consent'    => (bool) $data['consent'],
+	'excluded'   => $data['excluded'] ?? [],
+	'comingSoon' => $data['coming_soon'] ?? [],
+	'added'      => $data['added'] ?? [],
+	'labels'     => (object) ( $data['labels'] ?? [] ),
+	'durations'  => (object) ( $data['durations'] ?? [] ),
+	'job'        => $rocket_ac_job,
 ];
 ?>
 <div class="wpr-ai-test" id="wpr-auto-config" data-wpr-ac="root" data-screen="<?php echo esc_attr( $rocket_ac_test ? 'test' : 'launcher' ); ?>" data-state="<?php echo esc_attr( (string) wp_json_encode( $rocket_ac_state ) ); ?>">

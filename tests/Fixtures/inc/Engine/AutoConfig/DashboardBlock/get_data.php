@@ -10,7 +10,7 @@ $default_labels = [
 	'auto_preload_fonts'  => 'Preload fonts',
 	'defer_all_js'        => 'Load JavaScript deferred',
 	'delay_js'            => 'Delay JavaScript execution',
-	'remove_unused_css'   => 'Remove unused CSS',
+	'remove_unused_css'   => 'Remove Unused CSS',
 	'minify_css'          => 'Minify CSS files',
 	'minify_js'           => 'Minify JavaScript files',
 ];
@@ -63,7 +63,8 @@ return [
 			'unavailable' => [],
 			'consent'     => true,
 			'labels'      => array_merge( $default_labels, [ 'cache_webp' => 'Serve WebP images' ] ),
-			'coming_soon' => [ 'delay_js' ],
+			'coming_soon' => [ 'delay_js', 'remove_unused_css' ],
+			'added'       => [],
 			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ],
 			'start_tip'   => '',
 			'durations'   => [
@@ -73,6 +74,104 @@ return [
 			],
 			'active_job'  => null,
 			'saved'       => false,
+		],
+	],
+	'testOnlyTheComingSoonOptionsLeftByTheFilterShouldBeListed' => [
+		'config'   => [
+			'available'       => true,
+			'coming_soon'     => [ 'delay_js' ],
+			'recommendations' => false,
+			'status'          => 'failed',
+		],
+		'expected' => [
+			'coming_soon' => [ 'delay_js' ],
+			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js' ],
+		],
+	],
+	'testEveryOptionTheComingSoonFilterLeavesShouldBeListed' => [
+		'config'   => [
+			'available'       => true,
+			'coming_soon'     => [ 'delay_js', 'remove_unused_css', 'minify_js' ],
+			'recommendations' => false,
+			'status'          => 'failed',
+		],
+		'expected' => [
+			'coming_soon' => [ 'delay_js', 'remove_unused_css', 'minify_js' ],
+		],
+	],
+	'testAComingSoonOptionTheOptionsFilterAddsShouldBeTestedNotListedNorExcluded' => [
+		'config'   => [
+			'available'       => true,
+			'options'         => [ 'lazyload', 'remove_unused_css' ],
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'lazyload' ],
+				],
+			],
+		],
+		'expected' => [
+			'coming_soon' => [ 'delay_js' ],
+			'added'       => [ 'remove_unused_css' ],
+			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js' ],
+			'start_tip'   => '',
+		],
+	],
+	'testAFilterThatOnlyNarrowsTheListShouldAddNothing' => [
+		'config'   => [
+			'available'       => true,
+			'options'         => [ 'lazyload' ],
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'lazyload' ],
+					[ 'option_slug' => 'minify_css' ],
+				],
+			],
+		],
+		'expected' => [
+			'coming_soon' => [ 'delay_js', 'remove_unused_css' ],
+			'added'       => [],
+			'excluded'    => [ 'optimize_css_delivery', 'delay_js_execution_safe_mode', 'minify_concatenate_js', 'plugin_imagify', 'plugin_rocketcdn', 'delay_js', 'remove_unused_css' ],
+			'start_tip'   => '',
+		],
+	],
+	'testAnOptionTheFilterAddsWithoutAnyRecommendationShouldBeAddedAndEnableStart' => [
+		'config'   => [
+			'available'       => true,
+			'options'         => [ 'remove_unused_css' ],
+			'recommendations' => false,
+			'status'          => 'failed',
+		],
+		'expected' => [
+			'added'     => [ 'remove_unused_css' ],
+			'start_tip' => '',
+		],
+	],
+	'testOnlyExcludedRecommendationsAndNoFilterShouldAddNothingAndSayNothingToTest' => [
+		'config'   => [
+			'available'       => true,
+			'recommendations' => [
+				'status'          => 'completed',
+				'recommendations' => [
+					[ 'option_slug' => 'delay_js' ],
+				],
+			],
+		],
+		'expected' => [
+			'added'     => [],
+			'start_tip' => 'There is no recommended setting to test right now. The test can start once Rocket Insights recommends one.',
+		],
+	],
+	'testRemoveUnusedCssShouldBeListedWhenTheFilterRemovesDelayJs' => [
+		'config'   => [
+			'available'       => true,
+			'coming_soon'     => [ 'remove_unused_css' ],
+			'recommendations' => false,
+			'status'          => 'failed',
+		],
+		'expected' => [
+			'coming_soon' => [ 'remove_unused_css' ],
 		],
 	],
 	'testWithoutRecommendationsShouldGiveTheDefaultNamesAndSayThereIsNothingToTest' => [

@@ -69,6 +69,35 @@ The **Logs** entry of the **Tools** group of the menu lists up to 50 tests, the 
 
 Next to the pages and options, the start sends a `context`: who started the test (user id and role only), the WordPress, PHP, WP Rocket and theme versions, the active plugins (name and version, at most 200) and the hosting when it is recognized. It is shown at the top of the readable log. The role is the first role of the user, or `no role` for a user who has no role on the site (the service requires a role next to the user id). The rules of the service, which the plugin applies to every text before sending it: 1 to 120 characters (UTF-16 units) of letters, digits, spaces and `. _ + / ( ) -`, in NFKC form, without an `@`, a `://`, or a whole text that looks like a key (32 or more letters, digits and `+/_-` with at least one of each). At most 200 plugins and 16384 bytes of JSON. A part that cannot be made valid is left out. If the service still refuses a field of the context (a 400 naming a `context` field), the start is sent once more without it. The context is built before the application password is created, so a failure there leaves nothing behind. Without the PHP `intl` extension, only ASCII characters are kept in these texts.
 
+## Filters for developers
+
+Three filters change what a test uses. Each list is checked after the filter, and an empty or unusable result gives back the list chosen by the plugin.
+
+- `rocket_auto_config_targets`: the pages to test (`id` and `url` of this site, the homepage first, 10 at most).
+- `rocket_auto_config_coming_soon_options`: the options left out of the test and listed as "Coming soon" in the last step of the test screen (Delay JavaScript execution and Remove Unused CSS by default). The screen lists this list, without the options `rocket_auto_config_options` adds. Remove an option to test it: it is then tested and no longer listed. It is still a recommendation the plugin has to list.
+- `rocket_auto_config_options`: the options sent to the service. It runs after the refused options and the "Coming soon" options were removed, so it has the last word on which options are tested. Only strings of letters, digits, `_` and `-` (100 characters at most) are kept, duplicates are dropped (the first stays), the order is kept and 100 options at most are sent. It also runs when the plugin has no list (for example without finished recommendations), so a developer can supply options there.
+
+Example: test Remove Unused CSS, which the plugin leaves out.
+
+```php
+add_filter(
+	'rocket_auto_config_options',
+	function ( $options ) {
+		$options[] = 'remove_unused_css';
+
+		return $options;
+	}
+);
+```
+
+Caveats of `rocket_auto_config_options`:
+
+- The refused options are not removed again. The service answers 400 (`unknown_option`) and the whole test fails for any option id it does not know, a typo that passes the id pattern included. `optimize_css_delivery`, `delay_js_execution_safe_mode`, `minify_concatenate_js`, `plugin_imagify` and `plugin_rocketcdn` are not in its catalog, so do not add them. The developer is responsible for the options.
+- The launcher screen has a row only for the options of the dashboard recommendations. An option added by the filter is tested, but has no row there.
+- An option of the "Coming soon" list that the filter adds is sent and tested: the screen does not list it as "Coming soon" any more, and its result is shown with the other tested settings. Save does not write it.
+- The filter may run more than once per request, so a callback must be fast and free of side effects.
+- It is meant for internal tests, not a setting for customers.
+
 ## Limits and good to know
 
 - A test that lasts more than 1 hour cannot restore the site. When the settings page is opened (or Start is pressed) the plugin asks the service first: a test the service finished keeps its result, and only the others are marked as abandoned. The library refuses the password after 1 hour.

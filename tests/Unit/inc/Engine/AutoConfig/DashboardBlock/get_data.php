@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\DashboardBlock;
 
+use Brain\Monkey\Filters;
+
 /**
  * Test class covering \WP_Rocket\Engine\AutoConfig\DashboardBlock::get_data
  *
@@ -19,7 +21,7 @@ class GetData extends TestCase {
 
 		$data = $this->block->get_data();
 
-		foreach ( [ 'available', 'unavailable', 'consent', 'labels', 'coming_soon', 'excluded', 'start_tip', 'durations' ] as $key ) {
+		foreach ( [ 'available', 'unavailable', 'consent', 'labels', 'coming_soon', 'added', 'excluded', 'start_tip', 'durations' ] as $key ) {
 			if ( array_key_exists( $key, $expected ) ) {
 				$this->assertSame( $expected[ $key ], $data[ $key ] );
 			}
@@ -40,5 +42,24 @@ class GetData extends TestCase {
 		if ( isset( $expected['pending_start_contains'] ) ) {
 			$this->assertStringContainsString( $expected['pending_start_contains'], $data['pending_start'] );
 		}
+	}
+
+	public function testShouldRunTheOptionsFilterOncePerRender() {
+		$this->givenConfig(
+			[
+				'available'       => true,
+				'recommendations' => [
+					'status'          => 'completed',
+					'recommendations' => [
+						[ 'option_slug' => 'lazyload' ],
+					],
+				],
+			]
+		);
+		Filters\expectApplied( 'rocket_auto_config_options' )->once()->andReturn( [ 'lazyload' ] );
+
+		$data = $this->block->get_data();
+
+		$this->assertSame( '', $data['start_tip'] );
 	}
 }

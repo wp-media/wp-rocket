@@ -13,14 +13,6 @@ use WP_Rocket\Engine\Admin\RocketInsights\Recommendations\DataManager;
  */
 class DashboardBlock extends Abstract_Render {
 	/**
-	 * Options that may be listed as "Coming soon" in the last step of the test, when OptionList still leaves them out of
-	 * the test (an option the rocket_auto_config_coming_soon_options filter removes is tested, so it is not listed).
-	 */
-	const LISTED_COMING_SOON = [
-		'delay_js',
-	];
-
-	/**
 	 * Config.
 	 *
 	 * @var Config
@@ -95,14 +87,20 @@ class DashboardBlock extends Abstract_Render {
 		$jobs      = $this->store->all();
 		$last      = end( $jobs );
 
+		// The options are read once for the whole render: the rocket_auto_config_options filter runs on each read.
+		$sent = $available ? $this->option_list->get_prefill_options() : [];
+
 		return [
 			'available'     => $available,
 			'unavailable'   => $available ? [] : array_values( array_filter( [ $this->config->unavailable_reason() ] ) ),
 			'consent'       => $this->credentials->has_consent( get_current_user_id() ),
 			'labels'        => $this->get_option_labels(),
-			'coming_soon'   => array_values( array_intersect( self::LISTED_COMING_SOON, $this->option_list->get_coming_soon_options() ) ),
-			'excluded'      => $this->option_list->get_excluded_options(),
-			'start_tip'     => $available ? $this->get_start_tip() : '',
+			// An option the rocket_auto_config_options filter adds is tested: it is neither listed as coming soon nor excluded.
+			'coming_soon'   => array_values( array_diff( $this->option_list->get_coming_soon_options(), $sent ) ),
+			// The recommended list is read again on purpose: it is cached data and this read does not run the options filter.
+			'added'         => array_values( array_diff( $sent, $available ? $this->option_list->get_recommended_options() : [] ) ),
+			'excluded'      => array_values( array_diff( $this->option_list->get_excluded_options(), $sent ) ),
+			'start_tip'     => $available ? $this->get_start_tip( $sent ) : '',
 			'durations'     => StepMap::durations(),
 			'active_job'    => $this->get_screen_job( $active, $jobs ),
 			'saved'         => is_array( $last ) && JobStore::FINAL === ( $last['state'] ?? '' ) && ! empty( $last['saved'] ),
@@ -147,16 +145,18 @@ class DashboardBlock extends Abstract_Render {
 	 * Says why Start waits, or gives an empty string when it can start: the recommendations are still loading, or none
 	 * of them can be tested.
 	 *
+	 * @param string[] $sent Options the test sends, read once for the render.
+	 *
 	 * @return string
 	 */
-	private function get_start_tip(): string {
+	private function get_start_tip( array $sent ): string {
 		$strings = $this->get_strings();
 
 		if ( $this->data_manager->has_tracked_pages() && in_array( $this->data_manager->get_status(), [ 'expired', 'pending', 'loading' ], true ) ) {
 			return $strings['start_waiting'];
 		}
 
-		return [] === $this->option_list->get_prefill_options() ? $strings['start_nothing'] : '';
+		return [] === $sent ? $strings['start_nothing'] : '';
 	}
 
 	/**
@@ -202,7 +202,7 @@ class DashboardBlock extends Abstract_Render {
 			'auto_preload_fonts'  => __( 'Preload fonts', 'rocket' ),
 			'defer_all_js'        => __( 'Load JavaScript deferred', 'rocket' ),
 			'delay_js'            => __( 'Delay JavaScript execution', 'rocket' ),
-			'remove_unused_css'   => __( 'Remove unused CSS', 'rocket' ),
+			'remove_unused_css'   => __( 'Remove Unused CSS', 'rocket' ),
 			'minify_css'          => __( 'Minify CSS files', 'rocket' ),
 			'minify_js'           => __( 'Minify JavaScript files', 'rocket' ),
 		];

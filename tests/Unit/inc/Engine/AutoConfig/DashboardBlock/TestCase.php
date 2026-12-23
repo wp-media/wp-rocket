@@ -22,6 +22,7 @@ use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
  * no job, tracked and completed recommendations, none cached):
  * - 'recommendations': what the data manager returns, false when none are cached.
  * - 'coming_soon': what the rocket_auto_config_coming_soon_options filter returns.
+ * - 'options': what the rocket_auto_config_options filter returns.
  * - 'tracked' and 'status': what the data manager says about the tracked pages and the recommendations.
  * - 'available': whether the service is available.
  * - 'reason': the config's unavailable reason.
@@ -101,6 +102,10 @@ abstract class TestCase extends UnitTestCase {
 
 		if ( array_key_exists( 'coming_soon', $config ) ) {
 			Filters\expectApplied( 'rocket_auto_config_coming_soon_options' )->andReturn( $config['coming_soon'] );
+		}
+
+		if ( array_key_exists( 'options', $config ) ) {
+			Filters\expectApplied( 'rocket_auto_config_options' )->andReturn( $config['options'] );
 		}
 
 		if ( array_key_exists( 'tracked', $config ) ) {
