@@ -16,6 +16,7 @@ use WP_Rocket\Engine\AutoConfig\LogAction;
 use WP_Rocket\Engine\AutoConfig\Rest;
 use WP_Rocket\Engine\AutoConfig\SaveAction;
 use WP_Rocket\Engine\AutoConfig\RESTSubscriber;
+use WP_Rocket\Engine\AutoConfig\Token;
 use WPMedia\PHPUnit\Integration\HttpRequestTrait;
 
 /**
@@ -102,12 +103,16 @@ class Test_LogRoute extends TestCase {
 			]
 		);
 
+		// The token comes from wp-rocket.me through the library: this test is about the log, so it is given one.
+		$token = Mockery::mock( Token::class );
+		$token->shouldReceive( 'for_read' )->andReturn( 'read-token' );
+
 		// The CLI runner has always sent its headers, so a test says whether the plain text headers could be set.
 		$this->rest = Mockery::mock(
 			Rest::class,
 			[
 				Mockery::mock( Actions::class ),
-				new LogAction( new JobStore(), new Client( $config, $options ), $options ),
+				new LogAction( new JobStore(), new Client( $config ), $options, $token ),
 				Mockery::mock( SaveAction::class ),
 			]
 		)->makePartial()->shouldAllowMockingProtectedMethods();
@@ -193,8 +198,11 @@ class Test_LogRoute extends TestCase {
 			$this->assertCount( $expected['requests'], $this->get_http_requests() );
 		}
 
-		if ( ! empty( $expected['license_email'] ) ) {
-			$this->assertSame( self::EMAIL, $this->get_http_requests( $url )[0]['args']['headers']['x-license-email'] );
+		if ( ! empty( $expected['sends_token'] ) ) {
+			$headers = $this->get_http_requests( $url )[0]['args']['headers'];
+
+			$this->assertSame( 'Bearer read-token', $headers['Authorization'] );
+			$this->assertArrayNotHasKey( 'x-license-email', $headers );
 		}
 
 		if ( isset( $expected['accept'] ) ) {

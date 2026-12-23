@@ -38,8 +38,8 @@ class BuildText extends TestCase {
 		$text_mode = 'text' === ( $config['format'] ?? '' );
 		$result    = new ClientResult( $config['result']['kind'], $config['result']['data'] );
 
-		$this->client->shouldReceive( 'log' )->times( $text_mode ? 1 : 0 )->with( self::SERVICE, self::JOB_ID )->andReturn( $result );
-		$this->client->shouldReceive( 'job' )->times( $text_mode ? 0 : 1 )->with( self::SERVICE, self::JOB_ID )->andReturn( $result );
+		$this->client->shouldReceive( 'log' )->times( $text_mode ? 1 : 0 )->with( self::SERVICE, self::JOB_ID, 'read-token' )->andReturn( $result );
+		$this->client->shouldReceive( 'job' )->times( $text_mode ? 0 : 1 )->with( self::SERVICE, self::JOB_ID, 'read-token' )->andReturn( $result );
 
 		$answer = isset( $config['format'] )
 			? $this->action->build( self::JOB_ID, $config['format'] )

@@ -112,6 +112,32 @@ class RenderTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-wpr-ac="test"', $html );
 	}
 
+	public function testShouldKeepFollowingAndCancellingAnActiveTestWhenUnavailable() {
+		update_option( // @phpstan-ignore custom.rules.discourageOptionUsage
+			JobStore::OPTION,
+			[
+				[
+					'id'          => self::JOB_ID,
+					'user_id'     => get_current_user_id(),
+					'service_url' => 'https://service.example.com',
+					'started'     => time(),
+					'state'       => JobStore::RUNNING,
+					'step'        => 'measuring',
+				],
+			],
+			false
+		);
+
+		$html = $this->html( $this->block( false, [], 'The auto-config test needs an active WP Rocket licence that includes AI features.' ) );
+
+		$this->assertStringContainsString( 'needs an active WP Rocket licence', $html );
+		$this->assertStringContainsString( 'data-wpr-ac="active-only"', $html );
+		$this->assertMatchesRegularExpression( '#data-wpr-ac="test"(?![^>]*hidden)#', $html, 'The card of the running test is shown.' );
+		$this->assertStringContainsString( 'data-wpr-ac="cancel"', $html );
+		$this->assertStringContainsString( 'data-wpr-ac="status"', $html );
+		$this->assertMatchesRegularExpression( '#<button[^>]*data-wpr-ac="start"[^>]*disabled#', $html );
+	}
+
 	public function testShouldPrintNothingWhenUnavailableWithoutAReason() {
 		$this->assertSame( '', trim( $this->html( $this->block( false ) ) ) );
 	}

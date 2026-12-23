@@ -45,6 +45,7 @@ class Test_StartRoute extends TestCase {
 		if ( null !== $this->rest ) {
 			$this->actions_property()->setValue( $this->rest, $this->original_actions );
 			$this->rest = null;
+			apply_filters( 'rocket_container', null )->get( 'auto_config_credentials' )->withdraw_consent( get_current_user_id() );
 		}
 
 		delete_option( self::SNAPSHOT ); // @phpstan-ignore custom.rules.discourageOptionUsage
@@ -175,9 +176,13 @@ class Test_StartRoute extends TestCase {
 				$container->get( 'auto_config_target_selector' ),
 				$container->get( 'auto_config_context_builder' ),
 				$container->get( 'auto_config_snapshot' ),
-				$container->get( 'auto_config_restorer' )
+				$container->get( 'auto_config_restorer' ),
+				$container->get( 'auto_config_token' )
 			)
 		);
+
+		// Start checks the consent first: the refusals tested here come after it.
+		$container->get( 'auto_config_credentials' )->grant_consent( get_current_user_id() );
 	}
 
 	/**

@@ -12,7 +12,8 @@ class ClientResult {
 	const INVALID          = 'invalid'; // 400.
 	const UNAUTHORIZED     = 'unauthorized'; // 401.
 	const NOT_FOUND        = 'not_found'; // 404.
-	const CONFLICT         = 'conflict'; // 409 on start: a job already runs on this site.
+	const CONFLICT         = 'conflict'; // 409 job_already_running on start: a job of this site owner already runs.
+	const SITE_BUSY        = 'site_busy'; // 409 site_busy on start: a job of another license runs on this site.
 	const FINISHED         = 'finished'; // 409 on cancel: the job already ended.
 	const BUSY             = 'busy'; // 429 or 503.
 	const TIMEOUT          = 'timeout'; // The outcome of the call is unknown.

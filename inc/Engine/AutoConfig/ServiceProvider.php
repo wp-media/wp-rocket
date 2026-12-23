@@ -16,6 +16,7 @@ class ServiceProvider extends AbstractServiceProvider {
 		'auto_config_config',
 		'auto_config_credentials',
 		'auto_config_credentials_subscriber',
+		'auto_config_token',
 		'auto_config_client',
 		'auto_config_job_store',
 		'auto_config_snapshot',
@@ -60,16 +61,19 @@ class ServiceProvider extends AbstractServiceProvider {
 	 * @return void
 	 */
 	public function register(): void {
-		$this->getContainer()->addShared( 'auto_config_config', Config::class );
+		$this->getContainer()->addShared( 'auto_config_config', Config::class )
+			->addArgument( 'user' );
 		$this->getContainer()->addShared( 'auto_config_credentials', Credentials::class );
 		$this->getContainer()->addShared( 'auto_config_client', Client::class )
+			->addArgument( 'auto_config_config' );
+		$this->getContainer()->addShared( 'auto_config_job_store', JobStore::class );
+		$this->getContainer()->addShared( 'auto_config_token', Token::class )
 			->addArguments(
 				[
 					'auto_config_config',
 					'options',
 				]
 			);
-		$this->getContainer()->addShared( 'auto_config_job_store', JobStore::class );
 		$this->getContainer()->addShared( 'auto_config_snapshot', Snapshot::class )
 			->addArguments(
 				[
@@ -86,7 +90,12 @@ class ServiceProvider extends AbstractServiceProvider {
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_credentials_subscriber', CredentialsSubscriber::class )
-			->addArgument( 'auto_config_credentials' );
+			->addArguments(
+				[
+					'auto_config_credentials',
+					'auto_config_token',
+				]
+			);
 		$this->getContainer()->addShared( 'auto_config_input_parser', InputParser::class );
 		$this->getContainer()->addShared( 'auto_config_context_builder', ContextBuilder::class );
 		$this->getContainer()->addShared( 'auto_config_page_resolver', PageResolver::class )
@@ -137,6 +146,7 @@ class ServiceProvider extends AbstractServiceProvider {
 					'auto_config_context_builder',
 					'auto_config_snapshot',
 					'auto_config_restorer',
+					'auto_config_token',
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_log_action', LogAction::class )
@@ -145,6 +155,7 @@ class ServiceProvider extends AbstractServiceProvider {
 					'auto_config_job_store',
 					'auto_config_client',
 					'options',
+					'auto_config_token',
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_save_action', SaveAction::class )

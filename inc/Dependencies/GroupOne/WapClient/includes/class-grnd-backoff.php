@@ -190,23 +190,24 @@ final class GrndBackoff
      *
      * Read-only. Returns null without consent (the user keeps seeing the consent error) or when a
      * valid GRND is cached and no re-auth is forced. The wrap-key backoff counts only for the
-     * built-in provider, when the key would be fetched.
+     * built-in provider, when the key would be fetched (never for a credential-less token).
      *
-     * @param int    $user_id    WordPress user ID.
-     * @param string $product    Product slug.
-     * @param string $server_url WAP backend base URL.
-     * @param bool   $force_new  Whether the request forces a re-auth.
-     * @param bool   $is_builtin Whether the built-in issuer exchange runs (no host grnd_provider).
+     * @param int    $user_id     WordPress user ID.
+     * @param string $product     Product slug.
+     * @param string $server_url  WAP backend base URL.
+     * @param bool   $force_new   Whether the request forces a re-auth.
+     * @param bool   $is_builtin  Whether the built-in issuer exchange runs (no host grnd_provider).
+     * @param bool   $credentials Whether the token carries an App Password; without one, no wrap key is fetched.
      *
      * @return \WP_Error|null
      */
-    public static function first_active(int $user_id, string $product, string $server_url, bool $force_new, bool $is_builtin = true): ?\WP_Error
+    public static function first_active(int $user_id, string $product, string $server_url, bool $force_new, bool $is_builtin = true, bool $credentials = true): ?\WP_Error
     {
         if (!ConsentGate::is_granted($user_id, $product)) {
             return null;
         }
 
-        if (!$force_new && null !== (new TokenManager())->cached($user_id, $product)) {
+        if (!$force_new && null !== (new TokenManager())->cached($user_id, $product, $credentials)) {
             return null;
         }
 
@@ -215,7 +216,7 @@ final class GrndBackoff
             return $issuer;
         }
 
-        if ($is_builtin && ($force_new || !(new WrapKeyClient($server_url))->has_cached_key())) {
+        if ($is_builtin && $credentials && ($force_new || !(new WrapKeyClient($server_url))->has_cached_key())) {
             return self::active(self::wrap_key_name($server_url));
         }
 

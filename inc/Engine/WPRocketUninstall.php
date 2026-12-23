@@ -292,8 +292,9 @@ class WPRocketUninstall {
 		// Delete the per-user chat reference, network-wide on multisite.
 		delete_metadata( 'user', '', 'wap_client_user_ref_wprocket', '', true );
 
-		// Delete the consent of the AI configurator test.
+		// Delete the consent of the AI configurator test, and the user reference the library sends with its tokens.
 		delete_metadata( 'user', '', 'rocket_auto_config_consent', '', true );
+		delete_metadata( 'user', '', 'wap_client_user_ref_wprocket-ai-config', '', true );
 
 		$this->delete_support_chat_permissions();
 

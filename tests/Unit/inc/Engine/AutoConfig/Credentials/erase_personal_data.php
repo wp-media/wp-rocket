@@ -19,14 +19,25 @@ class ErasePersonalData extends TestCase {
 
 		Functions\expect( 'get_user_by' )->once()->with( 'email', $config['email'] )->andReturn( $user );
 
-		if ( $user && array_key_exists( 'has_consent', $config ) ) {
-			Functions\expect( 'metadata_exists' )->once()->with( 'user', $user->ID, 'rocket_auto_config_consent' )->andReturn( $config['has_consent'] );
+		$stored = [
+			'rocket_auto_config_consent'             => $config['has_consent'] ?? false,
+			'wap_client_user_ref_wprocket-ai-config' => $config['has_user_ref'] ?? false,
+		];
+
+		if ( $user ) {
+			foreach ( $stored as $meta_key => $exists ) {
+				Functions\expect( 'metadata_exists' )->once()->with( 'user', $user->ID, $meta_key )->andReturn( $exists );
+			}
 		}
 
-		if ( $expected['items_removed'] ) {
-			Functions\expect( 'delete_user_meta' )->once()->with( $user->ID, 'rocket_auto_config_consent' );
-		} else {
+		$deleted = $user ? array_keys( array_filter( $stored ) ) : [];
+
+		if ( [] === $deleted ) {
 			Functions\expect( 'delete_user_meta' )->never();
+		}
+
+		foreach ( $deleted as $meta_key ) {
+			Functions\expect( 'delete_user_meta' )->once()->with( $user->ID, $meta_key );
 		}
 
 		$this->assertSame( $expected, $this->credentials->erase_personal_data( $config['email'] ) );

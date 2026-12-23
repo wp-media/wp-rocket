@@ -269,6 +269,21 @@ return [
 			'restore_message' => 'Your settings are as they were before the test.',
 		],
 	],
+	'testAJobStoppedAtItsCredentialDeadlineShouldSaySoAndBeFailed' => [
+		'config'   => [
+			'job' => $job(
+				[
+					'state'         => 'final',
+					'service_state' => 'failed',
+					'error'         => 'credential_deadline',
+				]
+			),
+		],
+		'expected' => [
+			'screen_state'    => 'failed',
+			'screen_message'  => 'The test took too long and was stopped before its access to your website expired.',
+		],
+	],
 	'testAnAbandonedJobShouldBeFailedAndAskToCheckTheSettings' => [
 		'config'   => [ 'job' => $job( [ 'state' => 'abandoned' ] ) ],
 		'expected' => [

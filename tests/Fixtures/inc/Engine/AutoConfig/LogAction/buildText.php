@@ -71,7 +71,7 @@ return [
 		'json',
 		ClientResult::NOT_FOUND,
 		404,
-		'The service no longer has this job, or the license email changed (404).'
+		'The service does not have this job, or it belongs to another license or site (404).'
 	),
 	'testTheTextFormatShouldGiveAGenericTextOnAnInvalidFormat' => $failure(
 		'text',

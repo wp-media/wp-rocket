@@ -28,9 +28,10 @@ return [
 					'redirection'         => 0,
 				],
 				'headers' => [
-					'Accept'          => 'text/plain',
-					'x-license-email' => 'owner@example.com',
+					'Accept'        => 'text/plain',
+					'Authorization' => 'Bearer header.payload.signature-TOKEN',
 				],
+				'headers_missing' => [ 'x-license-email' ],
 			],
 		],
 	],
