@@ -114,8 +114,10 @@ class Test_Optimize extends TestCase {
 		foreach ($expected['files'] as $file) {
 			$file_mtime = $this->filesystem->mtime( $file );
 			if ( $file_mtime ) {
-				$url_path         = implode( '/', array_map( 'rawurlencode', explode( '/', $file ) ) );
-				$expected['html'] = str_replace( $url_path . "?ver={{mtime}}", $url_path . "?ver=" . $file_mtime, $expected['html'] );
+				// Local file URLs are encoded per segment, external ones keep "@" as is.
+				foreach ( array_unique( [ implode( '/', array_map( 'rawurlencode', explode( '/', $file ) ) ), $file ] ) as $url_path ) {
+					$expected['html'] = str_replace( $url_path . "?ver={{mtime}}", $url_path . "?ver=" . $file_mtime, $expected['html'] );
+				}
 			}
 		}
 
@@ -132,7 +134,7 @@ class Test_Optimize extends TestCase {
 
 		foreach ( $expected['files'] as $file ) {
 			if ( false !== strpos( $file, '/3rd-party/' ) ) {
-				$this->assertMatchesRegularExpression( '#/3rd-party/[a-f0-9]{32}/(?:[A-Za-z0-9_-]+(?:\.(?:\d[A-Za-z0-9_-]*|min|slim))*/)*[A-Za-z0-9_-]+(?:\.(?:\d[A-Za-z0-9_-]*|min|slim))*\.js(?:\.gz)?$#', $file );
+				$this->assertMatchesRegularExpression( '#/3rd-party/[a-f0-9]{32}/(?:[A-Za-z0-9_@-]+(?:\.(?:\d[A-Za-z0-9_@-]*|min|slim))*/)*[A-Za-z0-9_@-]+(?:\.(?:\d[A-Za-z0-9_@-]*|min|slim))*\.js(?:\.gz)?$#', $file );
 			}
 		}
 
