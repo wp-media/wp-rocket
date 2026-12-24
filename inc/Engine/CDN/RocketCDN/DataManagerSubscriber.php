@@ -165,10 +165,10 @@ class DataManagerSubscriber implements Subscriber_Interface {
 	}
 
 	/**
-	 * Handles the rocketcdn_checkout URL parameter after express checkout.
+	 * Handles the rocketcdn_checkout and rocketcdn_source URL parameters after express checkout.
 	 *
 	 * Detects the URL parameter, refreshes user data to get new RocketCDN credentials,
-	 * enables RocketCDN, and redirects to clean URL.
+	 * enables RocketCDN, tracks the purchase source, and redirects to clean URL.
 	 *
 	 * @since 3.20.5
 	 *
@@ -228,14 +228,14 @@ class DataManagerSubscriber implements Subscriber_Interface {
 	}
 
 	/**
-	 * Removes the query parameter and redirects to clean URL.
+	 * Removes the rocketcdn_checkout and rocketcdn_source parameters and redirects to clean URL.
 	 *
 	 * @since 3.20.5
 	 *
 	 * @return void
 	 */
 	private function remove_query_parameter_and_redirect(): void {
-		$redirect_url = remove_query_arg( 'rocketcdn_checkout' ) . '#page_cdn';
+		$redirect_url = remove_query_arg( [ 'rocketcdn_checkout', 'rocketcdn_source' ] ) . '#page_cdn';
 		wp_safe_redirect( $redirect_url );
 		rocket_get_constant( 'WP_ROCKET_IS_TESTING', false ) ? wp_die() : exit;
 	}
