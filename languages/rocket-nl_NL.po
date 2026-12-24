@@ -4,7 +4,7 @@
 # Romain • WP Rocket <contact@wp-rocket.me>, 2019
 # Niels Hoogenhout <info@aphotrax.eu>, 2019
 # Noëll van Peppix Benelux <ntaravati@peppix.nl>, 2019
-# Toine Rademacher <toinerademacher@hotmail.com>, 2025
+# Toine Rademacher <hi@toine.zip>, 2025
 # Thom, 2025
 # 7ac0574f11c98cef2c2bb199611beca1_d5b800d <8274a5173ac4adfaf1e288187b4ccdcd_970173>, 2026
 # 
