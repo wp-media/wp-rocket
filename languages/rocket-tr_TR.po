@@ -8,9 +8,9 @@
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Rocket 3.24.4-beta\n"
+"Project-Id-Version: WP Rocket 3.24.5-beta\n"
 "Report-Msgid-Bugs-To: http://wp-rocket.me/\n"
-"POT-Creation-Date: 2026-12-10T14:51:48+00:00\n"
+"POT-Creation-Date: 2026-12-23T07:57:37+00:00\n"
 "PO-Revision-Date: 2019-08-26 15:14+0000\n"
 "Last-Translator: BouRock, 2026\n"
 "Language-Team: Turkish (Turkey) (https://app.transifex.com/wp-media/teams/18133/tr_TR/)\n"
@@ -236,7 +236,7 @@ msgstr ""
 "%1$sWP Rocket:%2$s Cloudflare için en uygun ayarlar devre dışı bırakıldı, "
 "önceki ayarlara geri döndürüldü:"
 
-#: inc/Addon/Cloudflare/Subscriber.php:671 inc/admin/options.php:169
+#: inc/Addon/Cloudflare/Subscriber.php:671 inc/admin/options.php:176
 #: inc/classes/subscriber/Tools/class-detect-missing-tags-subscriber.php:148
 msgid "WP Rocket: "
 msgstr "WP Rocket: "
@@ -491,11 +491,23 @@ msgstr "%1$s: <em>%2$s</em>"
 msgid "The following pattern is invalid and has been removed:"
 msgid_plural "The following patterns are invalid and have been removed:"
 msgstr[0] "Aşağıdaki desen geçersizdir ve kaldırıldı:"
-msgstr[1] "Aşağıdaki desenler geçersizdir ve kaldırıldı:"
+msgstr[1] "Aşağıdaki kalıplar geçersizdir ve kaldırıldı:"
 
-#: inc/admin/options.php:161
-#: views/settings/partials/rocket-insights/dashboard-recommendation-row.php:24
-#: views/settings/partials/rocket-insights/recommendations/item.php:90
+#. translators: 1: settings tab name, 2: settings section name.
+#: inc/admin/options.php:163 inc/classes/class-abstract-render.php:222
+#: inc/Engine/Saas/Admin/Notices.php:174
+#: views/settings/partials/need-help.php:26
+#, php-format
+msgid "I need help with '%1$s' > '%2$s'"
+msgstr "'%1$s' > '%2$s' ile ilgili yardıma ihtiyacım var"
+
+#: inc/admin/options.php:165
+msgid "Invalid exclusion patterns"
+msgstr "Geçersiz hariç tutma kalıpları"
+
+#: inc/admin/options.php:168
+#: views/settings/partials/rocket-insights/dashboard-recommendation-row.php:28
+#: views/settings/partials/rocket-insights/recommendations/item.php:94
 msgid "More info"
 msgstr "Daha fazla bilgi"
 
@@ -743,6 +755,12 @@ msgstr "Etkilenen dosya/klasör: %s"
 msgid "The debug file could not be deleted."
 msgstr "Hata ayıklama dosyası silinemedi."
 
+#. translators: %s: settings tab name.
+#: inc/classes/class-abstract-render.php:215
+#, php-format
+msgid "I need help with '%s'"
+msgstr "'%s' ile ilgili yardıma ihtiyacım var"
+
 #. Translators: %1$s = Plugin name, %2$s = Plugin version.
 #: inc/classes/class-wp-rocket-requirements-check.php:147
 #, php-format
@@ -897,7 +915,7 @@ msgstr "Şimdi Alın"
 #: inc/Dependencies/WPMedia/PluginFamily/Model/PluginFamily.php:127
 #: views/settings/partials/imagify-banner.php:18
 #: views/settings/partials/rocket-insights/dashboard-recommendation-activate.php:10
-#: views/settings/partials/rocket-insights/recommendations/item.php:59
+#: views/settings/partials/rocket-insights/recommendations/item.php:60
 msgid "Activate"
 msgstr "Etkinleştir"
 
@@ -1225,7 +1243,7 @@ msgid "Choose a file from your computer (maximum size: %s)"
 msgstr "Bilgisayarınızdan bir dosya seçin (en fazla boyut: %s)"
 
 #: inc/deprecated/deprecated.php:1294
-#: inc/Engine/Admin/Settings/Render.php:1003
+#: inc/Engine/Admin/Settings/Render.php:1055
 msgid "Upload file and import settings"
 msgstr "Dosyayı gönder ve ayarları içe aktar"
 
@@ -1323,7 +1341,11 @@ msgstr "Önyükleme"
 
 #: inc/deprecated/deprecated.php:1786 inc/Engine/Admin/Settings/Render.php:164
 #: inc/Engine/Admin/Settings/Subscriber.php:285
+#: views/cpcss/activate-cpcss-mobile.php:11
+#: views/settings/dynamic-lists-update.php:11
+#: views/settings/enable-google-fonts.php:11 views/settings/mobile-cache.php:9
 #: views/settings/page-sections/tools.php:39
+#: views/settings/page-sections/tools.php:59
 msgid "Tools"
 msgstr "Araçlar"
 
@@ -1690,6 +1712,7 @@ msgstr "Yeniden deneme tetiklenemediğinde hata iletisi"
 #: inc/Engine/Admin/RocketInsights/Abilities/Subscriber.php:125
 #: inc/Engine/Admin/RocketInsights/PostListing/Subscriber.php:256
 #: inc/Engine/Admin/RocketInsights/PostListing/Subscriber.php:264
+#: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:85
 #: inc/Engine/Admin/RocketInsights/Render.php:139
 #: inc/Engine/Admin/RocketInsights/Settings/Controller.php:58
 #: inc/Engine/Admin/Settings/Page.php:1831
@@ -1775,12 +1798,12 @@ msgstr "Lisansınız için ulaşılan en fazla URL sayısı."
 msgid "Analyzing your page (~1 min)."
 msgstr "Sayfanız çözümleniyor (~1 dak)."
 
-#: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:112
+#: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:105
 #: inc/Engine/Admin/Settings/Page.php:538
 msgid "Dashboard"
 msgstr "Panel"
 
-#: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:113
+#: inc/Engine/Admin/RocketInsights/Recommendations/Render.php:114
 #: views/settings/partials/rocket-insights/dashboard-recommendations.php:21
 #: views/settings/partials/rocket-insights/recommendations/widget.php:27
 msgid "Recommendations"
@@ -2149,8 +2172,13 @@ msgstr ""
 "CSS teslimini iyileştir özellikleri yerel ortamlarda etkisizleştirilir. "
 "%1$sDaha fazla bilgi edinin%2$s"
 
+#: inc/Engine/Admin/Settings/Page.php:694
+msgid "Optimize CSS Delivery"
+msgstr "CSS Teslimini İyileştir"
+
 #: inc/Engine/Admin/Settings/Page.php:713
 #: inc/Engine/Optimization/RUCSS/Admin/OptionSubscriber.php:74
+#: inc/Engine/Saas/Admin/Notices.php:176
 msgid "Remove Unused CSS"
 msgstr "Kullanılmayan CSS’yi Kaldır"
 
@@ -2284,7 +2312,7 @@ msgid ""
 "Specify patterns of inline JavaScript to be excluded from concatenation (one"
 " per line). %1$sMore info%2$s"
 msgstr ""
-"Birleştirmeden hariç tutulacak satır içi JavaScript dosyalarının örneklerini"
+"Birleştirmeden hariç tutulacak satır içi JavaScript dosyalarının kalıplarını"
 " belirtin (her satıra bir tane). %1$sDaha fazla bilgi%2$s"
 
 #: inc/Engine/Admin/Settings/Page.php:828
@@ -2625,6 +2653,7 @@ msgstr "Bağlantı önyüklemeyi etkinleştir"
 
 #: inc/Engine/Admin/Settings/Page.php:1281
 #: inc/Engine/Admin/Settings/Page.php:1282
+#: inc/Engine/Admin/Settings/Page.php:1383
 msgid "Cache Rules"
 msgstr "Önbellek Kuralları"
 
@@ -2673,6 +2702,7 @@ msgstr ""
 "önbelleklenmeyecektir."
 
 #: inc/Engine/Admin/Settings/Page.php:1324
+#: inc/Engine/Admin/Settings/Page.php:1383
 msgid "Cache Lifespan"
 msgstr "Önbellek Geçerlilik Süresi"
 
@@ -2952,6 +2982,7 @@ msgid "Monthly"
 msgstr "Aylık"
 
 #: inc/Engine/Admin/Settings/Page.php:1632
+#: inc/Engine/CDN/RocketCDN/NoticesSubscriber.php:249
 msgid "Content Delivery"
 msgstr "İçerik Dağıtımı"
 
@@ -3572,6 +3603,7 @@ msgstr "WP_CACHE, false olarak ayarlı"
 
 #: inc/Engine/CDN/Render/Controller.php:202
 #: inc/Engine/CDN/Render/Controller.php:280
+#: inc/Engine/CDN/RocketCDN/NoticesSubscriber.php:249
 #: views/settings/partials/cdn/cdn-driver-tabs.php:26
 #: views/settings/partials/cdn/cdn-driver-tabs.php:29
 msgid "RocketCDN"
@@ -4137,11 +4169,11 @@ msgstr ""
 "Önbağlama ve Yazı Tiplerini Önyükleme için saklanan iyileştirme verileri "
 "temizlendi! Gerektiğinde yeni veriler oluşturulacaktır."
 
-#: inc/Engine/Common/PerformanceHints/AJAX/AJAXControllerTrait.php:19
+#: inc/Engine/Common/PerformanceHints/AJAX/AJAXControllerTrait.php:104
 msgid "Script error"
 msgstr "Komut kodu hatası"
 
-#: inc/Engine/Common/PerformanceHints/AJAX/AJAXControllerTrait.php:22
+#: inc/Engine/Common/PerformanceHints/AJAX/AJAXControllerTrait.php:107
 msgid "Script timeout"
 msgstr "Komut kodu zaman aşımı"
 
@@ -4811,7 +4843,7 @@ msgstr "Listeler güncellenemedi."
 msgid "Lists are successfully updated."
 msgstr "Listeler başarılı olarak güncellendi."
 
-#: inc/Engine/Optimization/Minify/AdminSubscriber.php:65
+#: inc/Engine/Optimization/Minify/AdminSubscriber.php:84
 msgid "Minify/combine JavaScript"
 msgstr "JavaScript’i küçült/birleştir"
 
@@ -5028,7 +5060,7 @@ msgstr ""
 "İşlem hakkında daha fazla bilgi edinmek için %1$sbelgelerimizi%2$s gözden "
 "geçirin."
 
-#: inc/Engine/Saas/Admin/Notices.php:225
+#: inc/Engine/Saas/Admin/Notices.php:236
 msgid ""
 "We couldn't generate the used CSS because you're using a nulled version of "
 "WP Rocket. You need an active license to use the Remove Unused CSS feature "
@@ -5040,13 +5072,13 @@ msgstr ""
 "ihtiyacınız var."
 
 #. translators: %1$s = promo percentage.
-#: inc/Engine/Saas/Admin/Notices.php:228
+#: inc/Engine/Saas/Admin/Notices.php:239
 #, php-format
 msgid "Click here to get a WP Rocket single license at %1$s off!"
 msgstr "%1$s indirimle WP Rocket tekli lisansı almak için burayı tıklayın!"
 
 #. translators: %1$s = <a> open tag, %2$s = </a> closing tag.
-#: inc/Engine/Saas/Admin/Notices.php:281
+#: inc/Engine/Saas/Admin/Notices.php:292
 #, php-format
 msgid ""
 "It seems a security plugin or the server's firewall prevents WP Rocket from "
@@ -5057,11 +5089,11 @@ msgstr ""
 "özelliklerinin WP Rocket’a erişmesini önlüyor. %1$sBurada belgelerimizde%2$s"
 " listelenen IP’ler, izinli listelerinize eklenmelidir:"
 
-#: inc/Engine/Saas/Admin/Notices.php:286
+#: inc/Engine/Saas/Admin/Notices.php:297
 msgid "- In the security plugin, if you are using one"
 msgstr "- Güvenlik eklentisinde, eğer bir eklenti kullanıyorsanız"
 
-#: inc/Engine/Saas/Admin/Notices.php:287
+#: inc/Engine/Saas/Admin/Notices.php:298
 msgid "- In the server's firewall. Your host can help you with this"
 msgstr ""
 "- Sunucunun güvenlik duvarında. Barındırıcınız bu konuda size yardımcı "
@@ -5713,11 +5745,12 @@ msgstr ""
 "Divi şablonunuz güncellendi. Düzen, tasarım veya CSS stilleri "
 "değiştirilmişse, Kullanılan CSS’yi temizleyin."
 
-#: views/cpcss/activate-cpcss-mobile.php:13
+#: views/cpcss/activate-cpcss-mobile.php:11
+#: views/cpcss/activate-cpcss-mobile.php:17
 msgid "Load CSS asynchronously for mobile"
 msgstr "Mobil için CSS’yi eşzamanlı olmadan yükle"
 
-#: views/cpcss/activate-cpcss-mobile.php:14
+#: views/cpcss/activate-cpcss-mobile.php:18
 msgid ""
 "Your website currently uses the same Critical Path CSS for both desktop and "
 "mobile."
@@ -5725,15 +5758,15 @@ msgstr ""
 "Web siteniz şu anda hem masaüstü hem de mobil cihazlar için aynı Önemli Yol "
 "CSS’yi kullanıyor."
 
-#: views/cpcss/activate-cpcss-mobile.php:15
+#: views/cpcss/activate-cpcss-mobile.php:19
 msgid "Click the button to enable mobile-specific CPCSS for your site."
 msgstr ""
 "Siteniz için mobile özgü ÖYCSS’yi etkinleştirmek için düğmeye tıklayın."
 
 #. translators: %1$s = opening link tag, %2$s = closing link tag.
-#: views/cpcss/activate-cpcss-mobile.php:20
-#: views/settings/enable-google-fonts.php:19
-#: views/settings/mobile-cache.php:20
+#: views/cpcss/activate-cpcss-mobile.php:24
+#: views/settings/enable-google-fonts.php:23
+#: views/settings/mobile-cache.php:24
 #, php-format
 msgid ""
 "This is a one-time action and this button will be removed afterwards. "
@@ -5743,7 +5776,7 @@ msgstr ""
 "%1$sDaha fazla bilgi%2$s"
 
 #. translators: %1$s = opening link tag, %2$s = closing link tag.
-#: views/cpcss/activate-cpcss-mobile.php:30
+#: views/cpcss/activate-cpcss-mobile.php:34
 #, php-format
 msgid ""
 "Your site is now using mobile-specific critical path CSS. %1$sMore info%2$s"
@@ -5751,7 +5784,7 @@ msgstr ""
 "Bu site artık mobile özgü önemli yol CSS’yi kullanıyor. %1$sDaha fazla "
 "bilgi%2$s"
 
-#: views/cpcss/activate-cpcss-mobile.php:39
+#: views/cpcss/activate-cpcss-mobile.php:43
 msgid "Generate Mobile Specific CPCSS"
 msgstr "Mobile Özgü ÖYCSS’yi Oluştur"
 
@@ -5868,12 +5901,13 @@ msgstr ""
 "sitenizde kullanmak için etkin bir lisansa ihtiyacınız var, kaçırmayın! "
 "%6$sŞimdi Yenile%5$s"
 
-#: views/settings/dynamic-lists-update.php:14
+#: views/settings/dynamic-lists-update.php:11
+#: views/settings/dynamic-lists-update.php:18
 msgid "Update Inclusion and Exclusion Lists"
 msgstr "Dahil Etme ve Hariç Tutma Listelerini güncelleyin"
 
 #. translators: %1$s = opening link tag, %2$s = closing link tag.
-#: views/settings/dynamic-lists-update.php:19
+#: views/settings/dynamic-lists-update.php:23
 #, php-format
 msgid ""
 "Compatibility lists are downloaded automatically every week. Click the "
@@ -5882,15 +5916,16 @@ msgstr ""
 "Uyumluluk listeleri her hafta otomatik olarak indirilir. Bunları el ile "
 "güncellemek istiyorsanız düğmeye tıklayın. %1$sDaha fazla bilgi%2$s"
 
-#: views/settings/dynamic-lists-update.php:29
+#: views/settings/dynamic-lists-update.php:33
 msgid "Update lists"
 msgstr "Listeleri güncelle"
 
-#: views/settings/enable-google-fonts.php:13
+#: views/settings/enable-google-fonts.php:11
+#: views/settings/enable-google-fonts.php:17
 msgid "Enable Google Font Optimization"
 msgstr "Google Yazı Tipi İyileştirmesini etkinleştirin"
 
-#: views/settings/enable-google-fonts.php:14
+#: views/settings/enable-google-fonts.php:18
 msgid ""
 "Improves font performance and combines multiple font requests to reduce the "
 "number of HTTP requests."
@@ -5899,7 +5934,7 @@ msgstr ""
 "birden çok yazı tipi isteğini birleştirir."
 
 #. translators: %1$s = opening link tag, %2$s = closing link tag.
-#: views/settings/enable-google-fonts.php:29
+#: views/settings/enable-google-fonts.php:33
 #, php-format
 msgid ""
 "Google Fonts Optimization is now enabled for your site. %1$sMore info%2$s"
@@ -5907,7 +5942,7 @@ msgstr ""
 "Google Yazı Tipleri İyileştirme artık siteniz için etkinleştirildi. %1$sDaha"
 " fazla bilgi%2$s"
 
-#: views/settings/enable-google-fonts.php:38
+#: views/settings/enable-google-fonts.php:42
 msgid "Optimize Google Fonts"
 msgstr "Google Yazı Tiplerini iyileştir"
 
@@ -5989,19 +6024,19 @@ msgstr "Daha fazla bilgi edinin"
 msgid "Clear all RocketCDN cache files"
 msgstr "Tüm RocketCDN önbellek dosyalarını temizle"
 
-#: views/settings/mobile-cache.php:11
+#: views/settings/mobile-cache.php:9 views/settings/mobile-cache.php:15
 msgid "Mobile Cache"
 msgstr "Mobil Önbelleği"
 
-#: views/settings/mobile-cache.php:14
+#: views/settings/mobile-cache.php:18
 msgid "Speed your site for mobile visitors."
 msgstr "Mobil ziyaretçiler için sitenizi hızlandırın."
 
-#: views/settings/mobile-cache.php:28
+#: views/settings/mobile-cache.php:32
 msgid "Mobile Cache is now enabled for your site."
 msgstr "Mobil Önbellek artık siteniz için etkinleştirildi."
 
-#: views/settings/mobile-cache.php:34
+#: views/settings/mobile-cache.php:38
 msgid "Enable Mobile Cache"
 msgstr "Mobil Önbelleği etkinleştir"
 
@@ -6192,6 +6227,7 @@ msgid "%1$sDelete the file%2$s."
 msgstr "%1$sDosyayı sil%2$s."
 
 #: views/settings/page-sections/tools.php:43
+#: views/settings/page-sections/tools.php:59
 msgid "MCP Server"
 msgstr "MCP Sunucusu"
 
@@ -6203,30 +6239,30 @@ msgstr "YZ aracınızı WP Rocket’a bağlayın"
 msgid "How to set up MCP"
 msgstr "MCP nasıl ayarlanır"
 
-#: views/settings/page-sections/tools.php:68
+#: views/settings/page-sections/tools.php:72
 msgid "Export settings"
 msgstr "Ayarları dışa aktarın"
 
-#: views/settings/page-sections/tools.php:69
+#: views/settings/page-sections/tools.php:73
 msgid "Download a backup file of your settings"
 msgstr "Ayarlarınızın bir yedekleme dosyasını indirin"
 
-#: views/settings/page-sections/tools.php:77
+#: views/settings/page-sections/tools.php:81
 msgid "Download settings"
 msgstr "Ayarları indir"
 
-#: views/settings/page-sections/tools.php:91
+#: views/settings/page-sections/tools.php:95
 msgid "Rollback"
 msgstr "Geri alın"
 
 #. translators: %s = WP Rocket version number.
-#: views/settings/page-sections/tools.php:95
+#: views/settings/page-sections/tools.php:99
 #, php-format
 msgid "Has version %s caused an issue on your website?"
 msgstr "%s sürümü web sitenizde bir soruna mı neden oldu?"
 
 #. translators: %s = <br>.
-#: views/settings/page-sections/tools.php:100
+#: views/settings/page-sections/tools.php:104
 #, php-format
 msgid ""
 "You can rollback to the previous major version here.%sThen send us a support"
@@ -6236,16 +6272,16 @@ msgstr ""
 "isteği gönderin."
 
 #. translators: %s = WP Rocket previous version.
-#: views/settings/page-sections/tools.php:111
+#: views/settings/page-sections/tools.php:115
 #, php-format
 msgid "Reinstall version %s"
 msgstr "%s sürümünü yeniden yükle"
 
-#: views/settings/page-sections/tools.php:137
+#: views/settings/page-sections/tools.php:141
 msgid "Debug mode"
 msgstr "Hata ayıklama kipi"
 
-#: views/settings/page-sections/tools.php:142
+#: views/settings/page-sections/tools.php:146
 msgid "Create a debug log file."
 msgstr "Hata ayıklama günlük dosyası oluşturun."
 
@@ -6436,12 +6472,6 @@ msgstr "Web sitenize fazladan hız artışı sağlayın!"
 msgid "Images can account for 50% of your loading time."
 msgstr "Resimler yükleme sürenizin %50’ini oluşturabilir."
 
-#. translators: 1: settings tab name, 2: settings section name.
-#: views/settings/partials/need-help.php:26
-#, php-format
-msgid "I need help with '%1$s' > '%2$s'"
-msgstr "'%1$s' > '%2$s' ile ilgili yardıma ihtiyacım var"
-
 #: views/settings/partials/need-help.php:44
 msgid "Need Help?"
 msgstr "Yardım Mı Gerekli?"
@@ -6486,7 +6516,7 @@ msgid "0-49 Poor"
 msgstr "0-49 Zayıf"
 
 #: views/settings/partials/rocket-insights/dashboard-recommendation-row.php:14
-#: views/settings/partials/rocket-insights/recommendations/item.php:70
+#: views/settings/partials/rocket-insights/recommendations/item.php:71
 msgid "Impact on"
 msgstr "Etkisi"
 
@@ -6617,15 +6647,15 @@ msgstr ""
 msgid "See GTmetrix Report"
 msgstr "GTmetrix Raporuna Bakın"
 
-#: views/settings/partials/rocket-insights/table-row.php:107
+#: views/settings/partials/rocket-insights/table-row.php:111
 msgid "Upgrade your plan to see the report"
 msgstr "Raporu görmek için planınızı yükseltin"
 
-#: views/settings/partials/rocket-insights/table-row.php:119
+#: views/settings/partials/rocket-insights/table-row.php:123
 msgid "Delete"
 msgstr "Sil"
 
-#: views/settings/partials/rocket-insights/table-row.php:160
+#: views/settings/partials/rocket-insights/table-row.php:164
 msgid "Upgrade your plan to see more details."
 msgstr "Daha fazla ayrıntı görmek için planınızı yükseltin."
 
