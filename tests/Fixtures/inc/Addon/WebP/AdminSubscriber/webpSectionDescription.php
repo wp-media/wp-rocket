@@ -100,7 +100,7 @@ return [
 			'white_label'         => true,
 			'valid_key'           => true,
 		],
-		'expected' => '<strong>We have not detected any compatible WebP plugin!</strong><br> If you don’t already have WebP images on your site consider using Imagify or another supported plugin. <a href="http://" data-beacon-article="123" target="_blank" rel="noopener noreferrer">More info</a> <br> If you are not using WebP do not enable this option.',
+		'expected' => '<strong>We have not detected any compatible WebP plugin!</strong><br> If you don’t already have WebP images on your site consider using Imagify or another supported plugin. <a href="" data-wpr-more-info data-beacon-article="123" target="_blank" rel="noopener noreferrer">More info</a> <br> If you are not using WebP do not enable this option.',
 	],
 	'shouldLinkToTheImagifyPageWhenWhiteLabelIsDisabledAndKeyIsValid' => [
 		'config' => [
@@ -113,7 +113,7 @@ return [
 			'white_label'         => false,
 			'valid_key'           => true,
 		],
-		'expected' => '<strong>We have not detected any compatible WebP plugin!</strong><br> If you don’t already have WebP images on your site consider using <a href="#imagify">Imagify</a> or another supported plugin. <a href="http://" data-beacon-article="123" target="_blank" rel="noopener noreferrer">More info</a> <br> If you are not using WebP do not enable this option.',
+		'expected' => '<strong>We have not detected any compatible WebP plugin!</strong><br> If you don’t already have WebP images on your site consider using <a href="#media">Imagify</a> or another supported plugin. <a href="" data-wpr-more-info data-beacon-article="123" target="_blank" rel="noopener noreferrer">More info</a> <br> If you are not using WebP do not enable this option.',
 	],
 	'shouldLinkToImagifyDotOrgWhenWhiteLabelIsDisabledAndKeyIsInvalid' => [
 		'config' => [
@@ -126,6 +126,6 @@ return [
 			'white_label'         => false,
 			'valid_key'           => false,
 		],
-		'expected' => '<strong>We have not detected any compatible WebP plugin!</strong><br> If you don’t already have WebP images on your site consider using <a href="https://wordpress.org/plugins/imagify/" target="_blank" rel="noopener noreferrer">Imagify</a> or another supported plugin. <a href="http://" data-beacon-article="123" target="_blank" rel="noopener noreferrer">More info</a> <br> If you are not using WebP do not enable this option.',
+		'expected' => '<strong>We have not detected any compatible WebP plugin!</strong><br> If you don’t already have WebP images on your site consider using <a href="https://wordpress.org/plugins/imagify/" target="_blank" rel="noopener noreferrer">Imagify</a> or another supported plugin. <a href="" data-wpr-more-info data-beacon-article="123" target="_blank" rel="noopener noreferrer">More info</a> <br> If you are not using WebP do not enable this option.',
 	],
 ];
