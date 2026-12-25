@@ -68,7 +68,11 @@ class Subscriber implements Subscriber_Interface {
 			'pre_delete_term'                           => 'delete_term',
 			'rocket_performance_hints_clean_all'        => 'truncate_from_admin',
 			'rocket_performance_hints_clean_url'        => 'clean_url',
-			'wp_rocket_upgrade'                         => [ 'truncate_on_update', 10, 2 ],
+			'wp_rocket_upgrade'                         => [
+				[ 'truncate_on_update', 10, 2 ],
+				// After rocket_new_upgrade() (10) has cleaned the page cache.
+				[ 'clear_beacon_data_on_upgrade', 11, 2 ],
+			],
 			'rocket_admin_bar_items'                    => [
 				[ 'add_clear_performance_hints_menu_item' ],
 				[ 'add_clear_url_performance_hints_menu_item' ],
@@ -145,6 +149,18 @@ class Subscriber implements Subscriber_Interface {
 	 */
 	public function truncate_on_update( $new_version, $old_version ) {
 		$this->controller->truncate_on_update( $new_version, $old_version );
+	}
+
+	/**
+	 * Empties the performance hints tables when upgrading from before 3.24.5.
+	 *
+	 * @param string $new_version New plugin version.
+	 * @param string $old_version Old plugin version.
+	 *
+	 * @return void
+	 */
+	public function clear_beacon_data_on_upgrade( $new_version, $old_version ): void {
+		$this->controller->clear_beacon_data_on_upgrade( $new_version, $old_version );
 	}
 
 	/**

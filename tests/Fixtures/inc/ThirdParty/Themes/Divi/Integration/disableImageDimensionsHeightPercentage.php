@@ -19,7 +19,7 @@ $expected_html = <<<EXPECTEDHTML
 <head></head>
 <body>
 	<img src="https://example.org/wp-content/uploads/logo.jpg" data-height-percentage="54">
-	<img width="1" height="1" src="https://example.org/wp-content/uploads/my-picture.jpg">
+	<img height="1" width="1" src="https://example.org/wp-content/uploads/my-picture.jpg">
 </body>
 </html>
 EXPECTEDHTML;

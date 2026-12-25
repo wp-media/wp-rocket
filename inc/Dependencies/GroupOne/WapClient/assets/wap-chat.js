@@ -263,12 +263,55 @@
 
     const GRAVITY_VERSION = 'v5.53.2';
     const GRAVITY_CDN_BASE = 'https://gravity.group-cdn.one/' + GRAVITY_VERSION + '/';
-    // Gravity brand stylesheet; cfg.brand picks it (e.g. 'rankmath').
-    function gravityStylesheetUrl() {
-        const brand = typeof cfg.brand === 'string' && /^[a-z0-9-]{1,40}$/.test(cfg.brand) ? cfg.brand : 'group-one';
-        return GRAVITY_CDN_BASE + 'css/brands/' + brand + '.min.css';
+    // Subresource Integrity of every Gravity file the widget loads, by path under GRAVITY_CDN_BASE:
+    // the browser refuses a file the CDN changed. ChatWidget::GRAVITY_STYLESHEET_SRI repeats the
+    // brand hashes; scripts/gravity-sri.mjs checks and rewrites both after a Gravity bump.
+    const GRAVITY_SRI = {
+        'css/brands/antagonist.min.css': 'sha384-j0pQ9/m79lezLghSv5O3fi2u6YRa4vUE+HV4zj6BaDhCWuFZ7OwMcaEpMGwWmJUI',
+        'css/brands/checkdomain.min.css': 'sha384-E7S85XblotSyVH1A5TKVZ8hLYAkt5NEJ3X76Qh4Bdi3hX/feOFq0atcOlIBd5JiG',
+        'css/brands/easyname.min.css': 'sha384-97KZXygGCYNB+2O0tZJRd24Lp+1yjBvNLBTJnBYCC3vM9wIhO3CMPkpXtrNR3ZRS',
+        'css/brands/group-one.min.css': 'sha384-97KZXygGCYNB+2O0tZJRd24Lp+1yjBvNLBTJnBYCC3vM9wIhO3CMPkpXtrNR3ZRS',
+        'css/brands/herold.min.css': 'sha384-/l1fmP83H0dzDilApEAlfiAM2Y7d+YCHHtf+fAleEswnhmDbBrQJvNAPcKzf+W3G',
+        'css/brands/hostnet.min.css': 'sha384-FHY+w5H/FWH2TZdL4C3As7PsDrcFs+/ksf63lNnvXX5nVuDPi8FM4b+/EWOowb+6',
+        'css/brands/one.min.css': 'sha384-H/hRlQjLO0AjwDhczcMjYPgouNosBlBKCLfemaz6d4H0jUFLIl0FHrZy9J3KX67X',
+        'css/brands/partners-one.min.css': 'sha384-97KZXygGCYNB+2O0tZJRd24Lp+1yjBvNLBTJnBYCC3vM9wIhO3CMPkpXtrNR3ZRS',
+        'css/brands/rankmath.min.css': 'sha384-T+nHQBLrturc4VmgimJHvjI/wLng9on6KBfxR+4TSCZM3gIvsyw2rxGznT0omtHh',
+        'css/brands/uniweb.min.css': 'sha384-ymj4H38nGOg+hd6YpHDRq/vV52wD9ByUYQJ0FZrw83T+lDEqm5egR2+14Zoaqqa9',
+        'css/brands/webglobe.min.css': 'sha384-UEr+8l+MxxT8LzU+DHUV9FQgB983ZklxyAoAfp+9XFYNjc3o/+U3tMpL8bZwmYac',
+        'css/brands/wp-rocket.min.css': 'sha384-TG4RRUeCm/mGL53LHZS1lngpAUNza8VWv2sJh7+yZWrmWQ4RlHhthJAnsZ/DGhHC',
+        'icons/add.svg': 'sha384-qH+G+Nnm4vDCXVWwAfEfphPjHyd2vN+OpWC2zejVpa9X6I+nG+Ba3zgydkPmgWDg',
+        'icons/arrow_back.svg': 'sha384-PjRzGmOA18uc3FBE+rKABOdKz7Oci8PhyEhp0T8e/mGoJFOOS8pV+7qXNYMIQwju',
+        'icons/arrow_downward.svg': 'sha384-RuviH4ZYM4dckQ252Ni+vGCtlHaBi2/m8nfAukEAXl0B6Ine42dBYKSEfkzZEF7c',
+        'icons/arrow_forward.svg': 'sha384-Ma6Q6oJYMTDoYbz+PGDnjFX64xD0RdfHMiTFPhzmasAjoegrU34RJOlN+ZiH9WVc',
+        'icons/auto_awesome.svg': 'sha384-eViDN8hCgi6kB7xv+dx5FGNRkeN0jXkTFfpCz1rrfvFQbVy3T+pMaYt7W/ZGefi/',
+        'icons/check_circle.svg': 'sha384-nxefU6m89qXfHAHjrFyaD7NRGZkmmjOBMDYk3DC/Dkk94xDCLdcKaSCBfYSEkGak',
+        'icons/close.svg': 'sha384-BA79fbwJmePgS9tzlHlP4v8bqiRVPty7SWe51ephs6hTJzNNBDK1hJLjCjDpBcm5',
+        'icons/delete.svg': 'sha384-21kkr8K9ozf8qw6E35onwMm/st0SueUVyzfvPbNcv5AI4DSZYzL/PNXrsIJxFi4l',
+        'icons/description.svg': 'sha384-x4OOsi1uFrLz0SYsRXarB/0Z4Or/ACtNwt/1e7bVrMliEOpdxjTxjCh/PZBe9VmG',
+        'icons/edit.svg': 'sha384-24CzB2dAMlOFTixjHTsNV5u/U5oli4nUgrQwr+v+z/19ARLy6je3V7sR6zfUh/FL',
+        'icons/error.svg': 'sha384-C8nz1btaiG6Vt1j/Pt4hu7l7S1tZXLRy1I566j6kzfnT7+nDZqeZWNGOtM7LgiEv',
+        'icons/expand_less.svg': 'sha384-3ERubTbNAuApAeQmX/M3f8BsJUKFzbk93KoQoQvZSxLIUfCOL4LBtmr5EHAuvgQp',
+        'icons/expand_more.svg': 'sha384-U9WcN7KtugM7TK0b1ci8el5PDOi6yca7gJhY8UHMUtSoyckDqinwsRzJYjr84c/J',
+        'icons/fullscreen.svg': 'sha384-vOYdpOqSPoYPAynVvkMgVrb6MPLbojtnk7uQp3yN3IPkVlyq9LrXwWS4KaDFd1cf',
+        'icons/fullscreen_exit.svg': 'sha384-3nC/6Bj3Pml7fJ1Dtj6ItdJwv5iT0YA9kD4yw1OYwOHFWW48HDbUHbEq18mjaPrs',
+        'icons/info.svg': 'sha384-V63MCaHONSxdLhBsA0rkr+aKWCV6jU7MtsmjyDOWojNpv52DSz2AC7rXtNN4w89o',
+        'icons/settings.svg': 'sha384-yHugdvOyN3qzyHUKDNyhO/GGOE2Votr1mX7dIlnLHvpRFOSHmTSUhgnuiAY7IXGo',
+        'icons/stop_fill.svg': 'sha384-AyInealpahlFYuZyF/nQqzB8F0fViGEefcwsgFNYZc1gnZzlREauRoEhGADOqSWt',
+        'icons/warning.svg': 'sha384-VwhmKXA6vs7YAxgSu5l1V4pNZXoWLglWvHGhhqccG8aXDoyREGQCp21PWgrDSiJT',
+        'loaders/spinner.svg': 'sha384-BvgY+StFKXxBW23ISTIWc+PpBY63hb8hfcB9NFthQ19PN+2vqilqa7JW3ME6W62U',
+    };
+    // The pinned hash of a Gravity CDN URL, or '' for any other URL.
+    function gravityIntegrity(url) {
+        if (typeof url !== 'string' || url.indexOf(GRAVITY_CDN_BASE) !== 0) return '';
+        const path = url.slice(GRAVITY_CDN_BASE.length);
+        return Object.prototype.hasOwnProperty.call(GRAVITY_SRI, path) ? GRAVITY_SRI[path] : '';
     }
-    const GRAVITY_RUNTIME_URL = GRAVITY_CDN_BASE + 'index.umd.js';
+    // Gravity brand stylesheet; cfg.brand picks it (e.g. 'rankmath'). A brand without a pinned
+    // hash falls back to group-one.
+    function gravityStylesheetUrl() {
+        const url = GRAVITY_CDN_BASE + 'css/brands/' + cfg.brand + '.min.css';
+        return typeof cfg.brand === 'string' && gravityIntegrity(url) ? url : GRAVITY_CDN_BASE + 'css/brands/group-one.min.css';
+    }
 
     const ICON_BASE = GRAVITY_CDN_BASE + 'icons/';
     const LOADER_SPINNER_SRC = GRAVITY_CDN_BASE + 'loaders/spinner.svg';
@@ -694,6 +737,51 @@
         scrollToBottom(true);
     }
 
+    // gv-icon and gv-loader, defined here instead of by Gravity's runtime script so that Gravity SVGs
+    // are fetched with their pinned integrity before being inlined.
+    const gravitySvgRequests = {};
+
+    function defineGravityElements() {
+        if (typeof window.HTMLElement !== 'function' || !window.customElements
+            || typeof window.customElements.define !== 'function') return;
+        ['gv-icon', 'gv-loader'].forEach(function (tag) {
+            if (window.customElements.get(tag)) return;
+            window.customElements.define(tag, class extends window.HTMLElement {
+                static get observedAttributes() { return ['src']; }
+                connectedCallback() { loadGravitySvg(this); }
+                attributeChangedCallback(name, previous, next) {
+                    if (previous !== next) loadGravitySvg(this);
+                }
+            });
+        });
+    }
+
+    function loadGravitySvg(element) {
+        const src = element.getAttribute('src');
+        if (!src || !element.isConnected) return;
+        if (!gravitySvgRequests[src]) {
+            const integrity = gravityIntegrity(src);
+            // A Gravity URL without a pinned hash is refused rather than inlined unchecked.
+            const request = integrity ? fetch(src, { integrity: integrity })
+                : src.indexOf(GRAVITY_CDN_BASE) === 0 ? Promise.reject(new Error('No pinned integrity for ' + src))
+                    : fetch(src);
+            gravitySvgRequests[src] = request.then(function (response) {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.text();
+            });
+            // A failed request (an integrity mismatch included) is retried by the next element that asks for it.
+            gravitySvgRequests[src].catch(function () { delete gravitySvgRequests[src]; });
+        }
+        gravitySvgRequests[src].then(function (svg) {
+            // The element may have switched icons while the request was in flight.
+            if (element.getAttribute('src') === src) element.innerHTML = svg;
+        }, function () { /* leave the element empty */ });
+    }
+
+    // Defined as soon as the script runs, so server-rendered markup (the WordPress loading
+    // state's <gv-loader>) upgrades before init().
+    defineGravityElements();
+
     function ensureGravityLoaded() {
         if (cfg.loadGravity === false || typeof document === 'undefined') return;
         var head = document.head || document.getElementsByTagName('head')[0];
@@ -704,28 +792,24 @@
         );
         if (!hasStyle) {
             var link = document.createElement('link');
+            var href = gravityStylesheetUrl();
+            var integrity = gravityIntegrity(href);
             link.rel = 'stylesheet';
-            link.href = gravityStylesheetUrl();
+            link.setAttribute('integrity', integrity);
+            link.setAttribute('crossorigin', 'anonymous');
+            link.href = href;
             link.setAttribute('data-wap-gravity', 'style');
             link.addEventListener('load', function () {
                 if (inputEl) autoGrow();
                 invalidateVisualTokens();
             });
+            // An integrity mismatch leaves the chat unstyled; name the file and the hash expected.
+            link.addEventListener('error', function () {
+                if (window.console && window.console.warn) {
+                    window.console.warn('WapChat: the Gravity stylesheet ' + href + ' did not load (expected integrity ' + integrity + ').');
+                }
+            });
             head.insertBefore(link, head.firstChild);
-        }
-
-        var runtimeRegistered = typeof window.customElements !== 'undefined'
-            && typeof window.customElements.get === 'function'
-            && !!window.customElements.get('gv-loader');
-        var hasRuntime = runtimeRegistered || !!document.querySelector(
-            'script[src*="gravity.group-cdn.one"], script[data-wap-gravity="runtime"]'
-        );
-        if (!hasRuntime) {
-            var script = document.createElement('script');
-            script.src = GRAVITY_RUNTIME_URL;
-            script.defer = true;
-            script.setAttribute('data-wap-gravity', 'runtime');
-            head.appendChild(script);
         }
     }
 
@@ -4705,6 +4789,8 @@
                     action:      'wap_client_delete_data',
                     _ajax_nonce: cfg.deleteDataNonce || '',
                 });
+                // Scopes the local purge to the product whose chat ran the erasure.
+                if (cfg.product) data.set('product', cfg.product);
                 return fetch(cfg.ajaxUrl, {
                     method:  'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -5712,6 +5798,14 @@
         return isSafeUrl(url) ? url : '#';
     }
 
+    // A link is made only from a URL that is unambiguous inside an attribute.
+    // `url` is already HTML-escaped, so the quote, apostrophe, '<' and '>'
+    // show up as entities; brackets, backticks, control and private-use
+    // characters are refused as well.
+    function isStrictLinkUrl(url) {
+        return isSafeUrl(url) && !/&(?:quot|#39|lt|gt);|[\[\]`\u0000-\u001f\u007f-\u009f\ue000-\ue003]/.test(url);
+    }
+
     // Private-use sentinels bracketing a code-span's index while we run the
     // other inline rules. They can't occur in real (already-escaped) content,
     // so emphasis/link regexes never touch code contents and we restore the
@@ -5839,21 +5933,28 @@
             media.push(html);
             return MEDIA_OPEN + (media.length - 1) + MEDIA_CLOSE;
         }
+        // The <a> tags are parked like media, so later passes never read a URL
+        // as text; the label stays in the stream. A URL that is not strictly
+        // safe leaves just the label.
+        function parkLink(url, label) {
+            if (!isStrictLinkUrl(url)) return label;
+            return stashMedia('<a href="' + url + '" target="_blank" rel="noopener noreferrer">') + label + stashMedia('</a>');
+        }
         // Images before links: ![alt](url) also matches the link rule. One the
         // backend did not approve is a link, not a stray "!" before one.
         text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (m, alt, url) {
             if (renderMedia && renderMedia.images[url]) return stashMedia(inlineImageHtml(url, alt));
-            return '<a href="' + escapeHtml(safeHref(url)) + '" target="_blank" rel="noopener noreferrer">' + (alt || url) + '</a>';
+            return parkLink(url, alt || url);
         });
         text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, label, url) {
             const videoId = renderMedia && youtubeVideoId(url);
             if (videoId && renderMedia.videos[videoId]) return stashMedia(inlineVideoHtml(videoId, label));
-            return '<a href="' + escapeHtml(safeHref(url)) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+            return parkLink(url, label);
         });
-        // A bare YouTube URL on its own; one inside an <a> above is preceded by
-        // a quote or a ">", so it is never matched twice.
+        // A bare YouTube URL on its own; a link's URL is parked above, so it is
+        // never matched twice. The URL stops at a sentinel.
         if (renderMedia) {
-            text = text.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, function (m, lead, url) {
+            text = text.replace(/(^|[\s(])(https?:\/\/[^\s<)\ue000-\ue003]+)/g, function (m, lead, url) {
                 const videoId = youtubeVideoId(url);
                 return videoId && renderMedia.videos[videoId] ? lead + stashMedia(inlineVideoHtml(videoId, '')) : m;
             });
@@ -6066,6 +6167,7 @@
 
     function renderMarkdownBlocks(src) {
         if (!src) return '';
+        src = src.replace(/[\ue000-\ue003]/g, '');
         src = stripToolScaffolding(src);
         if (!src.trim()) return '';
         const escaped = escapeHtml(src); // '>' becomes '&gt;' — handled below.

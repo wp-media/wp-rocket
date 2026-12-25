@@ -102,6 +102,10 @@ class Test_RocketCleanFiles extends FilesystemTestCase {
 			Actions\expectDone( 'after_rocket_clean_file' )->once()->with( $url );
 		}
 
+		if ( empty( $expected['cleaned'] ) ) {
+			Functions\expect( 'rocket_rrmdir' )->never();
+		}
+
 		foreach ( array_keys( $expected['cleaned'] ) as $file ) {
 			if ( $this->filesystem->is_dir( $file ) ) {
 				Functions\expect( 'rocket_rrmdir' )

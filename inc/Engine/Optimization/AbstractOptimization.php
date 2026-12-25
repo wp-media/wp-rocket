@@ -181,6 +181,69 @@ abstract class AbstractOptimization {
 	}
 
 	/**
+	 * Gets the file name of a minified external asset, relative to the minify cache directory.
+	 *
+	 * The file sits in a directory named after a hash of the URL, so two assets never share a file. Below it, the
+	 * folders and the file name are readable slugs of the original path, so exclusions based on them still match:
+	 * e.g. /ajax/libs/lodash.js/lodash.min.js is stored as ajax/libs/lodash-js/lodash.min.js and jquery-3.7.1.min.js
+	 * keeps its name, as does npm/slick-carousel@1.8.1/slick/slick.min.js. Dots in folders become hyphens, so a pattern must leave the dot unescaped or accept a hyphen. The extension is always the given one.
+	 * The minify callers strip the query string before this point; a query added later, e.g. by the
+	 * rocket_asset_url filter, is hashed too, so each distinct query gets its own folder.
+	 *
+	 * @param string $url       External asset URL; its fragment is ignored.
+	 * @param string $extension File extension to use.
+	 *
+	 * @return string
+	 */
+	protected function get_external_file_name( string $url, string $extension ): string {
+		$url      = (string) strtok( $url, '#' );
+		$path     = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$slug     = $this->slugify_external_path_part( pathinfo( basename( rawurldecode( $path ) ), PATHINFO_FILENAME ) );
+		$segments = explode( '/', $path );
+
+		// The last segment is the file, the first one is empty.
+		array_pop( $segments );
+
+		$folders = [];
+
+		foreach ( $segments as $segment ) {
+			$segment = $this->slugify_external_path_part( rawurldecode( $segment ) );
+
+			if ( '' !== $segment ) {
+				$folders[] = $segment;
+			}
+		}
+
+		// Keep the end of the folders, the closest to the file, when they are long.
+		$folders = trim( substr( implode( '/', $folders ), -100 ), '-./' );
+		$folders = '' === $folders ? '' : $folders . '/';
+
+		return '3rd-party/' . md5( $url ) . '/' . $folders . ( '' === $slug ? 'asset' : $slug ) . '.' . $extension;
+	}
+
+	/**
+	 * Turns a part of an external asset path into a slug safe to use in a file path.
+	 *
+	 * Only letters, digits, underscores and "@" stay, other characters become hyphens. "@" is kept because package CDN
+	 * paths use it, as in npm/slick-carousel@1.8.1, and exclusions copied from those URLs must still match the minified
+	 * one. A dot stays only before a digit or before min or slim, as in jquery-3.7.1.min: any other dot, like in
+	 * file.php.min, becomes a hyphen so a name never looks like it has an executable extension.
+	 *
+	 * @param string $part Path segment or file name, without extension, already decoded.
+	 *
+	 * @return string
+	 */
+	private function slugify_external_path_part( string $part ): string {
+		$part = (string) preg_replace( '/[^A-Za-z0-9_.@]+/', '-', $part );
+		$part = (string) preg_replace( '/\.(?!(?:\d|(?:min|slim)(?![A-Za-z0-9_])))/', '-', $part );
+		$part = (string) preg_replace( '/-{2,}/', '-', $part );
+		$part = trim( $part, '-.' );
+		$part = trim( substr( $part, 0, 50 ), '-.' );
+
+		return $part;
+	}
+
+	/**
 	 * Writes the content to a file
 	 *
 	 * @since 3.1
