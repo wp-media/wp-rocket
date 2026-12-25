@@ -1,7 +1,8 @@
 <?php
 
-namespace WP_Rocket\tests\Fixtures\inc\Engine\AJAX\Controller;
+namespace WP_Rocket\Tests\Unit\inc\Engine\Optimization\LazyRenderContent\AJAX\Controller;
 
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Engine\Media\AboveTheFold\Context\Context;
@@ -63,29 +64,11 @@ class Test_AddData extends TestCase {
 			->once()
 			->andReturn( $config['filter'] );
 
-		$valid_source = $expected['valid_source'] ?? [];
-
-		if(empty($valid_source)) {
-			Functions\when( 'sanitize_text_field' )->alias(
-				function ( $value ) {
-					return is_string( $value ) ? strip_tags( $value ) : $value;
-				}
-			);
-		} else{
-			Functions\when('sanitize_text_field')->alias(
-				function ($value) use ($valid_source) {
-					$arr_value = [];
-					if (!is_string($value)) {
-						foreach ($valid_source as $key => $replacement) {
-							$arr_value[] = strip_tags($replacement);
-						}
-						return (object) $arr_value;
-					}
-
-					return strip_tags($value);
-				}
-			);
-		}
+		Functions\when( 'sanitize_text_field' )->alias(
+			function ( $value ) {
+				return is_string( $value ) ? strip_tags( $value ) : $value;
+			}
+		);
 
 		Functions\when( 'current_time' )
 			->justReturn( $expected['item']['last_accessed'] );
@@ -100,8 +83,41 @@ class Test_AddData extends TestCase {
 			}
 		);
 
+		if ( isset( $config['max_number'] ) ) {
+			Filters\expectApplied( 'rocket_lrc_hashes_number' )
+				->once()
+				->andReturn( $config['max_number'] );
+		}
+
 		$this->stubWpParseUrl();
 
 		$this->assertSame( [ 'lrc' => $expected['message'] ], $this->controller->add_data() );
+	}
+
+	public function testShouldNotFailWhenPostedResultsIsAnArray() {
+		$this->stubEscapeFunctions();
+		$this->stubTranslationFunctions();
+
+		$_POST = [
+			'url'       => 'http://example.org/test-page/',
+			'is_mobile' => 'false',
+			'results'   => [ 'lrc' => [] ],
+			'status'    => 'success',
+		];
+
+		Functions\expect( 'check_ajax_referer' )->once()->with( 'rocket_beacon', 'rocket_beacon_nonce' );
+
+		$this->context->shouldReceive( 'is_allowed' )->once()->andReturn( true );
+		$this->context->shouldReceive( 'get_extensions' )->andReturn( [ 'woff2' ] );
+		$this->context->shouldReceive( 'get_exclusions' )->andReturn( [] );
+
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'current_time' )->justReturn( null );
+		$this->stubWpParseUrl();
+
+		$this->query->method( 'add_item' )->willReturn( true );
+
+		$this->assertIsArray( $this->controller->add_data() );
 	}
 }

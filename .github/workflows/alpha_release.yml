@@ -21,7 +21,8 @@ jobs:
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       - name: Merge develop into transifex
-        uses: devmasx/merge-branch@master
+        # Pinned to the last commit that works: the 2026-12-07 update of the action fails with "Could not locate Gemfile".
+        uses: devmasx/merge-branch@0e7a043ca16c505b00b67bc4759394709fd8f944
         with:
           type: now
           from_branch: develop
@@ -30,7 +31,7 @@ jobs:
           message: Merge develop into transifex
 
       - name: Checkout transifex branch
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.GH_WORKFLOW_TOKEN }}
           ref: 'transifex'
@@ -42,12 +43,12 @@ jobs:
           coverage: none
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Install npm Dependencies
-        run: npm i
+        run: npm ci
 
       - name: Setup WP-CLI
         uses: godaddy-wordpress/setup-wp-cli@1
@@ -56,7 +57,7 @@ jobs:
         run: npm run makepot
 
       - name: Generate mo files
-        uses: text-adi/build-language-i18n-action@v1
+        uses: text-adi/build-language-i18n-action@v2
         env:
           DIR: languages
 
@@ -68,14 +69,15 @@ jobs:
           git commit -m "Prepare transifex before alpha release"
 
       - name: Push all changes
-        uses: ad-m/github-push-action@v0.6.0
+        uses: ad-m/github-push-action@v1.3.0
         with:
           directory: "."
           github_token: ${{ secrets.GH_WORKFLOW_TOKEN }}
           branch: "transifex"
 
       - name: Merge transifex into develop
-        uses: devmasx/merge-branch@master
+        # Pinned to the last commit that works: the 2026-12-07 update of the action fails with "Could not locate Gemfile".
+        uses: devmasx/merge-branch@0e7a043ca16c505b00b67bc4759394709fd8f944
         with:
           type: now
           from_branch: transifex

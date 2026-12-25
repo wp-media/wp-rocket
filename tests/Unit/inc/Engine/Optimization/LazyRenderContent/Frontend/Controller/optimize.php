@@ -28,6 +28,15 @@ class TestOptimize extends TestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpected( $config, $html, $expected ) {
+		// Pre-existing gap: optimize() calls rocket_bypass() unconditionally (before checking
+		// has_lrc()), but this was never stubbed here, so every case in this class errored with
+		// "Call to undefined function ... rocket_bypass()" prior to this fix. Stubbing it to
+		// false preserves this class's original intent of testing has_lrc()-driven behavior only.
+		Functions\expect( 'rocket_bypass' )
+			->atMost()
+			->once()
+			->andReturn( false );
+
 		Functions\when( 'rocket_bypass' )->justReturn( false );
 
 		Filters\expectApplied( 'rocket_disable_meta_generator' )

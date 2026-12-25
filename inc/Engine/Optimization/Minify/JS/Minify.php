@@ -23,8 +23,6 @@ class Minify extends AbstractJSOptimization implements ProcessorInterface {
 	 * @return string
 	 */
 	public function optimize( $html ) {
-		Logger::info( 'JS MINIFICATION PROCESS STARTED.', [ 'js minification process' ] );
-
 		$scripts = $this->get_scripts( $html );
 
 		if ( empty( $scripts ) ) {
@@ -132,14 +130,6 @@ class Minify extends AbstractJSOptimization implements ProcessorInterface {
 			return [];
 		}
 
-		Logger::debug(
-			'Found ' . count( $scripts ) . ' <link> tags.',
-			[
-				'js minification process',
-				'tags' => $scripts,
-			]
-		);
-
 		return $scripts;
 	}
 
@@ -198,8 +188,28 @@ class Minify extends AbstractJSOptimization implements ProcessorInterface {
 			$url = rocket_add_url_protocol( $url );
 		}
 
-		$filename      = ltrim( rocket_realpath( $parsed_url['path'] ), '/' );
-		$minified_file = rawurldecode( $this->minify_base_path . $filename );
+		$is_external_url = $this->is_external_file( $url );
+
+		if ( $is_external_url ) {
+			$filename      = $this->get_external_file_name( $url, self::FILE_TYPE );
+			$minified_file = $this->minify_base_path . $filename;
+		} else {
+			$minified_file = $this->get_minified_file_path( $parsed_url['path'] );
+
+			if ( '' === $minified_file ) {
+				Logger::error(
+					'Invalid script path.',
+					[
+						'js minification process',
+						'url' => $url,
+					]
+				);
+
+				return false;
+			}
+
+			$filename = ltrim( rocket_realpath( $parsed_url['path'] ), '/' );
+		}
 
 		if ( rocket_direct_filesystem()->exists( $minified_file ) ) {
 			Logger::debug(
@@ -212,8 +222,7 @@ class Minify extends AbstractJSOptimization implements ProcessorInterface {
 			return $this->get_full_minified_url( $minified_file, $this->get_minify_url( $filename, $url ) );
 		}
 
-		$is_external_url = $this->is_external_file( $url );
-		$file_path       = $is_external_url ? $this->local_cache->get_filepath( rocket_add_url_protocol( $url ) ) : $this->get_file_path( $url );
+		$file_path = $is_external_url ? $this->local_cache->get_filepath( rocket_add_url_protocol( $url ) ) : $this->get_file_path( $url );
 
 		if ( ! $file_path ) {
 			Logger::error(
@@ -276,14 +285,6 @@ class Minify extends AbstractJSOptimization implements ProcessorInterface {
 		$replace_script = str_replace( '<script', '<script data-minify="1"', $replace_script );
 		$html           = str_replace( $script[0], $replace_script, $html );
 
-		Logger::info(
-			'Script minification succeeded.',
-			[
-				'js minification process',
-				'url' => $minify_url,
-			]
-		);
-
 		return $html;
 	}
 
@@ -310,14 +311,6 @@ class Minify extends AbstractJSOptimization implements ProcessorInterface {
 			);
 			return false;
 		}
-
-		Logger::debug(
-			'Minified JS file successfully created.',
-			[
-				'js minification process',
-				'path' => $minified_file,
-			]
-		);
 
 		return true;
 	}

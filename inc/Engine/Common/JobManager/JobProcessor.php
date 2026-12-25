@@ -3,6 +3,8 @@
 namespace WP_Rocket\Engine\Common\JobManager;
 
 use WP_Rocket\Engine\Common\Clock\WPRClock;
+use WP_Rocket\Engine\Common\JobManager\AbstractFactory\SaasFactory;
+use WP_Rocket\Engine\Common\JobManager\APIHandler\AbstractAPIClient;
 use WP_Rocket\Engine\Common\JobManager\Queue\Queue;
 use WP_Rocket\Engine\Common\JobManager\Strategy\Factory\StrategyFactory;
 use WP_Rocket\Engine\Common\Utils;
@@ -96,15 +98,10 @@ class JobProcessor implements LoggerAwareInterface {
 			'3.16',
 			'rocket_rucss_process_pending_jobs_start'
 		);
-		$this->logger::debug( 'RUCSS: Start processing pending jobs inside cron.' );
 
 		if ( ! $this->is_allowed() ) {
-			$this->logger::debug( 'Stop processing cron iteration for pending jobs.' );
-
 			return;
 		}
-
-		$this->logger::debug( 'Start processing pending jobs inside cron.' );
 
 		// Get some items from the DB with status=pending & job_id isn't empty.
 
@@ -161,10 +158,8 @@ class JobProcessor implements LoggerAwareInterface {
 	 * @return void
 	 */
 	public function check_job_status( string $url, bool $is_mobile, string $optimization_type ) {
-
 		$row_details = $this->get_single_job( $url, $is_mobile, $optimization_type );
 		if ( ! is_object( $row_details ) ) {
-			$this->logger::debug( 'Url - ' . $url . ' not found for is_mobile -  ' . (int) $is_mobile );
 			// Nothing in DB, bailout.
 			return;
 		}
@@ -227,8 +222,6 @@ class JobProcessor implements LoggerAwareInterface {
 	 * @return void
 	 */
 	public function process_on_submit_jobs() {
-		$this->logger::debug( 'Start processing on submit jobs for adding jobs to queue.' );
-
 		/**
 		 * Fires at the start of the process on submit jobs.
 		 *
@@ -242,8 +235,6 @@ class JobProcessor implements LoggerAwareInterface {
 		);
 
 		if ( ! $this->is_allowed() ) {
-			$this->logger::debug( 'Stop processing cron iteration for to-submit jobs.' );
-
 			return;
 		}
 
@@ -279,10 +270,20 @@ class JobProcessor implements LoggerAwareInterface {
 
 		foreach ( $rows as $row ) {
 			$optimization_type = $this->get_optimization_type( $row );
-			$response          = $this->send_api( $row->url, (bool) $row->is_mobile, $optimization_type );
 			$job_factory       = $this->factories[ $optimization_type ] ?? $this->factories['rucss'];
 
+			if ( $this->is_feature_disabled( $job_factory ) ) {
+				continue;
+			}
+
+			$response = $this->send_api( $row->url, (bool) $row->is_mobile, $optimization_type );
+
 			if ( ! $response || ! $job_factory->api()->validate_add_to_queue_response( $response ) ) {
+				if ( $this->is_feature_disabled( $job_factory ) ) {
+					$this->logger::debug( 'SaaS feature disabled, keeping job to-submit: ' . $row->url );
+					continue;
+				}
+
 				$job_factory->manager()->validate_and_fail(
 					[
 						'status'  => 'failed',
@@ -309,7 +310,6 @@ class JobProcessor implements LoggerAwareInterface {
 			);
 		}
 
-		$this->logger::debug( 'End processing on submit jobs for adding jobs to queue.' );
 		/**
 		 * Fires at the end of the process pending jobs.
 		 *
@@ -321,6 +321,28 @@ class JobProcessor implements LoggerAwareInterface {
 			'3.16',
 			'rocket_rucss_process_on_submit_jobs_end'
 		);
+	}
+
+	/**
+	 * Whether submissions of an optimization type are paused by a SaaS "Feature Disabled" response.
+	 *
+	 * @param string $optimization_type Optimization type.
+	 * @return bool
+	 */
+	public function is_paused( string $optimization_type ): bool {
+		return $this->is_feature_disabled( $this->factories[ $optimization_type ] ?? $this->factories['rucss'] );
+	}
+
+	/**
+	 * Whether the SaaS feature of a factory is currently paused.
+	 *
+	 * @param SaasFactory $factory Job factory.
+	 * @return bool
+	 *
+	 * @phpstan-impure The pause can be set by a request sent in between two calls.
+	 */
+	private function is_feature_disabled( SaasFactory $factory ): bool {
+		return $factory->api()->is_feature_disabled();
 	}
 
 	/**
@@ -345,6 +367,12 @@ class JobProcessor implements LoggerAwareInterface {
 		$add_to_queue_response = $job_factory->api()->add_to_queue( $url, $config, $api_args );
 
 		if ( ! in_array( (int) $add_to_queue_response['code'], [ 200, 201 ], true ) ) {
+			if ( AbstractAPIClient::FEATURE_DISABLED_ERROR === ( $add_to_queue_response['message'] ?? '' ) ) {
+				$this->logger::debug( 'SaaS submission paused: feature disabled.', [ 'url' => $url ] );
+
+				return false;
+			}
+
 			$this->logger::error(
 				'Error when contacting the SaaS API.',
 				[
@@ -466,6 +494,11 @@ class JobProcessor implements LoggerAwareInterface {
 			if ( ! $factory->manager()->is_allowed() ) {
 				continue;
 			}
+
+			if ( 'submit' === $type && $factory->api()->is_feature_disabled() ) {
+				continue;
+			}
+
 			switch ( $type ) {
 				case 'pending':
 					$rows = array_merge( $rows, $factory->manager()->get_pending_jobs( $num_rows ) );

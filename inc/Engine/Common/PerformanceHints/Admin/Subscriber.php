@@ -68,17 +68,23 @@ class Subscriber implements Subscriber_Interface {
 			'pre_delete_term'                           => 'delete_term',
 			'rocket_performance_hints_clean_all'        => 'truncate_from_admin',
 			'rocket_performance_hints_clean_url'        => 'clean_url',
-			'wp_rocket_upgrade'                         => [ 'truncate_on_update', 10, 2 ],
+			'wp_rocket_upgrade'                         => [
+				[ 'truncate_on_update', 10, 2 ],
+				// After rocket_new_upgrade() (10) has cleaned the page cache.
+				[ 'clear_beacon_data_on_upgrade', 11, 2 ],
+			],
 			'rocket_admin_bar_items'                    => [
 				[ 'add_clear_performance_hints_menu_item' ],
 				[ 'add_clear_url_performance_hints_menu_item' ],
 			],
+			'rocket_dashboard_sidebar_quick_actions'    => [ 'add_clear_performance_hints_quick_action', 30 ],
 			'admin_notices'                             => [
 				[ 'clean_performance_hint_result' ],
 			],
-			'rocket_dashboard_actions'                  => 'display_dashboard_button',
 			'admin_post_rocket_clean_performance_hints' => 'clean_performance_hints',
 			'admin_post_rocket_clean_performance_hints_url' => 'clean_url_performance_hints',
+			'pre_set_theme_mod_custom_logo'             => [ 'clean_performance_hints_on_logo_change', 10, 2 ],
+			'pre_update_option_site_logo'               => [ 'clean_performance_hints_on_logo_change', 10, 2 ],
 		];
 	}
 
@@ -146,6 +152,18 @@ class Subscriber implements Subscriber_Interface {
 	}
 
 	/**
+	 * Empties the performance hints tables when upgrading from before 3.24.5.
+	 *
+	 * @param string $new_version New plugin version.
+	 * @param string $old_version Old plugin version.
+	 *
+	 * @return void
+	 */
+	public function clear_beacon_data_on_upgrade( $new_version, $old_version ): void {
+		$this->controller->clear_beacon_data_on_upgrade( $new_version, $old_version );
+	}
+
+	/**
 	 * Add clear performance hints data to WP Rocket admin bar menu
 	 *
 	 * @param WP_Admin_Bar $wp_admin_bar WP_Admin_Bar instance, passed by reference.
@@ -154,6 +172,19 @@ class Subscriber implements Subscriber_Interface {
 	 */
 	public function add_clear_performance_hints_menu_item( WP_Admin_Bar $wp_admin_bar ): void {
 		$this->admin_bar->add_clear_performance_menu_item( $wp_admin_bar );
+	}
+
+	/**
+	 * Appends the "Priority elements" action to the quick actions of the Dashboard sidebar.
+	 *
+	 * @since 3.24.4
+	 *
+	 * @param array $actions Quick actions data.
+	 *
+	 * @return array
+	 */
+	public function add_clear_performance_hints_quick_action( $actions ): array {
+		return $this->admin_bar->add_clear_performance_hints_quick_action( (array) $actions );
 	}
 
 	/**
@@ -167,14 +198,6 @@ class Subscriber implements Subscriber_Interface {
 		$this->admin_bar->add_clear_url_performance_hints_menu_item( $wp_admin_bar );
 	}
 
-	/**
-	 * Display the dashboard button to clear performance data hints features
-	 *
-	 * @return void
-	 */
-	public function display_dashboard_button() {
-		$this->admin_bar->display_dashboard_button();
-	}
 
 	/**
 	 * Truncate Performance Hints tables when clicking on the dashboard button/menu
@@ -201,5 +224,17 @@ class Subscriber implements Subscriber_Interface {
 	 */
 	public function clean_performance_hint_result(): void {
 		$this->notices->clean_performance_hint_result();
+	}
+
+	/**
+	 * Clean performance hints when changing the logo.
+	 *
+	 * @param mixed $value The new value of the theme modification.
+	 * @param mixed $old_value The old value of the theme modification.
+	 *
+	 * @return mixed
+	 */
+	public function clean_performance_hints_on_logo_change( $value, $old_value ) {
+		return $this->controller->clean_on_logo_change( $value, $old_value );
 	}
 }

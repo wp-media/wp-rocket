@@ -209,7 +209,7 @@ class Controller {
 		$font_provider_path = sprintf( '%s/', $font_provider );
 
 		$original_url  = html_entity_decode( $original_url, ENT_QUOTES );
-		$gf_parameters = wp_parse_url( $original_url, PHP_URL_QUERY );
+		$gf_parameters = (string) wp_parse_url( $original_url, PHP_URL_QUERY );
 
 		if ( $this->is_host_fonts_inline_css() ) {
 			$local_css_path = $this->get_css_path( $hash, $font_provider );
@@ -226,8 +226,8 @@ class Controller {
 
 		return sprintf(
 			'<link rel="stylesheet" href="%1$s" data-wpr-hosted-gf-parameters="%2$s"/>', // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet
-			$url,
-			$gf_parameters
+			esc_url( $url ),
+			$this->esc_gf_parameters( $gf_parameters )
 		);
 	}
 
@@ -321,7 +321,7 @@ class Controller {
 
 		return sprintf(
 			'<style data-wpr-hosted-gf-parameters="%1$s">%2$s</style>',
-			$gf_parameters,
+			$this->esc_gf_parameters( $gf_parameters ),
 			$content
 		);
 	}
@@ -350,13 +350,28 @@ class Controller {
 	}
 
 	/**
-	 * Is this a url of google font or not.
+	 * Checks the URL is a Google Fonts CSS API URL (fonts.googleapis.com/css or /css2).
 	 *
 	 * @param string $url Font url to test.
 	 * @return bool
 	 */
 	private function is_google_font_url( string $url ): bool {
-		return ! empty( $this->find( '(?:https?:)?\/\/fonts\.googleapis\.com\/css.+', $url ) );
+		$parsed = wp_parse_url( html_entity_decode( $url, ENT_QUOTES ) );
+
+		if ( ! is_array( $parsed ) || empty( $parsed['host'] ) || empty( $parsed['path'] ) || empty( $parsed['query'] ) ) {
+			return false;
+		}
+
+		if ( isset( $parsed['scheme'] ) && ! in_array( strtolower( $parsed['scheme'] ), [ 'http', 'https' ], true ) ) {
+			return false;
+		}
+
+		if ( isset( $parsed['user'] ) || isset( $parsed['pass'] ) || isset( $parsed['port'] ) ) {
+			return false;
+		}
+
+		return 'fonts.googleapis.com' === strtolower( $parsed['host'] )
+			&& in_array( strtolower( $parsed['path'] ), [ '/css', '/css2' ], true );
 	}
 
 	/**
@@ -398,7 +413,7 @@ class Controller {
 
 		$exclusions = $this->get_exclusions();
 		foreach ( $items as $key => &$item ) {
-			if ( empty( $item['href'] ) || ! $this->is_google_font_url( $item['href'] ) ) {
+			if ( empty( $item['href'] ) || ! is_string( $item['href'] ) || ! $this->is_google_font_url( $item['href'] ) ) {
 				continue;
 			}
 
@@ -407,7 +422,7 @@ class Controller {
 			}
 
 			$font_url       = html_entity_decode( $item['href'], ENT_QUOTES );
-			$gf_parameters  = wp_parse_url( $font_url, PHP_URL_QUERY );
+			$gf_parameters  = (string) wp_parse_url( $font_url, PHP_URL_QUERY );
 			$local_font_url = $this->get_font_local_url( $item['href'] );
 
 			if ( $this->is_host_fonts_inline_css() ) {
@@ -420,5 +435,19 @@ class Controller {
 			$item['data-wpr-hosted-gf-parameters'] = $gf_parameters;
 		}
 		return $items;
+	}
+
+	/**
+	 * Escapes the Google Fonts parameters for an attribute, keeping their `&`.
+	 *
+	 * A bare `&` cannot end the attribute, and every character that can (quotes, angle brackets) is still escaped.
+	 * `Head\Subscriber::esc_attribute()` applies the same policy when the items are printed in the head: keep them in step.
+	 *
+	 * @param string $gf_parameters Google Fonts query string.
+	 *
+	 * @return string
+	 */
+	private function esc_gf_parameters( string $gf_parameters ): string {
+		return str_replace( '&amp;', '&', esc_attr( $gf_parameters ) );
 	}
 }

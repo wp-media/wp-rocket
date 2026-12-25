@@ -152,5 +152,175 @@ return [
 				],
 			],
 		],
+		'shouldOnlyDeleteQueryStringDirForHomeUrlWithQuery'     => [
+			'urls'     => [
+				'http://example.org/?p=245',
+			],
+			'configs' => [
+				'post_id' => 0,
+				'create'  => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/#p=245/index.html',
+				],
+			],
+			'expected' => [
+				'cleaned' => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/#p=245' => [],
+				],
+			],
+		],
+		'shouldOnlyDeleteQueryStringDirForLanguageUrlWithQuery' => [
+			'urls'     => [
+				'http://example.org/de/?p=245/',
+			],
+			'configs' => [
+				'post_id' => 0,
+				'create'  => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/de/#p=245%2f/index.html',
+				],
+			],
+			'expected' => [
+				'cleaned' => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/de/#p=245%2f' => [],
+				],
+			],
+		],
+		'shouldDeletePageDirWhenOnlyIgnoredParameters'     => [
+			'urls'     => [
+				'http://example.org/lorem-ipsum/?utm_source=test',
+			],
+			'configs'  => [
+				'post_id'        => 0,
+				'ignored_params' => [ 'utm_source' => 1 ],
+			],
+			'expected' => [
+				'cleaned' => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/lorem-ipsum/'                => null,
+					'vfs://public/wp-content/cache/wp-rocket/example.org-wpmedia-123456/lorem-ipsum/' => null,
+				],
+			],
+		],
+		'shouldDeleteSortedQueryStringDirWithoutIgnored'   => [
+			'urls'     => [
+				'http://example.org/?utm_source=test&size=xl&color=red',
+			],
+			'configs'  => [
+				'post_id'        => 0,
+				'ignored_params' => [ 'utm_source' => 1 ],
+				'create'         => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/#color=red&size=xl/index.html',
+				],
+			],
+			'expected' => [
+				'cleaned' => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/#color=red&size=xl' => [],
+				],
+			],
+		],
+		'shouldDeleteQueryStringDirWithEncodedValue'       => [
+			'urls'     => [
+				'http://example.org/?color=caf%C3%A9%20au%20lait',
+			],
+			'configs'  => [
+				'post_id' => 0,
+				'create'  => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/#color=caf%c3%a9+au+lait/index.html',
+				],
+			],
+			'expected' => [
+				'cleaned' => [
+					'vfs://public/wp-content/cache/wp-rocket/example.org/#color=caf%c3%a9+au+lait' => [],
+				],
+			],
+		],
+		'shouldNotDeleteOutsideCacheDirWithDotSegments'    => [
+			'urls'     => [
+				'http://example.org/../../min/',
+			],
+			'configs'  => [
+				'post_id' => 0,
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/cache/min/1/5c795b0e3a1884eec34a989485f863ff.js',
+				],
+			],
+		],
+		'shouldNotDeleteOutsideCacheDirWithEncodedDotSegments' => [
+			'urls'     => [
+				'http://example.org/%2e%2e/%2E%2E/busting/',
+			],
+			'configs'  => [
+				'post_id' => 0,
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/cache/busting/1/test.css',
+				],
+			],
+		],
+		'shouldNotDeleteOutsideCacheDirWithWildcardRebuildingDotSegments' => [
+			'urls'     => [
+				'http://example.org/...*/...*/...*/.*',
+			],
+			'configs'  => [
+				'post_id' => 0,
+				'create'  => [
+					'vfs://public/wp-content/keep.php',
+				],
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/keep.php',
+				],
+			],
+		],
+		'shouldNotDeleteWithWildcardInAFolderName' => [
+			'urls'     => [
+				'http://example.org/*/index.html',
+			],
+			'configs'  => [
+				'post_id' => 0,
+				'create'  => [
+					'vfs://public/wp-content/cache/wp-rocket/other.org/index.html',
+				],
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/cache/wp-rocket/other.org/index.html',
+				],
+			],
+		],
+		'shouldNotDeleteOutsideCacheDirWithNullByte' => [
+			'urls'     => [
+				'http://example.org/%00/../../min/',
+			],
+			'configs'  => [
+				'post_id' => 0,
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/cache/min/1/5c795b0e3a1884eec34a989485f863ff.js',
+				],
+			],
+		],
+		'shouldNotDeleteOutsideCacheDirWithBackslashSegments' => [
+			'urls'     => [
+				'http://example.org/..%5C..%5Cmin/',
+			],
+			'configs'  => [
+				'post_id' => 0,
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/cache/min/1/5c795b0e3a1884eec34a989485f863ff.js',
+				],
+			],
+		],
 	],
 ];

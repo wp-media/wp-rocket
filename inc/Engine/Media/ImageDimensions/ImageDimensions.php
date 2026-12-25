@@ -5,6 +5,7 @@ namespace WP_Rocket\Engine\Media\ImageDimensions;
 
 use SplFileInfo;
 use WP_Filesystem_Direct;
+use WP_HTML_Tag_Processor;
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\Admin\Settings\Settings;
 use WP_Rocket\Engine\Optimization\RegexTrait;
@@ -82,10 +83,9 @@ class ImageDimensions {
 	 * @return string Buffer Page HTML contents after inserting dimensions into images.
 	 */
 	public function specify_image_dimensions( $html ) {
-		Logger::debug( 'Start Specify Image Dimensions.' );
-
-		if ( ! $this->can_specify_dimensions_images() ) {
-			Logger::debug( 'Specify Image Dimensions failed because option is not enabled from admin or by filter (rocket_specify_image_dimensions).' );
+		// The img rewrite relies on WP_HTML_Tag_Processor as shipped since WordPress 6.3:
+		// the 6.2 version throws a ValueError on PHP 8 for an unterminated tag.
+		if ( ! is_wp_version_compatible( '6.3' ) || ! $this->can_specify_dimensions_images() ) {
 			return $html;
 		}
 
@@ -123,8 +123,6 @@ class ImageDimensions {
 		 * @param array $images Page images.
 		 */
 		$images = apply_filters( 'rocket_specify_dimension_images', $images_match[0] );
-
-		Logger::debug( 'Specify Image Dimensions found ( ' . count( $images ) . ' ).', $images );
 
 		foreach ( $images as $image ) {
 			$image_url = $this->can_specify_dimensions_one_image( $image );
@@ -265,27 +263,38 @@ class ImageDimensions {
 	}
 
 	/**
-	 * Sets the width and height dimensions string
+	 * Gets the width and height to set on the image
 	 *
 	 * @param string $image Image HTML element.
 	 * @param array  $sizes Array of data created by getimagesize().
 	 *
-	 * @return string|false
+	 * @return array{width: int|string, height: int|string}|false
 	 */
 	private function set_dimensions( string $image, array $sizes ) {
-		preg_match( '/<img.*\sheight=[\'\"]?(?<height>[^\'\"\s]+)[\'\"]?.*>/i', $image, $initial_height );
-		preg_match( '/<img.*\swidth=[\'\"]?(?<width>[^\'\"\s]+)[\'\"]?.*>/i', $image, $initial_width );
+		$processor = new WP_HTML_Tag_Processor( $image );
 
-		if (
-			empty( $initial_height['height'] )
-			&&
-			empty( $initial_width['width'] )
-		) {
-			return $sizes[3];
+		if ( ! $processor->next_tag( 'img' ) ) {
+			return false;
 		}
 
-		if ( ! empty( $initial_height['height'] ) ) {
-			if ( ! is_numeric( $initial_height['height'] ) ) {
+		$initial_height = $processor->get_attribute( 'height' );
+		$initial_width  = $processor->get_attribute( 'width' );
+		$initial_height = is_string( $initial_height ) ? $initial_height : '';
+		$initial_width  = is_string( $initial_width ) ? $initial_width : '';
+
+		if (
+			empty( $initial_height )
+			&&
+			empty( $initial_width )
+		) {
+			return [
+				'width'  => absint( $sizes[0] ),
+				'height' => absint( $sizes[1] ),
+			];
+		}
+
+		if ( ! empty( $initial_height ) ) {
+			if ( ! is_numeric( $initial_height ) ) {
 				Logger::debug(
 					'Specify Image Dimensions failed because specified height is not numeric.',
 					[ 'image' => $image ]
@@ -294,47 +303,50 @@ class ImageDimensions {
 				return false;
 			}
 
-			$ratio = $initial_height['height'] / $sizes[1];
+			$ratio = $initial_height / $sizes[1];
 
-			return 'width="' . (int) round( $sizes[0] * $ratio ) . '" height="' . $initial_height['height'] . '"';
+			return [
+				'width'  => (int) round( $sizes[0] * $ratio ),
+				'height' => $initial_height,
+			];
 		}
 
-		if ( ! empty( $initial_width['width'] ) ) {
-			if ( ! is_numeric( $initial_width['width'] ) ) {
-				Logger::debug(
-					'Specify Image Dimensions failed because specified width is not numeric.',
-					[ 'image' => $image ]
-				);
+		if ( ! is_numeric( $initial_width ) ) {
+			Logger::debug(
+				'Specify Image Dimensions failed because specified width is not numeric.',
+				[ 'image' => $image ]
+			);
 
-				return false;
-			}
-
-			$ratio = $initial_width['width'] / $sizes[0];
-
-			return 'width="' . $initial_width['width'] . '" height="' . (int) round( $sizes[1] * $ratio ) . '"';
+			return false;
 		}
 
-		return false;
+		$ratio = $initial_width / $sizes[0];
+
+		return [
+			'width'  => $initial_width,
+			'height' => (int) round( $sizes[1] * $ratio ),
+		];
 	}
 
 	/**
 	 * Assign width and height attributes to the img tag.
 	 *
-	 * @param string $image IMG tag.
-	 * @param string $width_height Width/Height attributes in ready state like [height="100" width="100"].
+	 * @param string $image        IMG tag.
+	 * @param array  $width_height Width and height values to set.
 	 *
 	 * @return string IMG tag after adding attributes otherwise return the input img when error.
 	 */
-	private function assign_width_height( string $image, string $width_height ): string {
-		// Remove old width and height attributes if found.
-		$changed_image = preg_replace( '/\s(height|width)=(?:[\'"]?(?:[^\'\"\s]+)*[\'"]?)?/i', '', $image );
-		$changed_image = preg_replace( '/<\s*img/i', '<img ' . $width_height, $changed_image );
+	private function assign_width_height( string $image, array $width_height ): string {
+		$processor = new WP_HTML_Tag_Processor( $image );
 
-		if ( null === $changed_image ) {
+		if ( ! $processor->next_tag( 'img' ) ) {
 			return $image;
 		}
 
-		return $changed_image;
+		$processor->set_attribute( 'width', (string) $width_height['width'] );
+		$processor->set_attribute( 'height', (string) $width_height['height'] );
+
+		return $processor->get_updated_html();
 	}
 
 	/**

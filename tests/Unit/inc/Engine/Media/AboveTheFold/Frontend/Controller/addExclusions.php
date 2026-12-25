@@ -1,10 +1,11 @@
 <?php
 
-namespace WP_Rocket\Tests\Unit\Inc\Engine\Media\AboveTheFold\Frontend\Controller;
+namespace WP_Rocket\Tests\Unit\inc\Engine\Media\AboveTheFold\Frontend\Controller;
 
 use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Admin\Options_Data;
+use WP_Rocket\Engine\Common\PerformanceHints\Frontend\PageHosts;
 use WP_Rocket\Engine\Media\AboveTheFold\Context\Context;
 use WP_Rocket\Engine\Media\AboveTheFold\Database\Queries\AboveTheFold;
 use WP_Rocket\Engine\Media\AboveTheFold\Frontend\Controller;
@@ -30,7 +31,7 @@ class Test_addExclusions extends TestCase {
 		$this->query   = $this->createPartialMock( AboveTheFold::class, [ 'get_row' ] );
 		$this->context = Mockery::mock( Context::class );
 
-		$this->controller = new Controller( $this->options, $this->query, $this->context );
+		$this->controller = new Controller( $this->options, $this->query, $this->context, Mockery::mock( PageHosts::class ) );
 	}
 
 	protected function tearDown(): void {

@@ -54,7 +54,7 @@ function rocket_admin_bar( $wp_admin_bar ) {
 			[
 				'id'    => 'wp-rocket',
 				// This filter is documented in inc/Engine/Admin/Settings/Subscriber.php.
-				'title' => wpm_apply_filters_typed( 'string', 'rocket_menu_title', WP_ROCKET_PLUGIN_NAME ),
+				'title' => wpm_apply_filters_typed( 'string', 'rocket_menu_title', WP_ROCKET_PLUGIN_NAME, 'adminbar' ),
 				'href'  => current_user_can( 'rocket_manage_options' ) ? admin_url( 'options-general.php?page=' . WP_ROCKET_PLUGIN_SLUG ) : false,
 			]
 		);
@@ -265,15 +265,18 @@ function rocket_admin_bar( $wp_admin_bar ) {
 		);
 
 		/**
-		 * Go to WP Rocket Support.
+		 * Go to WP Rocket Support, or to the contact page when the assistant is not available.
 		 */
+		$container    = apply_filters( 'rocket_container', null );
+		$no_assistant = $container && ! $container->get( 'support_subscriber' )->has_assistant();
+
 		$wp_admin_bar->add_menu(
 			[
 				'parent' => 'wp-rocket',
 				'id'     => 'support',
 				'title'  => __( 'Support', 'rocket' ),
 				'href'   => rocket_get_external_url(
-					'support',
+					$no_assistant ? 'contact' : 'support',
 					[
 						'utm_source' => 'wp_plugin',
 						'utm_medium' => 'wp_rocket',

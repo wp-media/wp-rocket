@@ -7,9 +7,11 @@ use WP_Rocket\Engine\Common\Context\ContextInterface;
 use WP_Rocket\Engine\Common\PerformanceHints\AJAX\AJAXControllerTrait;
 use WP_Rocket\Engine\Common\PerformanceHints\AJAX\ControllerInterface;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Database\Queries\PreconnectExternalDomains as PreconnectQuery;
+use WP_Rocket\Engine\Media\PreconnectExternalDomains\OriginTrait;
 
 class Controller implements ControllerInterface {
 	use AJAXControllerTrait;
+	use OriginTrait;
 
 	/**
 	 * Preconnect external domain instance
@@ -53,7 +55,7 @@ class Controller implements ControllerInterface {
 
 		$url       = isset( $_POST['url'] ) ? untrailingslashit( esc_url_raw( wp_unslash( $_POST['url'] ) ) ) : '';
 		$is_mobile = isset( $_POST['is_mobile'] ) ? filter_var( wp_unslash( $_POST['is_mobile'] ), FILTER_VALIDATE_BOOLEAN ) : false;
-		$results   = isset( $_POST['results'] ) ? json_decode( wp_unslash( $_POST['results'] ) ) : (object) [ 'preconnect_external_domain' => [] ]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$results   = isset( $_POST['results'] ) && is_string( $_POST['results'] ) ? json_decode( wp_unslash( $_POST['results'] ) ) : (object) [ 'preconnect_external_domain' => [] ]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$domains   = $results->preconnect_external_domain ?? [];
 
 		$preconnect_domains = [];
@@ -70,8 +72,21 @@ class Controller implements ControllerInterface {
 			$max_preconnect_domains_number = 1;
 		}
 
-		foreach ( (array) $domains as $index => $domain ) {
-			$preconnect_domains[ $index ] = sanitize_url( wp_unslash( $domain ) );
+		$seen = [];
+
+		foreach ( (array) $domains as $domain ) {
+			if ( 0 >= $max_preconnect_domains_number ) {
+				break;
+			}
+
+			$origin = $this->get_origin( $domain );
+
+			if ( '' === $origin || isset( $seen[ $origin ] ) ) {
+				continue;
+			}
+
+			$seen[ $origin ]      = true;
+			$preconnect_domains[] = $origin;
 			--$max_preconnect_domains_number;
 		}
 

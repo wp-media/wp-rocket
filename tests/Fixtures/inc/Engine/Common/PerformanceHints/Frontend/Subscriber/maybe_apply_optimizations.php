@@ -24,6 +24,8 @@ $html_output_with_beacon_and_only_lrc_opt = file_get_contents(__DIR__ . '/HTML/o
 $html_input_preload_fonts = file_get_contents(__DIR__ . '/HTML/input_preload_fonts.html');
 $html_input_preload_fonts_w_relative_path = file_get_contents(__DIR__ . '/HTML/input_preload_fonts_w_relative_path.html');
 $html_input_preload_fonts_w_crossorigin = file_get_contents(__DIR__ . '/HTML/input_preload_fonts_w_crossorigin.html');
+$html_input_with_percent_encoded_special_chars_img_lcp = file_get_contents(__DIR__ . '/HTML/input_lcp_percent_encoded_special_chars.html');
+$html_output_with_percent_encoded_special_chars_img_lcp = file_get_contents(__DIR__ . '/HTML/output_lcp_percent_encoded_special_chars.html');
 $html_output_preload_fonts = file_get_contents(__DIR__ . '/HTML/output_preload_fonts.html');
 $html_output_preload_fonts_w_crossorigin = file_get_contents(__DIR__ . '/HTML/output_preload_fonts_w_crossorigin.html');
 $html_output_preload_fonts_w_relative_path = file_get_contents(__DIR__ . '/HTML/output_preload_fonts_w_relative_path.html');
@@ -334,8 +336,8 @@ return [
 						'lcp' => json_encode( (object) [
 							'type' => 'bg-img',
 							'bg_set'  => [
-								['src' => "https://fastly.picsum.photos/id/976/200/300.jpg?hmac=s1Uz9fgJv32r8elfaIYn7pLpQXps7X9oYNwC5XirhO8"],
-								['src' => "https://rocketlabsqa.ovh/wp-content/rocket-test-data/images/fixtheissue.jpg"]
+								['src' => "http://example.org/wp-content/rocket-test-data/images/lcp/testavif.avif"],
+								['src' => "http://example.org/wp-content/rocket-test-data/images/lcp/testwebp.webp"]
 							]
 						]),
 						'viewport' => json_encode ( [] ),
@@ -430,6 +432,26 @@ return [
 				'preload_external_domains' => $preconnect_external_domains,
 			],
 			'expected' => file_get_contents(__DIR__ . '/HTML/output_with_absolute_img_lcp.php'),
+		],
+		'shouldApplyFetchPriorityWhenUrlHasPercentEncodedHash' => [
+			'config' => [
+				'html' => $html_input_with_percent_encoded_special_chars_img_lcp,
+				'atf' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'lcp'      => json_encode( (object) [
+							'type' => 'img',
+							'src'  => 'http://example.com/wp-content/uploads/sample_absolute_image.jpg?v=%2301',
+						] ),
+						'viewport' => json_encode ( [] ),
+					],
+				],
+				'lrc' => $lrc,
+				'preload_fonts' => $preload_fonts_empty,
+				'preload_external_domains' => $preconnect_external_domains,
+			],
+			'expected' => $html_output_with_percent_encoded_special_chars_img_lcp,
 		],
 		'shouldApplyFetchPriorityToImageWithDomain' => [
 			'config' => [
@@ -904,6 +926,225 @@ return [
 				],
 			],
 			'expected' => $html_output_preload_fonts_w_relative_path,
+		],
+		'shouldNotPreloadFontsOrPreconnectFromHostsThePageDoesNotUse' => [
+			'config' => [
+				'html' => $html_input_preload_fonts,
+				'atf' => [
+					'row' => null,
+				],
+				'lrc' => [
+					'row' => null,
+				],
+				'preload_fonts' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'fonts' => json_encode( [
+							'http://example.org/assets/fonts/font1.woff2',
+							'https://attacker.example/x.woff2',
+							'//attacker.example/y.woff2',
+							'///attacker.example/z.woff2',
+							'/&#47;attacker.example/w.woff2',
+							'http://example.org/assets/fonts/font2.ttf',
+						] ),
+					],
+				],
+				'preload_external_domains' => [
+					'row' => [
+						'status'  => 'completed',
+						'url'     => 'http://example.org',
+						'domains' => json_encode( [ 'https://tracker.attacker.example' ] ),
+					],
+				],
+			],
+			'expected' => $html_output_preload_fonts,
+		],
+		'shouldNotPreloadLcpFromHostsThePageDoesNotUse' => [
+			'config' => [
+				'html' => file_get_contents(__DIR__ . '/HTML/input_lcp_layered_bg.php'),
+				'atf' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'lcp' => json_encode( (object) [
+							'type' => 'bg-img',
+							'bg_set'  => [
+								['src' => "http://example.org/wp-content/rocket-test-data/images/lcp/testavif.avif"],
+								['src' => "https://attacker.example/lcp.jpg"]
+							]
+						]),
+						'viewport' => json_encode ( [] ),
+					],
+				],
+				'lrc' => $lrc,
+				'preload_fonts' => $preload_fonts_empty,
+				'preload_external_domains' => $preconnect_external_domains,
+			],
+			'expected' => preg_replace( '#<link rel="preload" data-rocket-preload as="image"[^>]*>#', '', file_get_contents(__DIR__ . '/HTML/output_lcp_layered_bg.php') ),
+		],
+		'shouldNotPreloadLcpSrcsetUsingUrlParserDifferences' => [
+			'config' => [
+				'html' => $html_input_preload_fonts,
+				'atf' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'lcp' => json_encode( (object) [
+							'type'   => 'img-srcset',
+							'src'    => '/\\attacker.example/x.jpg',
+							'srcset' => 'https://attacker.example\\@example.org/x.jpg 1x',
+							'sizes'  => '100vw',
+						] ),
+						'viewport' => json_encode( [] ),
+					],
+				],
+				'lrc' => [
+					'row' => null,
+				],
+				'preload_fonts' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'fonts' => json_encode( [
+							'http://example.org/assets/fonts/font1.woff2',
+							'http://example.org/assets/fonts/font2.ttf',
+						] ),
+					],
+				],
+			],
+			'expected' => $html_output_preload_fonts,
+		],
+		'shouldNotPreloadLcpPictureUsingUrlParserDifferences' => [
+			'config' => [
+				'html' => $html_input_preload_fonts,
+				'atf' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'lcp' => json_encode( (object) [
+							'type'    => 'picture',
+							'src'     => 'http://example.org/a.jpg',
+							'sources' => [
+								(object) [
+									'srcset' => 'http://example.org/a.webp 1x, https://attacker.example\\@example.org/b.webp 2x',
+									'media'  => '(max-width: 600px)',
+									'type'   => 'image/webp',
+								],
+							],
+						] ),
+						'viewport' => json_encode( [] ),
+					],
+				],
+				'lrc' => [
+					'row' => null,
+				],
+				'preload_fonts' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'fonts' => json_encode( [
+							'http://example.org/assets/fonts/font1.woff2',
+							'http://example.org/assets/fonts/font2.ttf',
+						] ),
+					],
+				],
+			],
+			'expected' => $html_output_preload_fonts,
+		],
+		'shouldNotPreloadLcpWithTripleSlashSrc' => [
+			'config' => [
+				'html' => $html_input_preload_fonts,
+				'atf' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'lcp' => json_encode( (object) [
+							'type' => 'img',
+							'src'  => '///attacker.example/x.jpg',
+						] ),
+						'viewport' => json_encode( [] ),
+					],
+				],
+				'lrc' => [
+					'row' => null,
+				],
+				'preload_fonts' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'fonts' => json_encode( [
+							'http://example.org/assets/fonts/font1.woff2',
+							'http://example.org/assets/fonts/font2.ttf',
+						] ),
+					],
+				],
+			],
+			'expected' => $html_output_preload_fonts,
+		],
+		'shouldNotPreloadLcpWithCharacterReferenceInBackground' => [
+			'config' => [
+				'html' => $html_input_preload_fonts,
+				'atf' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'lcp' => json_encode( (object) [
+							'type'   => 'bg-img',
+							'bg_set' => [
+								[ 'src' => '/&#47;attacker.example/bg.jpg' ],
+							],
+						] ),
+						'viewport' => json_encode( [] ),
+					],
+				],
+				'lrc' => [
+					'row' => null,
+				],
+				'preload_fonts' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'fonts' => json_encode( [
+							'http://example.org/assets/fonts/font1.woff2',
+							'http://example.org/assets/fonts/font2.ttf',
+						] ),
+					],
+				],
+			],
+			'expected' => $html_output_preload_fonts,
+		],
+		'shouldNotPreloadLcpSrcsetWithGluedDescriptor' => [
+			'config' => [
+				'html' => $html_input_preload_fonts,
+				'atf' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'lcp' => json_encode( (object) [
+							'type'   => 'img-srcset',
+							'src'    => 'http://example.org/a.png',
+							'srcset' => 'http://example.org/a.png 1x,//attacker.example/b.png 2x',
+							'sizes'  => '100vw',
+						] ),
+						'viewport' => json_encode( [] ),
+					],
+				],
+				'lrc' => [
+					'row' => null,
+				],
+				'preload_fonts' => [
+					'row' => [
+						'status' => 'completed',
+						'url' => 'http://example.org',
+						'fonts' => json_encode( [
+							'http://example.org/assets/fonts/font1.woff2',
+							'http://example.org/assets/fonts/font2.ttf',
+						] ),
+					],
+				],
+			],
+			'expected' => $html_output_preload_fonts,
 		]
 	],
 ];

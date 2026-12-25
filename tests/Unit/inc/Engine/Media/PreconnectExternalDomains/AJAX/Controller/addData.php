@@ -1,12 +1,13 @@
 <?php
 
-namespace WP_Rocket\Tests\Unit\Inc\Engine\Media\PreconnectExternalDomains\AJAX\Controller;
+namespace WP_Rocket\Tests\Unit\inc\Engine\Media\PreconnectExternalDomains\AJAX\Controller;
 
 use Mockery;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\AJAX\Controller;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Context\Context;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Database\Queries\PreconnectExternalDomains;
 use WP_Rocket\Tests\Unit\TestCase;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 
 /**
@@ -63,10 +64,6 @@ class Test_AddData extends TestCase {
 			->once()
 			->andReturn( $config['filter'] );
 
-		Functions\when('sanitize_url')->alias(function($url) {
-			return filter_var($url, FILTER_SANITIZE_URL) ?: '';
-		});
-
 		Functions\when( 'sanitize_text_field' )->alias(
 			function ( $value ) {
 				return is_string( $value ) ? strip_tags( $value ) : $value;
@@ -86,8 +83,41 @@ class Test_AddData extends TestCase {
 			}
 		);
 
+		if ( isset( $config['max_number'] ) ) {
+			Filters\expectApplied( 'rocket_preconnect_external_domains_number' )
+				->once()
+				->andReturn( $config['max_number'] );
+		}
+
 		$this->stubWpParseUrl();
 
 		$this->assertSame( [ 'preconnect_external_domains' => $expected['message'] ], $this->controller->add_data() );
+	}
+
+	public function testShouldNotFailWhenPostedResultsIsAnArray() {
+		$this->stubEscapeFunctions();
+		$this->stubTranslationFunctions();
+
+		$_POST = [
+			'url'       => 'http://example.org/test-page/',
+			'is_mobile' => 'false',
+			'results'   => [ 'preconnect_external_domain' => [] ],
+			'status'    => 'success',
+		];
+
+		Functions\expect( 'check_ajax_referer' )->once()->with( 'rocket_beacon', 'rocket_beacon_nonce' );
+
+		$this->context->shouldReceive( 'is_allowed' )->once()->andReturn( true );
+		$this->context->shouldReceive( 'get_extensions' )->andReturn( [ 'woff2' ] );
+		$this->context->shouldReceive( 'get_exclusions' )->andReturn( [] );
+
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'current_time' )->justReturn( null );
+		$this->stubWpParseUrl();
+
+		$this->query->method( 'add_item' )->willReturn( true );
+
+		$this->assertIsArray( $this->controller->add_data() );
 	}
 }

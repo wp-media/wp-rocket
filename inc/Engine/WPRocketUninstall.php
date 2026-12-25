@@ -1,6 +1,7 @@
 <?php
 
 use WP_Rocket\Dependencies\BerlinDB\Database\Table;
+use WP_Rocket\Dependencies\GroupOne\WapClient\WapClient;
 use WP_Rocket\Engine\Optimization\RUCSS\Database\Tables\UsedCSS;
 use WP_Rocket\Engine\Preload\Database\Tables\Cache;
 use WP_Rocket\Engine\Media\AboveTheFold\Database\Tables\AboveTheFold;
@@ -37,6 +38,7 @@ class WPRocketUninstall {
 		'rocket_analytics_notice_displayed',
 		'rocketcdn_user_token',
 		'rocketcdn_process',
+		'rocket_rocketcdn_forced_pause_state',
 		'wp_rocket_hide_deactivation_form',
 		'wp_rocket_last_base_url',
 		'wp_rocket_no_licence',
@@ -45,6 +47,11 @@ class WPRocketUninstall {
 		'wp_rocket_rocketcdn_old_url',
 		'plugin_family_dismiss_promote_imagify',
 		'rocket_mixpanel_optin',
+		'rocketcdn_status_fetch_lock',
+		'rocket_cdn_website_search_fetch_lock',
+		'rocket_cdn_retry_pro_detection_attempts',
+		'wp_rocket_rucss_used_css_deduped',
+		'wpr_rucss_used_css_upgrade_lock',
 	];
 
 	/**
@@ -64,6 +71,7 @@ class WPRocketUninstall {
 		'rocketcdn_status',
 		'rocketcdn_pricing',
 		'rocketcdn_purge_cache_response',
+		'rocketcdn_purchase_tracked',
 		'rocket_cloudflare_ips',
 		'rocket_cloudflare_is_api_keys_valid',
 		'rocket_preload_triggered',
@@ -79,6 +87,8 @@ class WPRocketUninstall {
 		'wpr_dynamic_lists_delayjs',
 		'rocket_domain_changed',
 		'wp_rocket_rucss_errors_count',
+		'wp_rocket_rucss_feature_disabled',
+		'wp_rocket_rocket_insights_feature_disabled',
 		'wpr_dynamic_lists_incompatible_plugins',
 		'rocket_divi_notice',
 		'rocket_saas_processing',
@@ -91,9 +101,27 @@ class WPRocketUninstall {
 		'rocket_preload_check_duration',
 		'wpr_user_information_timeout_active',
 		'wpr_user_information_timeout',
+		'wp_rocket_licence_rejected',
 		'rocket_fonts_data_collection',
 		'wpr_global_score_data',
 		'wp_rocket_log_file_size_check',
+		'wpr_ri_recommendations',
+		'rocket_cdn_website_search',
+		'rocket_mixpanel_reseller_synced',
+		'rocket_cdn_pro_detection_failed',
+		'rocket_cdn_check_status_request_timeout',
+		'rocket_cdn_check_status_request_timeout_active',
+		'wpr_rucss_used_css_upgrade_retry',
+		'rocket_rucss_delete_duplicate_rows_lock',
+	];
+
+	/**
+	 * Prefixes of WP Rocket transients with dynamic suffixes.
+	 *
+	 * @var array
+	 */
+	private $transient_prefixes = [
+		'rocket_cname_valid_',
 	];
 
 	/**
@@ -117,6 +145,10 @@ class WPRocketUninstall {
 		'rocket_preload_clean_rows_time_event',
 		'rocket_preload_process_pending',
 		'rocket_preload_revert_old_failed_rows',
+		'rocket_cdn_create_request_timeout',
+		'rocket_cdn_create_request_timeout_active',
+		'rocket_cron_refresh_trial_customer_data',
+		'rocket_rucss_delete_duplicate_rows',
 	];
 
 	/**
@@ -184,6 +216,7 @@ class WPRocketUninstall {
 	 * @return void
 	 */
 	public function uninstall() {
+		$this->uninstall_support_chat();
 		$this->delete_plugin_data();
 		$this->delete_cache_files();
 		$this->delete_config_files();
@@ -221,6 +254,25 @@ class WPRocketUninstall {
 	}
 
 	/**
+	 * Removes the AI Assistant's chat data: Application Passwords and the library's sweep event, on every site.
+	 *
+	 * An error in the library must not stop the rest of the uninstall.
+	 *
+	 * @return void
+	 */
+	private function uninstall_support_chat(): void {
+		if ( ! class_exists( WapClient::class ) ) {
+			return;
+		}
+
+		try {
+			WapClient::uninstall( 'wprocket', [ 'wp-rocket-support' ] );
+		} catch ( \Throwable $e ) {
+			return;
+		}
+	}
+
+	/**
 	 * Deletes WP Rocket options, transients and events.
 	 *
 	 * @since 3.5.2
@@ -233,12 +285,18 @@ class WPRocketUninstall {
 		// Delete all user meta related to WP Rocket.
 		delete_metadata( 'user', '', 'rocket_boxes', '', true );
 
+		// Delete the per-user chat reference, network-wide on multisite.
+		delete_metadata( 'user', '', 'wap_client_user_ref_wprocket', '', true );
+
+		$this->delete_support_chat_permissions();
+
 		// Delete all post meta related to WP Rocket.
 		foreach ( $this->post_meta as $post_meta ) {
 			delete_post_meta_by_key( "_rocket_exclude_{$post_meta}" );
 		}
 
 		array_walk( $this->transients, 'delete_transient' );
+		array_walk( $this->transient_prefixes, [ $this, 'delete_transients_by_prefix' ] );
 		array_walk( $this->options, 'delete_option' );
 
 		foreach ( $this->events as $event ) {
@@ -247,6 +305,51 @@ class WPRocketUninstall {
 			}
 			wp_clear_scheduled_hook( $event );
 		}
+	}
+
+	/**
+	 * Deletes every user's support chat permission choices, stored by the WAP chat library.
+	 *
+	 * @return void
+	 */
+	private function delete_support_chat_permissions(): void {
+		global $wpdb;
+
+		// Found by prefix rather than listed, so rows added or removed later are cleaned up too.
+		// Another product's slug starting with "wprocket_" would also match; none exists.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$keys = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT meta_key FROM {$wpdb->usermeta} WHERE meta_key LIKE %s",
+				$wpdb->esc_like( 'wap_client_permission_wprocket_' ) . '%'
+			)
+		);
+
+		// Through delete_metadata() so the user meta cache is cleared too.
+		foreach ( $keys as $key ) {
+			delete_metadata( 'user', 0, $key, '', true );
+		}
+	}
+
+	/**
+	 * Deletes all transients whose names start with the given prefix.
+	 *
+	 * Used for transients with a dynamic suffix (e.g. rocket_cname_valid_<md5>).
+	 *
+	 * @param string $prefix Transient name prefix (without the _transient_ storage prefix).
+	 * @return void
+	 */
+	private function delete_transients_by_prefix( string $prefix ): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+				$wpdb->esc_like( '_transient_' . $prefix ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' . $prefix ) . '%'
+			)
+		);
 	}
 
 	/**

@@ -55,7 +55,7 @@ class Controller implements ControllerInterface {
 
 		$url            = isset( $_POST['url'] ) ? untrailingslashit( esc_url_raw( wp_unslash( $_POST['url'] ) ) ) : '';
 		$is_mobile      = isset( $_POST['is_mobile'] ) ? filter_var( wp_unslash( $_POST['is_mobile'] ), FILTER_VALIDATE_BOOLEAN ) : false;
-		$results        = isset( $_POST['results'] ) ? json_decode( wp_unslash( $_POST['results'] ) ) : (object) [ 'lrc' => [] ]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$results        = isset( $_POST['results'] ) && is_string( $_POST['results'] ) ? json_decode( wp_unslash( $_POST['results'] ) ) : (object) [ 'lrc' => [] ]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$hashes         = $results->lrc ?? [];
 		$below_the_fold = [];
 
@@ -72,7 +72,21 @@ class Controller implements ControllerInterface {
 		}
 
 		foreach ( (array) $hashes as $hash ) {
-			$below_the_fold[] = sanitize_text_field( wp_unslash( $hash ) );
+			if ( 0 >= $max_lrc_hashes_number ) {
+				break;
+			}
+
+			if ( ! is_string( $hash ) ) {
+				continue;
+			}
+
+			$hash = sanitize_text_field( wp_unslash( $hash ) );
+
+			if ( ! preg_match( '/^[a-f0-9]{32}$/', $hash ) ) {
+				continue;
+			}
+
+			$below_the_fold[] = $hash;
 			--$max_lrc_hashes_number;
 		}
 

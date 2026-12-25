@@ -9,6 +9,7 @@ use WP_Rocket\Engine\Media\AboveTheFold\Context\Context;
 use WP_Rocket\Engine\Optimization\RegexTrait;
 use WP_Rocket\Engine\Optimization\UrlTrait;
 use WP_Rocket\Engine\Common\PerformanceHints\Frontend\ControllerInterface;
+use WP_Rocket\Engine\Common\PerformanceHints\Frontend\PageHosts;
 use WP_Rocket\Engine\Support\CommentTrait;
 
 class Controller implements ControllerInterface {
@@ -38,16 +39,25 @@ class Controller implements ControllerInterface {
 	private $context;
 
 	/**
+	 * Hosts the current page loads resources from.
+	 *
+	 * @var PageHosts
+	 */
+	private $page_hosts;
+
+	/**
 	 * Constructor
 	 *
 	 * @param Options_Data $options Options instance.
 	 * @param ATFQuery     $query Queries instance.
 	 * @param Context      $context Context instance.
+	 * @param PageHosts    $page_hosts Hosts the current page loads resources from.
 	 */
-	public function __construct( Options_Data $options, ATFQuery $query, Context $context ) {
-		$this->options = $options;
-		$this->query   = $query;
-		$this->context = $context;
+	public function __construct( Options_Data $options, ATFQuery $query, Context $context, PageHosts $page_hosts ) {
+		$this->options    = $options;
+		$this->query      = $query;
+		$this->context    = $context;
+		$this->page_hosts = $page_hosts;
 	}
 
 	/**
@@ -94,9 +104,14 @@ class Controller implements ControllerInterface {
 
 		$lcp = json_decode( $row->lcp );
 
+		// The LCP comes from the beacon, an unauthenticated request: only preload it from hosts the page loads resources from.
+		if ( ! $this->page_hosts->are_allowed( $this->get_lcp_urls( $lcp ) ) ) {
+			return $html;
+		}
+
 		$preload .= $this->preload_tag( $lcp );
 
-		$replace = preg_replace( '#' . $title . '#', $preload, $html, 1 );
+		$replace = preg_replace( '#' . preg_quote( $title, '#' ) . '#', addcslashes( $preload, '\\$' ), $html, 1 );
 
 		if ( null === $replace ) {
 			return $html;
@@ -141,19 +156,30 @@ class Controller implements ControllerInterface {
 			return $html;
 		}
 
-		$html    = $this->replace_html_comments( $html );
-		$url     = urldecode( preg_quote( $lcp->src, '/' ) );
+		$html = $this->replace_html_comments( $html );
+		// Decode only the non-ASCII percent-encoded bytes in $lcp->src (e.g. %E2%80%94 for an em dash),
+		// not a legitimately percent-encoded ASCII reserved character (e.g. %23 for '#'). $lcp->src is
+		// the browser's own normalized URL serialization, which always percent-encodes non-ASCII bytes -
+		// the rendered HTML can still contain that same character raw (un-encoded UTF-8) if the theme
+		// output it that way, so matching needs the decoded form there. An ASCII reserved character that
+		// is meaningfully percent-encoded, however, stays percent-encoded in the HTML too (decoding it
+		// would change the URL's meaning), so decoding it here would make the pattern search for a
+		// literal character that never appears in $html, silently failing to match - a regression an
+		// earlier version of this fix introduced (see #8735 comments). preg_quote() must use the same
+		// delimiter as $pattern below ('#'), not '/': that mismatch is what let an unescaped '#' from
+		// $lcp->src reach $pattern unescaped and corrupt it, causing the original crash.
+		$url     = preg_quote( $this->decode_non_ascii_percent_encoding( $lcp->src ), '#' );
 		$pattern = '#<img(?:[^>]*?\s+)?src=["\']' . $url . '["\'](?:\s+[^>]*?)?>#';
 		if ( wp_http_validate_url( $lcp->src ) && ! $this->is_external_file( $lcp->src ) ) {
 			$url = preg_quote(
-				wp_parse_url( $lcp->src, PHP_URL_PATH ),
-			'/'
+				$this->decode_non_ascii_percent_encoding( (string) wp_parse_url( $lcp->src, PHP_URL_PATH ) ),
+			'#'
 				);
 
 			$pattern = '#<img(?:[^>]*?\s+)?src\s*=\s*["\'](?:https?:)?(?:\/\/(?:[^\/]+)\/?)?\/?' . $url . '["\'](?:\s+[^>]*?)?>#i';
 		}
 
-		$html = preg_replace_callback(
+		$replaced = preg_replace_callback(
 			$pattern,
 			function ( $matches ) {
 				// Check if the fetchpriority attribute already exists.
@@ -175,7 +201,47 @@ class Controller implements ControllerInterface {
 			1
 		);
 
-		return $this->restore_html_comments( $html );
+		if ( null === $replaced ) {
+			return $this->restore_html_comments( $html );
+		}
+
+		return $this->restore_html_comments( $replaced );
+	}
+
+	/**
+	 * Decodes only the non-ASCII percent-encoded byte sequences in a URL, leaving any
+	 * legitimately percent-encoded ASCII reserved character (e.g. %23 for a literal '#'
+	 * in a query value) untouched.
+	 *
+	 * Consecutive %XX sequences are decoded together as one run so a multi-byte UTF-8
+	 * character (e.g. %E2%80%94, three bytes for an em dash) is decoded as a whole; the
+	 * run is only accepted if every resulting byte is non-ASCII (>= 0x80), so a run mixing
+	 * an encoded ASCII byte with adjacent non-ASCII bytes is conservatively left untouched
+	 * rather than partially decoded.
+	 *
+	 * @param string $url URL to selectively decode.
+	 *
+	 * @return string
+	 */
+	private function decode_non_ascii_percent_encoding( string $url ): string {
+		$decoded = preg_replace_callback(
+			'/(?:%[0-9A-Fa-f]{2})+/',
+			function ( $matches ) {
+				$decoded_run = urldecode( $matches[0] );
+				$length      = strlen( $decoded_run );
+
+				for ( $i = 0; $i < $length; $i++ ) {
+					if ( ord( $decoded_run[ $i ] ) < 0x80 ) {
+						return $matches[0];
+					}
+				}
+
+				return $decoded_run;
+			},
+			$url
+		);
+
+		return null === $decoded ? $url : $decoded;
 	}
 
 	/**
@@ -266,11 +332,6 @@ class Controller implements ControllerInterface {
 	 * @return array
 	 */
 	private function generate_lcp_link_tag_with_sources( object $lcp ): array {
-		$pairs = [
-			'tags'    => '',
-			'sources' => [],
-		];
-
 		$tag       = '';
 		$start_tag = '<link rel="preload" data-rocket-preload as="image" ';
 		$end_tag   = ' fetchpriority="high">';
@@ -287,14 +348,14 @@ class Controller implements ControllerInterface {
 				$tag      .= $start_tag . 'href="' . ( $this->is_relative( $lcp->src ) ? esc_attr( $lcp->src ) : esc_url( $lcp->src ) ) . '" imagesrcset="' . esc_attr( $lcp->srcset ) . '" imagesizes="' . esc_attr( $lcp->sizes ) . '"' . $end_tag;
 				break;
 			case 'bg-img-set':
-				foreach ( $lcp->bg_set as $set ) {
+				foreach ( (array) ( $lcp->bg_set ?? [] ) as $set ) {
 					$sources[] = $set->src;
 				}
 
 				$tag .= $start_tag . 'imagesrcset="' . esc_attr( implode( ',', $sources ) ) . '"' . $end_tag;
 				break;
 			case 'bg-img':
-				foreach ( $lcp->bg_set as $set ) {
+				foreach ( (array) ( $lcp->bg_set ?? [] ) as $set ) {
 					$sources[] = $set->src;
 
 					$tag .= $start_tag . 'href="' . ( $this->is_relative( $set->src ) ? esc_attr( $set->src ) : esc_url( $set->src ) ) . '"' . $end_tag;
@@ -307,10 +368,82 @@ class Controller implements ControllerInterface {
 				break;
 		}
 
-		$pairs['tags']    = $tag;
-		$pairs['sources'] = $sources;
+		return [
+			'tags'    => $tag,
+			'sources' => $sources,
+		];
+	}
 
-		return $pairs;
+	/**
+	 * Gets every URL an LCP object would preload.
+	 *
+	 * Values output in an href are kept whole, so any whitespace, control character or backslash in them is seen by the
+	 * host check. Values output in an imagesrcset are split into their candidate URLs, like browsers do.
+	 *
+	 * @param mixed $lcp LCP object.
+	 *
+	 * @return string[]
+	 */
+	private function get_lcp_urls( $lcp ): array {
+		if ( ! is_object( $lcp ) ) {
+			return [];
+		}
+
+		$type   = $lcp->type ?? '';
+		$hrefs  = [ $lcp->src ?? '' ];
+		$srcset = [ $lcp->srcset ?? '' ];
+
+		foreach ( (array) ( $lcp->bg_set ?? [] ) as $set ) {
+			$value = is_object( $set ) ? ( $set->src ?? '' ) : '';
+
+			if ( 'bg-img-set' === $type ) {
+				$srcset[] = $value;
+			} else {
+				$hrefs[] = $value;
+			}
+		}
+
+		foreach ( (array) ( $lcp->sources ?? [] ) as $source ) {
+			$value = is_object( $source ) ? ( $source->srcset ?? '' ) : '';
+
+			// Same rule as generate_source_tags(): a srcset with several candidates is output as imagesrcset, otherwise as href.
+			if ( is_string( $value ) && false !== strpos( $value, ',' ) ) {
+				$srcset[] = $value;
+			} else {
+				$hrefs[] = $value;
+			}
+		}
+
+		$urls = [];
+
+		foreach ( $hrefs as $value ) {
+			if ( is_string( $value ) && '' !== trim( $value ) ) {
+				$urls[] = trim( $value );
+			} elseif ( ! is_string( $value ) ) {
+				$urls[] = $value;
+			}
+		}
+
+		foreach ( $srcset as $value ) {
+			if ( ! is_string( $value ) ) {
+				$urls[] = $value;
+				continue;
+			}
+
+			// Keep the candidate URLs, drop the descriptors. Splitting on commas too catches a descriptor glued to the
+			// next candidate ("1x,//host/x"); a comma inside a URL only yields extra fragments, which are checked as well.
+			foreach ( preg_split( '/[\s,]+/', trim( $value ) ) as $token ) {
+				$token = trim( $token, ',' );
+
+				if ( '' === $token || preg_match( '/^\d+(?:\.\d+)?[wxh]$/i', $token ) ) {
+					continue;
+				}
+
+				$urls[] = $token;
+			}
+		}
+
+		return $urls;
 	}
 
 	/**
@@ -330,7 +463,7 @@ class Controller implements ControllerInterface {
 					break;
 				case 'bg-img-set':
 				case 'bg-img':
-					foreach ( $atf->bg_set as $set ) {
+					foreach ( (array) ( $atf->bg_set ?? [] ) as $set ) {
 						$sources[] = $set->src;
 					}
 					break;
@@ -380,7 +513,7 @@ class Controller implements ControllerInterface {
 		$prev_type      = null;
 
 		// Iterate over the sources in the LCP object.
-		foreach ( $lcp->sources as $i => $source ) {
+		foreach ( $lcp->sources as $source ) {
 			// If the type of the previous source is not equal to the type of the current source, break the loop.
 			if ( ! empty( $source->type ) && $prev_type !== $source->type && null !== $prev_type ) {
 				break;
@@ -393,19 +526,27 @@ class Controller implements ControllerInterface {
 				$media = '(min-width: ' . ( $prev_max_width + 0.1 ) . 'px) and ' . $media;
 			}
 
-			// Add the media attribute to the media string.
-
-			$media = ! empty( $media ) ? ' media="' . $media . '"' : '';
+			// Add the media attribute to the media string with escaping.
+			$media = ! empty( $media ) ? sprintf( ' media="%s"', esc_attr( $media ) ) : '';
 
 			$sources[] = $source->srcset;
-			// Get the sizes attribute of the source, if it exists.
-			$sizes = ! empty( $source->sizes ) ? ' imagesizes="' . $source->sizes . '"' : '';
+
+			// Get the sizes attribute of the source, if it exists, with escaping.
+			$sizes = ! empty( $source->sizes ) ? sprintf( ' imagesizes="%s"', esc_attr( $source->sizes ) ) : '';
 
 			// Determine whether to use 'href' or 'imagesrcset' based on the srcset attribute.
 			$link_attribute = ( substr_count( $source->srcset, ',' ) > 0 ) ? 'imagesrcset' : 'href';
 
-			// Append the source and media query to the tag string.
-			$tag .= $start_tag . $link_attribute . '="' . $source->srcset . '"' . ( $media ) . $sizes . $end_tag;
+			// Append the source and media query to the tag string with escaping.
+			$tag .= sprintf(
+				'%s%s="%s"%s%s%s',
+				$start_tag,
+				$link_attribute,
+				esc_attr( $source->srcset ),
+				$media,
+				$sizes,
+				$end_tag
+			);
 
 			// If a max-width is found in the source's media attribute, update the previous max-width.
 			if ( preg_match( '/\(max-width: (\d+(\.\d+)?)px\)/', $source->media, $matches ) ) {
@@ -417,9 +558,15 @@ class Controller implements ControllerInterface {
 
 		// If a previous max-width is found, update the media query and add the LCP source to the sources array and the tag string.
 		if ( null !== $prev_max_width ) {
-			$media     = ' media="(min-width: ' . ( $prev_max_width + 0.1 ) . 'px)"';
+			$media     = sprintf( ' media="(min-width: %spx)"', ( $prev_max_width + 0.1 ) );
 			$sources[] = $lcp->src;
-			$tag      .= $start_tag . 'href="' . $lcp->src . '"' . $media . $end_tag;
+			$tag      .= sprintf(
+				'%shref="%s"%s%s',
+				$start_tag,
+				esc_attr( $lcp->src ),
+				$media,
+				$end_tag
+			);
 		}
 
 		// Return an associative array containing the sources array and the tag string.

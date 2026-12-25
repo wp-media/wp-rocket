@@ -1,12 +1,13 @@
 <?php
 
-namespace WP_Rocket\Tests\Unit\Inc\Engine\Media\PreloadFonts\AJAX\Controller;
+namespace WP_Rocket\Tests\Unit\inc\Engine\Media\PreloadFonts\AJAX\Controller;
 
 use Mockery;
 use WP_Rocket\Engine\Media\PreloadFonts\AJAX\Controller;
 use WP_Rocket\Engine\Media\PreloadFonts\Context\Context;
 use WP_Rocket\Engine\Media\PreloadFonts\Database\Queries\PreloadFonts;
 use WP_Rocket\Tests\Unit\TestCase;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 
 /**
@@ -73,15 +74,17 @@ class Test_AddData extends TestCase {
 			->once()
 			->andReturn( $config['exclusions'] ?? [] );
 
-		$valid_source = $expected['valid_source'] ?? [];
-
 		Functions\when( 'sanitize_text_field' )->alias(
 			function ( $value ) {
 				return is_string( $value ) ? strip_tags( $value ) : $value;
 			}
 		);
+		$checked = 0;
+
 		Functions\when( 'sanitize_url' )->alias(
-			function ( $url ) {
+			function ( $url ) use ( &$checked ) {
+				++$checked;
+
 				return str_replace( [ '&amp;', '&' ], '&#038;', $url );
 			}
 		);
@@ -99,8 +102,46 @@ class Test_AddData extends TestCase {
 			}
 		);
 
+		if ( isset( $config['max_number'] ) ) {
+			Filters\expectApplied( 'rocket_preload_fonts_number' )
+				->once()
+				->andReturn( $config['max_number'] );
+		}
+
 		$this->stubWpParseUrl();
 
 		$this->assertSame( [ 'preload_fonts' => $expected['message'] ], $this->controller->add_data() );
+
+		if ( isset( $expected['checked'] ) ) {
+			// The beacon is unauthenticated: the entries past the maximum number are not checked at all.
+			$this->assertSame( $expected['checked'], $checked );
+		}
+	}
+
+	public function testShouldNotFailWhenPostedResultsIsAnArray() {
+		$this->stubEscapeFunctions();
+		$this->stubTranslationFunctions();
+
+		$_POST = [
+			'url'       => 'http://example.org/test-page/',
+			'is_mobile' => 'false',
+			'results'   => [ 'preload_fonts' => [] ],
+			'status'    => 'success',
+		];
+
+		Functions\expect( 'check_ajax_referer' )->once()->with( 'rocket_beacon', 'rocket_beacon_nonce' );
+
+		$this->context->shouldReceive( 'is_allowed' )->once()->andReturn( true );
+		$this->context->shouldReceive( 'get_extensions' )->andReturn( [ 'woff2' ] );
+		$this->context->shouldReceive( 'get_exclusions' )->andReturn( [] );
+
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'current_time' )->justReturn( null );
+		$this->stubWpParseUrl();
+
+		$this->query->method( 'add_item' )->willReturn( true );
+
+		$this->assertIsArray( $this->controller->add_data() );
 	}
 }
