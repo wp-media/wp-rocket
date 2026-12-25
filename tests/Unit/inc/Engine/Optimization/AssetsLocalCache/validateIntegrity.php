@@ -28,7 +28,7 @@ class Test_ValidateIntegrity extends FilesystemTestCase {
 		$file_contents = isset( $config['file_contents'] ) ? $config['file_contents'] : null;
 
 		if ( ! is_null( $file_contents ) ){
-			Functions\expect( 'wp_remote_get' )
+			Functions\expect( 'wp_safe_remote_get' )
 				->once()
 				->with( $asset['url'] );
 

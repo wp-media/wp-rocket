@@ -127,15 +127,34 @@ class Minify extends AbstractCSSOptimization implements ProcessorInterface {
 			$url = rocket_add_url_protocol( $url );
 		}
 
-		$filename      = ltrim( rocket_realpath( $parsed_url['path'] ), '/' );
-		$minified_file = rawurldecode( $this->minify_base_path . $filename );
+		$external_url = $this->is_external_file( $url );
+
+		if ( $external_url ) {
+			$filename      = $this->get_external_file_name( $url, self::FILE_TYPE );
+			$minified_file = $this->minify_base_path . $filename;
+		} else {
+			$minified_file = $this->get_minified_file_path( $parsed_url['path'] );
+
+			if ( '' === $minified_file ) {
+				Logger::error(
+					'Invalid style path.',
+					[
+						'css minification process',
+						'url' => $url,
+					]
+				);
+
+				return false;
+			}
+
+			$filename = ltrim( rocket_realpath( $parsed_url['path'] ), '/' );
+		}
 
 		if ( rocket_direct_filesystem()->exists( $minified_file ) ) {
 			return $this->get_full_minified_url( $minified_file, $this->get_minify_url( $filename, $url ) );
 		}
 
-		$external_url = $this->is_external_file( $url );
-		$file_path    = $external_url ? $this->local_cache->get_filepath( $url ) : $this->get_file_path( $url );
+		$file_path = $external_url ? $this->local_cache->get_filepath( $url ) : $this->get_file_path( $url );
 
 		if ( empty( $file_path ) ) {
 			Logger::error(

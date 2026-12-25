@@ -193,6 +193,7 @@ class Beacon extends Abstract_Render implements Subscriber_Interface {
 	private function config_data(): array {
 		return [
 			'display' => [
+				'style'    => 'manual',
 				'position' => is_rtl() ? 'left' : 'right',
 			],
 		];
@@ -228,7 +229,7 @@ class Beacon extends Abstract_Render implements Subscriber_Interface {
 					],
 					[
 						'id'    => '6001a83b2e764327f87bf189',
-						'url'   => 'https://docs.wp-rocket.me/article/1407-eliminate-render-blocking-resources/?utm_source=wp_plugin&utm_medium=wp_rocket',
+						'url'   => 'https://wp-rocket.me/docs/render-blocking-requests/?utm_source=wp_plugin&utm_medium=wp_rocket',
 						'title' => 'Eliminate Render Blocking Resources',
 					],
 					[
@@ -338,7 +339,7 @@ class Beacon extends Abstract_Render implements Subscriber_Interface {
 			'file_optimization'          => [
 				'en' => [
 					'id'  => '6001a83b2e764327f87bf189',
-					'url' => 'https://docs.wp-rocket.me/article/1407-eliminate-render-blocking-resources/?utm_source=wp_plugin&utm_medium=wp_rocket',
+					'url' => 'https://wp-rocket.me/docs/render-blocking-requests/?utm_source=wp_plugin&utm_medium=wp_rocket',
 				],
 				'fr' => [
 					'id'  => '601d4b83ac2f834ec5385ca5',

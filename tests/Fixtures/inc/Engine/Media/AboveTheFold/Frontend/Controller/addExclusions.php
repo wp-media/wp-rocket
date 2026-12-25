@@ -196,4 +196,35 @@ return [
 			'foobar.jpg',
 		],
 	],
+	'testShouldIgnoreBackgroundImagesWithoutBgSet' => [
+		'config'     => [
+			'filter'                  => true,
+			'wp'                      => (object) [
+				'request' => '',
+			],
+			'url'                     => 'http://example.org',
+			'is_mobile'               => false,
+			'row'                     => (object) [
+				'lcp'      => json_encode( (object) [
+					'type' => 'bg-img',
+					'src'  => '',
+				] ),
+				'viewport' => json_encode( [
+					0 => (object) [
+						'type' => 'bg-img-set',
+						'src'  => '',
+					],
+				] ),
+			],
+			'cache_mobile'            => 0,
+			'do_caching_mobile_files' => 0,
+			'wp_is_mobile'            => false,
+		],
+		'exclusions' => [
+			'foo',
+		],
+		'expected'   => [
+			'foo',
+		],
+	],
 ];

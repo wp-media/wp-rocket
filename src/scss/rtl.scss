@@ -52,7 +52,7 @@ Method : SUITCSS (modified)
         }
     }
 
-    &-sidebar:before{
+    &-sidebar-section--ribbon:before{
         right: auto;
         left: $space*2;
     }
@@ -519,4 +519,12 @@ Method : SUITCSS (modified)
         border-right: none;
         border-left: 8px solid #0e1428;
     }
+}
+
+/*-----------------------------------------------*\
+    WAP support chat launcher button
+\*-----------------------------------------------*/
+.wap-chat-column__launcher,
+.wpr-support-launcher {
+    padding: 10px 12px 10px 16px !important;
 }

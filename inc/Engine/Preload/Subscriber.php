@@ -110,7 +110,7 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 			'rocket_domain_changed'                  => 'on_permalink_changed',
 			'wp_rocket_upgrade'                      => [ 'on_update', 16, 2 ],
 			'rocket_saas_complete_job_status'        => 'clean_url',
-			'rocket_rucss_after_clearing_usedcss'    => [ 'clean_url', 20 ],
+			'rocket_rucss_after_clearing_usedcss'    => [ 'clean_url_after_usedcss_cleared', 20 ],
 			'rocket_after_automatic_cache_purge'     => 'preload_after_automatic_cache_purge',
 			'after_rocket_clean_post'                => [ 'clean_partial_cache', 10, 3 ],
 			'after_rocket_clean_term'                => [ 'clean_partial_cache', 10, 3 ],
@@ -199,6 +199,10 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 		}
 
 		$url = home_url( add_query_arg( [], $wp->request ) );
+
+		if ( $this->is_unsafe_url( $url ) ) {
+			return;
+		}
 
 		$detected = $this->mobile_detect->isMobile() && ! $this->mobile_detect->isTablet() ? 'mobile' : 'desktop';
 
@@ -289,6 +293,21 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 			return;
 		}
 		$this->clear_cache->partial_clean( [ $url ] );
+	}
+
+	/**
+	 * Clean the url and release its lock after its used CSS was cleared.
+	 *
+	 * The used CSS job that owned the lock is deleted with the used CSS, so the lock would never be released otherwise.
+	 *
+	 * @param string $url url.
+	 * @return void
+	 */
+	public function clean_url_after_usedcss_cleared( string $url ) {
+		if ( ! $this->options->get( 'manual_preload', 0 ) ) {
+			return;
+		}
+		$this->clear_cache->partial_clean( [ $url ], true );
 	}
 
 	/**
@@ -510,5 +529,23 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 		}
 
 		return $is_private;
+	}
+
+	/**
+	 * Checks if a URL has a dot segment or a wildcard once fully decoded.
+	 *
+	 * Such a URL could leave the cache folder or act as a pattern when its cache is cleared.
+	 *
+	 * @param string $url URL to check.
+	 *
+	 * @return bool
+	 */
+	private function is_unsafe_url( string $url ): bool {
+		do {
+			$previous = $url;
+			$url      = rawurldecode( $url );
+		} while ( $previous !== $url );
+
+		return str_contains( $url, '*' ) || _rocket_has_dot_segment( $url );
 	}
 }

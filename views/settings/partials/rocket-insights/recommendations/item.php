@@ -11,6 +11,7 @@
  *     @type string $title          Recommendation title.
  *     @type string $description    Description text explaining the recommendation.
  *     @type string $learn_more_url URL for "More info" link.
+ *     @type string $page_title     Title of the page showing the item, used in the chat prompt of "More info".
  *     @type string $icon_slug      Icon identifier for the recommendation.
  *     @type array  $impact_tags    Array of impact tags with values (e.g., ['LCP' => 100, 'TBT' => 25]).
  *     @type int    $priority       Priority order for the recommendation.
@@ -86,6 +87,9 @@ $rocket_impact_tags    = $data['impact_tags'];
 					<a href="<?php echo esc_url( $rocket_learn_more_url ); ?>"
 						target="_blank"
 						rel="noopener noreferrer"
+						<?php foreach ( $this->get_more_info_attributes( $this->get_assistant_prompt( $data['page_title'] ?? '', $rocket_title ) ) as $rocket_attr_name => $rocket_attr_value ) : ?>
+							<?php echo esc_attr( $rocket_attr_name ); ?>="<?php echo esc_attr( $rocket_attr_value ); ?>"
+						<?php endforeach; ?>
 						class="wpr-recommendation-item__more-info">
 						<?php esc_html_e( 'More info', 'rocket' ); ?>
 					</a>

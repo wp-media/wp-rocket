@@ -2,6 +2,9 @@
 
 namespace WP_Rocket\Tests\Integration\inc\Engine\WPRocketUninstall;
 
+use WP_Application_Passwords;
+use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordGuard;
+use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager;
 use WPRocketUninstall;
 use WP_Rocket\Tests\Integration\FilesystemTestCase;
 
@@ -59,6 +62,8 @@ class Test_Uninstall extends FilesystemTestCase {
 		'wpr_dynamic_lists_delayjs'                       => null,
 		'rocket_domain_changed'                           => null,
 		'wp_rocket_rucss_errors_count'                    => null,
+		'wp_rocket_rucss_feature_disabled'                => null,
+		'wp_rocket_rocket_insights_feature_disabled'      => null,
 		'wpr_dynamic_lists_incompatible_plugins'          => null,
 		'rocket_divi_notice'                              => null,
 		'rocket_saas_processing'                          => null,
@@ -69,6 +74,7 @@ class Test_Uninstall extends FilesystemTestCase {
 		'rocket_get_refreshed_fragments_cache'            => null,
 		'wpr_user_information_timeout_active'             => null,
 		'wpr_user_information_timeout'                    => null,
+		'wp_rocket_licence_rejected'                      => null,
 		'rocket_mixpanel_reseller_synced'                 => null,
 		'wpr_rucss_used_css_upgrade_retry'                => null,
 		'rocket_rucss_delete_duplicate_rows_lock'         => null,
@@ -141,6 +147,13 @@ class Test_Uninstall extends FilesystemTestCase {
 			wp_clear_scheduled_hook( $event );
 		}
 
+		delete_metadata( 'user', 0, 'wap_client_user_ref_wprocket', '', true );
+		delete_metadata( 'user', 0, 'wap_client_user_ref_otherproduct', '', true );
+		wp_clear_scheduled_hook( 'wap_client_revoke_expired_app_passwords', [ 'imagify' ] );
+
+		remove_filter( 'wp_is_application_passwords_available', '__return_true' );
+		remove_filter( 'wap_client_consent_granted', '__return_true' );
+
 		parent::tear_down();
 	}
 
@@ -168,6 +181,24 @@ class Test_Uninstall extends FilesystemTestCase {
 			$rocketcdn_table,
 		];
 
+		// Support chat permission choices, stored per user by the WAP chat library.
+		// Key format checked against wap-client 2.6.0 (ChatWidget::permission_meta_key()).
+		// manage-future isn't a row today: uninstall finds the keys by prefix, so a row added later is cleaned up too.
+		$permission_keys = [
+			'wap_client_permission_wprocket_read-plugin',
+			'wap_client_permission_wprocket_manage-plugin',
+			'wap_client_permission_wprocket_manage-site',
+			'wap_client_permission_wprocket_manage-future',
+		];
+		$user_ids        = self::factory()->user->create_many( 2 );
+		foreach ( $user_ids as $user_id ) {
+			foreach ( $permission_keys as $key ) {
+				update_user_meta( $user_id, $key, 'deny' );
+			}
+		}
+		// Another product's choice is left alone.
+		update_user_meta( $user_ids[0], 'wap_client_permission_rankmath_manage-plugin', 'allow' );
+
 		$uninstall = new WPRocketUninstall(
 			$cache_path,
 			$config_path,
@@ -188,7 +219,144 @@ class Test_Uninstall extends FilesystemTestCase {
 			$this->assertFalse( wp_next_scheduled( $event ) );
 		}
 
+		foreach ( $user_ids as $user_id ) {
+			foreach ( $permission_keys as $key ) {
+				$this->assertSame( '', get_user_meta( $user_id, $key, true ), $key );
+			}
+		}
+		$this->assertSame( 'allow', get_user_meta( $user_ids[0], 'wap_client_permission_rankmath_manage-plugin', true ) );
+
 		$this->assertEmpty( $this->filesystem->getListing( $cache_path ) );
 		$this->assertFalse( $this->filesystem->exists( $config_path ) );
+	}
+
+	/**
+	 * Only the WP Rocket chat reference is deleted; other products' references stay.
+	 */
+	public function testShouldDeleteOnlyTheWprocketUserRefMeta() {
+		$user_ids = self::factory()->user->create_many( 2 );
+
+		foreach ( $user_ids as $user_id ) {
+			update_user_meta( $user_id, 'wap_client_user_ref_wprocket', str_repeat( 'a', 32 ) );
+			update_user_meta( $user_id, 'wap_client_user_ref_otherproduct', str_repeat( 'b', 32 ) );
+		}
+
+		foreach ( $user_ids as $user_id ) {
+			$this->assertSame( str_repeat( 'a', 32 ), get_user_meta( $user_id, 'wap_client_user_ref_wprocket', true ) );
+		}
+
+		$container = apply_filters( 'rocket_container', null );
+		$uninstall = new WPRocketUninstall(
+			'vfs://public/wp-content/cache/',
+			'vfs://public/wp-content/wp-rocket-config/',
+			[
+				$container->get( 'rucss_usedcss_table' ),
+				$container->get( 'preload_caches_table' ),
+				$container->get( 'atf_table' ),
+				$container->get( 'lrc_table' ),
+				$container->get( 'preload_fonts_table' ),
+				$container->get( 'preconnect_external_domains_table' ),
+				$container->get( 'ri_table' ),
+				$container->get( 'rocketcdn_table' ),
+			]
+		);
+
+		$uninstall->uninstall();
+
+		foreach ( $user_ids as $user_id ) {
+			$this->assertSame( '', get_user_meta( $user_id, 'wap_client_user_ref_wprocket', true ) );
+			$this->assertSame( str_repeat( 'b', 32 ), get_user_meta( $user_id, 'wap_client_user_ref_otherproduct', true ) );
+		}
+	}
+
+	/**
+	 * Revokes only the AI Assistant's chat passwords and clears only its expired-password sweep.
+	 */
+	public function testShouldRevokeTheSupportChatPasswords() {
+		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		add_filter( 'wap_client_consent_granted', '__return_true' );
+
+		$user_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		wp_set_current_user( $user_id );
+		$manager = new AppPasswordManager();
+
+		$this->assertIsString( $manager->provision( $user_id, 'wprocket', 'WP Rocket AI Assistant' ) );
+		$this->assertIsString( $manager->provision( $user_id, 'imagify', 'Other product' ) );
+		$own = WP_Application_Passwords::create_new_application_password( $user_id, [ 'name' => 'Created by the user' ] );
+		$this->assertIsArray( $own );
+
+		$rocket_uuid = get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'wprocket' ), true );
+		$other_uuid  = get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'imagify' ), true );
+		$this->assertNotFalse( wp_next_scheduled( AppPasswordManager::EXPIRED_SWEEP_EVENT, [ 'wprocket' ] ) );
+
+		$container = apply_filters( 'rocket_container', null );
+		$uninstall = new WPRocketUninstall(
+			'vfs://public/wp-content/cache/',
+			'vfs://public/wp-content/wp-rocket-config/',
+			[
+				$container->get( 'rucss_usedcss_table' ),
+				$container->get( 'preload_caches_table' ),
+				$container->get( 'atf_table' ),
+				$container->get( 'lrc_table' ),
+				$container->get( 'preload_fonts_table' ),
+				$container->get( 'preconnect_external_domains_table' ),
+				$container->get( 'ri_table' ),
+				$container->get( 'rocketcdn_table' ),
+			]
+		);
+
+		$uninstall->uninstall();
+
+		$this->assertNull( WP_Application_Passwords::get_user_application_password( $user_id, $rocket_uuid ) );
+		$this->assertSame( '', get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'wprocket' ), true ) );
+		$this->assertNotNull( WP_Application_Passwords::get_user_application_password( $user_id, $other_uuid ) );
+		$this->assertNotNull( WP_Application_Passwords::get_user_application_password( $user_id, $own[1]['uuid'] ) );
+		$this->assertFalse( wp_next_scheduled( AppPasswordManager::EXPIRED_SWEEP_EVENT, [ 'wprocket' ] ) );
+		$this->assertNotFalse( wp_next_scheduled( AppPasswordManager::EXPIRED_SWEEP_EVENT, [ 'imagify' ] ) );
+	}
+
+	/**
+	 * An error thrown by the chat library doesn't stop the rest of the uninstall.
+	 */
+	public function testShouldFinishTheUninstallWhenTheChatLibraryFails() {
+		// The library deletes the consent user meta of every user: make that throw.
+		add_filter(
+			'delete_user_metadata',
+			static function ( $check, $object_id, $meta_key ) {
+				if ( 'wap_client_consent_wprocket' === $meta_key ) {
+					throw new \RuntimeException( 'Chat library failure' );
+				}
+
+				return $check;
+			},
+			10,
+			3
+		);
+
+		$cache_path = 'vfs://public/wp-content/cache/';
+		$container  = apply_filters( 'rocket_container', null );
+		$uninstall  = new WPRocketUninstall(
+			$cache_path,
+			'vfs://public/wp-content/wp-rocket-config/',
+			[
+				$container->get( 'rucss_usedcss_table' ),
+				$container->get( 'preload_caches_table' ),
+				$container->get( 'atf_table' ),
+				$container->get( 'lrc_table' ),
+				$container->get( 'preload_fonts_table' ),
+				$container->get( 'preconnect_external_domains_table' ),
+				$container->get( 'ri_table' ),
+				$container->get( 'rocketcdn_table' ),
+			]
+		);
+
+		$uninstall->uninstall();
+
+		// Deleted by the steps that run after the chat library.
+		foreach ( self::getTransientNames() as $transient ) {
+			$this->assertFalse( get_transient( $transient ), $transient );
+		}
+
+		$this->assertEmpty( $this->filesystem->getListing( $cache_path ) );
 	}
 }

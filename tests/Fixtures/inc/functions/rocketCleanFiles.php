@@ -346,5 +346,95 @@ return [
 				],
 			],
 		],
+		'shouldNotDeleteOutsideCacheDirWithDotSegments'    => [
+			'urls'     => [
+				'http://example.org/../../min/',
+			],
+			'configs'  => [
+				'post_id' => 0,
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/cache/min/1/5c795b0e3a1884eec34a989485f863ff.js',
+				],
+			],
+		],
+		'shouldNotDeleteOutsideCacheDirWithEncodedDotSegments' => [
+			'urls'     => [
+				'http://example.org/%2e%2e/%2E%2E/busting/',
+			],
+			'configs'  => [
+				'post_id' => 0,
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/cache/busting/1/test.css',
+				],
+			],
+		],
+		'shouldNotDeleteOutsideCacheDirWithWildcardRebuildingDotSegments' => [
+			'urls'     => [
+				'http://example.org/...*/...*/...*/.*',
+			],
+			'configs'  => [
+				'post_id' => 0,
+				'create'  => [
+					'vfs://public/wp-content/keep.php',
+				],
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/keep.php',
+				],
+			],
+		],
+		'shouldNotDeleteWithWildcardInAFolderName' => [
+			'urls'     => [
+				'http://example.org/*/index.html',
+			],
+			'configs'  => [
+				'post_id' => 0,
+				'create'  => [
+					'vfs://public/wp-content/cache/wp-rocket/other.org/index.html',
+				],
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/cache/wp-rocket/other.org/index.html',
+				],
+			],
+		],
+		'shouldNotDeleteOutsideCacheDirWithNullByte' => [
+			'urls'     => [
+				'http://example.org/%00/../../min/',
+			],
+			'configs'  => [
+				'post_id' => 0,
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/cache/min/1/5c795b0e3a1884eec34a989485f863ff.js',
+				],
+			],
+		],
+		'shouldNotDeleteOutsideCacheDirWithBackslashSegments' => [
+			'urls'     => [
+				'http://example.org/..%5C..%5Cmin/',
+			],
+			'configs'  => [
+				'post_id' => 0,
+			],
+			'expected' => [
+				'cleaned' => [],
+				'kept'    => [
+					'vfs://public/wp-content/cache/min/1/5c795b0e3a1884eec34a989485f863ff.js',
+				],
+			],
+		],
 	],
 ];

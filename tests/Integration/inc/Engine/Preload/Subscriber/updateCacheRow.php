@@ -11,9 +11,12 @@ use WP_Rocket\Tests\Integration\AdminTestCase;
  */
 class Test_UpdateCacheRow extends AdminTestCase {
 	protected $config;
+	private $request;
 
 	public function set_up() {
 		parent::set_up();
+
+		$this->request = $GLOBALS['wp']->request;
 
 		// Install the preload cache table.
 		self::installPreloadCacheTable();
@@ -28,6 +31,9 @@ class Test_UpdateCacheRow extends AdminTestCase {
 
 		remove_filter( 'rocket_preload_exclude_urls', [ $this, 'excluded' ] );
 		remove_filter( 'pre_get_rocket_option_manual_preload', [ $this, 'rucss' ] );
+
+		$GLOBALS['wp']->request = $this->request;
+
 		parent::tear_down();
 	}
 
@@ -36,6 +42,8 @@ class Test_UpdateCacheRow extends AdminTestCase {
 	 */
 	public function testShouldDoAsExpected( $config, $expected ) {
 		$this->config = $config;
+
+		$GLOBALS['wp']->request = $config['request'] ?? '';
 
 		foreach ( $config['links'] as $link ) {
 			self::addCache( $link );

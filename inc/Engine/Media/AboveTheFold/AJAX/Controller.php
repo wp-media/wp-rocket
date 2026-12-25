@@ -38,6 +38,55 @@ class Controller implements ControllerInterface {
 	];
 
 	/**
+	 * Image types accepted from the beacon.
+	 *
+	 * @var string[]
+	 */
+	private const ALLOWED_TYPES = [ 'img', 'img-srcset', 'picture', 'bg-img', 'bg-img-set' ];
+
+	/**
+	 * Hosts serving fonts and font stylesheets, never stored as an image.
+	 *
+	 * @var string[]
+	 */
+	private const FONTS_API_HOSTS = [ 'fonts.googleapis.com', 'fonts.gstatic.com' ];
+
+	/**
+	 * Maximum number of background image entries kept per image.
+	 *
+	 * @var int
+	 */
+	private const MAX_BG_SET_ENTRIES = 10;
+
+	/**
+	 * Maximum number of picture sources kept per image.
+	 *
+	 * @var int
+	 */
+	private const MAX_PICTURE_SOURCES = 10;
+
+	/**
+	 * Maximum number of candidates kept per srcset value.
+	 *
+	 * @var int
+	 */
+	private const MAX_SRCSET_CANDIDATES = 20;
+
+	/**
+	 * Longest sizes or media value accepted.
+	 *
+	 * @var int
+	 */
+	private const MAX_ATTRIBUTE_LENGTH = 1024;
+
+	/**
+	 * Longest JSON value stored for the LCP image, and for all the above the fold images together.
+	 *
+	 * @var int
+	 */
+	private const MAX_STORED_JSON_LENGTH = 65536;
+
+	/**
 	 * Constructor
 	 *
 	 * @param ATFQuery         $query ATFQuery instance.
@@ -64,10 +113,10 @@ class Controller implements ControllerInterface {
 			return $payload;
 		}
 
-		$url       = isset( $_POST['url'] ) ? untrailingslashit( esc_url_raw( wp_unslash( $_POST['url'] ) ) ) : '';
+		$url       = isset( $_POST['url'] ) && is_string( $_POST['url'] ) ? untrailingslashit( esc_url_raw( wp_unslash( $_POST['url'] ) ) ) : '';
 		$is_mobile = isset( $_POST['is_mobile'] ) ? filter_var( wp_unslash( $_POST['is_mobile'] ), FILTER_VALIDATE_BOOLEAN ) : false;
-		$results   = isset( $_POST['results'] ) ? json_decode( wp_unslash( $_POST['results'] ) ) : (object) [ 'lcp' => [] ]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$images    = $results->lcp ?? [];
+		$results   = isset( $_POST['results'] ) && is_string( $_POST['results'] ) ? json_decode( wp_unslash( $_POST['results'] ) ) : (object) [ 'lcp' => [] ]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$images    = is_object( $results ) && isset( $results->lcp ) && is_array( $results->lcp ) ? $results->lcp : [];
 		$lcp       = 'not found';
 		$viewport  = [];
 
@@ -83,10 +132,16 @@ class Controller implements ControllerInterface {
 			$max_atf_images_number = 1;
 		}
 
-		$keys = [ 'bg_set', 'src' ];
+		$keys            = [ 'bg_set', 'src' ];
+		$viewport_length = 2;
 
-		foreach ( (array) $images as $image ) {
-			if ( empty( $image->type ) ) {
+		foreach ( $images as $image ) {
+			// The beacon is an unauthenticated request: stop the work once nothing more can be stored.
+			if ( is_object( $lcp ) && 0 >= $max_atf_images_number ) {
+				break;
+			}
+
+			if ( ! is_object( $image ) || empty( $image->type ) || ! is_string( $image->type ) ) {
 				continue;
 			}
 
@@ -96,13 +151,23 @@ class Controller implements ControllerInterface {
 				continue;
 			}
 
+			$image_length = strlen( (string) wp_json_encode( $image_object ) );
+
 			if ( isset( $image->label ) && 'lcp' === $image->label ) {
-				$lcp = $image_object;
+				if ( $image_length <= self::MAX_STORED_JSON_LENGTH ) {
+					$lcp = $image_object;
+				}
 				continue;
 			}
 
 			if ( isset( $image->label ) && 'above-the-fold' === $image->label && 0 < $max_atf_images_number ) {
-				$viewport[] = $image_object;
+				// An image that would take the stored list over the size limit is skipped, the others are kept.
+				if ( $viewport_length + $image_length + 1 > self::MAX_STORED_JSON_LENGTH ) {
+					continue;
+				}
+
+				$viewport[]       = $image_object;
+				$viewport_length += $image_length + 1;
 
 				--$max_atf_images_number;
 			}
@@ -150,8 +215,12 @@ class Controller implements ControllerInterface {
 	 * @return object|null Returns an object with the 'type' property and the first key that exists in the image object. If none of the keys exist in the image object, it returns null.
 	 */
 	private function create_object( $image, $keys ) {
+		if ( ! in_array( $image->type, self::ALLOWED_TYPES, true ) ) {
+			return null;
+		}
+
 		$object       = new \stdClass();
-		$object->type = $image->type ?? 'img';
+		$object->type = $image->type;
 
 		// Every branch below stores raw string data supplied via the unauthenticated
 		// `rocket_beacon` AJAX action. It must be sanitized/validated at storage time,
@@ -159,8 +228,9 @@ class Controller implements ControllerInterface {
 		switch ( $object->type ) {
 			case 'img-srcset':
 				// If the type is 'img-srcset', add all the required parameters to the object.
-				if ( isset( $image->src ) && ! empty( $image->src ) && is_string( $image->src ) ) {
-					$object->src = $this->sanitize_image_url( $image->src );
+				$raw_src = $this->get_string_prop( $image, 'src' );
+				if ( '' !== $raw_src ) {
+					$object->src = $this->sanitize_image_url( $raw_src );
 				}
 
 				$raw_srcset       = $this->get_string_prop( $image, 'srcset' );
@@ -180,45 +250,57 @@ class Controller implements ControllerInterface {
 				$object->sizes = ! empty( $raw_sizes ) ? $this->sanitize_sizes( $raw_sizes ) : '';
 				break;
 			case 'picture':
-				if ( isset( $image->src ) && ! empty( $image->src ) && is_string( $image->src ) ) {
-					$object->src = $this->sanitize_image_url( $image->src );
+				$raw_src = $this->get_string_prop( $image, 'src' );
+				if ( '' !== $raw_src ) {
+					$object->src = $this->sanitize_image_url( $raw_src );
 				}
+
+				$sources         = isset( $image->sources ) && is_array( $image->sources ) ? array_slice( $image->sources, 0, self::MAX_PICTURE_SOURCES ) : [];
 				$object->sources = array_map(
 					function ( $source ) {
-						if ( empty( $source->type ) ) {
+						if ( is_object( $source ) && empty( $source->type ) ) {
 							Logger::notice( 'The source type is missing in the image object.', [ 'source' => $source ] );
 						}
 
 						return $this->validate_source_object( $source );
 					},
-					$image->sources
+					$sources
 				);
-				$object->sources = array_filter( $object->sources ); // Remove invalid sources.
+				$object->sources = array_values( array_filter( $object->sources ) ); // Remove invalid sources.
 				break;
 			default:
 				// For other types, add the first non-empty key to the object.
 				foreach ( $keys as $key ) {
 					if ( isset( $image->$key ) && ! empty( $image->$key ) ) {
 						if ( is_array( $image->$key ) ) {
-							$sanitized_array = array_map(
-								function ( $item ) {
-									// Rebuild each item from a whitelist rather than mutating and
-									// returning the attacker-supplied object as-is, so unrecognized
-									// properties never ride through to the stored JSON.
-									$sanitized_item = new \stdClass();
+							$sanitized_array = [];
 
-									$item_src            = is_object( $item ) ? $this->get_string_prop( $item, 'src' ) : '';
-									$sanitized_item->src = '' !== $item_src ? $this->sanitize_image_url( $item_src ) : '';
+							foreach ( array_slice( $image->$key, 0, self::MAX_BG_SET_ENTRIES ) as $item ) {
+								// Rebuild each item from a whitelist rather than mutating and
+								// returning the attacker-supplied object as-is, so unrecognized
+								// properties never ride through to the stored JSON.
+								$item_src = is_object( $item ) ? $this->get_string_prop( $item, 'src' ) : '';
+								$item_src = '' !== $item_src ? $this->sanitize_bg_set_src( $item_src, $object->type ) : '';
 
-									return $sanitized_item;
-								},
-								$image->$key
-							);
+								if ( '' === $item_src ) {
+									continue;
+								}
+
+								$sanitized_item      = new \stdClass();
+								$sanitized_item->src = $item_src;
+								$sanitized_array[]   = $sanitized_item;
+							}
+
+							if ( empty( $sanitized_array ) ) {
+								continue;
+							}
 
 							$object->$key = $sanitized_array;
 
-						} else {
+						} elseif ( is_string( $image->$key ) ) {
 							$object->$key = $this->sanitize_image_url( $image->$key );
+						} else {
+							continue;
 						}
 						break;
 					}
@@ -242,6 +324,39 @@ class Controller implements ControllerInterface {
 	}
 
 	/**
+	 * Sanitizes one background image entry.
+	 *
+	 * A bg-img entry is an image URL. A bg-img-set entry is an image URL followed by an optional density or width
+	 * descriptor.
+	 *
+	 * @param string $src  Raw entry.
+	 * @param string $type Image type.
+	 *
+	 * @return string Sanitized entry, or an empty string when it can't be stored.
+	 */
+	private function sanitize_bg_set_src( string $src, string $type ): string {
+		$descriptor = '';
+
+		if ( 'bg-img-set' === $type && preg_match( '/^(\S+)\s+(\S+)$/', trim( $src ), $parts ) ) {
+			$src        = $parts[1];
+			$descriptor = $parts[2];
+
+			if ( ! $this->is_valid_descriptor( $descriptor ) ) {
+				return '';
+			}
+		}
+
+		$url = $this->sanitize_image_url( $src );
+
+		// No extension check: background images are often served without one (CDN or PHP image endpoints).
+		if ( '' === $url ) {
+			return '';
+		}
+
+		return '' === $descriptor ? $url : $url . ' ' . $descriptor;
+	}
+
+	/**
 	 * Safely read a string property from an untrusted, attacker-supplied object.
 	 *
 	 * @param object $data The object to read the property from.
@@ -255,17 +370,49 @@ class Controller implements ControllerInterface {
 	/**
 	 * Sanitize image url before saving them into database.
 	 *
+	 * The checks run on the sanitized value that is stored, and on the original one. The value is rejected when the
+	 * sanitizer changed more than encoding spaces, so removed characters can never assemble a new value.
+	 *
 	 * @param string $url The image url.
-	 * @return string
+	 * @return string Sanitized URL, or an empty string when it can't be stored.
 	 */
 	private function sanitize_image_url( string $url ) {
 		$sanitize_url = esc_url_raw( $url );
 		if ( $this->is_relative( $url ) && strpos( $url, '/' ) !== 0 ) {
 			$sanitize_url = esc_url_raw( '/' . $url );
-			$sanitize_url = substr( $sanitize_url, 1 );
+			$sanitize_url = (string) substr( $sanitize_url, 1 );
+		}
+
+		if (
+			! $this->is_safe_sanitized_beacon_url( $url, $sanitize_url )
+			|| $this->is_fonts_api_url( $sanitize_url )
+		) {
+			return '';
 		}
 
 		return $sanitize_url;
+	}
+
+	/**
+	 * Checks if a URL is served by a fonts API host, or by a host that can't be compared with them.
+	 *
+	 * Hosts with percent-encoded or non-ASCII characters are treated as fonts API hosts.
+	 *
+	 * @param string $url URL, absolute or protocol-relative.
+	 * @return bool
+	 */
+	private function is_fonts_api_url( string $url ): bool {
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+
+		if ( ! is_string( $host ) ) {
+			return false;
+		}
+
+		if ( preg_match( '/[^\x21-\x7e]|%/', $host ) ) {
+			return true;
+		}
+
+		return in_array( rtrim( strtolower( $host ), '.' ), self::FONTS_API_HOSTS, true );
 	}
 
 	/**
@@ -309,7 +456,21 @@ class Controller implements ControllerInterface {
 	 * @return bool
 	 */
 	private function validate_image( $image_object ): bool {
-		$valid_image = ! empty( $image_object->src ) ? $this->validate_image_src( $image_object->src ?? '' ) : true;
+		switch ( $image_object->type ) {
+			case 'bg-img':
+			case 'bg-img-set':
+				$valid_image = ! empty( $image_object->bg_set ) && is_array( $image_object->bg_set );
+				break;
+			case 'picture':
+				// The picture src may be empty when the element has no img, its sources are then required.
+				$valid_image = ! empty( $image_object->src )
+					? $this->validate_image_src( $image_object->src )
+					: ! empty( $image_object->sources );
+				break;
+			default:
+				$valid_image = $this->validate_image_src( $image_object->src ?? '' );
+				break;
+		}
 
 		/**
 		 * Filters If the image src is a valid image or not.
@@ -318,7 +479,7 @@ class Controller implements ControllerInterface {
 		 * @param string $image_src_url Image src url.
 		 * @param object $image_object Image object with full details.
 		 */
-		return (bool) apply_filters( 'rocket_atf_valid_image', $valid_image, $image_object->src, $image_object );
+		return (bool) apply_filters( 'rocket_atf_valid_image', $valid_image, $image_object->src ?? '', $image_object );
 	}
 
 	/**
@@ -373,7 +534,7 @@ class Controller implements ControllerInterface {
 		$source = (array) $source;
 
 		// Validate required fields exist.
-		if ( empty( $source['srcset'] ) ) {
+		if ( empty( $source['srcset'] ) || ! is_string( $source['srcset'] ) ) {
 			return null;
 		}
 
@@ -383,18 +544,27 @@ class Controller implements ControllerInterface {
 			return null;
 		}
 
+		// A srcset with a single candidate is output as an href: it must point to an image.
+		if ( false === strpos( $sanitized_srcset, ',' ) ) {
+			$candidate = (string) strtok( $sanitized_srcset, ' ' );
+
+			if ( ! $this->validate_image_src( $candidate ) ) {
+				return null;
+			}
+		}
+
 		// Validate and sanitize media query.
-		$sanitized_media = ! empty( $source['media'] )
+		$sanitized_media = ! empty( $source['media'] ) && is_string( $source['media'] )
 			? $this->sanitize_media_query( $source['media'] )
 			: '';
 
 		// Validate and sanitize sizes.
-		$sanitized_sizes = ! empty( $source['sizes'] )
+		$sanitized_sizes = ! empty( $source['sizes'] ) && is_string( $source['sizes'] )
 			? $this->sanitize_sizes( $source['sizes'] )
 			: '';
 
 		// Validate MIME type.
-		$sanitized_type = $this->validate_mime_type( $source['type'] );
+		$sanitized_type = $this->validate_mime_type( isset( $source['type'] ) && is_string( $source['type'] ) ? $source['type'] : '' );
 		return [
 			'srcset' => $sanitized_srcset,
 			'media'  => $sanitized_media,
@@ -412,7 +582,7 @@ class Controller implements ControllerInterface {
 	private function sanitize_srcset( $srcset ) {
 		// Validate srcset format: url [descriptor], url [descriptor], ...
 		// An invalid candidate is skipped (never stored) without rejecting the valid ones.
-		$candidates    = $this->parse_srcset_candidates( $srcset );
+		$candidates    = array_slice( $this->parse_srcset_candidates( $srcset ), 0, self::MAX_SRCSET_CANDIDATES );
 		$clean_sources = [];
 
 		foreach ( $candidates as $candidate ) {
@@ -438,6 +608,8 @@ class Controller implements ControllerInterface {
 		if (
 			! preg_match( '/^[^\s<>"\']+$/', $url )
 			|| $this->hasOnAttribute( $url )
+			|| ! $this->is_safe_beacon_url( $url )
+			|| $this->is_fonts_api_url( $url )
 		) {
 			return false;
 		}
@@ -450,9 +622,20 @@ class Controller implements ControllerInterface {
 			return false;
 		}
 
-		// Width descriptors are integers, density descriptors may be decimals.
-		// Example: "1x", "1.5x", ".5x" or "480w".
-		return '' === $descriptor || (bool) preg_match( '/^(?:\d+w|(?:\d+(?:\.\d+)?|\.\d+)x)$/i', $descriptor );
+		return '' === $descriptor || $this->is_valid_descriptor( $descriptor );
+	}
+
+	/**
+	 * Checks a srcset descriptor.
+	 *
+	 * Width descriptors are integers, density descriptors may be decimals.
+	 * Example: "1x", "1.5x", ".5x" or "480w".
+	 *
+	 * @param string $descriptor Descriptor.
+	 * @return bool
+	 */
+	private function is_valid_descriptor( string $descriptor ): bool {
+		return (bool) preg_match( '/^(?:\d+w|(?:\d+(?:\.\d+)?|\.\d+)x)$/i', $descriptor );
 	}
 
 	/**
@@ -508,6 +691,10 @@ class Controller implements ControllerInterface {
 	 * @return string Sanitized media query or empty string if invalid.
 	 */
 	private function sanitize_media_query( $media ) {
+		if ( strlen( $media ) > self::MAX_ATTRIBUTE_LENGTH ) {
+			return '';
+		}
+
 		// Check for event handlers or malicious content.
 		if ( $this->hasOnAttribute( $media ) ) {
 			return '';
@@ -534,6 +721,10 @@ class Controller implements ControllerInterface {
 	 * @return string Sanitized sizes or empty string if invalid.
 	 */
 	private function sanitize_sizes( $sizes ) {
+		if ( strlen( $sizes ) > self::MAX_ATTRIBUTE_LENGTH ) {
+			return '';
+		}
+
 		// Check for event handlers or malicious content.
 		if ( $this->hasOnAttribute( $sizes ) ) {
 			return '';
