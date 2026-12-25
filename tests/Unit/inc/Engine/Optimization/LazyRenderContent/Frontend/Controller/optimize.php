@@ -37,8 +37,6 @@ class TestOptimize extends TestCase {
 			->once()
 			->andReturn( false );
 
-		Functions\when( 'rocket_bypass' )->justReturn( false );
-
 		Filters\expectApplied( 'rocket_disable_meta_generator' )
 			->atMost()
 			->once()
