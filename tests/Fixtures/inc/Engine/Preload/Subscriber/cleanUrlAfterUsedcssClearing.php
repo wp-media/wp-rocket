@@ -51,7 +51,7 @@ return [
 			'missing' => [],
 		],
 	],
-	'manualPreloadOffShouldLeaveRowUntouched' => [
+	'manualPreloadOffShouldRequeueAndUnlockRow' => [
 		'config' => [
 			'manual_preload' => false,
 			'hook' => 'rocket_rucss_after_clearing_usedcss',
@@ -59,11 +59,33 @@ return [
 			'data' => [ $locked_row ],
 		],
 		'expected' => [
-			'data' => [ $locked_row ],
-			'missing' => [
+			'data' => [
 				[
 					'url' => 'https://example.org/url',
 					'status' => 'pending',
+					'is_locked' => false,
+				],
+			],
+			'missing' => [
+				[
+					'url' => 'https://example.org/url',
+					'is_locked' => true,
+				],
+			],
+		],
+	],
+	'manualPreloadOffShouldNotCreateRow' => [
+		'config' => [
+			'manual_preload' => false,
+			'hook' => 'rocket_rucss_after_clearing_usedcss',
+			'arg' => 'https://example.org/unknown',
+			'data' => [],
+		],
+		'expected' => [
+			'data' => [],
+			'missing' => [
+				[
+					'url' => 'https://example.org/unknown',
 				],
 			],
 		],

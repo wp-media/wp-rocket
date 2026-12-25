@@ -644,6 +644,63 @@ class Cache extends AbstractQuery {
 	}
 
 	/**
+	 * Unlock all URLs which have no used CSS job left to release their lock.
+	 *
+	 * A "to-submit" job is kept locked too, as a job reset for a retry still holds its lock.
+	 *
+	 * @return void
+	 */
+	public function unlock_without_used_css_job() {
+		// Get the database interface.
+		$db = $this->get_db();
+
+		// Bail if no database interface is available.
+		if ( ! $db ) {
+			return;
+		}
+
+		$prefixed_table_name = $db->prefix . $this->table_name;
+		$used_css_table_name = $db->prefix . 'wpr_rucss_used_css';
+
+		// A missing table keeps the locks, there is nothing to report.
+		$suppress = $db->suppress_errors();
+
+		$db->query( "UPDATE `$prefixed_table_name` SET is_locked = false WHERE is_locked = true AND url NOT IN ( SELECT url FROM `$used_css_table_name` WHERE status IN ( 'to-submit', 'pending', 'in-progress' ) )" );
+
+		$db->suppress_errors( $suppress );
+	}
+
+	/**
+	 * Set an existing URL to pending and unlock it, without creating a new row.
+	 *
+	 * @param string $url URL to requeue.
+	 *
+	 * @return void
+	 */
+	public function requeue_and_unlock( string $url ) {
+		// Get the database interface.
+		$db = $this->get_db();
+
+		// Bail if no database interface is available.
+		if ( ! $db ) {
+			return;
+		}
+
+		$prefixed_table_name = $db->prefix . $this->table_name;
+		$suppress            = $db->suppress_errors();
+
+		$db->query(
+			$db->prepare(
+				"UPDATE `$prefixed_table_name` SET status = 'pending', is_locked = false, modified = %s WHERE url = %s",
+				current_time( 'mysql', true ),
+				untrailingslashit( strtok( $url, '?' ) )
+			)
+		);
+
+		$db->suppress_errors( $suppress );
+	}
+
+	/**
 	 * Unlock a URL.
 	 *
 	 * @param string $url URL to unlock.
