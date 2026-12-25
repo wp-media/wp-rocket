@@ -10,6 +10,7 @@ use WP_Rocket\Engine\Optimization\DelayJS\Admin\Settings as DelayJSSettings;
 use WP_Rocket\Engine\Admin\RocketInsights\Context\Context;
 use WP_Rocket\Abstract_Render;
 use WP_Rocket\Admin\Options_Data;
+use WP_Rocket\Engine\Tracking\TrackingTrait;
 
 /**
  * Registers the admin page and WP Rocket settings.
@@ -18,6 +19,8 @@ use WP_Rocket\Admin\Options_Data;
  * @since 3.0
  */
 class Page extends Abstract_Render {
+	use TrackingTrait;
+
 	/**
 	 * Plugin slug.
 	 *
@@ -110,9 +113,14 @@ class Page extends Abstract_Render {
 	private $ri_context;
 
 	/**
-	 * Creates an instance of the Page object.
+	 * Shared user instance
 	 *
-	 * @since 3.0
+	 * @var User
+	 */
+	private $shared_user;
+
+	/**
+	 * Creates an instance of the Page object.
 	 *
 	 * @param array        $args        Array of required arguments to add the admin page.
 	 * @param Settings     $settings    Instance of Settings class.
@@ -124,6 +132,8 @@ class Page extends Abstract_Render {
 	 * @param string       $template_path Path to views.
 	 * @param Options_Data $options       WP Rocket options instance.
 	 * @param Context      $ri_context   Rocket Insights context instance.
+	 * @param User         $shared_user  Shared user instance.
+	 * @since 3.0
 	 */
 	public function __construct(
 		array $args,
@@ -135,7 +145,8 @@ class Page extends Abstract_Render {
 		SiteList $delayjs_sitelist,
 		$template_path,
 		Options_Data $options,
-		Context $ri_context
+		Context $ri_context,
+		User $shared_user
 	) {
 		parent::__construct( $template_path );
 		$args = array_merge(
@@ -158,6 +169,7 @@ class Page extends Abstract_Render {
 		$this->delayjs_sitelist = $delayjs_sitelist;
 		$this->options          = $options;
 		$this->ri_context       = $ri_context;
+		$this->shared_user      = $shared_user;
 	}
 
 	/**
@@ -212,13 +224,14 @@ class Page extends Abstract_Render {
 		if ( $rocket_valid_key ) {
 			$this->dashboard_section();
 			$this->rocket_insights_section();
+			$this->cdn_section();
 			$this->assets_section();
 			$this->media_section();
 			$this->preload_section();
 			$this->advanced_cache_section();
 			$this->database_section();
-			$this->cdn_section();
 			$this->heartbeat_section();
+			$this->account_section();
 			$this->addons_section();
 			$this->cloudflare_section();
 			$this->sucuri_section();
@@ -238,6 +251,9 @@ class Page extends Abstract_Render {
 			[
 				'slug'            => $this->slug, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic content is properly escaped in the view.
 				'btn_submit_text' => $btn_submit_text, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic content is properly escaped in the view.
+				'tools_page'      => [
+					'mcp_server_beacon' => $this->beacon->get_suggest( 'mcp_server' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic content is properly escaped in the view.
+				],
 			]
 		);
 	}
@@ -260,6 +276,53 @@ class Page extends Abstract_Render {
 	}
 
 	/**
+	 * Appends the Imagify card to the add-on cards of the Dashboard sidebar.
+	 *
+	 * @since 3.24
+	 *
+	 * @param array $cards Add-on cards data.
+	 *
+	 * @return array
+	 */
+	public function add_imagify_addon_card( array $cards ): array {
+		$card = $this->render->get_imagify_addon_card_data();
+
+		if ( ! empty( $card ) ) {
+			$cards[] = $card;
+		}
+
+		return $cards;
+	}
+
+	/**
+	 * Appends the "Cache files" action to the quick actions of the Dashboard sidebar.
+	 *
+	 * @since 3.24.4
+	 *
+	 * @param array $actions Quick actions data.
+	 *
+	 * @return array
+	 */
+	public function add_cache_quick_action( array $actions ): array {
+		if ( ! current_user_can( 'rocket_purge_cache' ) || ! rocket_valid_key() ) {
+			return $actions;
+		}
+
+		$referer = rawurlencode( admin_url( 'options-general.php?page=' . $this->slug ) . '#dashboard' );
+		$preload = (bool) $this->options->get( 'manual_preload', 0 );
+
+		$actions[] = [
+			'id'           => 'purge_cache',
+			'title'        => __( 'Cache files', 'rocket' ),
+			'description'  => $preload ? __( 'Clear and preload all the cache files.', 'rocket' ) : __( 'Clear all the cache files.', 'rocket' ),
+			'button_label' => $preload ? __( 'Clear and preload', 'rocket' ) : __( 'Clear', 'rocket' ),
+			'button_url'   => wp_nonce_url( admin_url( 'admin-post.php?action=purge_cache&type=all&_wp_http_referer=' . $referer ), 'purge_cache_all' ),
+		];
+
+		return $actions;
+	}
+
+	/**
 	 * Adds the async attribute to the Wistia script
 	 *
 	 * @since 3.6.1
@@ -278,7 +341,7 @@ class Page extends Abstract_Render {
 	}
 
 	/**
-	 * Returns the customer data to display on the dashboard
+	 * Returns the customer data to display on the account page
 	 *
 	 * @since 3.7.3 Update to use the user client class to get the data
 	 * @since 3.0
@@ -290,11 +353,12 @@ class Page extends Abstract_Render {
 		$user      = new User( $user_data );
 
 		$data = [
-			'license_expiration'    => __( 'Unavailable', 'rocket' ),
-			'license_class'         => 'wpr-isInvalid',
-			'is_from_one_dot_com'   => false,
-			'can_update_plugin'     => false,
-			'update_blocked_reason' => '',
+			'license_expiration'       => __( 'Unavailable', 'rocket' ),
+			'license_class'            => 'wpr-isInvalid',
+			'is_from_one_dot_com'      => false,
+			'can_update_plugin'        => false,
+			'update_blocked_reason'    => '',
+			'license_expiration_label' => __( 'Expiration date', 'rocket' ),
 		];
 
 		$data['license_type'] = rocket_get_license_type( $user_data );
@@ -302,6 +366,12 @@ class Page extends Abstract_Render {
 		if ( ! is_object( $user_data ) ) {
 			return $data;
 		}
+
+		// The refresh of the customer data runs in this request: keep the shared user current for the assistant check.
+		$this->shared_user->set_user( $user_data );
+
+		/** This filter is documented in inc/Engine/Support/Subscriber.php */
+		$data['assistant_available'] = wpm_apply_filters_typed( 'boolean', 'rocket_ai_assistant_available', true );
 
 		if ( ! empty( $user_data->licence_expiration ) ) {
 			$data['license_class'] = ( time() < $user_data->licence_expiration && ! $user->is_revoked() ) ? 'wpr-isValid' : 'wpr-isInvalid';
@@ -320,6 +390,10 @@ class Page extends Abstract_Render {
 		// Get plugin update status.
 		$data['can_update_plugin']     = $user->can_update_plugin();
 		$data['update_blocked_reason'] = $user->get_update_blocked_reason();
+
+		if ( $user->is_trial_customer() ) {
+			$data['license_expiration_label'] = __( 'Trial end date', 'rocket' );
+		}
 
 		return $data;
 	}
@@ -345,6 +419,7 @@ class Page extends Abstract_Render {
 			'sucury_waf_api_key'          => 1,
 			'cache_webp'                  => 1,
 			'cache_logged_user'           => 1,
+			'wpr-js-tips'                 => 1,
 		];
 
 		if ( ! isset( $_POST['option']['name'] ) || ! isset( $allowed[ $_POST['option']['name'] ] ) ) {
@@ -436,6 +511,22 @@ class Page extends Abstract_Render {
 	}
 
 	/**
+	 * Registers Account section.
+	 *
+	 * @since 3.24
+	 */
+	private function account_section() {
+		$this->settings->add_page_section(
+			'account',
+			[
+				'title'            => __( 'Account', 'rocket' ),
+				'menu_description' => __( 'License & billing', 'rocket' ),
+				'customer_data'    => $this->customer_data(),
+			]
+		);
+	}
+
+	/**
 	 * Registers Dashboard section.
 	 *
 	 * @since 3.0
@@ -445,9 +536,7 @@ class Page extends Abstract_Render {
 			'dashboard',
 			[
 				'title'                   => __( 'Dashboard', 'rocket' ),
-				'menu_description'        => __( 'Get help, account info', 'rocket' ),
-				'faq'                     => $this->beacon->get_suggest( 'faq' ),
-				'customer_data'           => $this->customer_data(),
+				'menu_description'        => __( 'Performance overview', 'rocket' ),
 				'rocket_insights_enabled' => $this->ri_context->is_allowed(),
 			]
 		);
@@ -494,8 +583,9 @@ class Page extends Abstract_Render {
 		$this->settings->add_page_section(
 			'file_optimization',
 			[
-				'title'            => __( 'File Optimization', 'rocket' ),
+				'title'            => __( 'JavaScript & CSS', 'rocket' ),
 				'menu_description' => __( 'Optimize CSS & JS', 'rocket' ),
+				'group'            => 'page_optimization',
 			]
 		);
 
@@ -512,15 +602,6 @@ class Page extends Abstract_Render {
 
 		$this->settings->add_settings_sections(
 			[
-				'css' => [
-					'title'  => __( 'CSS Files', 'rocket' ),
-					'help'   => [
-						'id'  => $this->beacon->get_suggest( 'css_section' ),
-						'url' => $files_beacon['url'],
-					],
-					'page'   => 'file_optimization',
-					'helper' => $css_section_helper,
-				],
 				'js'  => [
 					'title'  => __( 'JavaScript Files', 'rocket' ),
 					'help'   => [
@@ -530,6 +611,15 @@ class Page extends Abstract_Render {
 					'page'   => 'file_optimization',
 					// translators: %1$s = type of minification (HTML, CSS or JS), %2$s = “WP Rocket”.
 					'helper' => rocket_maybe_disable_minify_js() ? sprintf( __( '%1$s Minification is currently activated in <strong>Autoptimize</strong>. If you want to use %2$s’s minification, disable those options in Autoptimize.', 'rocket' ), 'JS', WP_ROCKET_PLUGIN_NAME ) : '',
+				],
+				'css' => [
+					'title'  => __( 'CSS Files', 'rocket' ),
+					'help'   => [
+						'id'  => $this->beacon->get_suggest( 'css_section' ),
+						'url' => $files_beacon['url'],
+					],
+					'page'   => 'file_optimization',
+					'helper' => $css_section_helper,
 				],
 			]
 		);
@@ -572,7 +662,7 @@ class Page extends Abstract_Render {
 					'description'       => __( 'Specify URLs of CSS files to be excluded from minification (one per line).', 'rocket' ),
 					'helper'            => __( '<strong>Internal:</strong> The domain part of the URL will be stripped automatically. Use (.*).css wildcards to exclude all CSS files located at a specific path.', 'rocket' ) . '<br>' .
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					sprintf( __( '<strong>3rd Party:</strong> Use either the full URL path or only the domain name, to exclude external CSS. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $exclude_css_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $exclude_css_beacon['id'] ) . '" rel="noopener noreferrer" target="_blank">', '</a>' ),
+					sprintf( __( '<strong>3rd Party:</strong> Use either the full URL path or only the domain name, to exclude external CSS. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $exclude_css_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $exclude_css_beacon['id'] ) . '" rel="noopener noreferrer" target="_blank">', '</a>' ),
 					'container_class'   => [
 						'wpr-field--children',
 					],
@@ -601,7 +691,7 @@ class Page extends Abstract_Render {
 					'helper'            => $disable_ocd ? sprintf(
 						// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
 						__( 'Optimize CSS Delivery features are disabled on local environments. %1$sLearn more%2$s', 'rocket' ),
-						'<a href="' . esc_url( $offline_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $offline_beacon['id'] ) . '" target="_blank">',
+						'<a href="' . esc_url( $offline_beacon['url'] ) . '"' . $this->get_more_info_attributes_html( $this->get_assistant_prompt( 'WP Rocket', __( 'Optimize CSS Delivery', 'rocket' ) ) ) . ' target="_blank">',
 						'</a>'
 					) : '',
 				],
@@ -623,7 +713,7 @@ class Page extends Abstract_Render {
 							'label'       => __( 'Remove Unused CSS', 'rocket' ),
 							'disabled'    => $invalid_license || $rucss_status['disable'] ? 'disabled' : false,
 							// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-							'description' => sprintf( __( 'Removes unused CSS per page and helps to reduce page size and HTTP requests. Recommended for best performance. Test thoroughly! %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $rucss_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $rucss_beacon['id'] ) . '" target="_blank">', '</a>' ),
+							'description' => sprintf( __( 'Removes unused CSS per page and helps to reduce page size and HTTP requests. Recommended for best performance. Test thoroughly! %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $rucss_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $rucss_beacon['id'] ) . '" target="_blank">', '</a>' ),
 							'warning'     => $invalid_license ? [] : [
 								'title'        => __( 'This could break things!', 'rocket' ),
 								'description'  => __( 'If you notice any errors on your website after having activated this setting, just deactivate it again, and your site will be back to normal.', 'rocket' ),
@@ -654,7 +744,7 @@ class Page extends Abstract_Render {
 								// translators: %1$s = plugin name.
 								sprintf( _x( 'Load CSS asynchronously is currently handled by the %1$s plugin. If you want to use WP Rocket’s load CSS asynchronously option, disable the %1$s plugin.', 'WP Critical CSS compatibility', 'rocket' ), 'WP Critical CSS' ) :
 								// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-								sprintf( __( 'Generates critical path CSS and loads CSS asynchronously. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $async_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $async_beacon['id'] ) . '" target="_blank">', '</a>' ),
+								sprintf( __( 'Generates critical path CSS and loads CSS asynchronously. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $async_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $async_beacon['id'] ) . '" target="_blank">', '</a>' ),
 							'disabled'    => is_plugin_active( 'wp-criticalcss/wp-criticalcss.php' ) ? 'disabled' : '',
 							'sub_fields'  => [
 								'critical_css' =>
@@ -662,7 +752,7 @@ class Page extends Abstract_Render {
 										'type'        => 'textarea',
 										'label'       => __( 'Fallback critical CSS', 'rocket' ),
 										// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-										'helper'      => sprintf( __( 'Provides a fallback if auto-generated critical path CSS is incomplete. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $fallback_css_beacon['url'] ) . '#fallback" data-beacon-article="' . esc_attr( $fallback_css_beacon['id'] ) . '" target="_blank">', '</a>' ),
+										'helper'      => sprintf( __( 'Provides a fallback if auto-generated critical path CSS is incomplete. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $fallback_css_beacon['url'] ) . '#fallback" data-wpr-more-info data-beacon-article="' . esc_attr( $fallback_css_beacon['id'] ) . '" target="_blank">', '</a>' ),
 										'sanitize_callback' => 'sanitize_textarea',
 										'parent'      => '',
 										'section'     => 'css',
@@ -694,7 +784,7 @@ class Page extends Abstract_Render {
 					'type'              => 'checkbox',
 					'label'             => __( 'Combine JavaScript files <em>(Enable Minify JavaScript files to select)</em>', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'Combine JavaScript files combines your site’s internal, 3rd party and inline JS reducing HTTP requests. Not recommended if your site uses HTTP/2. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $combine_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $combine_beacon['id'] ) . '" target="_blank">', '</a>' ),
+					'description'       => sprintf( __( 'Combine JavaScript files combines your site’s internal, 3rd party and inline JS reducing HTTP requests. Not recommended if your site uses HTTP/2. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $combine_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $combine_beacon['id'] ) . '" target="_blank">', '</a>' ),
 					'helper'            => get_rocket_option( 'delay_js' ) ? __( 'For compatibility and best results, this option is disabled when delay javascript execution is enabled.', 'rocket' ) : '',
 					'container_class'   => [
 						$disable_combine_js ? 'wpr-isDisabled' : '',
@@ -718,7 +808,7 @@ class Page extends Abstract_Render {
 					'type'              => 'textarea',
 					'label'             => __( 'Excluded Inline JavaScript', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'Specify patterns of inline JavaScript to be excluded from concatenation (one per line). %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $inline_js_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $inline_js_beacon['id'] ) . '" rel="noopener noreferrer" target="_blank">', '</a>' ),
+					'description'       => sprintf( __( 'Specify patterns of inline JavaScript to be excluded from concatenation (one per line). %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $inline_js_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $inline_js_beacon['id'] ) . '" rel="noopener noreferrer" target="_blank">', '</a>' ),
 					'container_class'   => [
 						'wpr-field--children',
 					],
@@ -738,7 +828,7 @@ class Page extends Abstract_Render {
 					'description'       => __( 'Specify URLs of JavaScript files to be excluded from minification and concatenation (one per line).', 'rocket' ),
 					'helper'            => __( '<strong>Internal:</strong> The domain part of the URL will be stripped automatically. Use (.*).js wildcards to exclude all JS files located at a specific path.', 'rocket' ) . '<br>' .
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					sprintf( __( '<strong>3rd Party:</strong> Use either the full URL path or only the domain name, to exclude external JS. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $exclude_js_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $exclude_js_beacon['id'] ) . '" rel="noopener noreferrer" target="_blank">', '</a>' ),
+					sprintf( __( '<strong>3rd Party:</strong> Use either the full URL path or only the domain name, to exclude external JS. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $exclude_js_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $exclude_js_beacon['id'] ) . '" rel="noopener noreferrer" target="_blank">', '</a>' ),
 					'container_class'   => [
 						'wpr-field--children',
 					],
@@ -756,7 +846,7 @@ class Page extends Abstract_Render {
 					'type'              => 'checkbox',
 					'label'             => __( 'Load JavaScript deferred', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'Load JavaScript deferred eliminates render-blocking JS on your site and can improve load time. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $defer_js_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $defer_js_beacon['id'] ) . '" target="_blank">', '</a>' ),
+					'description'       => sprintf( __( 'Load JavaScript deferred eliminates render-blocking JS on your site and can improve load time. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $defer_js_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $defer_js_beacon['id'] ) . '" target="_blank">', '</a>' ),
 					'section'           => 'js',
 					'page'              => 'file_optimization',
 					'default'           => 0,
@@ -769,7 +859,7 @@ class Page extends Abstract_Render {
 					'type'              => 'textarea',
 					'label'             => __( 'Excluded JavaScript Files', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'Specify URLs or keywords of JavaScript files to be excluded from defer (one per line). %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $exclude_defer_js['url'] ) . '" data-beacon-article="' . esc_attr( $exclude_defer_js['id'] ) . '" target="_blank">', '</a>' ),
+					'description'       => sprintf( __( 'Specify URLs or keywords of JavaScript files to be excluded from defer (one per line). %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $exclude_defer_js['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $exclude_defer_js['id'] ) . '" target="_blank">', '</a>' ),
 					'placeholder'       => '/wp-content/themes/some-theme/(.*).js',
 					'parent'            => 'defer_all_js',
 					'section'           => 'js',
@@ -787,7 +877,7 @@ class Page extends Abstract_Render {
 						'type'              => 'checkbox',
 						'label'             => __( 'Delay JavaScript execution', 'rocket' ),
 						// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-						'description'       => sprintf( __( 'Improves performance by delaying the loading of JavaScript files until user interaction (e.g. scroll, click). %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $delay_js_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $delay_js_beacon['id'] ) . '" target="_blank">', '</a>' ),
+						'description'       => sprintf( __( 'Improves performance by delaying the loading of JavaScript files until user interaction (e.g. scroll, click). %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $delay_js_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $delay_js_beacon['id'] ) . '" target="_blank">', '</a>' ),
 						'section'           => 'js',
 						'page'              => 'file_optimization',
 						'default'           => 0,
@@ -874,8 +964,9 @@ class Page extends Abstract_Render {
 		$this->settings->add_page_section(
 			'media',
 			[
-				'title'            => __( 'Media', 'rocket' ),
+				'title'            => __( 'Image & Media', 'rocket' ),
 				'menu_description' => __( 'LazyLoad, image dimensions, font optimization', 'rocket' ),
+				'group'            => 'page_optimization',
 			]
 		);
 
@@ -937,11 +1028,16 @@ class Page extends Abstract_Render {
 
 		$this->settings->add_settings_sections(
 			[
+				'imagify_banner_section'    => [
+					'title' => __( 'Imagify', 'rocket' ),
+					'type'  => 'render_imagify_banner',
+					'page'  => 'media',
+				],
 				'lazyload_section'          => [
 					'title'       => __( 'LazyLoad', 'rocket' ),
 					'type'        => 'fields_container',
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description' => sprintf( __( 'It can improve actual and perceived loading time as images, iframes, and videos will be loaded only as they enter (or about to enter) the viewport and reduces the number of HTTP requests. %1$sMore Info%2$s', 'rocket' ), '<a href="' . esc_url( $lazyload_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $lazyload_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ),
+					'description' => sprintf( __( 'It can improve actual and perceived loading time as images, iframes, and videos will be loaded only as they enter (or about to enter) the viewport and reduces the number of HTTP requests. %1$sMore Info%2$s', 'rocket' ), '<a href="' . esc_url( $lazyload_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $lazyload_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ),
 					'help'        => [
 						'id'  => $this->beacon->get_suggest( 'lazyload_section' ),
 						'url' => $lazyload_beacon['url'],
@@ -954,17 +1050,14 @@ class Page extends Abstract_Render {
 					'title'       => __( 'Image Dimensions', 'rocket' ),
 					'type'        => 'fields_container',
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description' => sprintf( __( 'Add missing width and height attributes to images. Helps prevent layout shifts and improve the reading experience for your visitors. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $dimensions['url'] ) . '" data-beacon-article="' . esc_attr( $dimensions['id'] ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ),
+					'description' => sprintf( __( 'Add missing width and height attributes to images. Helps prevent layout shifts and improve the reading experience for your visitors. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $dimensions['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $dimensions['id'] ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ),
 					'help'        => $dimensions,
 					'page'        => 'media',
 				],
 				'font_optimization_section' => [
 					'title' => __( 'Fonts', 'rocket' ),
 					'type'  => 'fields_container',
-					'help'  => [
-						'id'  => $this->beacon->get_suggest( 'fonts_section' ),
-						'url' => $fonts['url'],
-					],
+					'help'  => $fonts,
 					'page'  => 'media',
 				],
 			]
@@ -1051,7 +1144,7 @@ class Page extends Abstract_Render {
 					'type'            => 'textarea',
 					'label'           => __( 'Excluded images or iframes', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'     => sprintf( __( 'Specify keywords (e.g. image filename, CSS filename, CSS class, domain) from the image or iframe code to be excluded (one per line). %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $exclude_lazyload['url'] ) . '" data-beacon-article="' . esc_attr( $exclude_lazyload['id'] ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ),
+					'description'     => sprintf( __( 'Specify keywords (e.g. image filename, CSS filename, CSS class, domain) from the image or iframe code to be excluded (one per line). %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $exclude_lazyload['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $exclude_lazyload['id'] ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ),
 					'section'         => 'lazyload_section',
 					'page'            => 'media',
 					'default'         => [],
@@ -1069,7 +1162,7 @@ class Page extends Abstract_Render {
 					'type'              => 'checkbox',
 					'label'             => __( 'Preload fonts', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'Preload above-the-fold fonts to enhance layout stability and optimize text-based LCP elements. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $fonts_preload['url'] ) . '" data-beacon-article="' . esc_attr( $fonts_preload['id'] ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ),
+					'description'       => sprintf( __( 'Preload above-the-fold fonts to enhance layout stability and optimize text-based LCP elements. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $fonts_preload['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $fonts_preload['id'] ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ),
 					'section'           => 'font_optimization_section',
 					'page'              => 'media',
 					'default'           => 0,
@@ -1079,7 +1172,7 @@ class Page extends Abstract_Render {
 					'type'              => 'checkbox',
 					'label'             => __( 'Self-host Google Fonts', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'Download and serve fonts directly from your server. Reduces connections to external servers and minimizes font shifts. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $fonts['url'] ) . '" data-beacon-article="' . esc_attr( $fonts['id'] ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ),
+					'description'       => sprintf( __( 'Download and serve fonts directly from your server. Reduces connections to external servers and minimizes font shifts. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $fonts['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $fonts['id'] ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ),
 					'section'           => 'font_optimization_section',
 					'page'              => 'media',
 					'default'           => 0,
@@ -1100,11 +1193,11 @@ class Page extends Abstract_Render {
 			[
 				'title'            => __( 'Preload', 'rocket' ),
 				'menu_description' => __( 'Generate cache files', 'rocket' ),
+				'group'            => 'cache',
 			]
 		);
 
 		$bot_beacon    = $this->beacon->get_suggest( 'bot' );
-		$fonts_preload = $this->beacon->get_suggest( 'fonts_preload' );
 		$preload_links = $this->beacon->get_suggest( 'preload_links' );
 		$exclusions    = $this->beacon->get_suggest( 'preload_exclusions' );
 
@@ -1125,7 +1218,7 @@ class Page extends Abstract_Render {
 					'title'       => __( 'Preload Links', 'rocket' ),
 					'type'        => 'fields_container',
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description' => sprintf( __( 'Link preloading improves the perceived load time by downloading a page when a user hovers over the link. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $preload_links['url'] ) . '" data-beacon-article="' . esc_attr( $preload_links['id'] ) . '" target="_blank">', '</a>' ),
+					'description' => sprintf( __( 'Link preloading improves the perceived load time by downloading a page when a user hovers over the link. %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $preload_links['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $preload_links['id'] ) . '" target="_blank">', '</a>' ),
 					'help'        => [
 						'id'  => $preload_links['id'],
 						'url' => $preload_links['url'],
@@ -1155,7 +1248,7 @@ class Page extends Abstract_Render {
 						'wpr-field--children',
 					],
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'Specify URLs to be excluded from the preload feature (one per line). %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $exclusions['url'] ) . '" data-beacon-article="' . esc_attr( $exclusions['id'] ) . '" target="_blank">', '</a>' ),
+					'description'       => sprintf( __( 'Specify URLs to be excluded from the preload feature (one per line). %1$sMore info%2$s', 'rocket' ), '<a href="' . esc_url( $exclusions['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $exclusions['id'] ) . '" target="_blank">', '</a>' ),
 					'placeholder'       => '/author/(.*)',
 					'helper'            => 'Use (.*) wildcards to address multiple URLs under a given path.',
 					'parent'            => 'manual_preload',
@@ -1185,8 +1278,9 @@ class Page extends Abstract_Render {
 		$this->settings->add_page_section(
 			'advanced_cache',
 			[
-				'title'            => __( 'Advanced Rules', 'rocket' ),
-				'menu_description' => __( 'Fine-tune cache rules', 'rocket' ),
+				'title'            => __( 'Cache Rules', 'rocket' ),
+				'menu_description' => __( 'Cache Rules', 'rocket' ),
+				'group'            => 'cache',
 			]
 		);
 		$ecommerce_beacon           = $this->beacon->get_suggest( 'ecommerce' );
@@ -1197,6 +1291,7 @@ class Page extends Abstract_Render {
 		$always_purge_beacon        = $this->beacon->get_suggest( 'always_purge' );
 		$cache_life_beacon          = $this->beacon->get_suggest( 'cache_lifespan' );
 		$nonce_beacon               = $this->beacon->get_suggest( 'nonce' );
+		$user_cache_beacon          = $this->beacon->get_suggest( 'user_cache' );
 
 		$ecommerce_plugin = '';
 		$reject_uri_desc  = __( 'Sensitive pages like custom login/logout URLs should be excluded from cache.', 'rocket' );
@@ -1217,7 +1312,7 @@ class Page extends Abstract_Render {
 			$reject_uri_desc .= sprintf(
 					// translators: %1$s = opening <a> tag, %2$s = plugin name, %3$s closing </a> tag.
 					__( '<br>Cart, checkout and "my account" pages set in <strong>%1$s%2$s%3$s</strong> will be detected and never cached by default.', 'rocket' ),
-					'<a href="' . esc_url( $ecommerce_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $ecommerce_beacon['id'] ) . '" target="_blank">',
+					'<a href="' . esc_url( $ecommerce_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $ecommerce_beacon['id'] ) . '" target="_blank">',
 					$ecommerce_plugin,
 					'</a>'
 			);
@@ -1266,8 +1361,14 @@ class Page extends Abstract_Render {
 					'title'       => __( 'Cache Query String(s)', 'rocket' ),
 					'type'        => 'fields_container',
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description' => sprintf( __( '%1$sCache for query strings%2$s enables you to force caching for specific GET parameters.', 'rocket' ), '<a href="' . esc_url( $cache_query_strings_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $cache_query_strings_beacon['id'] ) . '" target="_blank">', '</a>' ),
+					'description' => sprintf( __( '%1$sCache for query strings%2$s enables you to force caching for specific GET parameters.', 'rocket' ), '<a href="' . esc_url( $cache_query_strings_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $cache_query_strings_beacon['id'] ) . '" target="_blank">', '</a>' ),
 					'help'        => $cache_query_strings_beacon,
+					'page'        => 'advanced_cache',
+				],
+				'user_cache_section'           => [
+					'title'       => __( 'User Cache', 'rocket' ),
+					'description' => '',
+					'type'        => 'addons_container',
 					'page'        => 'advanced_cache',
 				],
 			]
@@ -1279,7 +1380,7 @@ class Page extends Abstract_Render {
 					'type'              => 'cache_lifespan',
 					'label'             => __( 'Specify time after which the global cache is cleared<br>(0 = unlimited )', 'rocket' ),
 					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'Reduce lifespan to 10 hours or less if you notice issues that seem to appear periodically. %1$sWhy?%2$s', 'rocket' ), '<a href="' . esc_url( $nonce_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $nonce_beacon['id'] ) . '" target="_blank">', '</a>' ),
+					'description'       => sprintf( __( 'Reduce lifespan to 10 hours or less if you notice issues that seem to appear periodically. %1$sWhy?%2$s', 'rocket' ), '<a href="' . esc_url( $nonce_beacon['url'] ) . '"' . $this->get_more_info_attributes_html( $this->get_assistant_prompt( __( 'Cache Rules', 'rocket' ), __( 'Cache Lifespan', 'rocket' ) ) ) . ' target="_blank">', '</a>' ),
 					'section'           => 'cache_lifespan',
 					'page'              => 'advanced_cache',
 					'default'           => 10,
@@ -1334,6 +1435,25 @@ class Page extends Abstract_Render {
 					'default'           => [],
 					'sanitize_callback' => 'sanitize_textarea',
 				],
+				'cache_logged_user'    => [
+					'type'              => 'one_click_addon',
+					'label'             => __( 'User Cache', 'rocket' ),
+					'logo'              => [
+						'url'    => WP_ROCKET_ASSETS_IMG_URL . 'icon-user-cache.svg',
+						'width'  => 96,
+						'height' => 87,
+					],
+					'container_class'   => [ 'add-on-container--user-cache' ],
+					'hide_status_label' => true,
+					'title'             => __( 'If you need to create a dedicated set of cache files for each logged-in WordPress user, you must activate this add-on.', 'rocket' ),
+					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
+					'description'       => sprintf( __( 'User cache is great when you have user-specific or restricted content on your website.<br>%1$sLearn more%2$s', 'rocket' ), '<a href="' . esc_url( $user_cache_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $user_cache_beacon['id'] ) . '" target="_blank">', '</a>' ),
+					'section'           => 'user_cache_section',
+					'page'              => 'advanced_cache',
+					'settings_page'     => 'user_cache',
+					'default'           => 0,
+					'sanitize_callback' => 'sanitize_checkbox',
+				],
 			]
 		);
 	}
@@ -1355,6 +1475,7 @@ class Page extends Abstract_Render {
 			[
 				'title'            => __( 'Database', 'rocket' ),
 				'menu_description' => __( 'Optimize, reduce bloat', 'rocket' ),
+				'group'            => 'backend',
 			]
 		);
 
@@ -1508,46 +1629,45 @@ class Page extends Abstract_Render {
 		$this->settings->add_page_section(
 			'page_cdn',
 			[
-				'title'            => __( 'CDN', 'rocket' ),
-				'menu_description' => __( 'Integrate your CDN', 'rocket' ),
+				'title'            => __( 'Content Delivery', 'rocket' ),
+				'menu_description' => __( 'Speed up page delivery', 'rocket' ),
 			]
 		);
 
-		$cdn_beacon         = $this->beacon->get_suggest( 'cdn' );
-		$cdn_exclude_beacon = $this->beacon->get_suggest( 'exclude_cdn' );
+		$cdn_beacon = $this->beacon->get_suggest( 'own_cdn' );
 
-		$this->settings->add_settings_sections(
-			[
-				'cdn_section'         => [
-					'title'       => __( 'CDN', 'rocket' ),
-					'type'        => 'fields_container',
-					'description' => __( 'All URLs of static files (CSS, JS, images) will be rewritten to the CNAME(s) you provide.', 'rocket' ) . '<br><em>' . sprintf(
-						// translators: %1$s = opening link tag, %2$s = closing link tag.
-						__( 'Not required for services like Cloudflare and Sucuri. Please see our available %1$sAdd-ons%2$s.', 'rocket' ),
-						'<a href="#addons">',
-						'</a>'
-					) . '</em>',
-					'help'        => [
-						'id'  => $this->beacon->get_suggest( 'cdn_section' ),
-						'url' => $cdn_beacon['url'],
-					],
-					'page'        => 'page_cdn',
+		$cdn_sections = [
+			'cdn_section' => [
+				'title'            => __( 'Your CDN', 'rocket' ),
+				'type'             => 'your_own_cdn',
+				'help'             => [
+					'id'  => $cdn_beacon['id'],
+					'url' => $cdn_beacon['url'],
 				],
-				'cnames_section'      => [
-					'type' => 'nocontainer',
-					'page' => 'page_cdn',
+				'page'             => 'page_cdn',
+				'class'            => [ 'your-own-cdn' ],
+				'status_indicator' => [
+					// Read raw options to avoid values filtered through pre_get_rocket_option_* when RocketCDN is active.
+					// This prevents incorrect BYOCDN status display when CDN is enabled but no CNAMEs are configured.
+					'is_active'          => ! empty( ( (array) $this->options->get_options() )['cdn_cnames'] ?? [] ),
+					'status_text'        => __( 'Your CDN is active on your website', 'rocket' ),
+					'paused_status_text' => __( 'RocketCDN is paused', 'rocket' ),
+					'hide_pause_btn'     => true,
 				],
-				'exclude_cdn_section' => [
-					'title' => __( 'Exclude files from CDN', 'rocket' ),
-					'type'  => 'fields_container',
-					'help'  => [
-						'id'  => $cdn_exclude_beacon['id'],
-						'url' => $cdn_exclude_beacon['url'],
-					],
-					'page'  => 'page_cdn',
-				],
-			]
-		);
+			],
+		];
+
+		/**
+		 * Filters the CDN driver sections.
+		 *
+		 * Allows adding or modifying sections for different CDN drivers
+		 * (Built-in CDN, RocketCDN Unlimited, Your own CDN).
+		 *
+		 * @param array $cdn_driver_sections CDN driver sections data.
+		 */
+		$cdn_sections = wpm_apply_filters_typed( 'array', 'rocket_cdn_driver_sections', $cdn_sections );
+
+		$this->settings->add_settings_sections( $cdn_sections );
 
 		$maybe_display_cdn_helper = '';
 
@@ -1587,7 +1707,7 @@ class Page extends Abstract_Render {
 			apply_filters(
 				'rocket_cdn_settings_fields',
 				[
-					'cdn'              => [
+					'cdn'        => [
 						'type'              => 'checkbox',
 						'label'             => __( 'Enable Content Delivery Network', 'rocket' ),
 						'helper'            => $maybe_display_cdn_helper,
@@ -1595,24 +1715,16 @@ class Page extends Abstract_Render {
 						'page'              => 'page_cdn',
 						'default'           => 0,
 						'sanitize_callback' => 'sanitize_checkbox',
+						'container_class'   => [ 'wpr-isHidden' ],
 					],
-					'cdn_cnames'       => [
-						'type'        => 'cnames',
-						'label'       => __( 'CDN CNAME(s)', 'rocket' ),
-						'description' => __( 'Specify the CNAME(s) below', 'rocket' ),
-						'default'     => [],
-						'section'     => 'cnames_section',
-						'page'        => 'page_cdn',
-					],
-					'cdn_reject_files' => [
-						'type'              => 'textarea',
-						'description'       => __( 'Specify URL(s) of files that should not get served via CDN (one per line).', 'rocket' ),
-						'helper'            => __( 'The domain part of the URL will be stripped automatically.<br>Use (.*) wildcards to exclude all files of a given file type located at a specific path.', 'rocket' ),
-						'placeholder'       => '/wp-content/plugins/some-plugins/(.*).css',
-						'section'           => 'exclude_cdn_section',
-						'page'              => 'page_cdn',
-						'default'           => [],
-						'sanitize_callback' => 'sanitize_textarea',
+					'cdn_cnames' => [
+						'type'            => 'cnames',
+						'label'           => __( 'CDN CNAME(s)', 'rocket' ),
+						'description'     => __( 'Specify the CNAME(s) below', 'rocket' ),
+						'default'         => [],
+						'section'         => 'cdn_section',
+						'page'            => 'page_cdn',
+						'container_class' => [ 'your-own-cdn' ],
 					],
 				]
 			)
@@ -1632,6 +1744,7 @@ class Page extends Abstract_Render {
 			[
 				'title'            => __( 'Heartbeat', 'rocket' ),
 				'menu_description' => __( 'Control WordPress Heartbeat API', 'rocket' ),
+				'group'            => 'backend',
 			]
 		);
 
@@ -1716,7 +1829,7 @@ class Page extends Abstract_Render {
 			'rocket_insights',
 			[
 				'title'            => __( 'Rocket Insights', 'rocket' ),
-				'menu_description' => __( 'Get performance insights', 'rocket' ),
+				'menu_description' => __( 'Page insights & recommendations', 'rocket' ),
 			]
 		);
 
@@ -1792,14 +1905,14 @@ class Page extends Abstract_Render {
 	 * @since 3.0
 	 */
 	private function addons_section() {
-		$webp_beacon       = $this->beacon->get_suggest( 'webp' );
-		$user_cache_beacon = $this->beacon->get_suggest( 'user_cache' );
+		$webp_beacon = $this->beacon->get_suggest( 'webp' );
 
 		$this->settings->add_page_section(
 			'addons',
 			[
 				'title'            => __( 'Add-ons', 'rocket' ),
 				'menu_description' => __( 'Add more features', 'rocket' ),
+				'group'            => 'tools',
 			]
 		);
 
@@ -1821,28 +1934,6 @@ class Page extends Abstract_Render {
 					'description' => __( 'Rocket Add-ons are complementary features extending available options.', 'rocket' ),
 					'type'        => 'addons_container',
 					'page'        => 'addons',
-				],
-			]
-		);
-
-		$this->settings->add_settings_fields(
-			[
-				'cache_logged_user' => [
-					'type'              => 'one_click_addon',
-					'label'             => __( 'User Cache', 'rocket' ),
-					'logo'              => [
-						'url'    => WP_ROCKET_ASSETS_IMG_URL . 'icon-user-cache.svg',
-						'width'  => 152,
-						'height' => 135,
-					],
-					'title'             => __( 'If you need to create a dedicated set of cache files for each logged-in WordPress user, you must activate this add-on.', 'rocket' ),
-					// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-					'description'       => sprintf( __( 'User cache is great when you have user-specific or restricted content on your website.<br>%1$sLearn more%2$s', 'rocket' ), '<a href="' . esc_url( $user_cache_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $user_cache_beacon['id'] ) . '" target="_blank">', '</a>' ),
-					'section'           => 'one_click',
-					'page'              => 'addons',
-					'settings_page'     => 'user_cache',
-					'default'           => 0,
-					'sanitize_callback' => 'sanitize_checkbox',
 				],
 			]
 		);
@@ -1916,7 +2007,7 @@ class Page extends Abstract_Render {
 							],
 							'title'             => __( 'If Varnish runs on your server, you must activate this add-on.', 'rocket' ),
 							// translators: %1$s = opening <a> tag, %2$s = closing </a> tag.
-							'description'       => sprintf( __( 'Varnish cache will be purged each time WP Rocket clears its cache to ensure content is always up-to-date.<br>%1$sLearn more%2$s', 'rocket' ), '<a href="' . esc_url( $varnish_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $varnish_beacon['id'] ) . '" target="_blank">', '</a>' ),
+							'description'       => sprintf( __( 'Varnish cache will be purged each time WP Rocket clears its cache to ensure content is always up-to-date.<br>%1$sLearn more%2$s', 'rocket' ), '<a href="' . esc_url( $varnish_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $varnish_beacon['id'] ) . '" target="_blank">', '</a>' ),
 							'section'           => 'one_click',
 							'page'              => 'addons',
 							'settings_page'     => 'varnish',
@@ -1928,10 +2019,8 @@ class Page extends Abstract_Render {
 			);
 		}
 
-		$webp_beacon = $this->beacon->get_suggest( 'webp' );
-
 		if ( rocket_valid_key() && ! \Imagify_Partner::has_imagify_api_key() ) {
-			$imagify_link = '<a href="#imagify">';
+			$imagify_link = '<a href="#media">';
 		} else {
 			$imagify_link = '<a href="https://wordpress.org/plugins/imagify/" target="_blank" rel="noopener noreferrer">';
 		}
@@ -1964,7 +2053,7 @@ class Page extends Abstract_Render {
 								__( 'Enable this option if you would like WP Rocket to serve WebP images to compatible browsers. Please note that WP Rocket cannot create WebP images for you. To create WebP images we recommend %1$sImagify%2$s. %3$sMore info%2$s', 'rocket' ),
 								$imagify_link,
 								'</a>',
-								'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">'
+								'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">'
 							),
 							'section'           => 'one_click',
 							'page'              => 'addons',
@@ -2021,9 +2110,9 @@ class Page extends Abstract_Render {
 			[
 				'title'            => __( 'Cloudflare', 'rocket' ),
 				'menu_description' => '',
+				'group'            => 'tools',
 				'class'            => [
 					'wpr-subMenuItem',
-					'wpr-addonSubMenuItem',
 				],
 			]
 		);
@@ -2138,9 +2227,9 @@ class Page extends Abstract_Render {
 			[
 				'title'            => __( 'Sucuri', 'rocket' ),
 				'menu_description' => '',
+				'group'            => 'tools',
 				'class'            => [
 					'wpr-subMenuItem',
-					'wpr-addonSubMenuItem',
 				],
 			]
 		);
@@ -2292,6 +2381,17 @@ class Page extends Abstract_Render {
 	}
 
 	/**
+	 * Prints the floating link to the contact page.
+	 *
+	 * @param string $url URL of the contact page.
+	 *
+	 * @return void
+	 */
+	public function render_support_launcher( string $url ): void {
+		echo $this->generate( 'settings/support-launcher', [ 'url' => $url ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic content is properly escaped in the view.
+	}
+
+	/**
 	 * Callback method for the AJAX request to mobile cache.
 	 *
 	 * @return void
@@ -2307,6 +2407,41 @@ class Page extends Abstract_Render {
 		$this->options->set( 'cache_mobile', 1 );
 		$this->options->set( 'do_caching_mobile_files', 1 );
 		update_option( rocket_get_constant( 'WP_ROCKET_SLUG', 'wp_rocket_settings' ), $this->options->get_options() );
+
+		wp_send_json_success();
+	}
+
+	/**
+	 * Callback method for the AJAX request dismissing an add-on card of the Dashboard sidebar.
+	 *
+	 * The dismissal is permanent and per user.
+	 *
+	 * @since 3.24
+	 *
+	 * @return void
+	 */
+	public function dismiss_addon_card(): void {
+		check_ajax_referer( 'rocket-ajax', 'nonce', true );
+
+		if ( ! current_user_can( 'rocket_manage_options' ) ) {
+			wp_send_json_error();
+			return; // @phpstan-ignore-line
+		}
+
+		$id = isset( $_POST['card_id'] ) ? sanitize_key( wp_unslash( $_POST['card_id'] ) ) : '';
+
+		if ( '' === $id || strlen( $id ) > 40 ) {
+			wp_send_json_error();
+			return; // @phpstan-ignore-line
+		}
+
+		$was_dismissed = $this->render->is_addon_card_dismissed( $id );
+
+		rocket_dismiss_box( $this->render->get_addon_card_box_key( $id ) );
+
+		if ( ! $was_dismissed && in_array( $id, [ 'imagify', 'rocketcdn' ], true ) ) {
+			$this->track_event( 'Dashboard Banner Dismissed', [ 'banner' => $id ] );
+		}
 
 		wp_send_json_success();
 	}

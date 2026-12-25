@@ -105,6 +105,15 @@ class Test_GetRocketHtaccessModRewrite extends TestCase {
 	}
 
 	/**
+	 * Provides the cache path cases. The default fixture holds the WebP cases of the integration test.
+	 *
+	 * @return array
+	 */
+	public function configTestData() {
+		return $this->getTestData( __DIR__, 'getRocketHtaccessModRewriteCachePath' )['test_data'];
+	}
+
+	/**
 	 * Tests that the generated rewrite rules contain the expected cache paths.
 	 *
 	 * @dataProvider configTestData

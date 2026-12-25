@@ -5,14 +5,17 @@ namespace WP_Rocket\Engine\Media\PreconnectExternalDomains\Frontend;
 
 use WP_Rocket\Engine\Common\Head\ElementTrait;
 use WP_Rocket\Engine\Common\PerformanceHints\Frontend\ControllerInterface;
+use WP_Rocket\Engine\Common\PerformanceHints\Frontend\PageHosts;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Context\Context;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Database\Queries\PreconnectExternalDomains as PreconnectDomains;
 use WP_Rocket\Engine\Media\PreconnectExternalDomains\Database\Row\PreconnectExternalDomains;
+use WP_Rocket\Engine\Media\PreconnectExternalDomains\OriginTrait;
 use WP_Rocket\Engine\Support\CommentTrait;
 
 class Controller implements ControllerInterface {
 	use CommentTrait;
 	use ElementTrait;
+	use OriginTrait;
 
 	/**
 	 * Used for debugging head elements.
@@ -36,14 +39,23 @@ class Controller implements ControllerInterface {
 	private $context;
 
 	/**
+	 * Hosts the current page loads resources from.
+	 *
+	 * @var PageHosts
+	 */
+	private $page_hosts;
+
+	/**
 	 * Constructor
 	 *
 	 * @param PreconnectDomains $query Queries instance.
 	 * @param Context           $context Context instance.
+	 * @param PageHosts         $page_hosts Hosts the current page loads resources from.
 	 */
-	public function __construct( PreconnectDomains $query, Context $context ) {
-		$this->query   = $query;
-		$this->context = $context;
+	public function __construct( PreconnectDomains $query, Context $context, PageHosts $page_hosts ) {
+		$this->query      = $query;
+		$this->context    = $context;
+		$this->page_hosts = $page_hosts;
 	}
 
 	/**
@@ -124,8 +136,22 @@ class Controller implements ControllerInterface {
 		}
 
 		$domains = json_decode( $row->domains, true );
+		if ( ! is_array( $domains ) ) {
+			return $items;
+		}
+
+		$seen = [];
+
 		foreach ( $domains as $domain ) {
-			$domain_item = $this->get_domain_preconnect_item( $domain );
+			$origin = $this->get_origin( $domain );
+
+			// Domains come from the beacon, an unauthenticated request: only preconnect to hosts the page loads resources from.
+			if ( '' === $origin || isset( $seen[ $origin ] ) || ! $this->page_hosts->is_allowed( $origin ) ) {
+				continue;
+			}
+
+			$seen[ $origin ] = true;
+			$domain_item     = $this->get_domain_preconnect_item( $origin );
 			if ( empty( $domain_item ) ) {
 				continue;
 			}

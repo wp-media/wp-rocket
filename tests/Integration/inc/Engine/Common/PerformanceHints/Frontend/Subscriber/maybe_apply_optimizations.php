@@ -40,7 +40,7 @@ class Test_MaybeApplyOptimizations extends FilesystemTestCase {
 
 		add_filter( 'rocket_disable_meta_generator', '__return_true' );
 
-		$this->unregisterAllCallbacksExceptMulti('rocket_buffer', [17 => 'maybe_apply_optimizations', 100000 => 'insert_rocket_head']);
+		$this->unregisterAllCallbacksExceptMulti('rocket_buffer', [1 => 'record_page_hosts', 17 => 'maybe_apply_optimizations', 100000 => 'insert_rocket_head']);
 	}
 
 	public function tear_down() {

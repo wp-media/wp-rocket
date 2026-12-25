@@ -16,14 +16,14 @@ use Mockery;
 class Test_CanProcessBuffer extends TestCase {
 
 	protected $tests;
-	protected $config;
+	protected $config_mock;
 
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->config = \Mockery::mock(Config::class);
+		$this->config_mock = \Mockery::mock(Config::class);
 		$this->tests = Mockery::mock(Tests::class.'[has_donotcachepage,is_404,is_search,is_feed_uri,is_html,get_http_response_code]',
-			[$this->config]);
+			[$this->config_mock]);
 	}
 
 	/**
@@ -79,11 +79,17 @@ class Test_CanProcessBuffer extends TestCase {
 		if(! key_exists('html', $config)) {
 			return;
 		}
-		$this->tests->expects()->is_feed_uri()->andReturn($config['html']['is_feed']);
+
+		// REST requests are rejected before is_feed_uri()/is_html() are reached.
 		if(key_exists('is_rest', $config['html']) ) {
-			define( 'REST_REQUEST', true );
+			if ( ! defined( 'REST_REQUEST' ) ) {
+				define( 'REST_REQUEST', true );
+			}
+			return;
 		}
-		if(!$config['html']['is_feed'] && !key_exists('is_rest', $config['html'])) {
+
+		$this->tests->expects()->is_feed_uri()->andReturn($config['html']['is_feed']);
+		if(!$config['html']['is_feed']) {
 			$this->tests->expects()->is_html($config['buffer'])->andReturn($config['html']['is_html']);
 		}
 	}

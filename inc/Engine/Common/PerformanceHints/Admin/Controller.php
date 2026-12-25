@@ -68,6 +68,10 @@ class Controller {
 			return;
 		}
 
+		if ( wp_is_post_revision( $post_id ) ) {
+			return;
+		}
+
 		if ( 'attachment' === get_post_type( $post_id ) ) {
 			return;
 		}
@@ -195,6 +199,42 @@ class Controller {
 	}
 
 	/**
+	 * Empties the performance hints tables when upgrading from before 3.24.5.
+	 *
+	 * The tables are emptied whether or not their feature is enabled, because data stored by earlier versions
+	 * was not validated. No warm-up is requested afterwards.
+	 *
+	 * @param string $new_version New plugin version.
+	 * @param string $old_version Old plugin version.
+	 *
+	 * @return void
+	 */
+	public function clear_beacon_data_on_upgrade( $new_version, $old_version ): void {
+		if ( version_compare( $old_version, '3.24.5', '>=' ) ) {
+			return;
+		}
+
+		$this->empty_tables();
+	}
+
+	/**
+	 * Empties every performance hints table. Missing tables are skipped.
+	 *
+	 * @return void
+	 */
+	private function empty_tables(): void {
+		foreach ( $this->factories as $factory ) {
+			$table = $factory->table();
+
+			if ( ! $table->exists() ) {
+				continue;
+			}
+
+			$table->truncate();
+		}
+	}
+
+	/**
 	 * Deletes row by url from table.
 	 *
 	 * @param string $url Url to delete.
@@ -204,5 +244,27 @@ class Controller {
 		foreach ( $this->factories as $factory ) {
 			$factory->queries()->delete_by_url( untrailingslashit( $url ) );
 		}
+	}
+
+	/**
+	 * Clean performance hints when changing the logo.
+	 *
+	 * @param mixed $value The new value of the theme modification.
+	 * @param mixed $old_value The old value of the theme modification.
+	 *
+	 * @return mixed
+	 */
+	public function clean_on_logo_change( $value, $old_value ) {
+		if ( ! $this->is_allowed() ) {
+			return $value;
+		}
+
+		if ( $value === $old_value ) {
+			return $value;
+		}
+
+		$this->truncate_tables();
+
+		return $value;
 	}
 }

@@ -20,13 +20,14 @@ class Test_RewriteURL extends TestCase {
 
 		Functions\when( 'home_url' )->justReturn( 'http://example.org' );
 
-		$this->options = Mockery::mock( Options_Data::class );
-		$this->cdn     = new CDN( $this->options );
+		$this->options  = Mockery::mock( Options_Data::class );
+
+		$this->cdn = new CDN( $this->options );
 	}
 	/**
 	 * @dataProvider providerTestData
 	 */
-	public function testShouldRewriteURLWithCDNURL( $url, $expected ) {
+	public function testShouldRewriteURLWithCDNURL( $url, $expected, $cname = 'https://cdn.example.org' ) {
 		Functions\when( 'rocket_add_url_protocol' )->alias( function( $url ) {
 			if ( strpos( $url, 'http://' ) !== false || strpos( $url, 'https://' ) !== false ) {
 				return $url;
@@ -50,7 +51,7 @@ class Test_RewriteURL extends TestCase {
 			'cdn_cnames' => [
 				'default' => [],
 				'value' => [
-					'https://cdn.example.org',
+					$cname,
 				],
 			],
 			'cdn_zone' => [
@@ -64,6 +65,10 @@ class Test_RewriteURL extends TestCase {
 				'value' => [
 					'/wp-content/uploads/post.css',
 				],
+			],
+			'cdn_type' => [
+				'default' => 'rocketcdn',
+				'value' => 'rocketcdn',
 			],
 		];
 

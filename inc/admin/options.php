@@ -51,7 +51,11 @@ function rocket_after_save_options( $oldvalue, $value ) {
 				$oldvalue['do_caching_mobile_files'] !== $value['do_caching_mobile_files']
 			)
 			||
-			$oldvalue['cache_mobile'] !== $value['cache_mobile']
+			(
+				isset( $oldvalue['cache_mobile'], $value['cache_mobile'] )
+				&&
+				$oldvalue['cache_mobile'] !== $value['cache_mobile']
+			)
 		) ) {
 		rocket_generate_advanced_cache_file();
 	}
@@ -151,10 +155,17 @@ function rocket_pre_main_option( $newvalue, $oldvalue ) {
 		$container                 = apply_filters( 'rocket_container', [] );
 		$invalid_exclusions_beacon = $container->get( 'beacon' )->get_suggest( 'invalid_exclusions' );
 		$error_message            .= sprintf(
-			'<a href="%1$s" data-beacon-article="%2$s" rel="noopener noreferrer" target="_blank">%3$s</a>',
-			$invalid_exclusions_beacon['url'],
-			$invalid_exclusions_beacon['id'],
-			__( 'More info', 'rocket' )
+			'<a href="%1$s" data-wap-prompt="%2$s" data-wpr_track_button="Documentation Link" data-wpr_track_context="General" rel="noopener noreferrer" target="_blank">%3$s</a>',
+			esc_url( $invalid_exclusions_beacon['url'] ),
+			esc_attr(
+				sprintf(
+					// translators: 1: settings tab name, 2: settings section name.
+					__( 'I need help with \'%1$s\' > \'%2$s\'', 'rocket' ),
+					'WP Rocket',
+					__( 'Invalid exclusion patterns', 'rocket' )
+				)
+			),
+			esc_html__( 'More info', 'rocket' )
 		);
 
 		$errors = [];
@@ -212,10 +223,16 @@ function rocket_pre_main_option( $newvalue, $oldvalue ) {
 
 	if ( $keys ) {
 		delete_transient( WP_ROCKET_SLUG );
-		$newvalue = array_merge( $newvalue, $keys );
+
+		// Only carry forward the license fields this transient exists for (see rocket_check_key()) -
+		// merging the whole payload let any other, unrelated key it happened to still be holding
+		// (e.g. a stale 'cdn' snapshot from whenever it was set) silently overwrite the value this
+		// save is actively trying to persist.
+		$newvalue = array_merge( $newvalue, array_intersect_key( $keys, array_flip( [ 'consumer_key', 'consumer_email', 'secret_key', 'license' ] ) ) );
 	}
 
-	if ( ! $rocket_settings_errors ) {
+	// Added this as an additional check to ensure there's none regression for the update in inc/main.php.
+	if ( ! $is_form_submit || ! $rocket_settings_errors ) {
 		return $newvalue;
 	}
 

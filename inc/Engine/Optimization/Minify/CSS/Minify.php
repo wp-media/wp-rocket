@@ -26,8 +26,6 @@ class Minify extends AbstractCSSOptimization implements ProcessorInterface {
 	 * @return string
 	 */
 	public function optimize( $html ) {
-		Logger::info( 'CSS MINIFICATION PROCESS STARTED.', [ 'css minification process' ] );
-
 		$styles = $this->get_styles( $html );
 
 		if ( empty( $styles ) ) {
@@ -99,14 +97,6 @@ class Minify extends AbstractCSSOptimization implements ProcessorInterface {
 			return [];
 		}
 
-		Logger::debug(
-			'Found ' . count( $styles ) . ' `<link>` tags.',
-			[
-				'css minification process',
-				'tags' => $styles,
-			]
-		);
-
 		return $styles;
 	}
 
@@ -137,23 +127,34 @@ class Minify extends AbstractCSSOptimization implements ProcessorInterface {
 			$url = rocket_add_url_protocol( $url );
 		}
 
-		$filename      = ltrim( rocket_realpath( $parsed_url['path'] ), '/' );
-		$minified_file = rawurldecode( $this->minify_base_path . $filename );
+		$external_url = $this->is_external_file( $url );
+
+		if ( $external_url ) {
+			$filename      = $this->get_external_file_name( $url, self::FILE_TYPE );
+			$minified_file = $this->minify_base_path . $filename;
+		} else {
+			$minified_file = $this->get_minified_file_path( $parsed_url['path'] );
+
+			if ( '' === $minified_file ) {
+				Logger::error(
+					'Invalid style path.',
+					[
+						'css minification process',
+						'url' => $url,
+					]
+				);
+
+				return false;
+			}
+
+			$filename = ltrim( rocket_realpath( $parsed_url['path'] ), '/' );
+		}
 
 		if ( rocket_direct_filesystem()->exists( $minified_file ) ) {
-			Logger::debug(
-				'Minified CSS file already exists.',
-				[
-					'css minification process',
-					'path' => $minified_file,
-				]
-			);
-
 			return $this->get_full_minified_url( $minified_file, $this->get_minify_url( $filename, $url ) );
 		}
 
-		$external_url = $this->is_external_file( $url );
-		$file_path    = $external_url ? $this->local_cache->get_filepath( $url ) : $this->get_file_path( $url );
+		$file_path = $external_url ? $this->local_cache->get_filepath( $url ) : $this->get_file_path( $url );
 
 		if ( empty( $file_path ) ) {
 			Logger::error(
@@ -216,14 +217,6 @@ class Minify extends AbstractCSSOptimization implements ProcessorInterface {
 		$replace_style = str_replace( '<link', '<link data-minify="1"', $replace_style );
 		$html          = str_replace( $style[0], $replace_style, $html );
 
-		Logger::info(
-			'Style minification succeeded.',
-			[
-				'css minification process',
-				'url' => $minify_url,
-			]
-		);
-
 		return $html;
 	}
 
@@ -251,13 +244,6 @@ class Minify extends AbstractCSSOptimization implements ProcessorInterface {
 
 			return false;
 		}
-		Logger::debug(
-			'Minified CSS file successfully created.',
-			[
-				'css minification process',
-				'path' => $minified_file,
-			]
-		);
 
 		return true;
 	}
