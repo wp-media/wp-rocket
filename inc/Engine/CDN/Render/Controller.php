@@ -385,9 +385,7 @@ class Controller extends Abstract_Render {
 				'id'            => $initial_id,
 				'url'           => $initial_url,
 				'rocketcdn_url' => $rocketcdn_exclude_beacon['url'],
-				'rocketcdn_id'  => $rocketcdn_exclude_beacon['id'],
 				'other_cdn_url' => $cdn_exclude_beacon['url'],
-				'other_cdn_id'  => $cdn_exclude_beacon['id'],
 			],
 			'page'  => 'page_cdn',
 			'class' => [ 'cdn-shared-section' ],
@@ -580,26 +578,6 @@ class Controller extends Abstract_Render {
 		}
 
 		return true;
-	}
-
-	/**
-	 * Removes the "NEW" badge from the Content Delivery tab for existing paid RocketCDN subscribers.
-	 *
-	 * Paid users already know RocketCDN — the badge is only relevant for users
-	 * discovering the service for the first time via the free tier.
-	 *
-	 * @since 3.22
-	 *
-	 * @param string $badge Current badge label.
-	 *
-	 * @return string Empty string for paid subscribers, original badge otherwise.
-	 */
-	public function maybe_hide_cdn_tab_badge( string $badge ): string {
-		if ( $this->subscription_controller->is_paid() ) {
-			return '';
-		}
-
-		return $badge;
 	}
 
 	/**

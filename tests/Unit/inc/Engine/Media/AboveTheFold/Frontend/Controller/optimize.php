@@ -1,11 +1,12 @@
 <?php
 
-namespace WP_Rocket\Tests\Unit\Inc\Engine\Media\AboveTheFold\Frontend\Controller;
+namespace WP_Rocket\Tests\Unit\inc\Engine\Media\AboveTheFold\Frontend\Controller;
 
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Mockery;
 use WP_Rocket\Admin\Options_Data;
+use WP_Rocket\Engine\Common\PerformanceHints\Frontend\PageHosts;
 use WP_Rocket\Engine\Media\AboveTheFold\Context\Context;
 use WP_Rocket\Engine\Media\AboveTheFold\Database\Queries\AboveTheFold as ATFQuery;
 use WP_Rocket\Engine\Media\AboveTheFold\Database\Rows\AboveTheFold as ATFRow;
@@ -23,6 +24,7 @@ class Test_optimize extends TestCase {
 	private $query;
 	private $controller;
 	private $context;
+	private $page_hosts;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -30,8 +32,13 @@ class Test_optimize extends TestCase {
 		$this->options = Mockery::mock( Options_Data::class );
 		$this->query   = $this->createPartialMock( ATFQuery::class, [ 'get_row' ] );
 		$this->context = Mockery::mock( Context::class );
+		$this->page_hosts = Mockery::mock( PageHosts::class );
 
-		$this->controller = new Controller( $this->options, $this->query, $this->context );
+		$this->page_hosts->shouldReceive( 'are_allowed' )
+			->byDefault()
+			->andReturn( true );
+
+		$this->controller = new Controller( $this->options, $this->query, $this->context, $this->page_hosts );
 	}
 
 	/**
@@ -62,6 +69,13 @@ class Test_optimize extends TestCase {
 			->willReturn( $config['has_lcp'] );
 
 		$row->lcp = $config['lcp'];
+
+		if ( isset( $config['lcp_urls'] ) ) {
+			$this->page_hosts->shouldReceive( 'are_allowed' )
+				->once()
+				->with( $config['lcp_urls'] )
+				->andReturn( $config['allowed'] ?? true );
+		}
 
 		$this->assertSame(
 			$expected,
@@ -118,5 +132,55 @@ class Test_optimize extends TestCase {
 
 		$this->assertIsString( $result );
 		$this->assertSame( $expected, $result );
+	}
+
+	/**
+	 * @dataProvider providerSpecialCharacters
+	 */
+	public function testShouldKeepSpecialCharactersLiteralInPreloadTag( $src ) {
+		$this->stubEscapeFunctions();
+		$this->stubWpParseUrl();
+
+		Functions\expect( 'rocket_bypass' )
+			->atMost()
+			->once()
+			->andReturn( false );
+
+		Functions\when( 'wp_http_validate_url' )->justReturn( false );
+
+		Filters\expectApplied( 'rocket_disable_meta_generator' )
+			->atMost()
+			->once()
+			->andReturn( true );
+
+		$html = '<html><head><title>Test</title></head><body><img src="' . $src . '" alt="test"></body></html>';
+
+		$row = $this->getMockBuilder( ATFRow::class )
+					->disableOriginalConstructor()
+					->getMock();
+
+		$row->expects( $this->once() )
+			->method( 'has_lcp' )
+			->willReturn( true );
+
+		$row->lcp = json_encode(
+			(object) [
+				'type' => 'img',
+				'src'  => $src,
+			]
+		);
+
+		$result = $this->controller->optimize( $html, $row );
+
+		$this->assertStringContainsString( '<title>Test</title><link rel="preload" data-rocket-preload as="image" href="' . $src . '"', $result );
+		$this->assertSame( 1, substr_count( $result, 'rel="preload"' ) );
+	}
+
+	public function providerSpecialCharacters() {
+		return [
+			'dollar one'   => [ 'image$1.jpg' ],
+			'dollar brace' => [ 'image${0}.jpg' ],
+			'backslash'    => [ 'image\\1.jpg' ],
+		];
 	}
 }

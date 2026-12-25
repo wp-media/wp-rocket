@@ -41,6 +41,11 @@ class Test_DisplaySuccessNotice extends TestCase {
 		Functions\when( 'get_current_screen' )->justReturn( $config['current_screen'] );
 		Functions\when( 'current_user_can' )->justReturn( $config['capability'] );
 		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+		Functions\when( 'rocket_apply_filter_and_deprecated' )->alias(
+			function ( $hook, $args ) {
+				return $args[0];
+			}
+		);
 		Functions\when( 'get_user_meta' )->justReturn( $config['boxes'] );
 		Functions\when('get_transient')->alias(function ($name) use ($config) {
 			if('wp_rocket_rucss_errors_count' === $name) {
@@ -53,8 +58,25 @@ class Test_DisplaySuccessNotice extends TestCase {
 
 		if ( $expected ) {
 			Functions\expect( 'rocket_notice_html' )
+				->once()
 				->with(
-					$expected
+					Mockery::on(
+						function ( $args ) use ( $expected ) {
+							foreach ( $expected['message_contains'] as $string ) {
+								if ( false === strpos( $args['message'], $string ) ) {
+									return false;
+								}
+							}
+
+							foreach ( $expected['message_not_contains'] as $string ) {
+								if ( false !== strpos( $args['message'], $string ) ) {
+									return false;
+								}
+							}
+
+							return true;
+						}
+					)
 				);
 		} else {
 			Functions\expect( 'rocket_notice_html' )->never();
@@ -68,6 +90,10 @@ class Test_DisplaySuccessNotice extends TestCase {
 		if( $config['saas_transient'] ) {
 			return;
 		}
+
+		$this->options->shouldReceive( 'get' )
+			->with( 'remove_unused_css', 0 )
+			->andReturn( 1 );
 
 		$this->options->shouldReceive( 'get' )
 			->with( 'manual_preload', 0 )

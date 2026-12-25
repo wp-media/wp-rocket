@@ -316,6 +316,27 @@ function rocket_new_upgrade( $wp_rocket_version, $actual_version ) {
 
 	if ( version_compare( $actual_version, '3.24', '<' ) ) {
 		rocket_generate_config_file();
+		// The page cache is cleaned in the 3.24.5 block below, after the cache file purges.
+
+		// The activation banner is only for new installs: mark it as seen for existing administrators.
+		$admin_ids = get_users(
+			[
+				'role'   => 'administrator',
+				'fields' => 'ID',
+			]
+		);
+
+		foreach ( $admin_ids as $admin_id ) {
+			$boxes   = (array) get_user_meta( $admin_id, 'rocket_boxes', true );
+			$boxes[] = 'rocket_activation_notice';
+
+			update_user_meta( $admin_id, 'rocket_boxes', array_values( array_unique( array_filter( $boxes ) ) ) );
+		}
+	}
+
+	if ( version_compare( $actual_version, '3.24.5', '<' ) ) {
+		rocket_clean_third_party_cache();
+		rocket_clean_minify();
 		rocket_clean_domain();
 	}
 }

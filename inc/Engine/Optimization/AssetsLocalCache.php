@@ -9,6 +9,8 @@ use WP_Filesystem_Direct;
  * @since 3.1
  */
 class AssetsLocalCache {
+	use RemoteAssetTrait;
+
 	/**
 	 * 3rd party assets cache folder path
 	 *
@@ -33,16 +35,34 @@ class AssetsLocalCache {
 	private $url_cache = [];
 
 	/**
+	 * Whether responses served as text/html are rejected (true for CSS).
+	 *
+	 * @var bool
+	 */
+	private $reject_html;
+
+	/**
+	 * Extension given to the local copies, one of js or css.
+	 *
+	 * @var string
+	 */
+	private $extension;
+
+	/**
 	 * Constructor
 	 *
 	 * @since 3.1
 	 *
 	 * @param string               $cache_path 3rd party assets cache folder path.
 	 * @param WP_Filesystem_Direct $filesystem Filesysten instance.
+	 * @param bool                 $reject_html Whether to reject responses served as text/html.
+	 * @param string               $extension Extension of the local copies: js or css, anything else falls back to js.
 	 */
-	public function __construct( $cache_path, $filesystem ) {
-		$this->cache_path = "{$cache_path}3rd-party/";
-		$this->filesystem = $filesystem;
+	public function __construct( $cache_path, $filesystem, bool $reject_html = false, string $extension = 'js' ) {
+		$this->cache_path  = "{$cache_path}3rd-party/";
+		$this->filesystem  = $filesystem;
+		$this->reject_html = $reject_html;
+		$this->extension   = in_array( $extension, [ 'js', 'css' ], true ) ? $extension : 'js';
 	}
 
 	/**
@@ -56,7 +76,7 @@ class AssetsLocalCache {
 		$cache_key = md5( $url );
 
 		if ( ! isset( $this->url_cache[ $cache_key ] ) ) {
-			$this->url_cache[ $cache_key ] = wp_remote_retrieve_body( wp_remote_get( $url ) );
+			$this->url_cache[ $cache_key ] = $this->get_remote_asset_content( $url, $this->reject_html, true );
 		}
 
 		return $this->url_cache[ $cache_key ];
@@ -95,23 +115,30 @@ class AssetsLocalCache {
 	}
 
 	/**
-	 * Gets the filepath of the local copy for the given URL
+	 * Gets the filepath of the local copy for the given URL.
+	 *
+	 * The file name is a hash of the URL without its fragment, with the extension set by the class,
+	 * so the remote URL never chooses the local file name.
 	 *
 	 * @since 3.7
 	 *
 	 * @param string $url URL to get filepath for.
-	 * @return string
+	 * @return string Empty string when the URL has no host, no path or a scheme other than http(s).
 	 */
 	public function get_filepath( $url ) {
-		$parts = wp_parse_url( $url );
+		$parts = wp_parse_url( (string) $url );
 
-		if ( empty( $parts['path'] ) ) {
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) || empty( $parts['path'] ) ) {
 			return '';
 		}
 
-		$filename = $parts['host'] . str_replace( '/', '-', $parts['path'] );
+		if ( isset( $parts['scheme'] ) && ! in_array( strtolower( $parts['scheme'] ), [ 'http', 'https' ], true ) ) {
+			return '';
+		}
 
-		return $this->cache_path . $filename;
+		$url = strtok( (string) $url, '#' );
+
+		return $this->cache_path . md5( (string) $url ) . '.' . $this->extension;
 	}
 
 	/**

@@ -11,6 +11,15 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 	use LoggerAware;
 
 	/**
+	 * Transient key storing the end of the "Feature Disabled" pause.
+	 *
+	 * @return string
+	 */
+	protected function get_feature_disabled_transient_key(): string {
+		return 'wp_rocket_rucss_feature_disabled';
+	}
+
+	/**
 	 * SaaS main API path.
 	 *
 	 * @var string
@@ -51,6 +60,11 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 				'code'    => $this->response_code,
 				'message' => $this->error_message,
 			];
+
+			if ( self::FEATURE_DISABLED_ERROR === $this->error_message ) {
+				$this->logger::debug( 'Add to queue request skipped: SaaS feature disabled', $output );
+				return $output;
+			}
 
 			$this->logger::error(
 				'Add to queue request failure',

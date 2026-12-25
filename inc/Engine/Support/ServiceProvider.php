@@ -53,6 +53,7 @@ class ServiceProvider extends AbstractServiceProvider {
 				[
 					'mobile_detect',
 					'options',
+					'user',
 				]
 			);
 		$this->getContainer()->addShared( 'support_subscriber', Subscriber::class )
@@ -60,6 +61,8 @@ class ServiceProvider extends AbstractServiceProvider {
 				[
 					'support_rest',
 					'support_meta',
+					'options',
+					'user',
 				]
 			);
 	}

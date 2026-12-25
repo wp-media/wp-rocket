@@ -1,20 +1,42 @@
 <?php
-namespace WP_Rocket\Tests\Unit\inc\ThirdParty\Hostings\OneCom;
+namespace WP_Rocket\Tests\Integration\inc\ThirdParty\Hostings\OneCom;
 
 use WP_Rocket\Tests\Integration\TestCase;
 use Brain\Monkey\Functions;
 
 /**
- * Test class covering \WP_Rocket\ThirdParty\Hostings\OneCom::maybe_enable_cdn_option
+ * Test class covering \WP_Rocket\ThirdParty\Hostings\OneCom::maybe_update_cdn_cname
  * @group OneCom
  */
 class Test_MaybeUpdateCDNCname extends TestCase {
+	private $server_backup = [];
+
+	private $server_keys = [ 'ONECOM_CLUSTER_ID', 'ONECOM_DOMAIN_NAME', 'HTTP_HOST' ];
+
+	public function set_up() {
+		parent::set_up();
+
+		foreach ( $this->server_keys as $key ) {
+			$this->server_backup[ $key ] = array_key_exists( $key, $_SERVER ) ? [ $_SERVER[ $key ] ] : [];
+		}
+	}
+
+	public function tear_down() {
+		foreach ( $this->server_backup as $key => $backup ) {
+			if ( $backup ) {
+				$_SERVER[ $key ] = $backup[0];
+			} else {
+				unset( $_SERVER[ $key ] );
+			}
+		}
+
+		parent::tear_down();
+	}
 
 	/**
-	 * @dataProvider providerTestData
+	 * @dataProvider configTestData
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
-
         $this->constants['vcaching'] = $config['onecom_performance_plugin_enabled'];
 
 		if ( $config['onecom_performance_plugin_enabled'] ) {
@@ -32,16 +54,14 @@ class Test_MaybeUpdateCDNCname extends TestCase {
 		}
 
         if ( $config['oc_cdn_enabled'] && $config['onecom_performance_plugin_enabled'] ) {
-            $domain_name = $_SERVER['ONECOM_DOMAIN_NAME'] = $config['domain'];
-            $http_host = $_SERVER['HTTP_HOST'] = $config['domain'];
+			$domain = $config['domain'] ?? null;
+			$host   = array_key_exists( 'host', $config ) ? $config['host'] : $domain;
 
-            Functions\expect( 'wp_unslash' )
-                ->times( 2 )
-                ->andReturn( $domain_name, $http_host );
+			$this->setServerVar( 'ONECOM_CLUSTER_ID', $config['cluster_id'] ?? null );
+			$this->setServerVar( 'ONECOM_DOMAIN_NAME', $domain );
+			$this->setServerVar( 'HTTP_HOST', $host );
 
-            Functions\expect( 'sanitize_text_field' )
-                ->times( 2 )
-                ->andReturn( $domain_name, $http_host );
+			Functions\when( 'is_multisite' )->justReturn( $config['multisite'] ?? false );
         }
 
         $this->assertSame( 
@@ -50,7 +70,15 @@ class Test_MaybeUpdateCDNCname extends TestCase {
         );
 	}
 
-	public function providerTestData() {
-		return $this->getTestData( __DIR__, 'maybeUpdateCDNCname' );
+	/**
+	 * Set a $_SERVER key, or remove it when the value is null.
+	 */
+	private function setServerVar( string $key, $value ): void {
+		if ( null === $value ) {
+			unset( $_SERVER[ $key ] );
+			return;
+		}
+
+		$_SERVER[ $key ] = $value;
 	}
 }

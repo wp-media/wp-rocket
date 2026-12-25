@@ -31,16 +31,39 @@ class Processor {
 	protected $filesystem;
 
 	/**
+	 * Hosts the current page loads resources from.
+	 *
+	 * @var PageHosts
+	 */
+	private $page_hosts;
+
+	/**
 	 * Instantiate the class
 	 *
 	 * @param array                     $factories Array of factories.
 	 * @param Options_Data              $options Options instance.
+	 * @param PageHosts                 $page_hosts Hosts the current page loads resources from.
 	 * @param WP_Filesystem_Direct|null $filesystem WordPress filesystem.
 	 */
-	public function __construct( array $factories, Options_Data $options, ?WP_Filesystem_Direct $filesystem = null ) {
+	public function __construct( array $factories, Options_Data $options, PageHosts $page_hosts, ?WP_Filesystem_Direct $filesystem = null ) {
 		$this->factories  = $factories;
 		$this->options    = $options;
+		$this->page_hosts = $page_hosts;
 		$this->filesystem = $filesystem ?: rocket_direct_filesystem();
+	}
+
+	/**
+	 * Records the hosts the page loads resources from. Stored hints are only output for those hosts.
+	 *
+	 * Called with the page HTML before any optimization rewrites it: combining or removing tags (e.g. Google Fonts)
+	 * would otherwise hide hosts the page uses.
+	 *
+	 * @param string $html HTML content.
+	 *
+	 * @return void
+	 */
+	public function record_page_hosts( string $html ): void {
+		$this->page_hosts->set_html( $html );
 	}
 
 	/**
@@ -178,13 +201,11 @@ class Processor {
 			'status'           => [],
 		];
 
-		$data_modified = null;
 		foreach ( $this->factories as $factory ) {
-			$data          = $data_modified ?? $data;
-			$data_modified = $factory->get_frontend_controller()->add_custom_data( $data );
+			$data = $factory->get_frontend_controller()->add_custom_data( $data );
 		}
 
-		$inline_script = '<script>var rocket_beacon_data = ' . wp_json_encode( $data_modified ) . '</script>';
+		$inline_script = '<script>var rocket_beacon_data = ' . wp_json_encode( $data ) . '</script>';
 
 		// Get the URL of the script.
 		$script_url = rocket_get_constant( 'WP_ROCKET_ASSETS_JS_URL' ) . 'wpr-beacon' . $min . '.js';

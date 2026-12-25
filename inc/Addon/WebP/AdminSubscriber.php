@@ -92,7 +92,7 @@ class AdminSubscriber extends AbstractWebp implements Subscriber_Interface {
 			// Translators: %1$s = plugin name(s), %2$s = opening <a> tag, %3$s = closing </a> tag.
 				esc_html( _n( 'You are using %1$s to serve WebP images so you do not need to enable this option. %2$sMore info%3$s %4$s If you prefer to have WP Rocket serve WebP for you instead, please disable WebP display in %1$s.', 'You are using %1$s to serve WebP images so you do not need to enable this option. %2$sMore info%3$s %4$s If you prefer to have WP Rocket serve WebP for you instead, please disable WebP display in %1$s.', count( $serving ), 'rocket' ) ),
 				esc_html( wp_sprintf_l( '%l', $serving ) ),
-				'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
+				'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
 				'</a>',
 				'<br>'
 			);
@@ -114,7 +114,7 @@ class AdminSubscriber extends AbstractWebp implements Subscriber_Interface {
 				// Translators: %1$s = plugin name(s), %2$s = opening <a> tag, %3$s = closing </a> tag.
 					esc_html( _n( 'You are using %1$s to convert images to WebP. If you want WP Rocket to serve them for you, activate this option. %2$sMore info%3$s', 'You are using %1$s to convert images to WebP. If you want WP Rocket to serve them for you, activate this option. %2$sMore info%3$s', count( $serving_not_compatible ), 'rocket' ) ),
 					esc_html( wp_sprintf_l( '%l', $serving_not_compatible ) ),
-					'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
+					'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
 					'</a>'
 				);
 
@@ -126,7 +126,7 @@ class AdminSubscriber extends AbstractWebp implements Subscriber_Interface {
 			// Translators: %1$s = plugin name(s), %2$s = opening <a> tag, %3$s = closing </a> tag.
 				esc_html( _n( 'You are using %1$s to convert images to WebP. WP Rocket will create separate cache files to serve your WebP images. %2$sMore info%3$s', 'You are using %1$s to convert images to WebP. WP Rocket will create separate cache files to serve your WebP images. %2$sMore info%3$s', count( $serving_not_compatible ), 'rocket' ) ),
 				esc_html( wp_sprintf_l( '%l', $serving_not_compatible ) ),
-				'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
+				'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
 				'</a>'
 			);
 
@@ -140,7 +140,7 @@ class AdminSubscriber extends AbstractWebp implements Subscriber_Interface {
 				// Translators: %1$s = plugin name(s), %2$s = opening <a> tag, %3$s = closing </a> tag.
 					esc_html( _n( 'You are using %1$s to convert images to WebP. If you want WP Rocket to serve them for you, activate this option. %2$sMore info%3$s', 'You are using %1$s to convert images to WebP. If you want WP Rocket to serve them for you, activate this option. %2$sMore info%3$s', count( $creating ), 'rocket' ) ),
 					esc_html( wp_sprintf_l( '%l', $creating ) ),
-					'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
+					'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
 					'</a>'
 				);
 
@@ -152,7 +152,7 @@ class AdminSubscriber extends AbstractWebp implements Subscriber_Interface {
 			// Translators: %1$s = plugin name(s), %2$s = opening <a> tag, %3$s = closing </a> tag.
 				esc_html( _n( 'You are using %1$s to convert images to WebP. WP Rocket will create separate cache files to serve your WebP images. %2$sMore info%3$s', 'You are using %1$s to convert images to WebP. WP Rocket will create separate cache files to serve your WebP images. %2$sMore info%3$s', count( $creating ), 'rocket' ) ),
 				esc_html( wp_sprintf_l( '%l', $creating ) ),
-				'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
+				'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
 				'</a>'
 			);
 
@@ -168,7 +168,7 @@ class AdminSubscriber extends AbstractWebp implements Subscriber_Interface {
 				$imagify_link_close = '</a>';
 
 				if ( rocket_valid_key() && ! \Imagify_Partner::has_imagify_api_key() ) {
-					$imagify_link = '<a href="#imagify">';
+					$imagify_link = '<a href="#media">';
 				} else {
 					// The Imagify page is not displayed.
 					$imagify_link = '<a href="https://wordpress.org/plugins/imagify/" target="_blank" rel="noopener noreferrer">';
@@ -178,7 +178,7 @@ class AdminSubscriber extends AbstractWebp implements Subscriber_Interface {
 			$cache_webp_field['description'] = sprintf(
 			// Translators: %1$s = opening <a> tag of the More info link, %2$s = closing </a> tag of the More info link, %3$s = opening <a> tag of the Imagify link, %4$s = line break, %5$s = opening <strong> tag, %6$s = closing </strong> tag, %7$s = closing </a> tag of the Imagify link.
 				esc_html__( '%5$sWe have not detected any compatible WebP plugin!%6$s%4$s If you don’t already have WebP images on your site consider using %3$sImagify%7$s or another supported plugin. %1$sMore info%2$s %4$s If you are not using WebP do not enable this option.', 'rocket' ),
-				'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
+				'<a href="' . esc_url( $webp_beacon['url'] ) . '" data-wpr-more-info data-beacon-article="' . esc_attr( $webp_beacon['id'] ) . '" target="_blank" rel="noopener noreferrer">',
 				'</a>',
 				$imagify_link,
 				'<br>',

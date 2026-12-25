@@ -32,9 +32,8 @@ class OneCom implements Subscriber_Interface {
 			'rocket_display_input_varnish_auto_purge' => 'should_display_varnish_auto_purge_input',
 			'rocket_display_rocketcdn_cta'            => 'return_false',
 			'rocket_display_rocketcdn_status'         => 'return_false',
+			'rocket_display_rocketcdn_recommendation' => 'return_false',
 			'rocket_cdn_driver_sections'              => [ 'disable_cdn_mode_toggle', PHP_INT_MAX ],
-			'rocket_cdn_tab_badge'                    => 'return_empty_string',
-			'rocket_show_rocketcdn_banner'            => 'return_false',
 			'rocket_hide_rocketcdn_notices'           => 'return_true',
 			'pre_get_rocket_option_cdn_type'          => 'disable_rocketcdn_tab',
 			'pre_get_rocket_option_cdn_state'         => 'maybe_set_cdn_state',
@@ -171,18 +170,51 @@ class OneCom implements Subscriber_Interface {
 	/**
 	 * Build CDN CNAME.
 	 *
+	 * On oneHoP (ONECOM_CLUSTER_ID set) the CNAME is `{subdomain}-static.{domain}`. Otherwise it is the legacy
+	 * `usercontent.one/wp/...` value. An empty string means no rewrite: it is returned when the domain or host
+	 * is missing, and on oneHoP for the bare domain, multisite, or any host that is not exactly one DNS label
+	 * under the domain.
+	 *
 	 * @return string
 	 */
 	public function build_cname(): string {
-		if ( ! isset( $_SERVER['ONECOM_DOMAIN_NAME'] ) && ! isset( $_SERVER['HTTP_HOST'] ) ) {
+		if ( empty( $_SERVER['ONECOM_DOMAIN_NAME'] ) || empty( $_SERVER['HTTP_HOST'] ) ) {
 			return '';
 		}
 
 		$domain_name = sanitize_text_field( wp_unslash( $_SERVER['ONECOM_DOMAIN_NAME'] ) );
 		$http_host   = sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) );
 
-		$is_subdomain = '' === str_replace( $domain_name, '', $http_host ) ? false : true;
-		return $is_subdomain ? "usercontent.one/wp/$http_host" : "usercontent.one/wp/www.$http_host";
+		if ( '' === $domain_name || '' === $http_host ) {
+			return '';
+		}
+
+		if ( empty( $_SERVER['ONECOM_CLUSTER_ID'] ) ) {
+			$is_subdomain = '' === str_replace( $domain_name, '', $http_host ) ? false : true;
+			return $is_subdomain ? "usercontent.one/wp/$http_host" : "usercontent.one/wp/www.$http_host";
+		}
+
+		$domain_name = strtolower( $domain_name );
+		$http_host   = strtolower( $http_host );
+
+		if ( $http_host === $domain_name || is_multisite() ) {
+			return '';
+		}
+
+		$suffix = '.' . $domain_name;
+
+		if ( substr( $http_host, -strlen( $suffix ) ) !== $suffix ) {
+			return '';
+		}
+
+		$label = substr( $http_host, 0, -strlen( $suffix ) );
+
+		// The host lands in the URL authority, so only a single strict DNS label is accepted.
+		if ( strlen( $label ) > 63 || ! preg_match( '/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\z/', $label ) ) {
+			return '';
+		}
+
+		return $label . '-static.' . $domain_name;
 	}
 
 	/**
