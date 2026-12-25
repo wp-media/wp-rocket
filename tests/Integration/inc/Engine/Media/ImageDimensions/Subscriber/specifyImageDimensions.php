@@ -85,6 +85,9 @@ class Test_SpecifyImageDimensions extends FilesystemTestCase {
 			'request'    => 'http://example.org'
 		];
 
+		// Images are left untouched below WordPress 6.3.
+		$expected = is_wp_version_compatible( '6.3' ) ? $expected : $input;
+
 		$this->assertSame(
 			$this->format_the_html( $expected ),
 			$this->format_the_html( apply_filters( 'rocket_buffer', $input ) )

@@ -116,6 +116,40 @@ return [
 			],
 		],
 	],
+	'padded_issuer_trimmed'          => [
+		'config'   => [
+			'consumer_key'   => 'test-consumer-key',
+			'consumer_email' => 'user@example.org',
+			'constants'      => [
+				'WP_ROCKET_WAP_SERVER_URL' => '',
+				'WP_ROCKET_WAP_ISSUER_URL' => "  https://staging.wp-rocket.me/token \n",
+			],
+		],
+		'expected' => [
+			'is_empty' => false,
+			'fields'   => [
+				'server_url'      => $live_server_url,
+				'grnd_issuer_url' => 'https://staging.wp-rocket.me/token',
+			],
+		],
+	],
+	'blank_issuer_uses_live'          => [
+		'config'   => [
+			'consumer_key'   => 'test-consumer-key',
+			'consumer_email' => 'user@example.org',
+			'constants'      => [
+				'WP_ROCKET_WAP_SERVER_URL' => '',
+				'WP_ROCKET_WAP_ISSUER_URL' => '   ',
+			],
+		],
+		'expected' => [
+			'is_empty' => false,
+			'fields'   => [
+				'server_url'      => $live_server_url,
+				'grnd_issuer_url' => $live_issuer_url,
+			],
+		],
+	],
 	'grnd_sends_user_ref'            => [
 		'config'   => [
 			'consumer_key'   => 'test-consumer-key',

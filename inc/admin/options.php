@@ -155,10 +155,17 @@ function rocket_pre_main_option( $newvalue, $oldvalue ) {
 		$container                 = apply_filters( 'rocket_container', [] );
 		$invalid_exclusions_beacon = $container->get( 'beacon' )->get_suggest( 'invalid_exclusions' );
 		$error_message            .= sprintf(
-			'<a href="%1$s" data-beacon-article="%2$s" rel="noopener noreferrer" target="_blank">%3$s</a>',
-			$invalid_exclusions_beacon['url'],
-			$invalid_exclusions_beacon['id'],
-			__( 'More info', 'rocket' )
+			'<a href="%1$s" data-wap-prompt="%2$s" data-wpr_track_button="Documentation Link" data-wpr_track_context="General" rel="noopener noreferrer" target="_blank">%3$s</a>',
+			esc_url( $invalid_exclusions_beacon['url'] ),
+			esc_attr(
+				sprintf(
+					// translators: 1: settings tab name, 2: settings section name.
+					__( 'I need help with \'%1$s\' > \'%2$s\'', 'rocket' ),
+					'WP Rocket',
+					__( 'Invalid exclusion patterns', 'rocket' )
+				)
+			),
+			esc_html__( 'More info', 'rocket' )
 		);
 
 		$errors = [];

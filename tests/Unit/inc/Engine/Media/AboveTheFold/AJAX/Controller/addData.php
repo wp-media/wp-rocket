@@ -110,4 +110,32 @@ class Test_AddBeaconData extends TestCase {
 
 		$this->assertSame( [ 'lcp' => $expected['message'] ], $this->controller->add_data() );
 	}
+
+	public function testShouldStoreNothingWhenPostedValuesAreArrays() {
+		$this->stubEscapeFunctions();
+		$this->stubTranslationFunctions();
+
+		$_POST = [
+			'url'       => [ 'http://example.org/test-page/' ],
+			'is_mobile' => 'false',
+			'results'   => [ 'lcp' => [] ],
+			'status'    => 'success',
+		];
+
+		Functions\expect( 'check_ajax_referer' )->once()->with( 'rocket_beacon', 'rocket_beacon_nonce' );
+
+		$this->context->shouldReceive( 'is_allowed' )->once()->andReturn( true );
+
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'current_time' )->justReturn( null );
+		Functions\expect( 'esc_url_raw' )->never();
+
+		$this->query->method( 'add_item' )->willReturn( true );
+
+		$result = $this->controller->add_data();
+
+		$this->assertSame( 'not found', $result['lcp']['lcp'] );
+		$this->assertSame( '', $result['lcp']['url'] );
+	}
 }

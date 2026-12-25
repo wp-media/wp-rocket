@@ -26,6 +26,7 @@ class Test_RewriteFontsForOptimizations extends FilesystemTestCase {
 		parent::set_up();
 
 		Functions\when( 'get_current_blog_id' )->justReturn( 1 );
+		Functions\stubEscapeFunctions();
 
 		$this->optimization_context = Mockery::mock( OptimizationContext::class );
 		$this->saas_context         = Mockery::mock( SaasContext::class );

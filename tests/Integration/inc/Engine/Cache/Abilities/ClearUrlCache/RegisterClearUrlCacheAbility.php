@@ -64,6 +64,10 @@ class Test_RegisterClearUrlCacheAbility extends FilesystemTestCase {
 		$this->checkEntriesDeleted( $expected['cleaned'] ?? [] );
 		$this->checkShouldNotDeleteEntries();
 
+		foreach ( $expected['kept'] ?? [] as $entry ) {
+			$this->assertTrue( $this->filesystem->exists( $entry ), "{$entry} should not be deleted." );
+		}
+
 		if ( isset( $expected['clean_home_calls'] ) ) {
 			$this->assertSame(
 				$expected['clean_home_calls'],
