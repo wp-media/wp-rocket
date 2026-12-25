@@ -93,4 +93,31 @@ class Test_AddData extends TestCase {
 
 		$this->assertSame( [ 'lrc' => $expected['message'] ], $this->controller->add_data() );
 	}
+
+	public function testShouldNotFailWhenPostedResultsIsAnArray() {
+		$this->stubEscapeFunctions();
+		$this->stubTranslationFunctions();
+
+		$_POST = [
+			'url'       => 'http://example.org/test-page/',
+			'is_mobile' => 'false',
+			'results'   => [ 'lrc' => [] ],
+			'status'    => 'success',
+		];
+
+		Functions\expect( 'check_ajax_referer' )->once()->with( 'rocket_beacon', 'rocket_beacon_nonce' );
+
+		$this->context->shouldReceive( 'is_allowed' )->once()->andReturn( true );
+		$this->context->shouldReceive( 'get_extensions' )->andReturn( [ 'woff2' ] );
+		$this->context->shouldReceive( 'get_exclusions' )->andReturn( [] );
+
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'current_time' )->justReturn( null );
+		$this->stubWpParseUrl();
+
+		$this->query->method( 'add_item' )->willReturn( true );
+
+		$this->assertIsArray( $this->controller->add_data() );
+	}
 }

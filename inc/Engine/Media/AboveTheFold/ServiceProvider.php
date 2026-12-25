@@ -59,6 +59,7 @@ class ServiceProvider extends AbstractServiceProvider {
 					'options',
 					'atf_query',
 					'atf_context',
+					'performance_hints_page_hosts',
 				]
 			);
 

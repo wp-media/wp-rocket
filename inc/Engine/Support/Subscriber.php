@@ -94,15 +94,16 @@ class Subscriber implements Subscriber_Interface {
 	 */
 	public static function get_subscribed_events() {
 		return [
-			'plugins_loaded'                => [ 'boot_wap_client', 20 ],
-			'init'                          => 'load_wap_client_textdomain',
-			'rest_api_init'                 => 'register_support_route',
-			'rocket_buffer'                 => [ 'add_meta_generator', PHP_INT_MAX ],
-			'admin_init'                    => 'register_column',
-			'admin_notices'                 => 'maybe_display_unavailable_notice',
-			'rocket_ai_assistant_available' => 'filter_assistant_available',
-			'rocket_localize_admin_script'  => 'add_localize_script_data',
-			'rocket_deactivation'           => 'revoke_app_passwords',
+			'plugins_loaded'                  => [ 'boot_wap_client', 20 ],
+			'init'                            => 'load_wap_client_textdomain',
+			'rest_api_init'                   => 'register_support_route',
+			'rocket_buffer'                   => [ 'add_meta_generator', PHP_INT_MAX ],
+			'admin_init'                      => 'register_column',
+			'admin_notices'                   => 'maybe_display_unavailable_notice',
+			'rocket_ai_assistant_available'   => 'filter_assistant_available',
+			'rocket_localize_admin_script'    => 'add_localize_script_data',
+			'rocket_deactivation'             => 'revoke_app_passwords',
+			'wap_client_allowed_issuer_hosts' => [ 'filter_allowed_issuer_hosts', 10, 2 ],
 		];
 	}
 
@@ -227,6 +228,84 @@ class Subscriber implements Subscriber_Interface {
 	}
 
 	/**
+	 * Callback of the `wap_client_allowed_issuer_hosts` filter: restricts the hosts the licence key can be sent to.
+	 *
+	 * The filter is global to every product using the chat library, so other products get the hosts untouched.
+	 * For WP Rocket the incoming hosts are replaced on purpose: the list is the host of the default issuer URL,
+	 * plus the host of WP_ROCKET_WAP_ISSUER_URL when defined and when it belongs to the same domain as the default
+	 * issuer (for example a staging.wp-rocket.me environment). Any other host is ignored, so the licence key can't be
+	 * redirected outside of that domain, even by a constant defined in wp-config.php.
+	 *
+	 * @param array|mixed $hosts   Allowed issuer hosts.
+	 * @param string      $product Chat library product.
+	 *
+	 * @return array|mixed
+	 */
+	public function filter_allowed_issuer_hosts( $hosts, $product = '' ) {
+		if ( self::PRODUCT !== $product ) {
+			return $hosts;
+		}
+
+		$default_host  = $this->get_url_host( self::WAP_ISSUER_URL );
+		$allowed       = [ $default_host ];
+		$override_host = $this->get_url_host( $this->get_issuer_url() );
+
+		if ( $this->is_host_in_domain( $override_host, $default_host ) ) {
+			$allowed[] = $override_host;
+		}
+
+		return array_values( array_unique( array_filter( $allowed ) ) );
+	}
+
+	/**
+	 * Gets the issuer URL: WP_ROCKET_WAP_ISSUER_URL when it is a non-empty string (trimmed), the live one otherwise.
+	 *
+	 * Used for both the allowed hosts and the chat configuration, so the host that is allowed is the one that is fetched.
+	 *
+	 * @return string
+	 */
+	private function get_issuer_url(): string {
+		$override = rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false );
+
+		if ( is_string( $override ) && '' !== trim( $override ) ) {
+			return trim( $override );
+		}
+
+		return self::WAP_ISSUER_URL;
+	}
+
+	/**
+	 * Gets the lowercase host of a URL.
+	 *
+	 * @param string $url URL.
+	 *
+	 * @return string The host, or an empty string when the URL has none.
+	 */
+	private function get_url_host( string $url ): string {
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+
+		return is_string( $host ) ? strtolower( $host ) : '';
+	}
+
+	/**
+	 * Checks if a host is the given domain or one of its subdomains.
+	 *
+	 * @param string $host   Lowercase host to check.
+	 * @param string $domain Lowercase domain.
+	 *
+	 * @return bool
+	 */
+	private function is_host_in_domain( string $host, string $domain ): bool {
+		if ( '' === $host || '' === $domain ) {
+			return false;
+		}
+
+		$suffix = '.' . $domain;
+
+		return $host === $domain || substr( $host, -strlen( $suffix ) ) === $suffix;
+	}
+
+	/**
 	 * Gets the configuration of the WAP support chat column.
 	 *
 	 * @return array<string, mixed> The column configuration, or an empty array when the assistant is not available or the licence data is missing.
@@ -244,7 +323,7 @@ class Subscriber implements Subscriber_Interface {
 		}
 
 		// translators: Keep {contact}…{/contact} and {docs}…{/docs} as they are: they mark the words that become links.
-		$connection_error = __( 'The AI Assistant is temporarily unavailable. Please try again in a few minutes. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}.', 'rocket' );
+		$connection_error = __( 'The AI assistant is temporarily unavailable. Please try again in a few minutes. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}.', 'rocket' );
 
 		return [
 			'id'              => 'wp-rocket-support',
@@ -257,12 +336,21 @@ class Subscriber implements Subscriber_Interface {
 				'columnLabel'       => __( 'Ask Support', 'rocket' ),
 				// translators: Title of the support chat panel.
 				'headerTitle'       => __( 'AI Assistant', 'rocket' ),
+				// translators: Name shown on the assistant's messages.
+				'assistantName'     => __( 'AI Assistant', 'rocket' ),
 				'settings'          => __( 'Settings', 'rocket' ),
 				'closeAssistant'    => __( 'Close', 'rocket' ),
-				'consentText'       => __( 'Please review and accept the {terms} for the WP Rocket Assistant.', 'rocket' ),
-				'consentAccessText' => __( 'The Assistant uses a safe {link}WordPress Application Password{/link} with limited permissions, which you can remove at any time.', 'rocket' ),
+				'openAssistant'     => __( 'Open the AI assistant', 'rocket' ),
+				'placeholder'       => __( 'Ask the AI assistant…', 'rocket' ),
+				'deleteConfirm'     => __( 'This will permanently delete all your conversation history with the AI assistant. This action cannot be undone.', 'rocket' ),
+				'deleteDataHint'    => __( 'Permanently delete your conversation history with the AI assistant.', 'rocket' ),
+				// translators: Keep {action} as it is: it is replaced by the name of the action the assistant wants to run.
+				'permissionAskOne'  => __( 'The AI assistant wants to run {action}. Allow it?', 'rocket' ),
+				'permissionAskMany' => __( 'The AI assistant wants to run these actions:', 'rocket' ),
+				'consentText'       => __( 'Please review and accept the {terms} for the AI assistant.', 'rocket' ),
+				'consentAccessText' => __( 'The AI assistant uses a safe {link}WordPress Application Password{/link} with limited permissions, which you can remove at any time.', 'rocket' ),
 				// translators: Keep {contact}…{/contact} and {docs}…{/docs} as they are: they mark the words that become links.
-				'consentRequired'   => __( 'You need to accept the Terms & Conditions to use the AI Assistant. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}.', 'rocket' ),
+				'consentRequired'   => __( 'You need to accept the Terms & Conditions to use the AI assistant. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}.', 'rocket' ),
 				'errorUnavailable'  => $connection_error,
 				'errorAuthFailed'   => $connection_error,
 			],
@@ -274,9 +362,7 @@ class Subscriber implements Subscriber_Interface {
 				? rocket_get_constant( 'WP_ROCKET_WAP_SERVER_URL', false )
 				: self::WAP_SERVER_URL,
 			'grnd'            => [
-				'issuer_url'     => rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false )
-					? rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false )
-					: self::WAP_ISSUER_URL,
+				'issuer_url'     => $this->get_issuer_url(),
 				'license_key'    => $license_key . '|' . $email,
 				'password_label' => self::APP_PASSWORD_NAME,
 				// Gives each WordPress user their own chat history instead of one shared per site.
@@ -403,13 +489,13 @@ class Subscriber implements Subscriber_Interface {
 
 		switch ( $reason_code ) {
 			case 'multisite':
-				$reason = __( 'The support assistant is only available when WP Rocket is network-activated on this multisite network.', 'rocket' );
+				$reason = __( 'The AI assistant is not available when WP Rocket is used in a multisite network.', 'rocket' );
 				break;
 			case 'https':
-				$reason = __( 'The support assistant requires HTTPS to use WordPress Application Passwords. It will be available once this site is served over HTTPS.', 'rocket' );
+				$reason = __( 'The AI assistant requires HTTPS to use WordPress Application Passwords. It will be available once this site is served over HTTPS.', 'rocket' );
 				break;
 			default:
-				$reason = __( 'The support assistant is unavailable because WordPress Application Passwords have been disabled on this site, for example by a security plugin. Enable Application Passwords to use it.', 'rocket' );
+				$reason = __( 'The AI assistant is unavailable because WordPress Application Passwords have been disabled on this site, for example by a security plugin. Enable Application Passwords to use it.', 'rocket' );
 		}
 
 		rocket_notice_html(

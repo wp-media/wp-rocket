@@ -233,5 +233,29 @@ return [
 				'after_rocket_rrmdir'  => 37,
 			],
 		],
+		'shouldNotDeletePathWithDotSegments'                 => [
+			'to_delete'   => 'vfs://public/wp-content/cache/wp-rocket/../busting/',
+			'to_preserve' => [],
+			'expected'    => [
+				'removed'              => [],
+				'kept'                 => [
+					'vfs://public/wp-content/cache/busting/1/test.css',
+				],
+				'before_rocket_rrmdir' => 0,
+				'after_rocket_rrmdir'  => 0,
+			],
+		],
+		'shouldNotDeleteOutsideWpRocketFolders'              => [
+			'to_delete'   => 'vfs://public/wp-content/plugins/',
+			'to_preserve' => [],
+			'expected'    => [
+				'removed'              => [],
+				'kept'                 => [
+					'vfs://public/wp-content/plugins/hello-dolly/style.php',
+				],
+				'before_rocket_rrmdir' => 0,
+				'after_rocket_rrmdir'  => 0,
+			],
+		],
 	],
 ];

@@ -169,15 +169,21 @@ class Subscriber implements Subscriber_Interface {
 	/**
 	 * Escape attribute value before printing it.
 	 *
-	 * @param string $attribute_name Attribute name.
+	 * The hosted Google Fonts parameters keep their `&`: a bare `&` cannot end the attribute, and quotes and angle
+	 * brackets are still escaped.
+	 *
+	 * @param string $attribute_name  Attribute name.
 	 * @param string $attribute_value Attribute value.
+	 *
 	 * @return string
 	 */
 	private function esc_attribute( $attribute_name, $attribute_value ) {
+		$escaped = esc_attr( $attribute_value );
+
 		if ( 'data-wpr-hosted-gf-parameters' === $attribute_name ) {
-			return $attribute_value;
+			return str_replace( '&amp;', '&', $escaped );
 		}
 
-		return esc_attr( $attribute_value );
+		return $escaped;
 	}
 }

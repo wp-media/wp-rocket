@@ -24,6 +24,35 @@ for ( $i = 1; $i <= 50; $i++ ) {
 	];
 }
 
+
+/**
+ * Builds a case posting beacon results and checking what is stored for the page.
+ *
+ * @param string $page     Page URL.
+ * @param array  $images   Images sent by the beacon.
+ * @param string $lcp      Expected stored LCP value.
+ * @param string $viewport Expected stored above the fold value.
+ *
+ * @return array
+ */
+$stored_case = function ( string $page, array $images, string $lcp, string $viewport = '[]' ) {
+	return [
+		'config'   => [
+			'filter'    => true,
+			'url'       => $page,
+			'is_mobile' => false,
+			'images'    => '',
+			'results'   => wp_json_encode( [ 'lcp' => $images ] ),
+		],
+		'expected' => [
+			'stored' => [
+				'lcp'      => $lcp,
+				'viewport' => $viewport,
+			],
+		],
+	];
+};
+
 return [
 	'testShouldBailWhenNotAllowed' => [
 		'config'   => [
@@ -245,5 +274,138 @@ return [
 			],
 		],
 	],
-
+	'testShouldRejectPageOnAnotherHost' => [
+		'config'   => [
+			'filter'    => true,
+			'url'       => 'https://attacker.example/page',
+			'is_mobile' => false,
+			'images'    => json_encode(
+				[
+					(object) [
+						'label' => 'lcp',
+						'type'  => 'img',
+						'src'   => 'https://attacker.example/lcp.jpg',
+					],
+				]
+			),
+		],
+		'expected' => [
+			'error' => 'not allowed',
+		],
+	],
+	'testShouldDropFontsApiAndEmptyBgImageEntries' => $stored_case(
+		'http://example.org/beacon-bg-non-image',
+		[
+			[
+				'label'  => 'lcp',
+				'type'   => 'bg-img',
+				'src'    => '',
+				'bg_set' => [
+					[ 'src' => 'https://fonts.googleapis.com/css2?family=Roboto' ],
+					[ 'src' => 'http://example.org/wp-content/uploads/script.php' ],
+					[],
+				],
+			],
+		],
+		wp_json_encode(
+			(object) [
+				'type'   => 'bg-img',
+				// Background images aren't filtered by extension: PHP image endpoints are valid.
+				'bg_set' => [ (object) [ 'src' => 'http://example.org/wp-content/uploads/script.php' ] ],
+				'src'    => '',
+			]
+		)
+	),
+	'testShouldStoreNothingWhenSanitizingCompletesAReference' => $stored_case(
+		'http://example.org/beacon-reference',
+		[
+			[
+				'label'  => 'lcp',
+				'type'   => 'bg-img',
+				'src'    => '',
+				'bg_set' => [
+					[ 'src' => 'http://example.org/wp-content/uploads/a.jpg?x=&q{}uot;' ],
+				],
+			],
+		],
+		'not found'
+	),
+	'testShouldStoreNothingForUnknownTypeOrNonObjectItems' => $stored_case(
+		'http://example.org/beacon-unknown',
+		[
+			[
+				'label' => 'lcp',
+				'type'  => 'script',
+				'src'   => 'http://example.org/wp-content/uploads/a.jpg',
+			],
+			'not-an-object',
+			[
+				'label' => 'above-the-fold',
+				'type'  => 'img',
+				'src'   => '',
+			],
+		],
+		'not found'
+	),
+	'testShouldDropSingleCandidatePictureSourceWithoutImageExtension' => $stored_case(
+		'http://example.org/beacon-picture',
+		[
+			[
+				'label'   => 'lcp',
+				'type'    => 'picture',
+				'src'     => 'http://example.org/wp-content/uploads/picture.jpg',
+				'sources' => [
+					[ 'srcset' => 'http://example.org/wp-content/uploads/source.php', 'type' => 'image/jpeg' ],
+					[ 'srcset' => 'http://example.org/wp-content/uploads/source.webp', 'type' => 'image/webp' ],
+				],
+			],
+		],
+		wp_json_encode(
+			(object) [
+				'type'    => 'picture',
+				'src'     => 'http://example.org/wp-content/uploads/picture.jpg',
+				'sources' => [
+					[
+						'srcset' => 'http://example.org/wp-content/uploads/source.webp',
+						'media'  => '',
+						'type'   => 'image/webp',
+						'sizes'  => '',
+					],
+				],
+			]
+		)
+	),
+	'testShouldStoreValidBgImageAndRelativeImage' => $stored_case(
+		'http://example.org/beacon-valid',
+		[
+			[
+				'label'  => 'lcp',
+				'type'   => 'bg-img',
+				'src'    => '',
+				'bg_set' => [
+					[ 'src' => 'http://example.org/wp-content/uploads/bg.jpg' ],
+				],
+			],
+			[
+				'label' => 'above-the-fold',
+				'type'  => 'img',
+				'src'   => 'wp-content/uploads/a b.png',
+			],
+		],
+		wp_json_encode(
+			(object) [
+				'type'   => 'bg-img',
+				'bg_set' => [ (object) [ 'src' => 'http://example.org/wp-content/uploads/bg.jpg' ] ],
+				'src'    => '',
+			]
+		),
+		wp_json_encode(
+			[
+				(object) [
+					'type' => 'img',
+					'src'  => 'wp-content/uploads/a%20b.png',
+				],
+			]
+		)
+	),
 ];

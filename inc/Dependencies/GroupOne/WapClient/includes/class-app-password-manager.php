@@ -56,6 +56,16 @@ class AppPasswordManager
      */
     private const UNENFORCEABLE_SWEPT_OPTION = 'wap_client_unenforceable_swept';
 
+    /**
+     * WP-Cron event that deletes a product's expired WAP passwords; its one argument is the product slug.
+     *
+     * Scheduled hourly, per product, the first time a password is minted for the product. Every copy of
+     * the library hooks it (see Bootstrap::boot()), and the sweep is idempotent.
+     *
+     * @var string
+     */
+    public const EXPIRED_SWEEP_EVENT = 'wap_client_revoke_expired_app_passwords';
+
     // -------------------------------------------------------------------------
     // Static helpers
     // -------------------------------------------------------------------------
@@ -410,6 +420,39 @@ class AppPasswordManager
     }
 
     /**
+     * Revoke one user's WAP passwords for one product, on every site, and
+     * forget its cached GRND.
+     *
+     * For GDPR erasure run from that product's chat: the user's other products
+     * keep their passwords. Untracked WAP passwords are left alone (they have no
+     * product); the next rotation or the scope enforcer deals with them.
+     *
+     * @param int    $wp_user_id WordPress user ID.
+     * @param string $product    Product slug.
+     *
+     * @return void
+     */
+    public function revoke_user_product(int $wp_user_id, string $product): void
+    {
+        $product = sanitize_key($product);
+
+        $revoke = function () use ($wp_user_id, $product): void {
+            foreach (AppPasswordGuard::tracked($wp_user_id) as $meta_key => $uuid) {
+                if ($product === AppPasswordGuard::product_for_key((string) $meta_key, true)) {
+                    \WP_Application_Passwords::delete_application_password($wp_user_id, $uuid);
+                    delete_user_meta($wp_user_id, (string) $meta_key);
+                }
+            }
+
+            (new TokenManager())->forget($wp_user_id, $product);
+        };
+
+        if (is_wp_error(AppPasswordLock::run($wp_user_id, $revoke))) {
+            $revoke();
+        }
+    }
+
+    /**
      * Revoke, for every user, one product's WAP passwords on every site, and
      * the WAP passwords no site has on record any more.
      *
@@ -443,11 +486,153 @@ class AppPasswordManager
                 $revoke();
             }
         }
+
+        // Nothing left to expire. The next password minted schedules the sweep again.
+        self::unschedule_expired_sweep($product);
+    }
+
+    /**
+     * Delete one product's expired WAP passwords for every user, on every site, plus the expired WAP
+     * passwords no site has on record any more.
+     *
+     * AppPasswordScopeEnforcer refuses a password older than an hour only while a host loads this
+     * library. A host that stops loading it without its deactivation hook (its folder deleted, a fatal
+     * error before it boots) leaves its passwords as ordinary, unrestricted ones. Sweeping them hourly
+     * from WP-Cron deletes each at most an hour after it expires, but only while some plugin loads this
+     * library: Bootstrap::boot() hooks the event, so with no copy loaded it fires with no callback. It
+     * sweeps what was left once the host is back, or when another product's copy handles the event.
+     * Another product's tracked passwords are kept, expired or not, as are fresh passwords and the
+     * users' own. A user whose lock is busy is skipped until the next run.
+     *
+     * @param string $product Product slug.
+     *
+     * @return int The number of passwords deleted.
+     */
+    public function revoke_expired(string $product): int
+    {
+        $product = sanitize_key($product);
+        if ('' === $product) {
+            return 0;
+        }
+
+        $deleted = 0;
+        foreach (self::users_with_wap_passwords() as $wp_user_id) {
+            $revoke = function () use ($wp_user_id, $product): int {
+                return $this->revoke_user_expired($wp_user_id, $product);
+            };
+
+            // Unlike revoke_product(), never sweep unlocked: a rotation holding the lock may be
+            // rewriting the user's passwords, and the next hourly run retries this user.
+            $result = AppPasswordLock::run($wp_user_id, $revoke);
+            if (!is_wp_error($result)) {
+                $deleted += (int) $result;
+            }
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * Schedule the product's hourly sweep of expired passwords, unless it is already scheduled.
+     *
+     * @param string $product Product slug.
+     *
+     * @return void
+     */
+    public static function schedule_expired_sweep(string $product): void
+    {
+        $product = sanitize_key($product);
+        if ('' === $product || !function_exists('wp_next_scheduled') || wp_next_scheduled(self::EXPIRED_SWEEP_EVENT, [$product])) {
+            return;
+        }
+
+        // The password just minted expires in an hour: the first run comes when it does.
+        wp_schedule_event(time() + HOUR_IN_SECONDS, 'hourly', self::EXPIRED_SWEEP_EVENT, [$product]);
+    }
+
+    /**
+     * Remove the product's sweep of expired passwords from the current site's WP-Cron.
+     *
+     * @param string $product Product slug.
+     *
+     * @return void
+     */
+    public static function unschedule_expired_sweep(string $product): void
+    {
+        $product = sanitize_key($product);
+        if ('' === $product || !function_exists('wp_clear_scheduled_hook')) {
+            return;
+        }
+
+        wp_clear_scheduled_hook(self::EXPIRED_SWEEP_EVENT, [$product]);
+    }
+
+    /**
+     * EXPIRED_SWEEP_EVENT callback.
+     *
+     * @param mixed $product Product slug, as scheduled.
+     *
+     * @return void
+     */
+    public static function run_expired_sweep($product): void
+    {
+        if (is_string($product)) {
+            (new self())->revoke_expired($product);
+        }
     }
 
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * Delete one user's expired passwords of the product, and their expired untracked ones. Runs under
+     * the user's AppPasswordLock.
+     *
+     * @param int    $wp_user_id WordPress user ID.
+     * @param string $product    Sanitised product slug.
+     *
+     * @return int The number of passwords deleted.
+     */
+    private function revoke_user_expired(int $wp_user_id, string $product): int
+    {
+        // A uuid may be on record under several keys (one per site, or the legacy network-wide one).
+        $keys_by_uuid = [];
+        foreach (AppPasswordGuard::tracked($wp_user_id) as $meta_key => $uuid) {
+            $keys_by_uuid[$uuid][] = (string) $meta_key;
+        }
+
+        $deleted         = 0;
+        $tracked_deleted = false;
+        foreach (\WP_Application_Passwords::get_user_application_passwords($wp_user_id) as $item) {
+            $uuid = (string) ($item['uuid'] ?? '');
+            if ('' === $uuid || !self::is_wap_password($item) || !AppPasswordGuard::is_item_expired($item)) {
+                continue;
+            }
+
+            $keys = $keys_by_uuid[$uuid] ?? [];
+            foreach ($keys as $meta_key) {
+                if ($product !== AppPasswordGuard::product_for_key($meta_key, true)) {
+                    continue 2; // Another product's: it sweeps its own.
+                }
+            }
+
+            \WP_Application_Passwords::delete_application_password($wp_user_id, $uuid);
+            foreach ($keys as $meta_key) {
+                // Only if the key still points at this uuid.
+                delete_user_meta($wp_user_id, $meta_key, $uuid);
+            }
+            $deleted++;
+            $tracked_deleted = $tracked_deleted || [] !== $keys;
+        }
+
+        // The cached GRND carries the password just deleted.
+        if ($tracked_deleted) {
+            (new TokenManager())->forget($wp_user_id, $product);
+        }
+
+        return $deleted;
+    }
 
     /**
      * Replace the (user, product) pair's password with a new one. Runs under
@@ -474,7 +659,7 @@ class AppPasswordManager
         $uuid_on_record = get_user_meta($wp_user_id, $meta_key, true);
         if ($uuid_on_record && !$this->stored_password_still_exists($wp_user_id, $product)) {
             delete_user_meta($wp_user_id, $meta_key);
-            delete_user_meta($wp_user_id, 'wap_client_consent_' . sanitize_key($product));
+            delete_user_meta($wp_user_id, ConsentGate::meta_key($product));
 
             return new \WP_Error(
                 'wap_client_consent_required',
@@ -534,6 +719,9 @@ class AppPasswordManager
 
         // Store the uuid so we can revoke this password before the next provisioning.
         update_user_meta($wp_user_id, $this->build_meta_key($product), sanitize_text_field($data['uuid']));
+
+        // Sweep it once expired, from any loaded copy of the library, even if this host stops loading it.
+        self::schedule_expired_sweep($product);
 
         // The app token is baked into the GRND, so their lifecycles are
         // coupled: a cached GRND issued over the previous (now revoked)

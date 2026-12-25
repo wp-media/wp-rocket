@@ -55,6 +55,7 @@ return [
 		'https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.5.1/js/bootstrap.js' => $js_response,
 		'https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.js' => $js_html_response,
 		'https://cdnjs.cloudflare.com/ajax/libs/missing/1.0.0/missing.min.js'            => $not_found_response,
+		'https://cdnjs.cloudflare.com/ajax/libs/loader.php?file=lib.js'          => $js_response,
 	],
 
 	'settings' => [
@@ -88,7 +89,7 @@ return [
 						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/wp-content/themes/twentytwenty/assets/script.js?ver={{mtime}}"></script>
 						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/wp-content/plugins/hello-dolly/script.js?ver={{mtime}}"></script>
 						<script type="text/javascript" src="http://example.org' . $jquery_path . '"></script>
-						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js?ver={{mtime}}"></script>
+						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js?ver={{mtime}}"></script>
 					</head>
 					<body>
 					</body>
@@ -98,8 +99,8 @@ return [
 					'wp-content/cache/min/1/wp-content/themes/twentytwenty/assets/script.js.gz',
 					'wp-content/cache/min/1/wp-content/plugins/hello-dolly/script.js',
 					'wp-content/cache/min/1/wp-content/plugins/hello-dolly/script.js.gz',
-					'wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js',
-					'wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js.gz',
+					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js',
+					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js.gz',
 				],
 			],
 			'settings' => [
@@ -128,19 +129,19 @@ return [
 				'html'  => '<html>
 					<head>
 						<title>Sample Page</title>
-						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js?ver={{mtime}}" integrity="notvalid"></script>
+						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js?ver={{mtime}}" integrity="notvalid"></script>
 						<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js" integrity="notvalidalgorithm-hashed"></script>
 						<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js" integrity="sha384-notvalidhash"></script>
-						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.5.1/js/bootstrap.js?ver={{mtime}}"></script>
+						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/7d8d46808f866b126d867721c6fde86d/ajax/libs/twitter-bootstrap/4.5.1/js/bootstrap.js?ver={{mtime}}"></script>
 					</head>
 					<body>
 					</body>
 				</html>',
 				'files' => [
-					'wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js',
-					'wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js.gz',
-					'wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.5.1/js/bootstrap.js',
-					'wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.5.1/js/bootstrap.js.gz',
+					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js',
+					'wp-content/cache/min/1/3rd-party/6aad3c3da49a665c4e311696e3352b29/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.js.gz',
+					'wp-content/cache/min/1/3rd-party/7d8d46808f866b126d867721c6fde86d/ajax/libs/twitter-bootstrap/4.5.1/js/bootstrap.js',
+					'wp-content/cache/min/1/3rd-party/7d8d46808f866b126d867721c6fde86d/ajax/libs/twitter-bootstrap/4.5.1/js/bootstrap.js.gz',
 				],
 			],
 			'settings' => [
@@ -706,14 +707,14 @@ return [
 				'html'  => '<html>
 					<head>
 						<title>Sample Page</title>
-						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.js?ver={{mtime}}"></script>
+						<script data-minify="1" type="text/javascript" src="http://example.org/wp-content/cache/min/1/3rd-party/299807991633e91007070c32225ec8de/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.js?ver={{mtime}}"></script>
 					</head>
 					<body>
 					</body>
 				</html>',
 				'files' => [
-					'wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.js',
-					'wp-content/cache/min/1/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.js.gz',
+					'wp-content/cache/min/1/3rd-party/299807991633e91007070c32225ec8de/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.js',
+					'wp-content/cache/min/1/3rd-party/299807991633e91007070c32225ec8de/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.js.gz',
 				],
 			],
 			'settings' => [
@@ -792,6 +793,38 @@ return [
 				'files'   => [
 					'wp-content/cache/min/1/e725b5c6071c2f2c2bb8e6b20499029a.js',
 					'wp-content/cache/min/1/e725b5c6071c2f2c2bb8e6b20499029a.js.gz',
+				],
+			],
+			'settings' => [
+				'minify_concatenate_js' => 1,
+				'cdn'                   => 0,
+				'cdn_cnames'            => [],
+				'cdn_zone'              => [],
+				'defer_all_js'          => 0,
+			],
+		],
+		'shouldCombineExternalJSWithExtensionOnlyInQueryUnderHashedName' => [
+			'original' => '<html>
+				<head>
+					<title>Sample Page</title>
+					<script type="text/javascript" src="http://example.org/wp-content/themes/twentytwenty/assets/script.js"></script>
+					<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/loader.php?file=lib.js"></script>
+				</head>
+				<body>
+				</body>
+			</html>',
+			'expected' => [
+				'html'  => '<html>
+					<head>
+						<title>Sample Page</title>
+					</head>
+					<body>
+					<script src="http://example.org/wp-content/cache/min/1/e725b5c6071c2f2c2bb8e6b20499029a.js" data-minify="1"></script>
+					</body>
+				</html>',
+				'files'   => [
+					'wp-content/cache/min/3rd-party/d9f8355bcf9394fde331496d74aee7e0.js',
+					'wp-content/cache/min/1/e725b5c6071c2f2c2bb8e6b20499029a.js',
 				],
 			],
 			'settings' => [

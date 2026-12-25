@@ -31,13 +31,20 @@ return [
 				'i18n'                 => [
 					'columnLabel'       => 'Ask Support',
 					'headerTitle'       => 'AI Assistant',
+					'assistantName'     => 'AI Assistant',
 					'settings'          => 'Settings',
 					'closeAssistant'    => 'Close',
-					'consentText'       => 'Please review and accept the {terms} for the WP Rocket Assistant.',
-					'consentAccessText' => 'The Assistant uses a safe {link}WordPress Application Password{/link} with limited permissions, which you can remove at any time.',
-					'consentRequired'   => 'You need to accept the Terms & Conditions to use the AI Assistant. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}.',
-					'errorUnavailable'  => 'The AI Assistant is temporarily unavailable. Please try again in a few minutes. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}.',
-					'errorAuthFailed'   => 'The AI Assistant is temporarily unavailable. Please try again in a few minutes. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}.',
+					'openAssistant'     => 'Open the AI assistant',
+					'placeholder'       => 'Ask the AI assistant…',
+					'deleteConfirm'     => 'This will permanently delete all your conversation history with the AI assistant. This action cannot be undone.',
+					'deleteDataHint'    => 'Permanently delete your conversation history with the AI assistant.',
+					'permissionAskOne'  => 'The AI assistant wants to run {action}. Allow it?',
+					'permissionAskMany' => 'The AI assistant wants to run these actions:',
+					'consentText'       => 'Please review and accept the {terms} for the AI assistant.',
+					'consentAccessText' => 'The AI assistant uses a safe {link}WordPress Application Password{/link} with limited permissions, which you can remove at any time.',
+					'consentRequired'   => 'You need to accept the Terms & Conditions to use the AI assistant. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}.',
+					'errorUnavailable'  => 'The AI assistant is temporarily unavailable. Please try again in a few minutes. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}.',
+					'errorAuthFailed'   => 'The AI assistant is temporarily unavailable. Please try again in a few minutes. You can alternatively {contact}contact the support team{/contact} or access {docs}the documentation{/docs}.',
 				],
 				'page_context'         => 'support',
 				'capability'           => 'rocket_manage_options',
@@ -106,6 +113,40 @@ return [
 			'fields'   => [
 				'server_url'      => 'https://wap.example.org',
 				'grnd_issuer_url' => 'https://issuer.example.org/token',
+			],
+		],
+	],
+	'padded_issuer_trimmed'          => [
+		'config'   => [
+			'consumer_key'   => 'test-consumer-key',
+			'consumer_email' => 'user@example.org',
+			'constants'      => [
+				'WP_ROCKET_WAP_SERVER_URL' => '',
+				'WP_ROCKET_WAP_ISSUER_URL' => "  https://staging.wp-rocket.me/token \n",
+			],
+		],
+		'expected' => [
+			'is_empty' => false,
+			'fields'   => [
+				'server_url'      => $live_server_url,
+				'grnd_issuer_url' => 'https://staging.wp-rocket.me/token',
+			],
+		],
+	],
+	'blank_issuer_uses_live'          => [
+		'config'   => [
+			'consumer_key'   => 'test-consumer-key',
+			'consumer_email' => 'user@example.org',
+			'constants'      => [
+				'WP_ROCKET_WAP_SERVER_URL' => '',
+				'WP_ROCKET_WAP_ISSUER_URL' => '   ',
+			],
+		],
+		'expected' => [
+			'is_empty' => false,
+			'fields'   => [
+				'server_url'      => $live_server_url,
+				'grnd_issuer_url' => $live_issuer_url,
 			],
 		],
 	],

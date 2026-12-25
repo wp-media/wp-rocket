@@ -376,20 +376,56 @@ class Render extends Abstract_Render {
 			$addons .= (string) $this->generate( 'partials/sidebar/addon-card', $card );
 		}
 
+		/**
+		 * Filters the quick actions of the dashboard sidebar.
+		 *
+		 * Each callback appends the data of its action, without any HTML: the action is rendered by WP Rocket.
+		 * An action without a title, or enabled with an invalid button URL, is not rendered.
+		 *
+		 * @since 3.24.4
+		 *
+		 * @param array $actions {
+		 *     Quick actions data, one array per action.
+		 *
+		 *     @type array $action {
+		 *         @type string $id           Unique action identifier.
+		 *         @type string $title        Action title.
+		 *         @type string $description  Short description displayed under the title.
+		 *         @type string $button_label Button label, defaults to the title.
+		 *         @type string $button_url   Button URL, not needed when the action is disabled.
+		 *         @type bool   $disabled     Whether the button is shown disabled. Default false.
+		 *         @type string $tooltip      Text shown when hovering the disabled button. Optional.
+		 *     }
+		 * }
+		 */
+		$actions = wpm_apply_filters_typed( 'array', 'rocket_dashboard_sidebar_quick_actions', [] );
+
+		$quick_actions = '';
+
+		foreach ( $actions as $action ) {
+			$action = $this->normalize_quick_action( $action );
+
+			if ( empty( $action ) ) {
+				continue;
+			}
+
+			$quick_actions .= (string) $this->generate( 'partials/sidebar/quick-action-item', $action );
+		}
+
 		$categories = [
 			__( 'License', 'rocket' ) => $license,
 			__( 'Promos', 'rocket' )  => $promos,
 			__( 'Add-ons', 'rocket' ) => $addons,
 		];
 
-		$html = '';
+		$offers = '';
 
 		foreach ( $categories as $title => $content ) {
 			if ( '' === trim( $content ) ) {
 				continue;
 			}
 
-			$html .= (string) $this->generate(
+			$offers .= (string) $this->generate(
 				'partials/sidebar/category',
 				[
 					'title'   => $title,
@@ -398,7 +434,77 @@ class Render extends Abstract_Render {
 			);
 		}
 
+		$actions_category = '';
+
+		if ( '' !== trim( $quick_actions ) ) {
+			$actions_category = (string) $this->generate(
+				'partials/sidebar/category',
+				[
+					'title'   => __( 'Quick Actions', 'rocket' ),
+					'content' => $quick_actions,
+					'class'   => 'wpr-Dashboard-sidebar-category--quickActions',
+				]
+			);
+		}
+
+		// Each group is its own card in the sidebar column: the offers with the ribbon, then the Quick Actions.
+		$sections = [
+			'wpr-Dashboard-sidebar-section--ribbon'       => $offers,
+			'wpr-Dashboard-sidebar-section--quickActions' => $actions_category,
+		];
+
+		$html = '';
+
+		foreach ( $sections as $class => $content ) {
+			if ( '' === trim( $content ) ) {
+				continue;
+			}
+
+			$html .= (string) $this->generate(
+				'partials/sidebar/section',
+				[
+					'class'   => $class,
+					'content' => $content,
+				]
+			);
+		}
+
 		return $html;
+	}
+
+	/**
+	 * Normalizes the data of a quick action of the Dashboard sidebar.
+	 *
+	 * @since 3.24.4
+	 *
+	 * @param mixed $action Quick action data.
+	 *
+	 * @return array Normalized data, empty when the action cannot be rendered.
+	 */
+	private function normalize_quick_action( $action ): array {
+		if ( ! is_array( $action ) ) {
+			return [];
+		}
+
+		$title    = trim( (string) ( $action['title'] ?? '' ) );
+		$disabled = ! empty( $action['disabled'] );
+		$url      = $disabled ? '' : trim( (string) ( $action['button_url'] ?? '' ) );
+
+		if ( '' === $title || ( ! $disabled && '' === esc_url( $url ) ) ) {
+			return [];
+		}
+
+		$label = trim( (string) ( $action['button_label'] ?? '' ) );
+
+		return [
+			'id'           => (string) ( $action['id'] ?? '' ),
+			'title'        => $title,
+			'description'  => (string) ( $action['description'] ?? '' ),
+			'button_label' => '' === $label ? $title : $label,
+			'button_url'   => $url,
+			'disabled'     => $disabled,
+			'tooltip'      => $disabled ? trim( (string) ( $action['tooltip'] ?? '' ) ) : '',
+		];
 	}
 
 	/**
@@ -583,12 +689,64 @@ class Render extends Abstract_Render {
 
 			$args = wp_parse_args( $args, $default );
 
+			// A section added through a filter can have any type of title: only a scalar is a label.
+			$page_title = is_scalar( $args['page_title'] ) ? (string) $args['page_title'] : '';
+			$feature    = is_scalar( $args['title'] ) ? (string) $args['title'] : '';
+
+			$args['description'] = $this->convert_more_info_links( $args['description'], $page_title, $feature );
+			$args['helper']      = $this->convert_more_info_links( $args['helper'], $page_title, $feature );
+
 			if ( ! empty( $args['class'] ) ) {
 				$args['class'] = implode( ' ', array_map( 'sanitize_html_class', $args['class'] ) );
 			}
 
 			call_user_func_array( [ $this, $args['type'] ], [ $args ] );
 		}
+	}
+
+	/**
+	 * Makes the "More info" links of a description open the support chat when it is available.
+	 *
+	 * Links are picked by the `data-wpr-more-info` marker, not by their text, which is translated.
+	 * The marker is always removed from the output.
+	 *
+	 * @param mixed  $html       Description or helper. Arrays are converted entry by entry, other non-strings are returned as is.
+	 * @param string $page_title Settings tab title.
+	 * @param string $feature    Option label, or section title when the option has no label.
+	 *
+	 * @return mixed
+	 */
+	private function convert_more_info_links( $html, string $page_title, string $feature ) {
+		if ( is_array( $html ) ) {
+			return array_map(
+				function ( $entry ) use ( $page_title, $feature ) {
+					return $this->convert_more_info_links( $entry, $page_title, $feature );
+				},
+				$html
+			);
+		}
+
+		if ( ! is_string( $html ) || false === strpos( $html, 'data-wpr-more-info' ) ) {
+			return $html;
+		}
+
+		$attributes = $this->get_more_info_attributes_html( $this->get_assistant_prompt( $page_title, $feature ) );
+
+		return preg_replace_callback(
+			'/<a\b[^>]*\sdata-wpr-more-info(?=[\s=>])[^>]*>/',
+			function ( $matches ) use ( $attributes ) {
+				$tag = preg_replace( '/\sdata-wpr-more-info(?=[\s=>])/', '', $matches[0] );
+
+				if ( false === strpos( $tag, 'data-beacon-article' ) ) {
+					return $tag;
+				}
+
+				$tag = preg_replace( '/\sdata-beacon-article="[^"]*"/', '', $tag );
+
+				return substr( $tag, 0, -1 ) . $attributes . '>';
+			},
+			$html
+		);
 	}
 
 	/**
@@ -604,7 +762,7 @@ class Render extends Abstract_Render {
 		if ( ! isset( $this->settings[ $page ]['sections'][ $section ]['fields'] ) ) {
 			return;
 		}
-		$this->render_fields( $this->settings[ $page ]['sections'][ $section ]['fields'] );
+		$this->render_fields( $this->settings[ $page ]['sections'][ $section ]['fields'], $page, $section );
 	}
 
 	/**
@@ -915,11 +1073,13 @@ class Render extends Abstract_Render {
 	 *
 	 * @since 3.10
 	 *
-	 * @param array $fields   fields to render.
+	 * @param array  $fields  fields to render.
+	 * @param string $page    Optional. Settings page of the fields, for fields stored without it.
+	 * @param string $section Optional. Settings section of the fields, for fields stored without it.
 	 *
 	 * @return void
 	 */
-	public function render_fields( $fields ) {
+	public function render_fields( $fields, string $page = '', string $section = '' ) {
 
 		foreach ( $fields as $id => $args ) {
 			$default = [
@@ -945,22 +1105,10 @@ class Render extends Abstract_Render {
 				$args['id'] = $id;
 			}
 
+			$args = $this->convert_field_more_info_links( $args, $page, $section );
+
 			if ( ! empty( $args['input_attr'] ) ) {
-				$input_attr = '';
-
-				foreach ( $args['input_attr'] as $key => $value ) {
-					if ( 'disabled' === $key ) {
-						if ( 1 === $value ) {
-							$input_attr .= ' disabled';
-						}
-
-						continue;
-					}
-
-					$input_attr .= ' ' . sanitize_key( $key ) . '="' . esc_attr( $value ) . '"';
-				}
-
-				$args['input_attr'] = $input_attr;
+				$args['input_attr'] = $this->get_input_attributes( $args['input_attr'] );
 			}
 
 			if ( ! empty( $args['parent'] ) ) {
@@ -977,5 +1125,88 @@ class Render extends Abstract_Render {
 
 			call_user_func_array( [ $this, $args['type'] ], [ $args ] );
 		}
+	}
+
+	/**
+	 * Builds the HTML attributes of a field input.
+	 *
+	 * @param mixed $input_attr Attribute values by attribute name; `disabled` only counts when it is 1. Anything but an array gives no attribute.
+	 *
+	 * @return string
+	 */
+	private function get_input_attributes( $input_attr ): string {
+		if ( ! is_array( $input_attr ) ) {
+			return '';
+		}
+
+		$attributes = '';
+
+		foreach ( $input_attr as $key => $value ) {
+			if ( 'disabled' === $key ) {
+				if ( 1 === $value ) {
+					$attributes .= ' disabled';
+				}
+
+				continue;
+			}
+
+			$attributes .= ' ' . sanitize_key( $key ) . '="' . esc_attr( $value ) . '"';
+		}
+
+		return $attributes;
+	}
+
+	/**
+	 * Converts the "More info" links of a field: its description, its helper and its radio options.
+	 *
+	 * @param array  $args    Field arguments.
+	 * @param string $page    Settings page the field belongs to, when its arguments no longer carry it.
+	 * @param string $section Settings section the field belongs to, when its arguments no longer carry it.
+	 *
+	 * @return array
+	 */
+	private function convert_field_more_info_links( array $args, string $page, string $section ): array {
+		$page       = '' !== $args['page'] ? $args['page'] : $page;
+		$section    = '' !== $args['section'] ? $args['section'] : $section;
+		$page_title = (string) ( $this->settings[ $page ]['title'] ?? '' );
+		$feature    = (string) $args['label'];
+
+		if ( '' === trim( wp_strip_all_tags( $feature ) ) ) {
+			$feature = (string) ( $this->settings[ $page ]['sections'][ $section ]['title'] ?? '' );
+		}
+
+		$args['description'] = $this->convert_more_info_links( $args['description'], $page_title, $feature );
+		$args['helper']      = $this->convert_more_info_links( $args['helper'], $page_title, $feature );
+
+		if ( is_array( $args['options'] ?? null ) ) {
+			$args['options'] = $this->convert_options_more_info_links( $args['options'], $page_title, $feature );
+		}
+
+		return $args;
+	}
+
+	/**
+	 * Converts the "More info" links of the radio options: their description and their warning.
+	 *
+	 * @param array  $options    Radio options.
+	 * @param string $page_title Settings tab title.
+	 * @param string $feature    Label of the field, used for an option without label.
+	 *
+	 * @return array
+	 */
+	private function convert_options_more_info_links( array $options, string $page_title, string $feature ): array {
+		foreach ( array_filter( $options, 'is_array' ) as $value => $option ) {
+			$option_label = (string) ( $option['label'] ?? $feature );
+
+			if ( isset( $option['description'] ) ) {
+				$options[ $value ]['description'] = $this->convert_more_info_links( $option['description'], $page_title, $option_label );
+			}
+
+			if ( isset( $option['warning']['description'] ) ) {
+				$options[ $value ]['warning']['description'] = $this->convert_more_info_links( $option['warning']['description'], $page_title, $option_label );
+			}
+		}
+
+		return $options;
 	}
 }

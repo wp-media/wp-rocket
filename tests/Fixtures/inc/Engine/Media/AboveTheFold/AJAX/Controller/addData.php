@@ -130,6 +130,152 @@ $img_srcset_case = function ( string $srcset, $expected_srcset ) use ( $srcset_d
 	);
 };
 
+
+/**
+ * Builds a beacon test case with an LCP image and optional above the fold images.
+ *
+ * @param array  $lcp               The LCP image payload sent by the beacon.
+ * @param string $expected_lcp      The JSON stored for the LCP, or 'not found' when rejected.
+ * @param array  $sanitized         Values returned by the mocked URL sanitizer, keyed by the original value.
+ * @param array  $viewport          Above the fold image payloads sent by the beacon.
+ * @param string $expected_viewport The JSON stored for the above the fold images.
+ *
+ * @return array
+ */
+$beacon_case = function ( array $lcp, string $expected_lcp, array $sanitized = [], array $viewport = [], string $expected_viewport = '[]' ) use ( $mime_types, $jpg_filetype ) {
+	$images = [ array_merge( $lcp, [ 'label' => 'lcp' ] ) ];
+
+	foreach ( $viewport as $image ) {
+		$images[] = array_merge( $image, [ 'label' => 'above-the-fold' ] );
+	}
+
+	return [
+		'config'   => [
+			'filter'             => true,
+			'url'                => 'http://example.org/test-page/',
+			'is_mobile'          => false,
+			'results'            => json_encode( [ 'lcp' => $images ] ),
+			'allowed_mime_types' => $mime_types,
+			'filetype'           => $jpg_filetype,
+		],
+		'expected' => [
+			'images_valid_sources' => $sanitized,
+			'result'               => true,
+			'message'              => [
+				'url'           => 'http://example.org/test-page',
+				'is_mobile'     => false,
+				'status'        => 'completed',
+				'error_message' => '',
+				'lcp'           => $expected_lcp,
+				'viewport'      => $expected_viewport,
+				'last_accessed' => null,
+			],
+			'item'                 => [
+				'url'           => 'http://example.org/test-page',
+				'is_mobile'     => false,
+				'lcp'           => $expected_lcp,
+				'viewport'      => $expected_viewport,
+				'last_accessed' => null,
+				'status'        => 'completed',
+				'error_message' => '',
+			],
+		],
+	];
+};
+
+$uploads = 'http://example.org/wp-content/uploads/';
+
+$many_bg_set = [];
+for ( $i = 1; $i <= 12; $i++ ) {
+	$many_bg_set[] = [ 'src' => $uploads . 'bg-' . $i . '.jpg' ];
+}
+
+$many_candidates = [];
+for ( $i = 1; $i <= 25; $i++ ) {
+	$many_candidates[] = $uploads . 'image-' . $i . '.jpg ' . ( $i * 100 ) . 'w';
+}
+
+$many_sources = [];
+for ( $i = 1; $i <= 12; $i++ ) {
+	$many_sources[] = [
+		'srcset' => $uploads . 'source-' . $i . '-1x.jpg 1x, ' . $uploads . 'source-' . $i . '-2x.jpg 2x',
+		'media'  => '',
+		'type'   => 'image/jpeg',
+		'sizes'  => '',
+	];
+}
+
+$stored_source = function ( int $i ) use ( $uploads ) {
+	return [
+		'srcset' => $uploads . 'source-' . $i . '-1x.jpg 1x, ' . $uploads . 'source-' . $i . '-2x.jpg 2x',
+		'media'  => '',
+		'type'   => 'image/jpeg',
+		'sizes'  => '',
+	];
+};
+
+// Above the fold pictures large enough for the list to go over the stored size limit.
+$large_picture = function ( int $i ) use ( $uploads ) {
+	$candidates = [];
+	for ( $j = 1; $j <= 20; $j++ ) {
+		$candidates[] = $uploads . str_repeat( 'p', 120 ) . '-' . $i . '-' . $j . '.jpg ' . ( $j * 100 ) . 'w';
+	}
+
+	$sources = [];
+	for ( $k = 1; $k <= 3; $k++ ) {
+		$sources[] = [
+			'srcset' => implode( ', ', $candidates ),
+			'media'  => '',
+			'type'   => 'image/jpeg',
+			'sizes'  => '',
+		];
+	}
+
+	return [
+		'type'    => 'picture',
+		'src'     => $uploads . 'picture-' . $i . '.jpg',
+		'sources' => $sources,
+	];
+};
+
+$large_pictures = [];
+for ( $i = 1; $i <= 15; $i++ ) {
+	$large_pictures[] = $large_picture( $i );
+}
+
+$stored_pictures = [];
+$stored_length   = 2;
+foreach ( $large_pictures as $picture ) {
+	$stored = (object) [
+		'type'    => 'picture',
+		'src'     => $picture['src'],
+		'sources' => $picture['sources'],
+	];
+	$length = strlen( json_encode( $stored ) );
+
+	if ( $stored_length + $length + 1 > 65536 ) {
+		continue;
+	}
+
+	$stored_pictures[] = $stored;
+	$stored_length    += $length + 1;
+}
+
+/**
+ * Same as a beacon case, but the file type check finds no extension nor mime type: the images come from endpoints without extension.
+ */
+$extensionless_case = function ( array $lcp, string $expected_lcp ) use ( $beacon_case ) {
+	$case = $beacon_case( $lcp, $expected_lcp );
+
+	$case['config']['filetype'] = [
+		'ext'  => false,
+		'type' => false,
+	];
+
+	return $case;
+};
+
+
 return [
 	'testShouldBailWhenNotAllowed' => [
 		'config'   => [
@@ -423,7 +569,7 @@ return [
 			],
 		],
 	],
-	'testShouldSanitizeLCPAndATF' => [
+	'testShouldRejectUrlsChangedBySanitizer' => [
 		'config'   => [
 			'filter'    => true,
 			'url'       => 'http://example.org',
@@ -483,18 +629,8 @@ return [
 				'url'           => 'http://example.org',
 				'is_mobile'     => false,
 				'status'        => 'completed',
-				'lcp'           => json_encode(
-					(object) [
-						'type' => 'img',
-						'src'  => 'http://example.org/lcp.jpgscriptalert(Test%20XSS);/script',
-					],
-				),
-				'viewport'      => json_encode( [
-					(object) [
-						'type' => 'img',
-						'src'  => 'http://example.org/above-the-fold.jpgscriptalert(Test%20XSS);/script',
-					],
-				] ),
+				'lcp'           => 'not found',
+				'viewport'      => '[]',
 				'last_accessed' => '2024-01-01 00:00:00',
 				'error_message' => '',
 			],
@@ -504,18 +640,8 @@ return [
 				'is_mobile'     => false,
 				'status'        => 'completed',
 				'error_message' => '',
-				'lcp'           => json_encode(
-					(object) [
-						'type' => 'img',
-						'src'  => 'http://example.org/lcp.jpgscriptalert(Test%20XSS);/script',
-					],
-				),
-				'viewport'      => json_encode( [
-					(object) [
-						'type' => 'img',
-						'src'  => 'http://example.org/above-the-fold.jpgscriptalert(Test%20XSS);/script',
-					],
-				] ),
+				'lcp'           => 'not found',
+				'viewport'      => '[]',
 				'last_accessed' => '2024-01-01 00:00:00',
 			],
 		],
@@ -2660,6 +2786,13 @@ return [
 					],
 				]
 			),
+			'filetype' => [
+				'ext'  => 'jpg',
+				'type' => 'image/jpeg',
+			],
+			'allowed_mime_types' => [
+				'jpg|jpeg|jpe' => 'image/jpeg',
+			],
 		],
 		'expected' => [
 			'result'  => true,
@@ -3150,4 +3283,33 @@ return [
 		),
 		$webp_filetype
 	),
+	'testShouldRejectReferenceCompletedOnlyAfterSanitizing' => $beacon_case( [ 'type' => 'img', 'src' => $uploads . 'a&q{}uot;b.jpg' ], 'not found', [ $uploads . 'a&q{}uot;b.jpg' => $uploads . 'a&quot;b.jpg' ] ),
+	'testShouldRejectNumericReference' => $beacon_case( [ 'type' => 'img', 'src' => $uploads . 'a&#34;b.jpg' ], 'not found' ),
+	'testShouldRejectBackslashBecomingProtocolRelative' => $beacon_case( [ 'type' => 'img', 'src' => '/\\example.net/a.jpg' ], 'not found', [ '/\\example.net/a.jpg' => '//example.net/a.jpg' ] ),
+	'testShouldRejectUserInfoInAuthority' => $beacon_case( [ 'type' => 'img', 'src' => 'https://user@example.net/a.jpg' ], 'not found' ),
+	'testShouldKeepAtSignInRelativePath' => $beacon_case( [ 'type' => 'img', 'src' => '/wp-content/uploads/user@2x.jpg' ], json_encode( (object) [ 'type' => 'img', 'src' => '/wp-content/uploads/user@2x.jpg' ] ) ),
+	'testShouldKeepRelativePathWithoutLeadingSlash' => $beacon_case( [ 'type' => 'img', 'src' => 'wp-content/uploads/a.jpg' ], json_encode( (object) [ 'type' => 'img', 'src' => 'wp-content/uploads/a.jpg' ] ) ),
+	'testShouldKeepQueryStringWithSeveralParameters' => $beacon_case( [ 'type' => 'img', 'src' => $uploads . 'a.jpg?w=1&h=2' ], json_encode( (object) [ 'type' => 'img', 'src' => $uploads . 'a.jpg?w=1&h=2' ] ) ),
+	'testShouldKeepUrlWithSpaceEncodedBySanitizer' => $beacon_case( [ 'type' => 'img', 'src' => $uploads . 'a b.jpg' ], json_encode( (object) [ 'type' => 'img', 'src' => $uploads . 'a%20b.jpg' ] ), [ $uploads . 'a b.jpg' => $uploads . 'a%20b.jpg' ] ),
+	'testShouldRejectOtherSchemes' => $beacon_case( [ 'type' => 'img', 'src' => 'javascript://example.net/a.jpg' ], 'not found' ),
+	'testShouldRejectUrlOverLengthLimit' => $beacon_case( [ 'type' => 'img', 'src' => $uploads . str_repeat( 'a', 2048 ) . '.jpg' ], 'not found' ),
+	'testShouldRejectEmptyImgSrc' => $beacon_case( [ 'type' => 'img', 'src' => '' ], 'not found' ),
+	'testShouldRejectUnknownType' => $beacon_case( [ 'type' => 'video', 'src' => $uploads . 'a.jpg' ], 'not found' ),
+	'testShouldRejectNonStringType' => $beacon_case( [ 'type' => [ 'img' ], 'src' => $uploads . 'a.jpg' ], 'not found' ),
+	'testShouldRejectNonStringSrc' => $beacon_case( [ 'type' => 'img', 'src' => [ $uploads . 'a.jpg' ] ], 'not found' ),
+	'testShouldRejectImageOnFontsHostWhateverTheCase' => $beacon_case( [ 'type' => 'img', 'src' => 'https://FONTS.googleapis.com/a.jpg' ], 'not found', [], [ [ 'type' => 'img', 'src' => '//fonts.gstatic.com/a.jpg' ], [ 'type' => 'img', 'src' => 'https://fonts.googleapis.com./a.jpg' ] ] ),
+	'testShouldRejectImageOnEncodedOrNonAsciiHost' => $beacon_case( [ 'type' => 'img', 'src' => 'https://fonts%2Egoogleapis.com/a.jpg' ], 'not found', [], [ [ 'type' => 'img', 'src' => "https://fonts.g\u{043E}ogleapis.com/a.jpg" ] ] ),
+	'testShouldDropInvalidBgSetEntriesAndKeepValidOnes' => $beacon_case( [ 'type' => 'bg-img', 'src' => '', 'bg_set' => [ [ 'src' => 'https://fonts.googleapis.com/css?family=a.jpg' ], [], [ 'src' => '' ], [ 'src' => [ 'x' ] ], 'not-an-object', [ 'src' => $uploads . 'bg.jpg' ] ] ], json_encode( (object) [ 'type' => 'bg-img', 'bg_set' => [ (object) [ 'src' => $uploads . 'bg.jpg' ] ], 'src' => '' ] ) ),
+	'testShouldRejectBgImageWithoutValidEntry' => $beacon_case( [ 'type' => 'bg-img', 'src' => '', 'bg_set' => [ [], [ 'src' => '//fonts.gstatic.com/a.jpg' ] ] ], 'not found' ),
+	'testShouldRejectBgImageWithEmptySrcAndNoBgSet' => $beacon_case( [ 'type' => 'bg-img', 'src' => '' ], 'not found' ),
+	'testShouldKeepBgImageSetDescriptors' => $beacon_case( [ 'type' => 'bg-img-set', 'src' => '', 'bg_set' => [ [ 'src' => $uploads . 'bg-1x.jpg 1x' ], [ 'src' => $uploads . 'bg-2x.jpg 2x' ], [ 'src' => $uploads . 'bg-3x.jpg bad' ] ] ], json_encode( (object) [ 'type' => 'bg-img-set', 'bg_set' => [ (object) [ 'src' => $uploads . 'bg-1x.jpg 1x' ], (object) [ 'src' => $uploads . 'bg-2x.jpg 2x' ] ], 'src' => '' ] ) ),
+	'testShouldTruncateBgSetEntries' => $beacon_case( [ 'type' => 'bg-img', 'src' => '', 'bg_set' => $many_bg_set ], json_encode( (object) [ 'type' => 'bg-img', 'bg_set' => array_map( function ( $entry ) { return (object) $entry; }, array_slice( $many_bg_set, 0, 10 ) ), 'src' => '' ] ) ),
+	'testShouldTruncateSrcsetCandidates' => $beacon_case( [ 'type' => 'img-srcset', 'src' => $uploads . 'image.jpg', 'srcset' => implode( ', ', $many_candidates ), 'sizes' => '' ], json_encode( (object) [ 'type' => 'img-srcset', 'src' => $uploads . 'image.jpg', 'srcset' => implode( ', ', array_slice( $many_candidates, 0, 20 ) ), 'sizes' => '' ] ) ),
+	'testShouldTruncatePictureSources' => $beacon_case( [ 'type' => 'picture', 'src' => $uploads . 'picture.jpg', 'sources' => $many_sources ], json_encode( (object) [ 'type' => 'picture', 'src' => $uploads . 'picture.jpg', 'sources' => array_map( $stored_source, range( 1, 10 ) ) ] ) ),
+	'testShouldKeepPictureWithEmptySrcAndValidSources' => $beacon_case( [ 'type' => 'picture', 'src' => '', 'sources' => array_slice( $many_sources, 0, 1 ) ], json_encode( (object) [ 'type' => 'picture', 'sources' => [ $stored_source( 1 ) ], 'src' => '' ] ) ),
+	'testShouldRejectPictureWithEmptySrcAndNoValidSource' => $beacon_case( [ 'type' => 'picture', 'src' => '', 'sources' => [ [ 'srcset' => 'https://fonts.gstatic.com/a.jpg 1x, https://fonts.gstatic.com/b.jpg 2x', 'type' => 'image/jpeg' ] ] ], 'not found' ),
+	'testShouldIgnoreNonArrayPictureSourcesAndNonStringSourceFields' => $beacon_case( [ 'type' => 'picture', 'src' => $uploads . 'picture.jpg', 'sources' => 'not-an-array' ], json_encode( (object) [ 'type' => 'picture', 'src' => $uploads . 'picture.jpg', 'sources' => [] ] ), [], [ [ 'type' => 'picture', 'src' => $uploads . 'picture-2.jpg', 'sources' => [ [ 'srcset' => $uploads . 'a.jpg 1x, ' . $uploads . 'b.jpg 2x', 'type' => [ 'image/jpeg' ], 'media' => [ 'x' ], 'sizes' => 5 ] ] ] ], json_encode( [ (object) [ 'type' => 'picture', 'src' => $uploads . 'picture-2.jpg', 'sources' => [ [ 'srcset' => $uploads . 'a.jpg 1x, ' . $uploads . 'b.jpg 2x', 'media' => '', 'type' => '', 'sizes' => '' ] ] ] ] ) ),
+	'testShouldSkipAboveTheFoldImagesOverStoredSizeLimit' => $beacon_case( [ 'type' => 'img', 'src' => $uploads . 'lcp.jpg' ], json_encode( (object) [ 'type' => 'img', 'src' => $uploads . 'lcp.jpg' ] ), [], $large_pictures, json_encode( $stored_pictures ) ),
+	'testShouldKeepExtensionlessBgImage' => $extensionless_case( [ 'type' => 'bg-img', 'src' => '', 'bg_set' => [ [ 'src' => 'https://images.unsplash.com/photo-1234?w=1200&q=80' ], [ 'src' => '/image.php?id=12' ] ] ], json_encode( (object) [ 'type' => 'bg-img', 'bg_set' => [ (object) [ 'src' => 'https://images.unsplash.com/photo-1234?w=1200&q=80' ], (object) [ 'src' => '/image.php?id=12' ] ], 'src' => '' ] ) ),
+	'testShouldKeepExtensionlessBgImageSet' => $extensionless_case( [ 'type' => 'bg-img-set', 'src' => '', 'bg_set' => [ [ 'src' => 'https://images.unsplash.com/photo-1234?w=600 1x' ], [ 'src' => 'https://images.unsplash.com/photo-1234?w=1200 2x' ] ] ], json_encode( (object) [ 'type' => 'bg-img-set', 'bg_set' => [ (object) [ 'src' => 'https://images.unsplash.com/photo-1234?w=600 1x' ], (object) [ 'src' => 'https://images.unsplash.com/photo-1234?w=1200 2x' ] ], 'src' => '' ] ) ),
 ];

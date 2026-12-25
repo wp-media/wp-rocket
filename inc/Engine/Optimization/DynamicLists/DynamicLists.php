@@ -149,7 +149,7 @@ class DynamicLists extends Abstract_Render {
 				'message' => __( 'Lists are successfully updated.', 'rocket' ),
 			];
 
-			$should_purge |= $provider->clear_cache ?? true;
+			$should_purge = $should_purge || ( $provider->clear_cache ?? true );
 		}
 
 		if ( $success ) {
