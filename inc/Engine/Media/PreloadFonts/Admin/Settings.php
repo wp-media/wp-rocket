@@ -36,8 +36,6 @@ class Settings {
 	 * This function checks the value of the `preload_fonts` option.
 	 * If it contains a non-empty value, it updates the `auto_preload_fonts` option to `true`.
 	 * This is useful for ensuring that automatic font preloading is enabled based on legacy settings.
-	 *
-	 * @return void
 	 */
 	public function maybe_enable_auto_preload_fonts(): void {
 		$options = $this->options_api->get( 'settings', [] );

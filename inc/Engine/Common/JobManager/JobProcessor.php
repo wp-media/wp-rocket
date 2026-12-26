@@ -65,8 +65,6 @@ class JobProcessor implements LoggerAwareInterface {
 
 	/**
 	 * Determine if action is allowed.
-	 *
-	 * @return boolean
 	 */
 	public function is_allowed(): bool {
 		if ( ! $this->factories ) {
@@ -327,7 +325,6 @@ class JobProcessor implements LoggerAwareInterface {
 	 * Whether submissions of an optimization type are paused by a SaaS "Feature Disabled" response.
 	 *
 	 * @param string $optimization_type Optimization type.
-	 * @return bool
 	 */
 	public function is_paused( string $optimization_type ): bool {
 		return $this->is_feature_disabled( $this->factories[ $optimization_type ] ?? $this->factories['rucss'] );
@@ -337,7 +334,6 @@ class JobProcessor implements LoggerAwareInterface {
 	 * Whether the SaaS feature of a factory is currently paused.
 	 *
 	 * @param SaasFactory $factory Job factory.
-	 * @return bool
 	 *
 	 * @phpstan-impure The pause can be set by a request sent in between two calls.
 	 */
@@ -393,7 +389,6 @@ class JobProcessor implements LoggerAwareInterface {
 	 * Set request parameters
 	 *
 	 * @param string $optimization_type The type of optimization applied for the current job.
-	 * @return array
 	 */
 	public function set_request_params( string $optimization_type ): array {
 		$job_factory = $this->factories[ $optimization_type ] ?? $this->factories['rucss'];
@@ -402,8 +397,6 @@ class JobProcessor implements LoggerAwareInterface {
 
 	/**
 	 * Clear failed urls.
-	 *
-	 * @return void
 	 */
 	public function clear_failed_urls(): void {
 		/**
@@ -453,7 +446,6 @@ class JobProcessor implements LoggerAwareInterface {
 	 * @param string  $url Url from DB row.
 	 * @param boolean $is_mobile Is mobile from DB row.
 	 * @param string  $optimization_type The type of optimization applied for the current job.
-	 * @return void
 	 */
 	private function make_status_inprogress( string $url, bool $is_mobile, string $optimization_type ): void {
 		$job_factory = $this->factories[ $optimization_type ] ?? $this->factories['rucss'];
@@ -479,7 +471,6 @@ class JobProcessor implements LoggerAwareInterface {
 	 *
 	 * @param integer $num_rows Number of rows to grab with each CRON iteration.
 	 * @param string  $type Type of job to get.
-	 * @return array
 	 */
 	public function get_jobs( int $num_rows, string $type ): array {
 		$allowed_types = [ 'pending', 'submit' ];
@@ -520,7 +511,6 @@ class JobProcessor implements LoggerAwareInterface {
 	 * Get the optimization type requested.
 	 *
 	 * @param object $row DB Row.
-	 * @return string
 	 */
 	public function get_optimization_type( $row ): string {
 		$optimization_type = 'all';
@@ -547,7 +537,6 @@ class JobProcessor implements LoggerAwareInterface {
 	 * @param object $row_details DB Row of job.
 	 * @param array  $job_details Job details from the API.
 	 * @param string $optimization_type The type of optimization applied for the current job.
-	 * @return void
 	 */
 	private function decide_strategy( $row_details, array $job_details, string $optimization_type ): void {
 		$job_factory = $this->factories[ $optimization_type ] ?? $this->factories['rucss'];
@@ -562,7 +551,6 @@ class JobProcessor implements LoggerAwareInterface {
 	 * @param string  $error_code error code.
 	 * @param string  $error_message error message.
 	 * @param string  $optimization_type The type of optimization applied for the current job.
-	 * @return void
 	 */
 	private function make_status_failed( string $url, bool $is_mobile, string $error_code, string $error_message, $optimization_type ): void {
 		$job_factory = $this->factories[ $optimization_type ] ?? $this->factories['rucss'];
@@ -577,7 +565,6 @@ class JobProcessor implements LoggerAwareInterface {
 	 * @param string  $queue_name API Queue name.
 	 * @param boolean $is_mobile if the request is for mobile page.
 	 * @param string  $optimization_type The type of optimization applied for the current job.
-	 * @return void
 	 */
 	private function make_status_pending( string $url, string $job_id, string $queue_name, bool $is_mobile, string $optimization_type ): void {
 		$job_factory = $this->factories[ $optimization_type ] ?? $this->factories['rucss'];

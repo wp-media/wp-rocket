@@ -85,7 +85,6 @@ class OptionsBackup {
 	 * Checks whether a backup file for the given version already exists.
 	 *
 	 * @param string $version Plugin version to look up.
-	 * @return bool
 	 */
 	private function backup_exists_for_version( string $version ): bool {
 		$files = glob( $this->config_path . 'wp_rocket_settings_backup_' . $version . '_*.json' );

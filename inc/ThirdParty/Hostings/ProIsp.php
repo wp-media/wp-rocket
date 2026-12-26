@@ -26,8 +26,6 @@ class ProIsp implements Subscriber_Interface {
 
 	/**
 	 * Purge varnish cache.
-	 *
-	 * @return boolean
 	 */
 	public function should_display_varnish_auto_purge_input(): bool {
 		return ! $this->is_varnish_active();
@@ -37,7 +35,6 @@ class ProIsp implements Subscriber_Interface {
 	 * Set varnish addon title
 	 *
 	 * @param array $settings Varnish settings field data.
-	 * @return array
 	 */
 	public function maybe_set_varnish_addon_title( array $settings ): array {
 

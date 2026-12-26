@@ -78,8 +78,6 @@ class Test_DoBatch extends TestCase {
 	 * The hybrid store is the one Action Scheduler hands out while its migration is incomplete.
 	 *
 	 * @param string $type Store type, either 'db' or 'hybrid'.
-	 *
-	 * @return ActionScheduler_Store
 	 */
 	private function getStore( string $type ): ActionScheduler_Store {
 		if ( 'db' === $type ) {
@@ -93,8 +91,6 @@ class Test_DoBatch extends TestCase {
 
 	/**
 	 * Removes the rocket-rucss term from the posts store group taxonomy.
-	 *
-	 * @return void
 	 */
 	private function removePostStoreGroup(): void {
 		global $wpdb;
@@ -114,8 +110,6 @@ class Test_DoBatch extends TestCase {
 
 	/**
 	 * Makes every query on the actions table fail with a database error.
-	 *
-	 * @return void
 	 */
 	private function breakActionsQueries(): void {
 		global $wpdb;

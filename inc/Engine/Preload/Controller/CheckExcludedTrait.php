@@ -8,7 +8,6 @@ trait CheckExcludedTrait {
 	 * Add new pattern of excluded uri.
 	 *
 	 * @param array $regexes regexes used to exclude urls.
-	 * @return array
 	 */
 	public function add_cache_reject_uri_to_excluded( array $regexes ): array {
 		$user_added_cache_reject_uri = (array) get_rocket_option( 'cache_reject_uri', [] );
@@ -31,7 +30,6 @@ trait CheckExcludedTrait {
 	 * Check if the url is excluded by using a filter.
 	 *
 	 * @param string $url url to check.
-	 * @return bool
 	 */
 	protected function is_excluded_by_filter( string $url ): bool {
 		global $wp_rewrite;

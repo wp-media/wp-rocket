@@ -43,8 +43,6 @@ class DeactivationIntent extends Abstract_Render {
 	 * Checks if the deactivation modal is snoozed
 	 *
 	 * @since 3.11.1
-	 *
-	 * @return bool
 	 */
 	private function is_snoozed(): bool {
 		if ( 1 === (int) get_option( 'wp_rocket_hide_deactivation_form', 0 ) ) {

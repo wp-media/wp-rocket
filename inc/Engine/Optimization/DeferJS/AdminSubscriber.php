@@ -24,8 +24,6 @@ class AdminSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Returns array of events this listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -41,7 +39,6 @@ class AdminSubscriber implements Subscriber_Interface {
 	 * @since 3.8
 	 *
 	 * @param array $options WP Rocket options array.
-	 * @return array
 	 */
 	public function add_defer_js_option( array $options ): array {
 		return $this->defer_js->add_option( $options );

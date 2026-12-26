@@ -27,8 +27,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Return an array of events that this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -39,8 +37,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Enqueues the admin bar stylesheet in the admin and on the front end.
-	 *
-	 * @return void
 	 */
 	public function enqueue_admin_bar_style(): void {
 		if ( ! is_admin_bar_showing() || ! $this->has_capability() ) {
@@ -57,8 +53,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Checks if the current user can see the WP Rocket admin bar node.
-	 *
-	 * @return bool
 	 */
 	private function has_capability(): bool {
 		foreach ( self::CAPABILITIES as $capability ) {

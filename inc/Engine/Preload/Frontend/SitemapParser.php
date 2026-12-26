@@ -26,8 +26,6 @@ class SitemapParser {
 
 	/**
 	 * Get links to sitemaps.
-	 *
-	 * @return array
 	 */
 	public function get_links(): array {
 		$links = [];
@@ -51,8 +49,6 @@ class SitemapParser {
 
 	/**
 	 * Get children sitemaps.
-	 *
-	 * @return array
 	 */
 	public function get_children(): array {
 		$children = [];

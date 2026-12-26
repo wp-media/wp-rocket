@@ -77,8 +77,6 @@ class DefaultProcess implements StrategyInterface {
 	 *
 	 * @param object $row_details Row details of the job.
 	 * @param array  $job_details Job details from the API.
-	 *
-	 * @return void
 	 */
 	public function execute( object $row_details, array $job_details ): void {
 

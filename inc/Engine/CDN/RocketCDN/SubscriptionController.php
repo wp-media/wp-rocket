@@ -131,8 +131,6 @@ class SubscriptionController implements LoggerAwareInterface {
 
 	/**
 	 * Whether a RocketCDN user token has been saved.
-	 *
-	 * @return bool
 	 */
 	public function has_token(): bool {
 		return $this->options_manager->has_token();
@@ -161,8 +159,6 @@ class SubscriptionController implements LoggerAwareInterface {
 	 * Fetches subscription data from the primary status endpoint, falling back to the
 	 * website search endpoint when the account is valid but this domain isn't registered
 	 * as a website under it yet (a 404 from the status endpoint).
-	 *
-	 * @return array
 	 */
 	private function fetch_subscription_data_with_fallback(): array {
 		$subscription = $this->api_client->get_subscription_data();
@@ -190,8 +186,6 @@ class SubscriptionController implements LoggerAwareInterface {
 
 	/**
 	 * Check if it has active RocketCDN subscription.
-	 *
-	 * @return bool
 	 */
 	public function has_active_subscription(): bool {
 		$subscription = $this->get_subscription_data();
@@ -200,8 +194,6 @@ class SubscriptionController implements LoggerAwareInterface {
 
 	/**
 	 * Check if it has WP Rocket license is expired or revoked, regardless of RocketCDN subscription status.
-	 *
-	 * @return bool
 	 */
 	public function is_license_invalid(): bool {
 		return $this->user->is_license_expired() || $this->user->is_revoked();
@@ -367,8 +359,6 @@ class SubscriptionController implements LoggerAwareInterface {
 
 	/**
 	 * Fires the subscription-creation-failed action.
-	 *
-	 * @return void
 	 */
 	private function trigger_creation_failed(): void {
 		/**
@@ -379,8 +369,6 @@ class SubscriptionController implements LoggerAwareInterface {
 
 	/**
 	 * If current subscription is free.
-	 *
-	 * @return bool
 	 */
 	public function is_free(): bool {
 		$subscription = $this->get_subscription_data();
@@ -389,8 +377,6 @@ class SubscriptionController implements LoggerAwareInterface {
 
 	/**
 	 * If current subscription is paid.
-	 *
-	 * @return bool
 	 */
 	public function is_paid(): bool {
 		$subscription = $this->get_subscription_data();
@@ -399,8 +385,6 @@ class SubscriptionController implements LoggerAwareInterface {
 
 	/**
 	 * Check if website is attached to the subscription correctly or not.
-	 *
-	 * @return bool
 	 */
 	public function is_website_attached(): bool {
 		$subscription = $this->get_subscription_data();
@@ -428,8 +412,6 @@ class SubscriptionController implements LoggerAwareInterface {
 
 	/**
 	 * Check if subscription creation process is in-progress state.
-	 *
-	 * @return bool
 	 */
 	public function is_subscription_creation_loading(): bool {
 		if ( ! $this->options_manager->has_token() ) {
@@ -560,8 +542,6 @@ class SubscriptionController implements LoggerAwareInterface {
 	 *
 	 * Fired synchronously on `wp_rocket_first_install`. If the API doesn't give a conclusive
 	 * answer right away, schedules the Action Scheduler job to keep retrying in the background.
-	 *
-	 * @return void
 	 */
 	public function auto_detect_pro_subscription(): void {
 		$user_data = $this->refresh_user_data();
@@ -591,8 +571,6 @@ class SubscriptionController implements LoggerAwareInterface {
 	 * transient is set instead.
 	 *
 	 * @param int $attempt Number of remaining detection attempts.
-	 *
-	 * @return void
 	 */
 	public function scheduled_auto_detect_pro_subscription( int $attempt ): void {
 		$user_data = $this->refresh_user_data();
@@ -621,8 +599,6 @@ class SubscriptionController implements LoggerAwareInterface {
 	 *
 	 * Called once the scheduled retry job reaches a conclusive answer — whether that's a
 	 * real API response, or the conclusive "no Pro" implied by there being no token at all.
-	 *
-	 * @return void
 	 */
 	private function resolve_conclusive_detection(): void {
 		delete_transient( 'rocket_cdn_pro_detection_failed' );
@@ -631,8 +607,6 @@ class SubscriptionController implements LoggerAwareInterface {
 
 	/**
 	 * Tracks the fresh-install resolution.
-	 *
-	 * @return void
 	 */
 	private function track_fresh_install_resolution(): void {
 		$this->track_event(
@@ -647,8 +621,6 @@ class SubscriptionController implements LoggerAwareInterface {
 
 	/**
 	 * Handles the manual retry of the fresh-install Pro subscription detection from admin notice.
-	 *
-	 * @return void
 	 */
 	public function handle_manual_retry_pro_detection(): void {
 		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), 'rocket_retry_pro_detection' ) ) {
@@ -681,8 +653,6 @@ class SubscriptionController implements LoggerAwareInterface {
 	 * Reschedules the Pro detection job, or marks it failed once attempts are exhausted.
 	 *
 	 * @param int $attempt Number of remaining detection attempts.
-	 *
-	 * @return void
 	 */
 	private function retry_or_fail_detection( int $attempt ): void {
 		if ( $attempt > 1 ) {
@@ -715,8 +685,6 @@ class SubscriptionController implements LoggerAwareInterface {
 	 * inconclusive result, not proof of "no token", so it isn't treated as one here.
 	 *
 	 * @param bool|object $user_data User data, as returned by UserClient::get_user_data().
-	 *
-	 * @return bool
 	 */
 	private function has_no_rocketcdn_token( $user_data ): bool {
 		return false !== $user_data && empty( $user_data->rocketcdn->cdn_token );

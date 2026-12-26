@@ -101,8 +101,6 @@ class Queue extends AbstractASQueue {
 	 * when no URLs are tracked and license is expiring soon.
 	 *
 	 * @since 3.20.3
-	 *
-	 * @return void
 	 */
 	public function schedule_auto_add_homepage_task(): void {
 		if ( $this->is_scheduled( $this->auto_add_homepage_hook ) ) {
@@ -122,8 +120,6 @@ class Queue extends AbstractASQueue {
 	 * Cancel auto-add homepage task.
 	 *
 	 * @since 3.20.3
-	 *
-	 * @return void
 	 */
 	public function cancel_auto_add_homepage_task(): void {
 		if ( ! $this->is_scheduled( $this->auto_add_homepage_hook ) ) {

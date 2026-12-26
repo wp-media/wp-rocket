@@ -42,7 +42,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param array $old_settings Old settings.
 	 * @param array $new_settings New settings.
-	 * @return void
 	 */
 	public function maybe_clear_preconnect_domains( array $old_settings, array $new_settings ): void {
 		$this->settings->maybe_clear_preconnect_external_domains( $old_settings, $new_settings );
@@ -53,8 +52,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param string $new_version New plugin version.
 	 * @param string $old_version Previous plugin version.
-	 *
-	 * @return void
 	 */
 	public function maybe_clear_dns_prefetch_values( $new_version, $old_version ): void {
 		if ( version_compare( $old_version, '3.19', '>' ) ) {

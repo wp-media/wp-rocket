@@ -27,8 +27,6 @@ class CombineV2 extends AbstractGFOptimization {
 	 * @since  3.8
 	 *
 	 * @param string $html HTML content.
-	 *
-	 * @return string
 	 */
 	public function optimize( $html ): string {
 		$this->font_urls = [];
@@ -87,8 +85,6 @@ class CombineV2 extends AbstractGFOptimization {
 	 * @since  3.8
 	 *
 	 * @param  array $tag A Google Font v2 url.
-	 *
-	 * @return array
 	 */
 	private function parse( array $tag ): array {
 		if ( false !== strpos( $tag['url'], 'text=' ) ) {
@@ -124,8 +120,6 @@ class CombineV2 extends AbstractGFOptimization {
 	 * @since  3.9.1
 	 *
 	 * @param  array $families Array with all Google V2 families.
-	 *
-	 * @return string
 	 */
 	private function get_combined_url( array $families ): string {
 		$display = $this->get_font_display_value();
@@ -139,8 +133,6 @@ class CombineV2 extends AbstractGFOptimization {
 	 * @since  3.8
 	 *
 	 * @param  array $families Array with all Google V2 families.
-	 *
-	 * @return string
 	 */
 	private function get_concatenated_families( array $families ): string {
 		$families_string = '?';
@@ -153,8 +145,6 @@ class CombineV2 extends AbstractGFOptimization {
 
 	/**
 	 * Get font urls, getter method for font_urls property.
-	 *
-	 * @return array
 	 */
 	public function get_font_urls(): array {
 		return $this->font_urls;

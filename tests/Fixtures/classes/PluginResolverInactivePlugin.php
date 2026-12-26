@@ -11,8 +11,6 @@ use WP_Rocket\ThirdParty\PluginCompatibilityInterface;
 class PluginResolverInactivePlugin implements PluginCompatibilityInterface {
 	/**
 	 * Always reports itself as inactive.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return false;

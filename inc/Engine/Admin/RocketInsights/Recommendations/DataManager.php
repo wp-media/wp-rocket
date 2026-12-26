@@ -328,8 +328,6 @@ class DataManager implements LoggerAwareInterface {
 
 	/**
 	 * Prepare average metrics for API parameters.
-	 *
-	 * @return array
 	 */
 	private function prepare_metrics_to_api(): array {
 		$params = [];
@@ -358,8 +356,6 @@ class DataManager implements LoggerAwareInterface {
 
 	/**
 	 * Clear cached recommendations.
-	 *
-	 * @return void
 	 */
 	public function clear_recommendations(): void {
 		delete_transient( self::TRANSIENT_NAME );
@@ -397,8 +393,6 @@ class DataManager implements LoggerAwareInterface {
 	 * Reads the raw transient so a fetch started for another language is still detected.
 	 * Recommendations are cached under a single key: users with different languages
 	 * replace each other's data and trigger a refetch when they alternate.
-	 *
-	 * @return bool
 	 */
 	private function is_loading(): bool {
 		$data = get_transient( self::TRANSIENT_NAME );
@@ -467,8 +461,6 @@ class DataManager implements LoggerAwareInterface {
 	 * Extend transient expiration without fetching.
 	 *
 	 * Used when data hasn't changed but transient is expiring.
-	 *
-	 * @return void
 	 */
 	public function extend_transient(): void {
 		$data = $this->get_recommendations();
@@ -484,8 +476,6 @@ class DataManager implements LoggerAwareInterface {
 
 	/**
 	 * Get the interaction channel from the most recently completed Rocket Insights job.
-	 *
-	 * @return string
 	 */
 	private function get_triggering_channel(): string {
 		return $this->ri_query->get_last_completed_channel();
@@ -493,8 +483,6 @@ class DataManager implements LoggerAwareInterface {
 
 	/**
 	 * Set loading status in transient.
-	 *
-	 * @return void
 	 */
 	private function set_loading_status(): void {
 		$data = [
@@ -514,7 +502,6 @@ class DataManager implements LoggerAwareInterface {
 	 * Save recommendations to transient.
 	 *
 	 * @param array $data Recommendations data.
-	 * @return void
 	 */
 	private function save_recommendations( array $data ): void {
 		$data['language'] = $this->get_language();
@@ -647,8 +634,6 @@ class DataManager implements LoggerAwareInterface {
 	 * 1. Average metrics are available
 	 * 2. Hash has changed (data is different)
 	 * 3. Not already loading
-	 *
-	 * @return void
 	 */
 	public function maybe_fetch_recommendations(): void {
 		// Bail if already loading, whatever language the fetch in progress is for.
@@ -690,7 +675,6 @@ class DataManager implements LoggerAwareInterface {
 	 * does not exist in the mapping, it defaults to 'dashboard'.
 	 *
 	 * @param string $option_slug The slug of the option to map.
-	 * @return string
 	 */
 	public function get_section_from_option_slug( string $option_slug ): string {
 		return self::TRACKED_OPTIONS[ $option_slug ] ?? 'dashboard';
@@ -703,8 +687,6 @@ class DataManager implements LoggerAwareInterface {
 	 * - No URLs exist in Performance Monitoring yet
 	 * - All tests have failed
 	 * - Metrics are incomplete
-	 *
-	 * @return void
 	 */
 	private function save_empty_recommendations(): void {
 		$this->save_recommendations(
@@ -725,7 +707,6 @@ class DataManager implements LoggerAwareInterface {
 	 *
 	 * @param string $error_message Error message to store (default: 'Failed to fetch recommendations').
 	 * @param float  $duration Duration of the failed fetch attempt in milliseconds (default: 0).
-	 * @return void
 	 */
 	public function set_recommendations_failed( string $error_message = 'Failed to fetch recommendations', float $duration = 0 ): void {
 		$this->save_recommendations(
@@ -758,8 +739,6 @@ class DataManager implements LoggerAwareInterface {
 
 	/**
 	 * Forces the recalculation of global metrics.
-	 *
-	 * @return void
 	 */
 	public function force_global_metrics_recalculation(): void {
 		$this->global_score->reset();

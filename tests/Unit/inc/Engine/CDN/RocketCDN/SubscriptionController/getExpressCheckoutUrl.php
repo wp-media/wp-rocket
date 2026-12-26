@@ -99,8 +99,6 @@ class Test_GetExpressCheckoutUrl extends TestCase {
 
 	/**
 	 * Creates a SubscriptionController instance under test.
-	 *
-	 * @return SubscriptionController
 	 */
 	private function get_controller(): SubscriptionController {
 		return new SubscriptionController(
@@ -127,8 +125,6 @@ class Test_GetExpressCheckoutUrl extends TestCase {
 	 *
 	 * @param array  $config   Test configuration.
 	 * @param string $expected Expected return value.
-	 *
-	 * @return void
 	 */
 	public function testShouldReturnExpectedUrl( array $config, string $expected ): void {
 		$button_url = $config['button_url'];

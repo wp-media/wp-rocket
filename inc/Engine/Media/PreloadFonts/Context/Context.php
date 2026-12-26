@@ -38,7 +38,6 @@ class Context implements ContextInterface {
 	 * Determine if the action is allowed.
 	 *
 	 * @param array $data Data to pass to the context.
-	 * @return bool
 	 */
 	public function is_allowed( array $data = [] ): bool {
 		if ( $this->options->get( 'wp_rocket_no_licence' ) ) {
@@ -50,8 +49,6 @@ class Context implements ContextInterface {
 
 	/**
 	 * Determines if the page is mobile and separate cache for mobile files is enabled.
-	 *
-	 * @return bool
 	 */
 	public function is_mobile_allowed(): bool {
 		return $this->options->get( 'cache_mobile', 0 )
@@ -61,8 +58,6 @@ class Context implements ContextInterface {
 
 	/**
 	 * Get array of fonts to be excluded.
-	 *
-	 * @return array
 	 */
 	public function get_exclusions(): array {
 		/**

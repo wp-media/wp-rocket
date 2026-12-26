@@ -141,8 +141,6 @@ For each recommendation, mcp_actionable: true means it can be applied with set-o
 
 	/**
 	 * Checks if the current user has permission to execute this ability.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -152,8 +150,6 @@ For each recommendation, mcp_actionable: true means it can be applied with set-o
 	 * Executes the ability to get Rocket Insights recommendations.
 	 *
 	 * @param mixed $input Unused input parameter.
-	 *
-	 * @return array
 	 */
 	public function execute( $input = null ): array {
 		$this->track_event(

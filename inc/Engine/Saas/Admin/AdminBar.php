@@ -75,8 +75,6 @@ class AdminBar extends Abstract_Render {
 	 * @since 3.24.4
 	 *
 	 * @param array $actions Quick actions data.
-	 *
-	 * @return array
 	 */
 	public function add_clean_saas_quick_action( array $actions ): array {
 		if (

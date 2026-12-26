@@ -15,8 +15,6 @@ class Processor {
 	 * Set the processor to use.
 	 *
 	 * @param string $processor The processor to use.
-	 *
-	 * @return void
 	 */
 	public function set_processor( $processor ): void {
 		switch ( $processor ) {
@@ -36,8 +34,6 @@ class Processor {
 
 	/**
 	 * Get the processor.
-	 *
-	 * @return ProcessorInterface
 	 */
 	public function get_processor(): ProcessorInterface {
 		return $this->processor;

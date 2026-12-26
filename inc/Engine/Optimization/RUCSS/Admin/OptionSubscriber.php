@@ -42,8 +42,6 @@ class OptionSubscriber implements Subscriber_Interface {
 	 * @since 3.9
 	 *
 	 * @param array $options WP Rocket options array.
-	 *
-	 * @return array
 	 */
 	public function add_options_first_time( $options ): array {
 		return $this->settings->add_options( $options );
@@ -56,8 +54,6 @@ class OptionSubscriber implements Subscriber_Interface {
 	 *
 	 * @param array         $input    Array of values submitted from the form.
 	 * @param AdminSettings $settings Settings class instance.
-	 *
-	 * @return array
 	 */
 	public function sanitize_options( $input, AdminSettings $settings ): array {
 		return $this->settings->sanitize_options( $input, $settings );

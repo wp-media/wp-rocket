@@ -27,8 +27,6 @@ class Autoptimize implements Subscriber_Interface, PluginCompatibilityInterface 
 
 	/**
 	 * Whether Autoptimize is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return rocket_has_constant( 'AUTOPTIMIZE_PLUGIN_VERSION' );

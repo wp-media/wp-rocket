@@ -179,8 +179,6 @@ class Subscriber extends AbstractWebp implements Subscriber_Interface {
 	 * @since 3.4
 	 *
 	 * @param  bool $disable_webp_cache True to disable WebP cache. False otherwise (default).
-	 *
-	 * @return bool
 	 */
 	public function maybe_disable_webp_cache( $disable_webp_cache ): bool {
 		return $disable_webp_cache || ! empty( $this->get_plugins_serving_webp() );
@@ -230,8 +228,6 @@ class Subscriber extends AbstractWebp implements Subscriber_Interface {
 	 * Checks if the browser is WebP compatible
 	 *
 	 * @since 3.12.6
-	 *
-	 * @return bool
 	 */
 	private function is_browser_webp_compatible(): bool {
 		// Only to supporting browsers.
@@ -261,8 +257,6 @@ class Subscriber extends AbstractWebp implements Subscriber_Interface {
 	 * Check the User Agent if the Accept headers is missing the WebP info
 	 *
 	 * @since 3.12.6
-	 *
-	 * @return bool
 	 */
 	private function is_user_agent_compatible(): bool {
 		$user_agent = isset( $this->server['HTTP_USER_AGENT'] ) ? $this->server['HTTP_USER_AGENT'] : '';

@@ -9,8 +9,6 @@ class Perfmatters implements Subscriber_Interface, PluginCompatibilityInterface 
 
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return rocket_has_constant( 'PERFMATTERS_VERSION' );
@@ -32,7 +30,6 @@ class Perfmatters implements Subscriber_Interface, PluginCompatibilityInterface 
 	 * Disable RUCSS setting.
 	 *
 	 * @param array $status RUCSS option status.
-	 * @return array
 	 */
 	public function disable_rucss_setting( array $status ): array {
 		if ( ! $this->is_perfmatters_rucss_active() ) {
@@ -56,8 +53,6 @@ class Perfmatters implements Subscriber_Interface, PluginCompatibilityInterface 
 
 	/**
 	 * Check if perfmatters rucss is active.
-	 *
-	 * @return bool
 	 */
 	private function is_perfmatters_rucss_active(): bool {
 		$perfmatters_options = get_option( 'perfmatters_options' );

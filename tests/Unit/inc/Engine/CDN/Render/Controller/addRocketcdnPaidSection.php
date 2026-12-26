@@ -83,8 +83,6 @@ class Test_AddRocketcdnPaidSection extends TestCase {
 
 	/**
 	 * Sets up the test fixture.
-	 *
-	 * @return void
 	 */
 	public function set_up(): void {
 		parent::set_up();
@@ -105,8 +103,6 @@ class Test_AddRocketcdnPaidSection extends TestCase {
 
 	/**
 	 * Creates a Controller instance under test.
-	 *
-	 * @return Controller
 	 */
 	private function get_controller(): Controller {
 		return new Controller(
@@ -124,8 +120,6 @@ class Test_AddRocketcdnPaidSection extends TestCase {
 
 	/**
 	 * Sets up the common stubs shared by both scenarios.
-	 *
-	 * @return void
 	 */
 	private function stub_common_expectations(): void {
 		$this->context->shouldReceive( 'is_forced_off' )
@@ -186,8 +180,6 @@ class Test_AddRocketcdnPaidSection extends TestCase {
 
 	/**
 	 * Marks the section active when the applied RocketCDN state is the paid tier.
-	 *
-	 * @return void
 	 */
 	public function testShouldMarkActiveWhenRocketcdnStateIsPaid(): void {
 		$this->stub_common_expectations();
@@ -208,8 +200,6 @@ class Test_AddRocketcdnPaidSection extends TestCase {
 
 	/**
 	 * Marks the section inactive when the applied RocketCDN state isn't the paid tier.
-	 *
-	 * @return void
 	 */
 	public function testShouldMarkInactiveWhenRocketcdnStateIsNotPaid(): void {
 		$this->stub_common_expectations();
@@ -230,8 +220,6 @@ class Test_AddRocketcdnPaidSection extends TestCase {
 	 * is_subscription_loading() as a pause reason on its own, so the "Creating your
 	 * subscription..." text set earlier in get_status_indicator_data() must survive rather
 	 * than being overwritten by the generic paused text.
-	 *
-	 * @return void
 	 */
 	public function testShouldNotOverwriteLoadingTextWithPausedTextWhileSubscriptionLoading(): void {
 		$this->context->shouldReceive( 'get_driver' )
@@ -307,8 +295,6 @@ class Test_AddRocketcdnPaidSection extends TestCase {
 	 * while being in grace period"-style reports: the status indicator must show as paused
 	 * rather than active whenever the toggle itself is forced off, even though is_forced_off()
 	 * alone misses a paid-tier ban (see should_reject_rocketcdn_activation()'s docblock).
-	 *
-	 * @return void
 	 */
 	public function testShouldSurfaceBannedTooltipWhenResellerLicenseBanned(): void {
 		$this->context->shouldReceive( 'get_driver' )
@@ -383,8 +369,6 @@ class Test_AddRocketcdnPaidSection extends TestCase {
 	 * Also covers Test Findings: "After cancel Paid and delete website, free status in
 	 * cdn tab is active while it shouldn't" - the status indicator must flip to paused
 	 * once the subscription is cancelled outside the grace period, not just the toggle.
-	 *
-	 * @return void
 	 */
 	public function testShouldForceOffWhenPaidSubscriptionCancelled(): void {
 		$this->context->shouldReceive( 'is_forced_off' )
@@ -471,8 +455,6 @@ class Test_AddRocketcdnPaidSection extends TestCase {
 	 *
 	 * Directly covers Test Findings: "Green circle and active text is there for Pro while
 	 * being in grace period" - expected an orange circle / paused text instead.
-	 *
-	 * @return void
 	 */
 	public function testShouldForceOffWhenPaidSubscriptionCancelledWithinGracePeriod(): void {
 		$this->context->shouldReceive( 'is_forced_off' )

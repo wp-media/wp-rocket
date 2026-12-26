@@ -25,8 +25,6 @@ class Processor {
 	/**
 	 * Checks existing data for various performance hints feature using their factories,
 	 * then encodes the result in a single instance.
-	 *
-	 * @return void
 	 */
 	public function check_data(): void {
 		if ( ! $this->is_site_url_posted() ) {
@@ -55,8 +53,6 @@ class Processor {
 	 * The beacon endpoint is public, so the URL a row is stored for comes from the request. The real beacon posts the
 	 * page URL the server gave it (home_url() based); anything on another host is rejected before any feature stores it.
 	 * Hosts of the language domains (WPML, Polylang...) are accepted too.
-	 *
-	 * @return bool
 	 */
 	private function is_site_url_posted(): bool {
 		check_ajax_referer( 'rocket_beacon', 'rocket_beacon_nonce' );
@@ -88,7 +84,6 @@ class Processor {
 	 *
 	 * @param array  $factories Array of factories.
 	 * @param string $method Ajax product method name.
-	 * @return array
 	 */
 	private function get_payload( array $factories, string $method ): array {
 		$payload = [];

@@ -23,8 +23,6 @@ class Test_GetManifest extends TestCase {
 
 	/**
 	 * Set up the test.
-	 *
-	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
@@ -59,8 +57,6 @@ class Test_GetManifest extends TestCase {
 	 *
 	 * @param array $config   Test configuration containing an 'abilities' key.
 	 * @param array $expected Expected manifest result.
-	 *
-	 * @return void
 	 */
 	public function testShouldReturnExpected( array $config, array $expected ): void {
 		$abilities = array_map( [ $this, 'mockAbility' ], $config['abilities'] );

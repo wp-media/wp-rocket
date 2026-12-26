@@ -151,8 +151,6 @@ class Controller extends Abstract_Render {
 	 * @since 3.23.3
 	 *
 	 * @param array $sections CDN driver sections.
-	 *
-	 * @return array
 	 */
 	public function add_applied_cdn_state_to_cdn_section( array $sections ): array {
 		if ( ! isset( $sections['cdn_section'] ) ) {
@@ -182,8 +180,6 @@ class Controller extends Abstract_Render {
 	 * @since 3.22
 	 *
 	 * @param array $sections CDN driver sections.
-	 *
-	 * @return array
 	 */
 	public function add_rocketcdn_paid_section( array $sections ): array {
 		if ( ! $this->subscription_controller->is_paid() ) {
@@ -228,8 +224,6 @@ class Controller extends Abstract_Render {
 	 * @since 3.22
 	 *
 	 * @param array $sections CDN driver sections.
-	 *
-	 * @return array
 	 */
 	public function add_rocketcdn_free_section( array $sections ): array {
 		if ( $this->subscription_controller->is_paid() ) {
@@ -327,8 +321,6 @@ class Controller extends Abstract_Render {
 	 * @since 3.22
 	 *
 	 * @param array $sections CDN driver sections.
-	 *
-	 * @return array
 	 */
 	public function add_purge_cdn_cache_section( array $sections ): array {
 		$cdn_beacon = $this->beacon->get_suggest( 'purge_cdn' );
@@ -366,8 +358,6 @@ class Controller extends Abstract_Render {
 	 * @since 3.22
 	 *
 	 * @param array $sections CDN driver sections.
-	 *
-	 * @return array
 	 */
 	public function add_exclude_cdn_section( array $sections ): array {
 		$cdn_exclude_beacon       = $this->beacon->get_suggest( 'exclude_cdn' );
@@ -461,8 +451,6 @@ class Controller extends Abstract_Render {
 	 * Builds row data and delegates to the table-list generic partial.
 	 *
 	 * @since 3.22
-	 *
-	 * @return void
 	 */
 	public function render_built_in_page_list(): void {
 		if ( 0 === $this->page_count ) {
@@ -545,8 +533,6 @@ class Controller extends Abstract_Render {
 	 * Builds each row and renders them via the table-list-row generic partial.
 	 *
 	 * @since 3.22
-	 *
-	 * @return void
 	 */
 	public function render_built_in_page_rows(): void {
 		$pages = $this->get_items();
@@ -561,7 +547,6 @@ class Controller extends Abstract_Render {
 	 *
 	 * @param bool $display Whether to display the CTA. Default true.
 	 *
-	 * @return bool
 	 * @since 3.22
 	 */
 	public function maybe_display_rocketcdn_cta( bool $display = true ): bool {
@@ -584,8 +569,6 @@ class Controller extends Abstract_Render {
 	 * Synchronizes forced pause state and emits tracking events on transitions.
 	 *
 	 * @param \WP_Screen $screen Current admin screen.
-	 *
-	 * @return void
 	 */
 	public function maybe_sync_forced_off_tracking_state( \WP_Screen $screen ): void {
 		if ( 'settings_page_wprocket' !== $screen->id || ! current_user_can( 'rocket_manage_options' ) ) {
@@ -653,8 +636,6 @@ class Controller extends Abstract_Render {
 	 * Renders the CDN driver tabs.
 	 *
 	 * @since 3.22
-	 *
-	 * @return void
 	 */
 	public function render_cdn_driver_tabs(): void {
 
@@ -686,8 +667,6 @@ class Controller extends Abstract_Render {
 	 * Renders the expired WP Rocket license notice.
 	 *
 	 * @since 3.22
-	 *
-	 * @return void
 	 */
 	public function render_expired_wpr_licence_notice(): void {
 		if ( ! $this->should_display_licence_expired_notice() ) {
@@ -706,8 +685,6 @@ class Controller extends Abstract_Render {
 	 * Renders the reseller-banned notice.
 	 *
 	 * @since 3.23.1
-	 *
-	 * @return void
 	 */
 	public function render_reseller_banned_notice(): void {
 		if ( ! $this->user->is_reseller_license_banned() ) {
@@ -870,8 +847,6 @@ class Controller extends Abstract_Render {
 	 * RocketCDN's own Free/Paid toggles are never forced off for this reason - see
 	 * {@see get_rocketcdn_toggle_forced_off_tooltip()} for their (licence/subscription-based)
 	 * forced-off tooltip.
-	 *
-	 * @return string
 	 */
 	private function get_toggle_forced_off_tooltip(): string {
 		return __( 'This option is managed by your host and can’t be changed here.', 'rocket' );
@@ -918,8 +893,6 @@ class Controller extends Abstract_Render {
 	 * Disables RocketCDN for paid subscriptions after cancellation.
 	 *
 	 * @since 3.23.4
-	 *
-	 * @return void
 	 */
 	public function maybe_disable_rocketcdn_paid_after_cancellation(): void {
 		// Read fresh rather than through the per-request Options_Data snapshot, which can be
@@ -975,8 +948,6 @@ class Controller extends Abstract_Render {
 	/**
 	 * Localizes the `cdn_mode`/`cdn_status` tracking axis properties for JS-side
 	 * Mixpanel tracking, independently of {@see \WP_Rocket\Engine\Tracking\Tracking::localize_optin_status()}.
-	 *
-	 * @return void
 	 */
 	public function localize_tracking_data(): void {
 		wp_localize_script( 'wpr-admin-common', 'rocket_cdn_mixpanel_data', $this->get_tracking_data() );
@@ -1009,8 +980,6 @@ class Controller extends Abstract_Render {
 	 * @param int   $pages_count             Number of pages using RocketCDN.
 	 * @param bool  $is_subscription_loading Whether the subscription is loading.
 	 * @param bool  $free                    Whether this is for the free version.
-	 *
-	 * @return array
 	 */
 	public function get_free_status_indicator_texts( array $texts, int $pages_count, bool $is_subscription_loading, bool $free ): array {
 		if ( ! $free ) {
@@ -1057,8 +1026,6 @@ class Controller extends Abstract_Render {
 	 * @param int   $pages_count             Number of pages using RocketCDN.
 	 * @param bool  $is_subscription_loading Whether the subscription is loading.
 	 * @param bool  $free                    Whether this is for the free version.
-	 *
-	 * @return array
 	 */
 	public function get_paid_status_indicator_texts( array $texts, int $pages_count, bool $is_subscription_loading, bool $free ): array {
 		if ( $free ) {
@@ -1081,8 +1048,6 @@ class Controller extends Abstract_Render {
 	 * Renders the cancelled-banned notice.
 	 *
 	 * @since 3.23.4
-	 *
-	 * @return void
 	 */
 	public function render_cancelled_banner_notice(): void {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {
@@ -1108,8 +1073,6 @@ class Controller extends Abstract_Render {
 
 	/**
 	 * Displays an admin notice when fresh-install Pro subscription detection failed after all retries.
-	 *
-	 * @return void
 	 */
 	public function render_pro_detection_failure_notice(): void {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {
@@ -1138,8 +1101,6 @@ class Controller extends Abstract_Render {
 
 	/**
 	 * Reads the forced off tracking option, migrating the legacy bool format to the current array format.
-	 *
-	 * @return array
 	 */
 	private function get_forced_off_tracking(): array {
 		$stored = get_option( self::FORCED_OFF_TRACKING_OPTION, [] );
@@ -1338,8 +1299,6 @@ class Controller extends Abstract_Render {
 
 	/**
 	 * Check if cdn should pause or not.
-	 *
-	 * @return bool
 	 */
 	private function is_cdn_paused(): bool {
 		return Context::ROCKETCDN_TYPE !== $this->context->get_applied_cdn_state();

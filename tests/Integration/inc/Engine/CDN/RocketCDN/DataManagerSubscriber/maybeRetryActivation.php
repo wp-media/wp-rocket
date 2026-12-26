@@ -156,8 +156,6 @@ class Test_MaybeRetryActivation extends AdminTestCase {
 	 * Builds a mocked subscription-status HTTP response from fixture subscription data.
 	 *
 	 * @param array $subscription_data Fixture's subscription data.
-	 *
-	 * @return array
 	 */
 	private function subscription_response( array $subscription_data ): array {
 		if ( isset( $subscription_data['subscription_next_date_update'] ) ) {

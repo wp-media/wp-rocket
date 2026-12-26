@@ -15,7 +15,6 @@ class SaasContext implements ContextInterface {
 	 * Check if Rocket Insights is enabled.
 	 *
 	 * @param array $data Context data.
-	 * @return bool
 	 */
 	public function is_allowed( array $data = [] ): bool {
 

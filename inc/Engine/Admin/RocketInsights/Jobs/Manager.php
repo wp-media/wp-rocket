@@ -78,7 +78,6 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 	 * Get pending jobs from db.
 	 *
 	 * @param integer $num_rows Number of rows to grab.
-	 * @return array
 	 */
 	public function get_pending_jobs( int $num_rows ): array {
 		$pending_jobs = $this->query->get_pending_jobs( $num_rows );
@@ -119,7 +118,6 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 	 * @param array  $job_details Details related to the job.
 	 * @param object $row_details Details related to the row.
 	 * @param string $optimization_type The type of optimization applied for the current job.
-	 * @return void
 	 */
 	public function validate_and_fail( array $job_details, $row_details, string $optimization_type ): void {
 		if ( 'failed' !== $job_details['status'] ) {
@@ -157,7 +155,6 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 	 * @param array  $job_details Details related to the job.
 	 * @param object $row_details Details related to the row.
 	 * @param string $optimization_type The type of optimization applied for the current job.
-	 * @return void
 	 */
 	public function process( array $job_details, $row_details, string $optimization_type ): void {
 		// Bail out if status is failed.
@@ -189,8 +186,6 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 
 	/**
 	 * Set request parameters for API calls.
-	 *
-	 * @return array
 	 */
 	public function set_request_param(): array {
 		return [
@@ -272,8 +267,6 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 
 	/**
 	 * Get the query instance.
-	 *
-	 * @return RocketInsightsQuery
 	 */
 	public function get_query(): RocketInsightsQuery {
 		return $this->query;

@@ -58,8 +58,6 @@ class MigrateOptinTest extends TestCase {
 
 	/**
 	 * @dataProvider configTestData
-	 *
-	 * @return void
 	 */
 	public function testShouldDoExpected( $config, $expected ): void {
 		$this->options->shouldReceive( 'get' )

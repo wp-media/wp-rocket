@@ -281,8 +281,6 @@ class Page extends Abstract_Render {
 	 * @since 3.24
 	 *
 	 * @param array $cards Add-on cards data.
-	 *
-	 * @return array
 	 */
 	public function add_imagify_addon_card( array $cards ): array {
 		$card = $this->render->get_imagify_addon_card_data();
@@ -300,8 +298,6 @@ class Page extends Abstract_Render {
 	 * @since 3.24.4
 	 *
 	 * @param array $actions Quick actions data.
-	 *
-	 * @return array
 	 */
 	public function add_cache_quick_action( array $actions ): array {
 		if ( ! current_user_can( 'rocket_purge_cache' ) || ! rocket_valid_key() ) {
@@ -2343,8 +2339,6 @@ class Page extends Abstract_Render {
 	 * Checks if combine JS option should be disabled
 	 *
 	 * @since 3.9
-	 *
-	 * @return bool
 	 */
 	private function disable_combine_js(): bool {
 		if ( (bool) get_rocket_option( 'delay_js', 0 ) ) {
@@ -2368,8 +2362,6 @@ class Page extends Abstract_Render {
 
 	/**
 	 * Render mobile cache option.
-	 *
-	 * @return void
 	 */
 	public function display_mobile_cache_option(): void {
 		if ( (bool) $this->options->get( 'cache_mobile', 0 ) ) {
@@ -2384,8 +2376,6 @@ class Page extends Abstract_Render {
 	 * Prints the floating link to the contact page.
 	 *
 	 * @param string $url URL of the contact page.
-	 *
-	 * @return void
 	 */
 	public function render_support_launcher( string $url ): void {
 		echo $this->generate( 'settings/support-launcher', [ 'url' => $url ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic content is properly escaped in the view.
@@ -2393,8 +2383,6 @@ class Page extends Abstract_Render {
 
 	/**
 	 * Callback method for the AJAX request to mobile cache.
-	 *
-	 * @return void
 	 */
 	public function enable_mobile_cache(): void {
 		check_ajax_referer( 'rocket-ajax', 'nonce', true );
@@ -2417,8 +2405,6 @@ class Page extends Abstract_Render {
 	 * The dismissal is permanent and per user.
 	 *
 	 * @since 3.24
-	 *
-	 * @return void
 	 */
 	public function dismiss_addon_card(): void {
 		check_ajax_referer( 'rocket-ajax', 'nonce', true );
@@ -2448,8 +2434,6 @@ class Page extends Abstract_Render {
 
 	/**
 	 * Enable Separate cache files option on upgrade.
-	 *
-	 * @return void
 	 */
 	public function enable_separate_cache_files_mobile(): void {
 		if ( ! (bool) $this->options->get( 'cache_mobile', 0 ) ) {

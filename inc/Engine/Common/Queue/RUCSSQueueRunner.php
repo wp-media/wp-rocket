@@ -236,8 +236,6 @@ class RUCSSQueueRunner extends ActionScheduler_Abstract_QueueRunner {
 	/**
 	 * Checks if the group has pending, due and unclaimed actions, mirroring the claim query filters.
 	 *
-	 * @return bool
-	 *
 	 * @throws \RuntimeException When the query fails, so do_batch() logs the database error.
 	 */
 	private function has_claimable_actions(): bool {

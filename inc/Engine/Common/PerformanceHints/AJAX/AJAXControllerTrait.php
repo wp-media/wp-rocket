@@ -19,8 +19,6 @@ trait AJAXControllerTrait {
 	 * user information in the authority.
 	 *
 	 * @param string $url URL to check.
-	 *
-	 * @return bool
 	 */
 	protected function is_safe_beacon_url( string $url ): bool {
 		if ( '' === $url || strlen( $url ) > $this->beacon_url_max_length ) {
@@ -61,8 +59,6 @@ trait AJAXControllerTrait {
 	 *
 	 * @param string $original  Value received from the beacon.
 	 * @param string $sanitized Value returned by the sanitizer, the one stored.
-	 *
-	 * @return bool
 	 */
 	protected function is_safe_sanitized_beacon_url( string $original, string $sanitized ): bool {
 		$encoded = str_replace( ' ', '%20', $original );
@@ -76,8 +72,6 @@ trait AJAXControllerTrait {
 	 * Lowercases the http(s) scheme of a URL.
 	 *
 	 * @param string $url URL.
-	 *
-	 * @return string
 	 */
 	private function lowercase_beacon_url_scheme( string $url ): string {
 		return (string) preg_replace_callback(
@@ -93,7 +87,6 @@ trait AJAXControllerTrait {
 	 * Get status code and message to be saved into the database
 	 *
 	 * @param string $status Current status code from $_POST.
-	 * @return array
 	 */
 	protected function get_status_code_message( string $status ): array {
 		$status_code    = 'success' !== $status ? 'failed' : 'completed';

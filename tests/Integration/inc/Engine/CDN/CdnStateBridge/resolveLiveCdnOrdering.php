@@ -96,8 +96,6 @@ class Test_ResolveLiveCdnOrdering extends AdminTestCase {
 	 * Configures an active free RocketCDN subscription with an expired WP Rocket
 	 * licence - the exact condition Render\Controller::is_forced_paused() checks
 	 * to force 'cdn' to false.
-	 *
-	 * @return void
 	 */
 	private function force_free_licence_expired(): void {
 		set_transient(

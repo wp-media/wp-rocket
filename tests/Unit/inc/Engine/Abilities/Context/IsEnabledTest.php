@@ -20,8 +20,6 @@ class IsEnabledTest extends TestCase {
 	 *
 	 * @param array $config   Test configuration.
 	 * @param bool  $expected Expected return value.
-	 *
-	 * @return void
 	 */
 	public function testShouldReturnExpected( array $config, bool $expected ): void {
 		Filters\expectApplied( 'rocket_enable_abilities' )

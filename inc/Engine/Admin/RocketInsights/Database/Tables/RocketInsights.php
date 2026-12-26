@@ -74,8 +74,6 @@ class RocketInsights extends AbstractTable {
 
 	/**
 	 * Truncate DB table.
-	 *
-	 * @return bool
 	 */
 	public function truncate_table(): bool {
 		if ( ! $this->exists() ) {

@@ -125,8 +125,6 @@ class Queue extends AbstractASQueue {
 
 	/**
 	 * Return pending actions inside AS scheduler queue.
-	 *
-	 * @return array
 	 */
 	public function get_pending_preload_actions(): array {
 		return $this->search(

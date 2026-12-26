@@ -36,8 +36,6 @@ class Database {
 
 	/**
 	 * Truncate RUCSS used_css DB table.
-	 *
-	 * @return bool
 	 */
 	public function truncate_used_css_table(): bool {
 		if ( ! $this->rucss_usedcss_table->exists() ) {
@@ -61,8 +59,6 @@ class Database {
 
 	/**
 	 * Get old used css based on last accessed date.
-	 *
-	 * @return array
 	 */
 	public function get_old_used_css(): array {
 		if ( ! $this->rucss_usedcss_table->exists() ) {
@@ -88,8 +84,6 @@ class Database {
 	 * Remove the resources table & version stored in options table
 	 *
 	 * @since 3.12
-	 *
-	 * @return bool
 	 */
 	public function drop_resources_table(): bool {
 		global $wpdb;

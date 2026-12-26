@@ -127,8 +127,6 @@ trait PageHandlerTrait {
 	 * already-encoded forms produce the same canonical string.
 	 *
 	 * @param string $url URL to normalize.
-	 *
-	 * @return string
 	 */
 	public function normalize_url_path_encoding( string $url ): string {
 		$parsed = wp_parse_url( $url );

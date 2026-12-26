@@ -106,8 +106,6 @@ class RocketCDN extends AbstractQuery {
 	 * Check if the url is found in the database.
 	 *
 	 * @param string $url The URL to search for.
-	 *
-	 * @return bool
 	 */
 	public function is_url_found( string $url ): bool {
 		$normalized_url = $this->normalize_url_path_encoding( untrailingslashit( $url ) );
@@ -126,8 +124,6 @@ class RocketCDN extends AbstractQuery {
 	 * Get total count of pages.
 	 *
 	 * @param bool $bool_cache Use DB cache or not.
-	 *
-	 * @return int
 	 */
 	public function get_total_count( bool $bool_cache = true ): int {
 		return (int) $this->query(

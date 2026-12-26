@@ -26,8 +26,6 @@ class ThemeResolver {
 
 	/**
 	 * Return name of current theme
-	 *
-	 * @return string
 	 */
 	public static function get_current_theme(): string {
 		$theme    = wp_get_theme();

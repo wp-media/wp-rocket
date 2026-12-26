@@ -84,7 +84,6 @@ class Controller {
 	 * Rewrites the Google Fonts paths to local ones.
 	 *
 	 * @param string $html HTML content.
-	 * @return string
 	 */
 	private function rewrite_fonts( $html ): string {
 		// For test purposes.
@@ -139,7 +138,6 @@ class Controller {
 	 * Rewrite fonts for normal optimizations.
 	 *
 	 * @param string $html page HTML.
-	 * @return string
 	 */
 	public function rewrite_fonts_for_optimizations( $html ): string {
 		if ( ! $this->optimization_context->is_allowed() ) {
@@ -152,7 +150,6 @@ class Controller {
 	 * Rewrite fonts for SaaS visits optimizations.
 	 *
 	 * @param string $html page HTML.
-	 * @return string
 	 */
 	public function rewrite_fonts_for_saas( $html ): string {
 		if ( ! $this->saas_context->is_allowed() ) {
@@ -167,8 +164,6 @@ class Controller {
 	 * @param array  $font    Font data.
 	 * @param string $html    HTML content.
 	 * @param string $font_provider Font provider.
-	 *
-	 * @return string
 	 */
 	private function replace_font( array $font, string $html, string $font_provider = 'google-fonts' ): string {
 		$hash = md5( $font['url'] );
@@ -198,8 +193,6 @@ class Controller {
 	 * @param string $hash Font Url has.
 	 * @param string $original_url Fonts Url.
 	 * @param string $font_provider Fonts provider.
-	 *
-	 * @return string
 	 */
 	private function get_optimized_markup(
 		string $hash,
@@ -266,8 +259,6 @@ class Controller {
 	 *
 	 * @param string $hash Font hash.
 	 * @param string $font_provider Font provider.
-	 *
-	 * @return string
 	 */
 	private function get_css_path( string $hash, string $font_provider ): string {
 		$font_provider_path = sprintf( '%s/', $font_provider );
@@ -309,8 +300,6 @@ class Controller {
 	 *
 	 * @param string $local_css_path CSS file path.
 	 * @param string $gf_parameters Google Fonts parameters.
-	 *
-	 * @return string
 	 */
 	private function get_font_inline_css( string $local_css_path, string $gf_parameters ): string {
 		$content = $this->filesystem->get_file_content( $local_css_path );
@@ -331,7 +320,6 @@ class Controller {
 	 *
 	 * @param string $font_url Font url.
 	 * @param string $font_provider Font provider.
-	 * @return string
 	 */
 	private function get_font_local_url( string $font_url, string $font_provider = 'google-fonts' ): string {
 		$hash = md5( $font_url );
@@ -353,7 +341,6 @@ class Controller {
 	 * Checks the URL is a Google Fonts CSS API URL (fonts.googleapis.com/css or /css2).
 	 *
 	 * @param string $url Font url to test.
-	 * @return bool
 	 */
 	private function is_google_font_url( string $url ): bool {
 		$parsed = wp_parse_url( html_entity_decode( $url, ENT_QUOTES ) );
@@ -404,7 +391,6 @@ class Controller {
 	 * Rewrite fonts in head items.
 	 *
 	 * @param array $items Head items.
-	 * @return array
 	 */
 	public function rewrite_fonts_in_head( array $items ): array {
 		if ( ! $this->optimization_context->is_allowed() ) {
@@ -444,8 +430,6 @@ class Controller {
 	 * `Head\Subscriber::esc_attribute()` applies the same policy when the items are printed in the head: keep them in step.
 	 *
 	 * @param string $gf_parameters Google Fonts query string.
-	 *
-	 * @return string
 	 */
 	private function esc_gf_parameters( string $gf_parameters ): string {
 		return str_replace( '&amp;', '&', esc_attr( $gf_parameters ) );

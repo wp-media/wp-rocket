@@ -81,8 +81,6 @@ class Test_AddAppliedCdnStateToCdnSection extends TestCase {
 
 	/**
 	 * Sets up the test fixture.
-	 *
-	 * @return void
 	 */
 	public function set_up(): void {
 		parent::set_up();
@@ -101,8 +99,6 @@ class Test_AddAppliedCdnStateToCdnSection extends TestCase {
 
 	/**
 	 * Creates a Controller instance under test.
-	 *
-	 * @return Controller
 	 */
 	private function get_controller(): Controller {
 		return new Controller(
@@ -120,8 +116,6 @@ class Test_AddAppliedCdnStateToCdnSection extends TestCase {
 
 	/**
 	 * Adds applied_cdn_state to the cdn_section entry when it's present.
-	 *
-	 * @return void
 	 */
 	public function testShouldAddAppliedCdnStateWhenCdnSectionExists(): void {
 		$this->context->shouldReceive( 'get_applied_cdn_state' )
@@ -149,8 +143,6 @@ class Test_AddAppliedCdnStateToCdnSection extends TestCase {
 
 	/**
 	 * Marks is_active false when the applied CDN state isn't BYOCDN.
-	 *
-	 * @return void
 	 */
 	public function testShouldMarkInactiveWhenAppliedCdnStateIsNotByocdn(): void {
 		$this->context->shouldReceive( 'get_applied_cdn_state' )
@@ -171,8 +163,6 @@ class Test_AddAppliedCdnStateToCdnSection extends TestCase {
 
 	/**
 	 * Leaves sections untouched when there's no cdn_section entry to add to.
-	 *
-	 * @return void
 	 */
 	public function testShouldReturnSectionsUnchangedWhenCdnSectionMissing(): void {
 		$this->context->shouldNotReceive( 'get_applied_cdn_state' );
@@ -185,8 +175,6 @@ class Test_AddAppliedCdnStateToCdnSection extends TestCase {
 
 	/**
 	 * Shows the no-CNAME warning when BYOCDN is active and no CNAME is configured.
-	 *
-	 * @return void
 	 */
 	public function testShouldShowNoCnameWarningWhenByocdnActiveWithoutCnames(): void {
 		$this->context->shouldReceive( 'get_applied_cdn_state' )
@@ -211,8 +199,6 @@ class Test_AddAppliedCdnStateToCdnSection extends TestCase {
 
 	/**
 	 * Hides the no-CNAME warning when BYOCDN is active but a CNAME is already configured.
-	 *
-	 * @return void
 	 */
 	public function testShouldNotShowNoCnameWarningWhenByocdnActiveWithCnames(): void {
 		$this->context->shouldReceive( 'get_applied_cdn_state' )
@@ -237,8 +223,6 @@ class Test_AddAppliedCdnStateToCdnSection extends TestCase {
 
 	/**
 	 * Hides the no-CNAME warning when BYOCDN isn't the applied mode, regardless of CNAMEs.
-	 *
-	 * @return void
 	 */
 	public function testShouldNotShowNoCnameWarningWhenByocdnNotActive(): void {
 		$this->context->shouldReceive( 'get_applied_cdn_state' )

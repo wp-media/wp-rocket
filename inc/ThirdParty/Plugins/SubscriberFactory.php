@@ -116,8 +116,6 @@ class SubscriberFactory {
 	 * Constructor arguments for a given id, verbatim from the current register().
 	 *
 	 * @param string $id Plugin subscriber id.
-	 *
-	 * @return array
 	 */
 	public function get_arguments( string $id ): array {
 		// Container-id arguments only: plain lazy references, no runtime construction.

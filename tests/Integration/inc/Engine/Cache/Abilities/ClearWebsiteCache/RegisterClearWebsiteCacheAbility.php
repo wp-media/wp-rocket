@@ -88,8 +88,6 @@ class Test_RegisterClearWebsiteCacheAbility extends FilesystemTestCase {
 	 * Set up user with or without permission.
 	 *
 	 * @param bool $has_permission Whether user should have permission.
-	 *
-	 * @return void
 	 */
 	private function set_up_user( bool $has_permission ): void {
 		$admin = get_role( 'administrator' );

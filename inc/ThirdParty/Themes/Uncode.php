@@ -26,7 +26,6 @@ class Uncode implements Subscriber_Interface {
 	 * @since 3.1
 	 *
 	 * @param array $excluded_js Array of JS filepaths to be excluded.
-	 * @return array
 	 */
 	public function exclude_js( $excluded_js ): array {
 		$excluded_js[] = rocket_clean_exclude_file( get_template_directory_uri() . '/library/js/init.js' );
@@ -45,7 +44,6 @@ class Uncode implements Subscriber_Interface {
 	 * @since 3.1
 	 *
 	 * @param array $inline_js Array of patterns to match for exclusion.
-	 * @return array
 	 */
 	public function exclude_inline_js( $inline_js ): array {
 		$inline_js[] = 'SiteParameters';
@@ -63,7 +61,6 @@ class Uncode implements Subscriber_Interface {
 	 * @since 3.2.5
 	 *
 	 * @param array $exclude_defer_js Array of JS filepaths to be excluded.
-	 * @return array
 	 */
 	public function exclude_defer_js( $exclude_defer_js ): array {
 		$exclude_defer_js[] = rocket_clean_exclude_file( get_template_directory_uri() . '/library/js/init.js' );
@@ -81,7 +78,6 @@ class Uncode implements Subscriber_Interface {
 	 * @since 3.10.5
 	 *
 	 * @param array $exclude_delay_js Array of JS to be excluded.
-	 * @return array
 	 */
 	public function exclude_delay_js( $exclude_delay_js ): array {
 		$exclude_delay_js[] = rocket_clean_exclude_file( get_template_directory_uri() . '/library/js/init.js' );

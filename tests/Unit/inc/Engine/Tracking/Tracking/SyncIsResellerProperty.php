@@ -20,8 +20,6 @@ use WP_Rocket\Tests\Unit\TestCase;
 class Test_SyncIsResellerProperty extends TestCase {
 	/**
 	 * @dataProvider configTestData
-	 *
-	 * @return void
 	 */
 	public function testShouldDoExpected( $config ): void {
 		$consumer_email = 'consumer@example.org';

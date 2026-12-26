@@ -97,8 +97,6 @@ class Cache extends AbstractTable {
 
 	/**
 	 * Truncate cache table.
-	 *
-	 * @return bool
 	 */
 	public function truncate_cache_table(): bool {
 		if ( ! $this->exists() ) {

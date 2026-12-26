@@ -24,8 +24,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Get the events to which this subscriber wants to listen.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -35,8 +33,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Displays the MCP Adapter migration notice.
-	 *
-	 * @return void
 	 */
 	public function display_mcp_adapter_notice(): void {
 		$this->adapter_notice->display();

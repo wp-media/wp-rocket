@@ -62,8 +62,6 @@ class Controller {
 
 	/**
 	 * Should terminate early if true.
-	 *
-	 * @return bool
 	 */
 	private function is_allowed(): bool {
 		return ! (
@@ -75,8 +73,6 @@ class Controller {
 
 	/**
 	 * Send home URL for warm up.
-	 *
-	 * @return void
 	 */
 	public function warm_up_home(): void {
 		if ( ! $this->is_allowed() ) {
@@ -93,8 +89,6 @@ class Controller {
 
 	/**
 	 * Fetch links and send them to SaaS for warm up.
-	 *
-	 * @return void
 	 */
 	public function warm_up(): void {
 		if ( ! $this->is_allowed() ) {
@@ -114,8 +108,6 @@ class Controller {
 
 	/**
 	 * Fetch links from homepage.
-	 *
-	 * @return array
 	 */
 	public function fetch_links(): array {
 		$user_agent = 'WP Rocket/Pre-fetch Home Links Mozilla/5.0 (iPhone; CPU iPhone OS 9_1 like Mac OS X) AppleWebKit/601.1.46 (KHTML, like Gecko) Version/9.0 Mobile/13B143 Safari/601.1';
@@ -226,8 +218,6 @@ class Controller {
 
 	/**
 	 * Check if the mobile cache is set.
-	 *
-	 * @return bool
 	 */
 	private function is_mobile(): bool {
 		return $this->options->get( 'cache_mobile', 1 ) && $this->options->get( 'do_caching_mobile_files', 1 );
@@ -237,8 +227,6 @@ class Controller {
 	 * Add wpr_imagedimensions to URL query.
 	 *
 	 * @param string $url URL to be sent.
-	 *
-	 * @return string
 	 */
 	public function add_wpr_imagedimensions_query_arg( string $url ): string {
 		if ( empty( $this->factories ) && ! $this->options->get( 'remove_unused_css', 0 ) ) {

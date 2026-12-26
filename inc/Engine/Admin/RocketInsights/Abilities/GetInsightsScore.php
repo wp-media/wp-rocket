@@ -159,8 +159,6 @@ When showing scores or metrics, use only the approved performance colors and thr
 
 	/**
 	 * Checks if the current user has permission to execute this ability.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );

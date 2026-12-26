@@ -72,8 +72,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Sanitizes Preload Excluded URI option when saving the settings
 	 *
 	 * @param array $input Array of values submitted from the form.
-	 *
-	 * @return array
 	 */
 	public function sanitize_options( $input ): array {
 		if ( empty( $input['preload_excluded_uri'] ) ) {

@@ -14,8 +14,6 @@ class ChannelDetector {
 
 	/**
 	 * Detect interaction channel
-	 *
-	 * @return string
 	 */
 	public function detect(): string {
 		return $this->resolve_channel();
@@ -23,8 +21,6 @@ class ChannelDetector {
 
 	/**
 	 * Resolves the interaction channel from the current request's signals.
-	 *
-	 * @return string
 	 */
 	private function resolve_channel(): string {
 		if ( rocket_get_constant( 'WP_CLI', false ) ) {
@@ -48,8 +44,6 @@ class ChannelDetector {
 
 	/**
 	 * Detect the rest channel.
-	 *
-	 * @return string
 	 */
 	private function detect_rest_channel(): string {
 		$rest_route = ltrim( (string) get_query_var( 'rest_route', '' ), '/' );
@@ -78,8 +72,6 @@ class ChannelDetector {
 
 	/**
 	 * Determines if the request is from WPR dashboard
-	 *
-	 * @return bool
 	 */
 	private function has_valid_dashboard_nonce(): bool {
 		$nonce = isset( $_SERVER['HTTP_X_WP_NONCE'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_X_WP_NONCE'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -93,8 +85,6 @@ class ChannelDetector {
 
 	/**
 	 * Distinguish MCP from a direct WP-CLI command.
-	 *
-	 * @return string
 	 */
 	private function detect_cli_channel(): string {
 		$argv = isset( $_SERVER['argv'] ) ? (array) $_SERVER['argv'] : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash

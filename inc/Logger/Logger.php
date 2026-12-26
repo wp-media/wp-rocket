@@ -682,7 +682,6 @@ class Logger {
 	 * with a default of 30,000,000 bytes (approximately 30MB).
 	 *
 	 * @param bool $debug_enabled Whether debug is enabled and log file auto-delete should proceed.
-	 * @return void
 	 */
 	public static function maybe_delete_log_file( $debug_enabled ): void {
 		// Bail out if debug is not enabled.

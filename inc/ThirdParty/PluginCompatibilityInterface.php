@@ -12,8 +12,6 @@ interface PluginCompatibilityInterface {
 	 * Whether the target third-party plugin is active.
 	 *
 	 * Static: detection is plugin-presence only and requires no construction.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool;
 }

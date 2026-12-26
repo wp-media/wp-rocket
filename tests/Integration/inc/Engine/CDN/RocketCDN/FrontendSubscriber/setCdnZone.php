@@ -83,7 +83,6 @@ class Test_SetCdnZone extends TestCase {
 	 * Sets up the rocketcdn_status transient based on fixture config.
 	 *
 	 * @param array $config Fixture config.
-	 * @return void
 	 */
 	private function setup_subscription_transient( array $config ): void {
 		if ( ! isset( $config['has_active_subscription'] ) ) {

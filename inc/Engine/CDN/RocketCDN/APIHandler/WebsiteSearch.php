@@ -42,7 +42,6 @@ class WebsiteSearch extends AbstractSafeAPIClient {
 	 * Set site_url.
 	 *
 	 * @param string $site_url Site url.
-	 * @return void
 	 */
 	public function set_site_url( string $site_url ): void {
 		$this->site_url = $site_url;
@@ -167,8 +166,6 @@ class WebsiteSearch extends AbstractSafeAPIClient {
 
 	/**
 	 * Releases the website-search fetch lock.
-	 *
-	 * @return void
 	 */
 	private function release_website_search_fetch_lock(): void {
 		delete_option( self::WEBSITE_SEARCH_FETCH_LOCK );

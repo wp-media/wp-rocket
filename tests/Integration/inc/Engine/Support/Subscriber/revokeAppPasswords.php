@@ -120,8 +120,6 @@ class Test_RevokeAppPasswords extends TestCase {
 	 * Moves the password creation time two hours back by writing the user meta, as core cannot change it.
 	 *
 	 * @param string $uuid Application Password uuid.
-	 *
-	 * @return void
 	 */
 	private function backdate( string $uuid ): void {
 		$items = WP_Application_Passwords::get_user_application_passwords( $this->user_id );

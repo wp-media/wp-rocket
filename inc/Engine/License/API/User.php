@@ -47,8 +47,6 @@ class User {
 	 * Gets the user license type slug, e.g. single, plus, infinite or multi500
 	 *
 	 * Unlike the licence size, it tells apart the multi licenses, which report the same size as infinite.
-	 *
-	 * @return string
 	 */
 	public function get_license_type_slug(): string {
 		return (string) ( $this->user->licence->type ?? '' );
@@ -73,8 +71,6 @@ class User {
 	 * A licence the licence server rejected turns it off, whatever the user data says: the rejection is read from
 	 * the transient UserClient sets, not from the user data. Otherwise, only an explicit answer that is not
 	 * boolean true turns it off, so a missing or null field keeps it allowed.
-	 *
-	 * @return bool
 	 */
 	public function can_use_ai(): bool {
 		if ( get_transient( UserClient::LICENCE_REJECTED_TRANSIENT ) ) {
@@ -234,8 +230,6 @@ class User {
 	 * Retrieves the active SKU for the Rocket Insights Addon.
 	 *
 	 * @since 3.20
-	 *
-	 * @return string
 	 */
 	public function get_rocket_insights_addon_sku_active(): string {
 		if ( ! isset( $this->user->performance_monitoring ) || ! isset( $this->user->performance_monitoring->active_sku ) ) {
@@ -542,8 +536,6 @@ class User {
 
 	/**
 	 * Checks if the customer is on a trial license (active, cancelled or expired, until converted to paid).
-	 *
-	 * @return bool
 	 */
 	public function is_trial_customer(): bool {
 		return ( $this->user->is_trial_cancelled ?? false ) || ( $this->user->is_trial_customer ?? false );
@@ -596,8 +588,6 @@ class User {
 	 * other revocation causes (non-payment, fraud, chargeback, etc.).
 	 *
 	 * @since 3.23.1
-	 *
-	 * @return bool
 	 */
 	public function is_reseller_license_banned(): bool {
 		return $this->is_reseller_account()

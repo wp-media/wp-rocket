@@ -158,8 +158,6 @@ class Post extends Abstract_Render {
 
 	/**
 	 * Checks if the CPCSS section applies: LCA is enabled and RUCSS is not.
-	 *
-	 * @return bool
 	 */
 	private function is_section_available(): bool {
 		return (bool) $this->options->get( 'async_css', 0 ) && ! $this->options->get( 'remove_unused_css', 0 );

@@ -184,8 +184,6 @@ class RocketInsights extends Row {
 
 	/**
 	 * Check if test is still in progress.
-	 *
-	 * @return bool
 	 */
 	public function is_running(): bool {
 		return in_array( $this->status, [ 'to-submit', 'pending', 'in-progress' ], true );
@@ -193,8 +191,6 @@ class RocketInsights extends Row {
 
 	/**
 	 * Check if test has failed.
-	 *
-	 * @return bool
 	 */
 	public function is_failed(): bool {
 		return 'failed' === $this->status;
@@ -211,8 +207,6 @@ class RocketInsights extends Row {
 
 	/**
 	 * Check if the report can be accessed.
-	 *
-	 * @return bool
 	 */
 	public function can_access_report(): bool {
 		return ! empty( $this->report_url );
@@ -220,8 +214,6 @@ class RocketInsights extends Row {
 
 	/**
 	 * Check if the report can be accessed.
-	 *
-	 * @return bool
 	 */
 	public function can_re_test(): bool {
 		return ! $this->is_running();

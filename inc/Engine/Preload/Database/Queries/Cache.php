@@ -296,7 +296,6 @@ class Cache extends AbstractQuery {
 	 *
 	 * @param float  $delay delay before the not accessed row is deleted.
 	 * @param string $unit unit from the delay.
-	 * @return array
 	 */
 	public function get_old_cache( float $delay = 1, string $unit = 'month' ): array {
 		// Get the database interface.
@@ -557,7 +556,6 @@ class Cache extends AbstractQuery {
 	 * Check if the page is preloaded.
 	 *
 	 * @param string $url url from the page to check.
-	 * @return bool
 	 */
 	public function is_preloaded( string $url ): bool {
 
@@ -575,7 +573,6 @@ class Cache extends AbstractQuery {
 	 * Check if the page is pending.
 	 *
 	 * @param string $url url from the page to check.
-	 * @return bool
 	 */
 	public function is_pending( string $url ): bool {
 		$pending_count = $this->query(
@@ -663,7 +660,6 @@ class Cache extends AbstractQuery {
 	 * Check if the url is rejected.
 	 *
 	 * @param string $url url to check.
-	 * @return bool
 	 */
 	protected function is_rejected( string $url ): bool {
 		$extensions = [

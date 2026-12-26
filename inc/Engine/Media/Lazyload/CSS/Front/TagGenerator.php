@@ -9,7 +9,6 @@ class TagGenerator {
 	 *
 	 * @param array $mapping Lazyload images mapping.
 	 * @param array $loaded Excluded images.
-	 * @return string
 	 */
 	public function generate( array $mapping, array $loaded = [] ): string {
 		$mapping        = array_filter(

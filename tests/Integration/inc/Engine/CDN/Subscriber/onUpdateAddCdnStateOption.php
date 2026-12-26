@@ -75,8 +75,6 @@ class Test_OnUpdateAddCdnStateOption extends AdminTestCase {
 	 * Builds the mocked subscription-status response from the fixture's `subscription` shape.
 	 *
 	 * @param array $subscription Fixture's `subscription` value.
-	 *
-	 * @return array
 	 */
 	private function subscription_status_response( array $subscription ): array {
 		if ( 'running' !== ( $subscription['subscription_status'] ?? '' ) ) {

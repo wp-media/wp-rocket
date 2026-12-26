@@ -52,8 +52,6 @@ class Filesystem extends AbstractFileSystem {
 	 * Hashes the url
 	 *
 	 * @param string $url URL to get the hash from.
-	 *
-	 * @return string
 	 */
 	private function hash_url( string $url ): string {
 		return md5( $url );
@@ -63,8 +61,6 @@ class Filesystem extends AbstractFileSystem {
 	 * Checks if the file exists
 	 *
 	 * @param string $file Absolute path to the file.
-	 *
-	 * @return bool
 	 */
 	public function exists( string $file ): bool {
 		return $this->filesystem->exists( $file );
@@ -75,8 +71,6 @@ class Filesystem extends AbstractFileSystem {
 	 *
 	 * @param string $css_url The CSS url to save locally.
 	 * @param string $provider The font provider.
-	 *
-	 * @return bool
 	 */
 	public function write_font_css( string $css_url, string $provider ): bool {
 		$font_provider_path = $this->get_font_provider_path( $provider );
@@ -204,8 +198,6 @@ class Filesystem extends AbstractFileSystem {
 	 *
 	 * @param string $content File content.
 	 * @param string $path    Local font path.
-	 *
-	 * @return bool
 	 */
 	private function is_font_content( string $content, string $path ): bool {
 		if ( in_array( substr( $content, 0, 4 ), self::FONT_SIGNATURES, true ) ) {
@@ -230,8 +222,6 @@ class Filesystem extends AbstractFileSystem {
 	 * Gets the remote content of the URL
 	 *
 	 * @param string $url URL to request content for.
-	 *
-	 * @return string
 	 */
 	private function get_remote_content( string $url ): string {
 		$response = wp_safe_remote_get(
@@ -254,8 +244,6 @@ class Filesystem extends AbstractFileSystem {
 	 *
 	 * @param string $font_provider_path Font provider path.
 	 * @param string $path               Path to the file.
-	 *
-	 * @return string
 	 */
 	private function get_absolute_path( string $font_provider_path, string $path ): string {
 		return $this->path . $font_provider_path . $path;
@@ -266,8 +254,6 @@ class Filesystem extends AbstractFileSystem {
 	 *
 	 * @param string $font_provider_path Font provider path.
 	 * @param string $path               Path to the file.
-	 *
-	 * @return string
 	 */
 	private function get_fonts_relative_path( string $font_provider_path, string $path ): string {
 		$base_path      = $this->path . $font_provider_path . 'fonts';
@@ -281,8 +267,6 @@ class Filesystem extends AbstractFileSystem {
 	 * Get the fonts provider path
 	 *
 	 * @param string $provider The font provider.
-	 *
-	 * @return string
 	 */
 	private function get_font_provider_path( string $provider ): string {
 		$provider = str_replace( '_', '-', $provider );

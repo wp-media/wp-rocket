@@ -374,8 +374,6 @@ class AbstractQuery extends Query implements QueryInterface {
 	 * Update row last_accessed date to current date.
 	 *
 	 * @param int $id Used CSS id.
-	 *
-	 * @return bool
 	 */
 	public function update_last_accessed( int $id ): bool {
 		return (bool) $this->update_item(
@@ -443,7 +441,6 @@ class AbstractQuery extends Query implements QueryInterface {
 	 * Check if the completed row is the first one by checking if there is any other completed row except itself.
 	 *
 	 * @param int $id DB row ID.
-	 * @return bool
 	 */
 	public function is_first_completed( $id ): bool {
 		$count = $this->query(
@@ -504,8 +501,6 @@ class AbstractQuery extends Query implements QueryInterface {
 	 *
 	 * @param integer $id Used CSS id.
 	 * @param array   $additional_details Additional details to be saved into DB.
-	 *
-	 * @return boolean
 	 */
 	public function revert_to_pending( int $id, array $additional_details = [] ): bool {
 		$item_details = [
@@ -648,8 +643,6 @@ class AbstractQuery extends Query implements QueryInterface {
 	 * Set cleanup interval
 	 *
 	 * @param int $interval The interval duration, usually default to 1.
-	 *
-	 * @return object
 	 */
 	public function set_cleanup_interval( int $interval ): object {
 		$this->cleanup_interval = $interval;

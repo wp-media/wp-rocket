@@ -52,7 +52,6 @@ class ImageDimensions {
 	 * @since 3.8
 	 *
 	 * @param array $options WP Rocket options array.
-	 * @return array
 	 */
 	public function add_option( array $options ): array {
 		$options['image_dimensions'] = 0;
@@ -67,7 +66,6 @@ class ImageDimensions {
 	 *
 	 * @param array    $input    Array of sanitized values after being submitted by the form.
 	 * @param Settings $settings Settings class instance.
-	 * @return array
 	 */
 	public function sanitize_option_value( array $input, Settings $settings ): array {
 		$input['image_dimensions'] = $settings->sanitize_checkbox( $input, 'image_dimensions' );
@@ -558,8 +556,6 @@ class ImageDimensions {
 	 * @since 3.10.8
 	 *
 	 * @param string $value The value of the SVG width/height attribute.
-	 *
-	 * @return string
 	 */
 	private function format_svg_value( string $value ): string {
 		// No unit, we can use the value directly.

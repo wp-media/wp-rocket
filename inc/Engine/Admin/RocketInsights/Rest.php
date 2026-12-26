@@ -118,8 +118,6 @@ class Rest extends WP_REST_Controller {
 
 	/**
 	 *  Registers the routes for the objects of the controller.
-	 *
-	 * @return void
 	 */
 	public function register_routes(): void {
 		// Route: GET /pages and GET /pages?url={url}.

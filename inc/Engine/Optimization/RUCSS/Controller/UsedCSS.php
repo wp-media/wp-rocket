@@ -144,8 +144,6 @@ class UsedCSS {
 	 * Start treeshaking the current page.
 	 *
 	 * @param string $html Buffet HTML for current page.
-	 *
-	 * @return string
 	 */
 	public function treeshake( string $html ): string {
 		if ( ! $this->context->is_allowed() ) {
@@ -198,8 +196,6 @@ class UsedCSS {
 	 * Delete used css based on URL.
 	 *
 	 * @param string $url The page URL.
-	 *
-	 * @return boolean
 	 */
 	public function delete_used_css( string $url ): bool {
 		$used_css_arr = $this->used_css_query->get_rows_by_url( $url );
@@ -435,8 +431,6 @@ class UsedCSS {
 	 * Return Markup for used_css into the page.
 	 *
 	 * @param string $used_css Used CSS content.
-	 *
-	 * @return string
 	 */
 	private function get_used_css_markup( string $used_css ): string {
 		/**
@@ -454,8 +448,6 @@ class UsedCSS {
 
 	/**
 	 * Determines if the page is mobile and separate cache for mobile files is enabled.
-	 *
-	 * @return boolean
 	 */
 	private function is_mobile(): bool {
 		return $this->options->get( 'cache_mobile', 0 )
@@ -496,8 +488,6 @@ class UsedCSS {
 	 * Add preload links for the fonts in the used CSS
 	 *
 	 * @param string $used_css Used CSS content.
-	 *
-	 * @return void
 	 */
 	private function add_used_fonts_preload( string $used_css ): void {
 		/**
@@ -585,8 +575,6 @@ class UsedCSS {
 	 * Remove preconnect tag for google api.
 	 *
 	 * @param string $html html content.
-	 *
-	 * @return string
 	 */
 	protected function remove_google_font_preconnect( string $html ): string {
 		$clean_html = $this->hide_comments( $html );
@@ -615,8 +603,6 @@ class UsedCSS {
 	 * @since 3.11
 	 *
 	 * @param string $font_face Font-face declaration content.
-	 *
-	 * @return string
 	 */
 	private function extract_first_font( string $font_face ): string {
 		if ( ! preg_match_all( '/src:\s*(?<urls>[^;}]*)/is', $font_face, $sources, PREG_SET_ORDER ) ) {

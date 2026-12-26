@@ -29,7 +29,6 @@ class RocketCDNPaid implements DriverInterface {
 	 * Should rewrite url or not.
 	 *
 	 * @param string $url Page Url to check.
-	 * @return bool
 	 */
 	public function should_rewrite_url( string $url ): bool {
 		// Get excluded pages from options.
@@ -48,8 +47,6 @@ class RocketCDNPaid implements DriverInterface {
 
 	/**
 	 * Get excluded pages from options
-	 *
-	 * @return array
 	 */
 	private function get_excluded_pages(): array {
 		$excluded = $this->options->get( 'cdn_reject_pages', [] );
@@ -61,7 +58,6 @@ class RocketCDNPaid implements DriverInterface {
 	 *
 	 * @param string $url URL to check.
 	 * @param string $pattern Pattern to match against.
-	 * @return bool
 	 */
 	private function matches_pattern( string $url, string $pattern ): bool {
 		if ( empty( $pattern ) ) {

@@ -69,8 +69,6 @@ class Test_CheckJobStatus extends FilesystemTestCase {
 	 * Builds the fixture: the status check (GET) comes first, then the re-submission (POST) on the same URL.
 	 *
 	 * @param array $config Data set config.
-	 *
-	 * @return array
 	 */
 	private function http_fixture( array $config ): array {
 		if ( ! isset( $config['create'] ) ) {

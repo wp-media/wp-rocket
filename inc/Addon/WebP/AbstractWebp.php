@@ -67,7 +67,6 @@ abstract class AbstractWebp {
 	 * @since 3.12.6
 	 *
 	 * @param  string $plugin_basename A plugin basename.
-	 * @return bool
 	 */
 	protected function is_plugin_active( string $plugin_basename ): bool {
 		if ( doing_action( 'deactivate_' . $plugin_basename ) ) {
@@ -85,8 +84,6 @@ abstract class AbstractWebp {
 	 * Tell if WP Rocket uses a CDN for images.
 	 *
 	 * @since 3.12.6
-	 *
-	 * @return bool
 	 */
 	protected function is_using_cdn(): bool {
 		// Don't use `$this->options_data->get( 'cdn' )` here, we need an up-to-date value when the CDN option changes.

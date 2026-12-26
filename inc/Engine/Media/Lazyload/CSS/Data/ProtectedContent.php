@@ -22,7 +22,6 @@ class ProtectedContent {
 	 * Set protected content.
 	 *
 	 * @param string $content Protected content.
-	 * @return void
 	 */
 	public function set_content( string $content ): void {
 		$this->content = $content;
@@ -30,8 +29,6 @@ class ProtectedContent {
 
 	/**
 	 * Get protected content.
-	 *
-	 * @return string
 	 */
 	public function get_content(): string {
 		return $this->content;
@@ -41,7 +38,6 @@ class ProtectedContent {
 	 * Set mapping between protected files and their placeholder.
 	 *
 	 * @param array $protected_files_mapping Mapping between protected files and their placeholder.
-	 * @return void
 	 */
 	public function set_protected_files_mapping( array $protected_files_mapping ): void {
 		$this->protected_files_mapping = $protected_files_mapping;
@@ -49,8 +45,6 @@ class ProtectedContent {
 
 	/**
 	 * Get mapping between protected files and their placeholder.
-	 *
-	 * @return array
 	 */
 	public function get_protected_files_mapping(): array {
 		return $this->protected_files_mapping;
