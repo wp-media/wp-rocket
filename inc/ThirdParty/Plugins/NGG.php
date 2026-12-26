@@ -12,8 +12,6 @@ use WP_Rocket\ThirdParty\PluginCompatibilityInterface;
 class NGG implements Subscriber_Interface, PluginCompatibilityInterface {
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return class_exists( 'C_NextGEN_Bootstrap' );

@@ -8,8 +8,6 @@ use WP_Rocket\Event_Management\Subscriber_Interface;
 class Adthrive implements Subscriber_Interface {
 	/**
 	 * Returns an array of events that this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -79,8 +77,6 @@ class Adthrive implements Subscriber_Interface {
 	 *
 	 * @param array $value     The new, unserialized option value.
 	 * @param array $old_value The old option value.
-	 *
-	 * @return array
 	 */
 	public function maybe_add_delay_js_exclusion( $value, $old_value ): array {
 		if ( ! is_plugin_active( 'adthrive-ads/adthrive-ads.php' ) ) {

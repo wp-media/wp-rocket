@@ -96,8 +96,6 @@ class Rest extends WP_REST_Controller {
 
 	/**
 	 * Registers the REST routes.
-	 *
-	 * @return void
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -231,8 +229,6 @@ class Rest extends WP_REST_Controller {
 
 	/**
 	 * Checks if the current user has permission to manage CDN options.
-	 *
-	 * @return bool
 	 */
 	public function check_permission(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -392,8 +388,6 @@ class Rest extends WP_REST_Controller {
 
 	/**
 	 * Switches CDN to Free mode after a page is successfully registered.
-	 *
-	 * @return void
 	 */
 	private function finalize_cdn_activation(): void {
 		$this->apply_cdn_mode( Context::ROCKETCDN_FREE_TYPE, 'auto_activate_first_page' );
@@ -404,7 +398,6 @@ class Rest extends WP_REST_Controller {
 	 *
 	 * @param string          $url     Page URL that was added.
 	 * @param WP_REST_Request $request Original REST request (carries 'source').
-	 * @return array
 	 */
 	private function build_add_page_event( string $url, WP_REST_Request $request ): array {
 		$source_raw = $request->get_param( 'source' );
@@ -429,8 +422,6 @@ class Rest extends WP_REST_Controller {
 	 * Cleans the cache for the provided URL to ensure changes are reflected in RocketCDN delivery.
 	 *
 	 * @param string $url URL to clear.
-	 *
-	 * @return void
 	 */
 	private function clean_url_cache( string $url ): void {
 		if ( Utils::is_home( $url ) ) {
@@ -486,8 +477,6 @@ class Rest extends WP_REST_Controller {
 	 * Rolls back a failed subscription creation.
 	 *
 	 * Deletes all page records and resets CDN mode to 'nothing'.
-	 *
-	 * @return void
 	 */
 	public function rollback_failed_subscription(): void {
 		$this->query->delete_all_rows();
@@ -497,8 +486,6 @@ class Rest extends WP_REST_Controller {
 
 	/**
 	 * Returns all registered free-tier pages with count and limit info.
-	 *
-	 * @return WP_REST_Response
 	 */
 	public function get_pages(): WP_REST_Response {
 		return new WP_REST_Response( $this->get_pages_data(), 200 );
@@ -533,8 +520,6 @@ class Rest extends WP_REST_Controller {
 
 	/**
 	 * Builds the pages response payload.
-	 *
-	 * @return array
 	 */
 	private function get_pages_data(): array {
 		$pages = $this->query->get_all();
@@ -562,8 +547,6 @@ class Rest extends WP_REST_Controller {
 
 	/**
 	 * Return the total number of free pages allowed for RocketCDN delivery.
-	 *
-	 * @return int
 	 */
 	protected function get_free_page_limit(): int {
 		return $this->context->get_free_page_limit();
@@ -636,8 +619,6 @@ class Rest extends WP_REST_Controller {
 	 *
 	 * @param string      $mode    The CDN mode to apply ('rocketcdn_free', 'rocketcdn_paid', 'byocdn', or 'nothing').
 	 * @param string|null $trigger What caused this mode change, or null to skip firing the action.
-	 *
-	 * @return void
 	 */
 	private function apply_cdn_mode( string $mode, ?string $trigger = null ): void {
 		$settings              = $this->options_api->get( 'settings', [] );
@@ -693,8 +674,6 @@ class Rest extends WP_REST_Controller {
 
 	/**
 	 * Get subscription details.
-	 *
-	 * @return WP_REST_Response
 	 */
 	public function get_subscription(): WP_REST_Response {
 		$subscription = $this->subscription_controller->get_subscription();
@@ -713,8 +692,6 @@ class Rest extends WP_REST_Controller {
 	 * Get URL validation payload.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @return array
 	 */
 	private function get_url_validation_payload( string $url ): array {
 		$payload = $this->get_page_url_validation_payload( $url );

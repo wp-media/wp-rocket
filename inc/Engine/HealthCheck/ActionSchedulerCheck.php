@@ -13,8 +13,6 @@ use WP_Rocket\Engine\Activation\ActivationInterface;
 class ActionSchedulerCheck implements Subscriber_Interface, ActivationInterface {
 	/**
 	 * Array of events this subscriber listens to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		$slug = rocket_get_constant( 'WP_ROCKET_SLUG', 'wp_rocket_settings' );
@@ -37,8 +35,6 @@ class ActionSchedulerCheck implements Subscriber_Interface, ActivationInterface 
 
 	/**
 	 * Maybe recreate Action Scheduler tables if they are missing
-	 *
-	 * @return bool
 	 */
 	public function maybe_recreate_as_tables(): bool {
 		if ( ! $this->is_valid_action_scheduler_version() ) {
@@ -62,8 +58,6 @@ class ActionSchedulerCheck implements Subscriber_Interface, ActivationInterface 
 	 *
 	 * @param mixed $old_value The old option value.
 	 * @param mixed $value The new option value.
-	 *
-	 * @return bool
 	 */
 	public function check_on_update_options( $old_value, $value ): bool {
 		if ( ! isset( $old_value['remove_unused_css'], $value['remove_unused_css'], $old_value['manual_preload'], $value['manual_preload'] ) ) {
@@ -107,8 +101,6 @@ class ActionSchedulerCheck implements Subscriber_Interface, ActivationInterface 
 
 	/**
 	 * Check if Action Scheduler tables exists
-	 *
-	 * @return bool
 	 */
 	private function is_valid_as_tables(): bool {
 		$cached_count = get_transient( 'rocket_rucss_as_tables_count' );

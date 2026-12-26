@@ -60,8 +60,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Register the WP Rocket options ability category.
-	 *
-	 * @return void
 	 */
 	public function register_options_category(): void {
 		if ( ! $this->context->is_enabled() ) {
@@ -83,8 +81,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Register the ability to get WP Rocket options.
-	 *
-	 * @return void
 	 */
 	public function register_get_options_ability(): void {
 		if ( ! $this->context->is_enabled() ) {
@@ -96,8 +92,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Register the ability to set a WP Rocket option.
-	 *
-	 * @return void
 	 */
 	public function register_set_option_ability(): void {
 		if ( ! $this->context->is_enabled() ) {

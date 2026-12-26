@@ -29,8 +29,6 @@ class Jetpack implements Subscriber_Interface, PluginCompatibilityInterface {
 
 	/**
 	 * Whether Jetpack is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return class_exists( 'Jetpack' );

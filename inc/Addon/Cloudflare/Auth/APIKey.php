@@ -33,8 +33,6 @@ class APIKey implements AuthInterface {
 
 	/**
 	 * Gets headers for Cloudflare API request
-	 *
-	 * @return array
 	 */
 	public function get_headers(): array {
 		return [

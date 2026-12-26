@@ -89,8 +89,6 @@ class HTML {
 	 * @since 3.7
 	 *
 	 * @param string $html Buffer html for the page.
-	 *
-	 * @return string
 	 */
 	public function delay_js( $html ): string {
 		if ( ! $this->is_allowed() ) {
@@ -141,8 +139,6 @@ class HTML {
 	 * Checks if is allowed to Delay JS.
 	 *
 	 * @since 3.7
-	 *
-	 * @return bool
 	 */
 	public function is_allowed(): bool {
 
@@ -165,8 +161,6 @@ class HTML {
 	 * Gets Javascript to redirect IE visitors to the uncached page
 	 *
 	 * @since 3.9
-	 *
-	 * @return string
 	 */
 	public function get_ie_fallback(): string {
 		return 'if(navigator.userAgent.match(/MSIE|Internet Explorer/i)||navigator.userAgent.match(/Trident\/7\..*?rv:11/i)){var href=document.location.href;if(!href.match(/[?&]nowprocket/)){if(href.indexOf("?")==-1){if(href.indexOf("#")==-1){document.location.href=href+"?nowprocket=1"}else{document.location.href=href.replace("#","?nowprocket=1#")}}else{if(href.indexOf("#")==-1){document.location.href=href+"&nowprocket=1"}else{document.location.href=href.replace("#","&nowprocket=1#")}}}}';
@@ -178,8 +172,6 @@ class HTML {
 	 * @since 3.7
 	 *
 	 * @param string $html Buffer html for the page.
-	 *
-	 * @return string
 	 */
 	private function parse( $html ): string {
 
@@ -213,8 +205,6 @@ class HTML {
 	 * @since 3.7
 	 *
 	 * @param array $matches Matches array for scripts regex.
-	 *
-	 * @return string
 	 */
 	public function replace_scripts( $matches ): string {
 		foreach ( $this->excluded as $pattern ) {
@@ -269,8 +259,6 @@ class HTML {
 	 * @since 3.9.4
 	 *
 	 * @param string $html Html content.
-	 *
-	 * @return string
 	 */
 	public function move_meta_charset_to_head( $html ): string {
 		$meta_pattern = "#<meta[^h]*(http-equiv[^=]*=[^\'\"]*[\'\" ]Content-Type[\'\"][ ]*[^>]*|)(charset[^=]*=[ ]*[\'\" ]*[^\'\"> ][^\'\">]+[^\'\"> ][\'\" ]*|charset[^=]*=*[^\'\"> ][^\'\">]+[^\'\"> ])([^>]*|)>(?=.*</head>)#Usmi";

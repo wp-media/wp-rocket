@@ -191,8 +191,6 @@ class Cloudflare {
 	 * Convert value in seconds to seconds/minutes/hours/days
 	 *
 	 * @param int $value Value in seconds.
-	 *
-	 * @return string
 	 */
 	private function convert_time( int $value ): string {
 		$base   = new DateTimeImmutable( '@0' );

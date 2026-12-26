@@ -109,8 +109,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 	 * The CTA is shared: the button is 'activate' when Imagify is already installed, 'install' otherwise.
 	 *
 	 * Runs before Imagify_Partner::post_callback(), which redirects and exits.
-	 *
-	 * @return void
 	 */
 	public function track_imagify_banner_install(): void {
 		$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
@@ -138,8 +136,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 	 * @since 3.24
 	 *
 	 * @param array $cards Add-on cards data.
-	 *
-	 * @return array
 	 */
 	public function add_imagify_addon_card( $cards ): array {
 		return $this->page->add_imagify_addon_card( (array) $cards );
@@ -151,8 +147,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 	 * @since 3.24.4
 	 *
 	 * @param array $actions Quick actions data.
-	 *
-	 * @return array
 	 */
 	public function add_cache_quick_action( $actions ): array {
 		return $this->page->add_cache_quick_action( (array) $actions );
@@ -162,8 +156,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 	 * Dismisses an add-on card of the Dashboard sidebar for the current user.
 	 *
 	 * @since 3.24
-	 *
-	 * @return void
 	 */
 	public function dismiss_addon_card(): void {
 		$this->page->dismiss_addon_card();
@@ -329,8 +321,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 
 	/**
 	 * Prints the floating "Ask Support" link on the settings page when the support chat is not registered.
-	 *
-	 * @return void
 	 */
 	public function print_support_link(): void {
 		if ( $this->support->is_chat_registered() || ! current_user_can( 'rocket_manage_options' ) ) {
@@ -342,8 +332,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 
 	/**
 	 * Gets the URL of the contact page.
-	 *
-	 * @return string
 	 */
 	private function get_contact_url(): string {
 		return rocket_get_external_url(
@@ -392,8 +380,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 
 	/**
 	 * Render mobile cache option.
-	 *
-	 * @return void
 	 */
 	public function display_mobile_cache_option(): void {
 		$this->page->display_mobile_cache_option();
@@ -401,8 +387,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 
 	/**
 	 * Callback method for the AJAX request to mobile cache.
-	 *
-	 * @return void
 	 */
 	public function enable_mobile_cache(): void {
 		$this->page->enable_mobile_cache();
@@ -413,7 +397,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 	 *
 	 * @param string $new_version New plugin version.
 	 * @param string $old_version Previous plugin version.
-	 * @return void
 	 */
 	public function enable_separate_cache_files_mobile( $new_version, $old_version ): void {
 		if ( version_compare( $old_version, '3.16', '>' ) ) {
@@ -444,8 +427,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 
 	/**
 	 * Install and activate plugin method for plugin family
-	 *
-	 * @return void
 	 */
 	public function install_activate(): void {
 		$this->plugin_family->install_activate();
@@ -453,8 +434,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 
 	/**
 	 * Display error related to plugin family
-	 *
-	 * @return void
 	 */
 	public function display_error_notice(): void {
 		$this->plugin_family->display_error_notice();
@@ -462,8 +441,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 
 	/**
 	 * Enqueue block editor assets.
-	 *
-	 * @return void
 	 */
 	public function enqueue_assets(): void {
 		$this->plugin_family->enqueue_assets();
@@ -471,8 +448,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 
 	/**
 	 * Install Imagify using the ajax request.
-	 *
-	 * @return void
 	 */
 	public function install_imagify(): void {
 		$this->plugin_family->install_imagify();
@@ -482,7 +457,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 	 * Enqueue Admin assets.
 	 *
 	 * @param string $page Page ID.
-	 * @return void
 	 */
 	public function enqueue_admin_assets( $page ): void {
 		$this->plugin_family->enqueue_admin_assets( $page );
@@ -490,8 +464,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 
 	/**
 	 * Insert admin footer JS templates.
-	 *
-	 * @return void
 	 */
 	public function insert_footer_templates(): void {
 		$this->plugin_family->insert_footer_templates();
@@ -499,8 +471,6 @@ class Subscriber implements Subscriber_Interface, PluginFamilyInterface {
 
 	/**
 	 * Dismiss promote Imagify using the ajax request.
-	 *
-	 * @return void
 	 */
 	public function dismiss_promote_imagify(): void {
 		$this->plugin_family->dismiss_promote_imagify();

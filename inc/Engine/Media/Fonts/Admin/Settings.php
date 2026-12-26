@@ -12,8 +12,6 @@ class Settings {
 	 * @since 3.19 adds auto preload fonts
 	 *
 	 * @param array $options WP Rocket options array.
-	 *
-	 * @return array
 	 */
 	public function add_option( array $options ): array {
 		$options['host_fonts_locally'] = 0;
@@ -29,8 +27,6 @@ class Settings {
 	 *
 	 * @param array         $input    Array of sanitized values after being submitted by the form.
 	 * @param AdminSettings $settings Settings class instance.
-	 *
-	 * @return array
 	 */
 	public function sanitize_option_value( array $input, AdminSettings $settings ): array {
 		$input['host_fonts_locally'] = $settings->sanitize_checkbox( $input, 'host_fonts_locally' );

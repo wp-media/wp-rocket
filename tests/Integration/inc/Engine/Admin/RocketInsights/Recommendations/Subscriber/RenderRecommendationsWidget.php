@@ -109,7 +109,6 @@ class Test_RenderRecommendationsWidget extends TestCase {
 	 * Set up the test environment based on config.
 	 *
 	 * @param array $config Test configuration.
-	 * @return void
 	 */
 	private function setUpTest( array $config ): void {
 		// Track one page by default; an empty 'pm_data' means no tracked pages.
@@ -134,7 +133,6 @@ class Test_RenderRecommendationsWidget extends TestCase {
 	 * Add a row to the Performance Monitoring table.
 	 *
 	 * @param array $data Row data.
-	 * @return void
 	 */
 	private function addPmRow( array $data ): void {
 		global $wpdb;
@@ -173,7 +171,6 @@ class Test_RenderRecommendationsWidget extends TestCase {
 	 *
 	 * @param string $output   The rendered HTML output.
 	 * @param array|string  $expected Expected values.
-	 * @return void
 	 */
 	private function assertOutput( string $output, $expected ): void {
 		// Check the data-state attribute on the container.

@@ -75,8 +75,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.7
 	 *
 	 * @param string $html HTML content.
-	 *
-	 * @return string
 	 */
 	public function add_delay_js_script( $html ): string {
 		if ( ! $this->html->is_allowed() ) {

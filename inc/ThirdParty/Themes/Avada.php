@@ -114,8 +114,6 @@ class Avada implements Subscriber_Interface {
 	 * @since 3.10.2
 	 *
 	 * @param array $exclusions Array of exclusion patterns.
-	 *
-	 * @return array
 	 */
 	public function exclude_delay_js( $exclusions ): array {
 		$base_path = wp_parse_url( get_stylesheet_directory_uri(), PHP_URL_PATH );

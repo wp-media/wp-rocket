@@ -98,8 +98,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.11.1
 	 *
 	 * @param string[] $actions An array of plugin action links.
-	 *
-	 * @return array
 	 */
 	public function add_data_attribute( $actions ): array {
 		return $this->deactivation->add_data_attribute( $actions );

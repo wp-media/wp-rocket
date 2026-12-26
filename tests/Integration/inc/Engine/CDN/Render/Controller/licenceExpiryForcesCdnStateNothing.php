@@ -154,8 +154,6 @@ class Test_LicenceExpiryForcesCdnStateNothing extends TestCase {
 
 	/**
 	 * Invalid-licence scenarios that must all force cdn_state to 'nothing'.
-	 *
-	 * @return array
 	 */
 	public function invalidLicenceProvider(): array {
 		return [

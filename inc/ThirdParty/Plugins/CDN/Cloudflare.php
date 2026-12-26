@@ -307,8 +307,6 @@ class Cloudflare implements Subscriber_Interface, DeactivationInterface {
 
 	/**
 	 * Checks if APO notices should be displayed
-	 *
-	 * @return bool
 	 */
 	private function can_display_notice(): bool {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {
@@ -467,8 +465,6 @@ class Cloudflare implements Subscriber_Interface, DeactivationInterface {
 
 	/**
 	 * Checks if CF plugin is enabled & credentials saved
-	 *
-	 * @return bool
 	 */
 	private function is_plugin_active(): bool {
 		if ( ! is_plugin_active( 'cloudflare/cloudflare.php' ) ) {
@@ -490,8 +486,6 @@ class Cloudflare implements Subscriber_Interface, DeactivationInterface {
 
 	/**
 	 * Checks if CF APO is enabled
-	 *
-	 * @return bool
 	 */
 	private function is_apo_enabled(): bool {
 		$is_apo_enabled = get_option( 'automatic_platform_optimization', [] );

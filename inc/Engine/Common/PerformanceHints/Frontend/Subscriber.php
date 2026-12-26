@@ -36,8 +36,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Return an array of events that this subscriber listens to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -72,8 +70,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Apply performance hints optimizations.
 	 *
 	 * @param string $html HTML content.
-	 *
-	 * @return string
 	 */
 	public function maybe_apply_optimizations( $html ): string {
 		if ( empty( $html ) || ( ! Utils::is_saas_visit() && Utils::is_inspector_visit() ) ) {

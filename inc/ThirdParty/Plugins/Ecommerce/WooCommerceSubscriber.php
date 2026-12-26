@@ -546,8 +546,6 @@ class WooCommerceSubscriber implements Event_Manager_Aware_Subscriber_Interface 
 	 * @since 3.9.1
 	 *
 	 * @param array $exclusions Exclusions array.
-	 *
-	 * @return array
 	 */
 	public function show_notempty_product_gallery_with_delayJS( array $exclusions = [] ): array {
 		global $wp_version;
@@ -594,8 +592,6 @@ class WooCommerceSubscriber implements Event_Manager_Aware_Subscriber_Interface 
 
 	/**
 	 * Disable post cache clearing during product sorting.
-	 *
-	 * @return void
 	 */
 	public function disallow_rocket_clean_post(): void {
 		$this->event_manager->remove_callback( 'clean_post_cache', 'rocket_clean_post' );
@@ -605,7 +601,6 @@ class WooCommerceSubscriber implements Event_Manager_Aware_Subscriber_Interface 
 	 * Re-enable post cache clearing after product sorting.
 	 *
 	 * @param integer $product_id ID of sorted product.
-	 * @return void
 	 */
 	public function allow_rocket_clean_post( int $product_id ): void {
 		$urls = [];

@@ -10,8 +10,6 @@ class Clean {
 
 	/**
 	 * Truncate performance hints tables when clicking on the dashboard button
-	 *
-	 * @return void
 	 */
 	public function clean_performance_hints(): void {
 		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), 'rocket_clean_performance_hints' ) ) {
@@ -32,8 +30,6 @@ class Clean {
 
 	/**
 	 * Clean performance hints data for current url.
-	 *
-	 * @return void
 	 */
 	public function clean_url_performance_hints(): void {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {

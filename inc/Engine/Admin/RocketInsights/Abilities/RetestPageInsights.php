@@ -132,8 +132,6 @@ If the user wants results, wait and check every minute with get-page-insights-sc
 	 * Checks if the current user has permission to execute this ability.
 	 *
 	 * MCP OAuth gates only on login by design — the ability owns its permission check.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -143,8 +141,6 @@ If the user wants results, wait and check every minute with get-page-insights-sc
 	 * Executes the ability to retest page insights.
 	 *
 	 * @param array $input The input data containing the URL to be retested.
-	 *
-	 * @return array
 	 */
 	public function execute( $input = null ): array {
 		$this->track_event(

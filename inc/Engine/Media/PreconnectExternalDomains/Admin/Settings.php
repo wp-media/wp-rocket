@@ -51,8 +51,6 @@ class Settings {
 	 *
 	 * @param array $old_settings The previous settings values.
 	 * @param array $new_settings The new settings values.
-	 *
-	 * @return void
 	 */
 	public function maybe_clear_preconnect_external_domains( array $old_settings, array $new_settings ): void {
 		$keys = [
@@ -93,8 +91,6 @@ class Settings {
 
 	/**
 	 * Removes old DNS prefetch values from settings.
-	 *
-	 * @return void
 	 */
 	public function maybe_clear_dns_prefetch_values(): void {
 		$options = $this->options_api->get( 'settings', [] );

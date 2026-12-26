@@ -29,8 +29,6 @@ class Command {
 	 *
 	 *     $ wp rocket abilities-catalog
 	 *     [{"name":"wp-rocket/get-options", ...}]
-	 *
-	 * @return void
 	 */
 	public function abilities_catalog(): void {
 		\WP_CLI::line( (string) wp_json_encode( $this->catalog->get_manifest(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );

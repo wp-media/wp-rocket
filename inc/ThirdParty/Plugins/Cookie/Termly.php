@@ -12,8 +12,6 @@ use WP_Rocket\ThirdParty\PluginCompatibilityInterface;
 class Termly implements Subscriber_Interface, PluginCompatibilityInterface {
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return rocket_has_constant( 'TERMLY_VERSION' );
@@ -35,8 +33,6 @@ class Termly implements Subscriber_Interface, PluginCompatibilityInterface {
 	 * Defer and delay Termly Resources
 	 *
 	 * @param array $exclude_delay_js Array of JS to be excluded.
-	 *
-	 * @return array
 	 */
 	public function exclude_termly_defer_and_delay_js( array $exclude_delay_js ): array {
 		$auto_block = get_option( 'termly_display_auto_blocker', 'off' );

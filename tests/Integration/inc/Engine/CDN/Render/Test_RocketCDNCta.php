@@ -91,7 +91,6 @@ class Test_RocketCDNCta extends BaseTestCase {
 	 *
 	 * @param string $url Page URL.
 	 * @param string $title Page title.
-	 * @return void
 	 */
 	private function add_page( string $url, string $title ): void {
 		$this->query->add_item(

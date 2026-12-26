@@ -79,8 +79,6 @@ class Plan {
 
 	/**
 	 * Get current plan name.
-	 *
-	 * @return string
 	 */
 	public function get_current_plan(): string {
 		return $this->options->get( self::CURRENT_PLAN_OPTION_NAME, 'perf-monitor-free' );
@@ -134,8 +132,6 @@ class Plan {
 
 	/**
 	 * Get current credit number.
-	 *
-	 * @return int
 	 */
 	public function get_credit(): int {
 		return (int) $this->options->get( self::CREDIT_OPTION_NAME, 0 );
@@ -143,8 +139,6 @@ class Plan {
 
 	/**
 	 * Check if we have one credit at least.
-	 *
-	 * @return bool
 	 */
 	public function has_credit(): bool {
 		return ! $this->context->is_free_user() || 0 < $this->get_credit();
@@ -152,8 +146,6 @@ class Plan {
 
 	/**
 	 * Decrease credit.
-	 *
-	 * @return bool
 	 */
 	public function decrease_credit(): bool {
 		$credit = $this->get_credit();
@@ -184,8 +176,6 @@ class Plan {
 
 	/**
 	 * Get number of settings saving per month.
-	 *
-	 * @return int
 	 */
 	public function get_last_reset_date(): int {
 		return (int) $this->options->get( self::RESET_CREDIT_OPTION_NAME, 0 );
@@ -193,8 +183,6 @@ class Plan {
 
 	/**
 	 * Reset number of settings saving per month.
-	 *
-	 * @return void
 	 */
 	public function set_last_reset_date(): void {
 		$this->options->set( self::RESET_CREDIT_OPTION_NAME, time() );
@@ -202,8 +190,6 @@ class Plan {
 
 	/**
 	 * Gets max URLs allowed based on current plan.
-	 *
-	 * @return int
 	 */
 	public function max_urls(): int {
 		return $this->user->get_rocket_insights_addon_limit( $this->user->get_rocket_insights_addon_sku_active() );

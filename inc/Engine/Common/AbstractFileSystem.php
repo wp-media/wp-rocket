@@ -30,8 +30,6 @@ abstract class AbstractFileSystem {
 	 *
 	 * @param string $file_path File path to store the file.
 	 * @param string $content   File content(data).
-	 *
-	 * @return bool
 	 */
 	protected function write_file( string $file_path, string $content ): bool {
 		return $this->filesystem->put_contents( $file_path, $content, rocket_get_filesystem_perms( 'file' ) );
@@ -41,8 +39,6 @@ abstract class AbstractFileSystem {
 	 * Get the content of a file
 	 *
 	 * @param string $file The file content to get.
-	 *
-	 * @return string
 	 */
 	public function get_file_content( string $file ): string {
 		if ( ! $this->filesystem->exists( $file ) ) {
@@ -56,8 +52,6 @@ abstract class AbstractFileSystem {
 	 * Delete file from a directory
 	 *
 	 * @param string $file_path Path to file that would be deleted.
-	 *
-	 * @return bool
 	 */
 	protected function delete_file( string $file_path ): bool {
 		return $this->filesystem->delete( $file_path, false, 'f' );
@@ -67,8 +61,6 @@ abstract class AbstractFileSystem {
 	 * Checks if the dir path is writable and create dir if it doesn't exist.
 	 *
 	 * @param string $dir_path The directory to check.
-	 *
-	 * @return bool
 	 */
 	protected function is_folder_writable( string $dir_path ): bool {
 		if ( ! $this->filesystem->exists( $dir_path ) ) {
@@ -82,8 +74,6 @@ abstract class AbstractFileSystem {
 	 * Deletes all files in a given directory
 	 *
 	 * @param string $dir_path The directory path.
-	 *
-	 * @return void
 	 */
 	public function delete_all_files_from_directory( $dir_path ): void {
 		try {
@@ -105,8 +95,6 @@ abstract class AbstractFileSystem {
 	 * @since 3.11.4
 	 *
 	 * @param string $hash md5 hash string.
-	 *
-	 * @return string
 	 */
 	public function hash_to_path( string $hash ): string {
 		/**

@@ -88,8 +88,6 @@ class Context {
 
 	/**
 	 * Gets the currently active CDN driver.
-	 *
-	 * @return string
 	 */
 	public function get_driver(): string {
 		$cdn_type = $this->get_cdn_type();
@@ -103,8 +101,6 @@ class Context {
 
 	/**
 	 * Get CDN Type.
-	 *
-	 * @return string
 	 */
 	public function get_cdn_type(): string {
 		return (string) $this->options->get( 'cdn_type', self::ROCKETCDN_TYPE );
@@ -121,8 +117,6 @@ class Context {
 
 	/**
 	 * Gets the free page limit for the RocketCDN free tier.
-	 *
-	 * @return int
 	 */
 	public function get_free_page_limit(): int {
 		return 3;
@@ -281,8 +275,6 @@ class Context {
 
 	/**
 	 * Resolves RocketCDN to either free or paid type.
-	 *
-	 * @return string
 	 */
 	private function rocketcdn_resolver(): string {
 		if ( ! $this->subscription_controller->has_active_subscription() && $this->subscription_controller->is_cancelled_outside_grace_period() ) {

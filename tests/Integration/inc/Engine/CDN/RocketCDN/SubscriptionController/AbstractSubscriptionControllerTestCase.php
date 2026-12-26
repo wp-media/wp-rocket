@@ -112,9 +112,6 @@ abstract class AbstractSubscriptionControllerTestCase extends TestCase {
 	/**
 	 * Overrides cdn/cdn_type/cdn_cnames via the pre_get_rocket_option_*
 	 * filters, bypassing any Options_Data singleton caching.
-	 *
-	 *
-	 * @return void
 	 */
 	protected function set_cdn_option_overrides( int $cdn, string $cdn_type, array $cdn_cnames ): void {
 		$cdn_zone = array_fill( 0, count( $cdn_cnames ), 'all' );
@@ -181,8 +178,6 @@ abstract class AbstractSubscriptionControllerTestCase extends TestCase {
 	/**
 	 * Builds a mocked HTTP response array from a fixture's `{prefix}_code` / `{prefix}_body`
 	 * keys, preserving the base's original 200-or-404 semantics.
-	 *
-	 * @return array
 	 */
 	private function fixture_response( array $config, string $prefix ): array {
 		if ( 200 === ( $config[ $prefix . '_code' ] ?? 404 ) ) {

@@ -31,8 +31,6 @@ class ExecuteTest extends TestCase {
 
 	/**
 	 * Set up the test.
-	 *
-	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
@@ -52,8 +50,6 @@ class ExecuteTest extends TestCase {
 	 *
 	 * @param array $config   Test configuration.
 	 * @param array $expected Expected result array.
-	 *
-	 * @return void
 	 */
 	public function testShouldReturnExpected( array $config, array $expected ): void {
 		$input = $config['input'];

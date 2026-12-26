@@ -38,8 +38,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Return an array of events that this subscriber listens to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -323,8 +321,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Checks if the SaaS deletion is enabled.
-	 *
-	 * @return bool
 	 */
 	protected function is_deletion_enabled(): bool {
 		/**

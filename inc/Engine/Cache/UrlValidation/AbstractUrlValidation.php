@@ -41,8 +41,6 @@ abstract class AbstractUrlValidation {
 
 	/**
 	 * Check if url validation is disabled by filter
-	 *
-	 * @return bool
 	 */
 	protected function is_disabled(): bool {
 		/**
@@ -55,8 +53,6 @@ abstract class AbstractUrlValidation {
 
 	/**
 	 * Check if current url is not valid
-	 *
-	 * @return bool
 	 */
 	abstract protected function is_not_valid_url(): bool;
 

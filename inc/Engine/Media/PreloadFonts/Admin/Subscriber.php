@@ -46,8 +46,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param string $new_version New plugin version.
 	 * @param string $old_version Previous plugin version.
-	 *
-	 * @return void
 	 */
 	public function maybe_enable_auto_preload_fonts( $new_version, $old_version ): void {
 		if ( version_compare( $old_version, '3.19', '>' ) ) {

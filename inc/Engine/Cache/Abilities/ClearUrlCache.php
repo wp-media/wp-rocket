@@ -85,8 +85,6 @@ class ClearUrlCache implements AbilitiesInterface {
 
 	/**
 	 * Checks if the current user has permission to execute this ability.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -96,8 +94,6 @@ class ClearUrlCache implements AbilitiesInterface {
 	 * Executes the ability to purge the cache for one or more URLs.
 	 *
 	 * @param array $input The input data containing a single URL string or an array of URL strings to purge.
-	 *
-	 * @return array
 	 */
 	public function execute( $input = null ): array {
 		$this->track_event(

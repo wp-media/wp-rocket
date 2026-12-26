@@ -434,8 +434,6 @@ class CDN {
 	 * @since 3.10.5
 	 *
 	 * @param string $html HTML content.
-	 *
-	 * @return string
 	 */
 	private function remove_inline_scripts( $html ): string {
 		if ( ! preg_match_all( '#<script(?:[^>]*)>(?<content>[\s\S]*?)</script>#msi', $html, $matches, PREG_SET_ORDER ) ) {

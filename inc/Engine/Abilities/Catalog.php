@@ -11,8 +11,6 @@ class Catalog {
 
 	/**
 	 * Builds the manifest of every WP Rocket ability currently registered with WordPress core.
-	 *
-	 * @return array
 	 */
 	public function get_manifest(): array {
 		if ( ! function_exists( 'wp_get_abilities' ) ) {

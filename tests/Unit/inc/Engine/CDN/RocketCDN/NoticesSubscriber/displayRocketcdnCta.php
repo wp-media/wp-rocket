@@ -194,9 +194,6 @@ class Test_DisplayRocketcdnCta extends TestCase {
 		ob_end_clean();
 	}
 
-	/**
-	 * @return array
-	 */
 	private function buildCtaData(): array {
 		return [
 			'cta_heading'           => '',

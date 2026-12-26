@@ -105,8 +105,6 @@ class Controller {
 
 	/**
 	 * Should allow early if true.
-	 *
-	 * @return bool
 	 */
 	private function is_allowed(): bool {
 		$allowed = false;
@@ -206,8 +204,6 @@ class Controller {
 	 *
 	 * @param string $new_version New plugin version.
 	 * @param string $old_version Old plugin version.
-	 *
-	 * @return void
 	 */
 	public function clear_beacon_data_on_upgrade( $new_version, $old_version ): void {
 		if ( version_compare( $old_version, '3.24.5', '>=' ) ) {
@@ -219,8 +215,6 @@ class Controller {
 
 	/**
 	 * Empties every performance hints table. Missing tables are skipped.
-	 *
-	 * @return void
 	 */
 	private function empty_tables(): void {
 		foreach ( $this->factories as $factory ) {

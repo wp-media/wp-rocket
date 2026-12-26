@@ -39,8 +39,6 @@ class ServiceProvider extends AbstractServiceProvider implements BootableService
 	 * Check if the service provider provides a specific service.
 	 *
 	 * @param string $id The id of the service.
-	 *
-	 * @return bool
 	 */
 	public function provides( string $id ): bool {
 		return in_array( $id, $this->provides, true );
@@ -49,8 +47,6 @@ class ServiceProvider extends AbstractServiceProvider implements BootableService
 	/**
 	 * Builds the list of provided service ids from the static extras, the
 	 * always-registered ids and the resolver's active plugin ids.
-	 *
-	 * @return void
 	 */
 	public function boot(): void {
 		$this->provides = array_values(
@@ -62,8 +58,6 @@ class ServiceProvider extends AbstractServiceProvider implements BootableService
 	 * Registers the subscribers in the container
 	 *
 	 * @since 3.3
-	 *
-	 * @return void
 	 */
 	public function register(): void {
 		$container = $this->getContainer();

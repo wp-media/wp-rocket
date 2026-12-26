@@ -160,7 +160,6 @@ class UserCacheKeySubscriber implements Subscriber_Interface {
 	 * @param int    $expire  Cookie expiration as a UNIX timestamp, 0 for a session cookie.
 	 * @param int    $user_id User ID.
 	 * @param string $secret  Secret cache key of the current site.
-	 * @return void
 	 */
 	private function send_user_cache_cookie( string $value, int $expire, int $user_id, string $secret ): void {
 		$secure_logged_in_cookie = is_ssl() && 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME );
@@ -196,7 +195,6 @@ class UserCacheKeySubscriber implements Subscriber_Interface {
 	 * @param string $domain   Cookie domain.
 	 * @param bool   $secure   Whether the cookie should only be sent over HTTPS.
 	 * @param bool   $httponly Whether the cookie is accessible only over HTTP.
-	 * @return void
 	 */
 	protected function set_cookie( string $name, string $value, int $expire, string $path, string $domain, bool $secure, bool $httponly ): void {
 		setcookie( $name, $value, $expire, $path, $domain, $secure, $httponly ); // phpcs:ignore WordPress.WP.CookiesInFunctions.CookiesInFunctionsFound
@@ -207,8 +205,6 @@ class UserCacheKeySubscriber implements Subscriber_Interface {
 	 *
 	 * Isolated in its own method for the same reason as set_cookie(): `headers_sent()` is always
 	 * true under PHPUnit's CLI SAPI once output started.
-	 *
-	 * @return bool
 	 */
 	protected function headers_sent(): bool {
 		return headers_sent();

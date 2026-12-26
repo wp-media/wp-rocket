@@ -59,7 +59,6 @@ class WPML implements Subscriber_Interface {
 	 *
 	 * @param string $home_url home url.
 	 * @param string $url url of current page.
-	 * @return string
 	 */
 	public function is_secondary_home( string $home_url, string $url ): string {
 		global $sitepress;
@@ -85,7 +84,6 @@ class WPML implements Subscriber_Interface {
 	 * Add a condition to clean only urls from the domain when it is the case.
 	 *
 	 * @param string $condition condition used to clean URLS in the database.
-	 * @return string
 	 */
 	public function clean_only_right_domain( $condition ): string {
 		global $sitepress;
@@ -104,7 +102,6 @@ class WPML implements Subscriber_Interface {
 	 * Add sitemaps from translations.
 	 *
 	 * @param array $sitemaps list of sitemaps to be fetched.
-	 * @return array
 	 */
 	public function add_languages_sitemaps( $sitemaps ): array {
 			global $sitepress;
@@ -127,8 +124,6 @@ class WPML implements Subscriber_Interface {
 
 	/**
 	 * Remove root files when WPML is active.
-	 *
-	 * @return void
 	 */
 	public function remove_root_cached_files(): void {
 		$site_url               = home_url();
@@ -153,8 +148,6 @@ class WPML implements Subscriber_Interface {
 	 *
 	 * @param array $new new configurations.
 	 * @param array $old old configurations.
-	 *
-	 * @return array
 	 */
 	public function on_change_directory_for_default_language_clean_cache( array $new, array $old ): array { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.newFound
 		if ( ! key_exists( 'urls', $old ) || ! key_exists( 'directory_for_default_language', $old['urls'] ) || ! key_exists( 'urls', $new ) || ! key_exists( 'directory_for_default_language', $new['urls'] ) || $new['urls']['directory_for_default_language'] === $old['urls']['directory_for_default_language'] ) {
@@ -172,8 +165,6 @@ class WPML implements Subscriber_Interface {
 
 	/**
 	 * Clear the cache when the option language directory is enabled.
-	 *
-	 * @return void
 	 */
 	public function maybe_clear_on_disable(): void {
 		$option = get_option( 'icl_sitepress_settings' );

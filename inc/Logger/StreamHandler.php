@@ -44,8 +44,6 @@ class StreamHandler extends MonoStreamHandler {
 	 * @since 3.2
 	 *
 	 * @param array $record Log contents.
-	 *
-	 * @return void
 	 */
 	protected function write( array $record ): void {
 		parent::write( $record );

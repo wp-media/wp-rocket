@@ -62,7 +62,6 @@ class Context implements ContextInterface {
 	 * Check if Rocket Insights is enabled.
 	 *
 	 * @param array $data Context data.
-	 * @return bool
 	 */
 	public function is_allowed( array $data = [] ): bool {
 		$enabled = current_user_can( 'rocket_manage_options' ) || wp_doing_cron();
@@ -84,8 +83,6 @@ class Context implements ContextInterface {
 
 	/**
 	 * Check if the current user is on the free plan or not.
-	 *
-	 * @return bool
 	 */
 	public function is_free_user(): bool {
 		return $this->user->is_rocket_insights_free_active( $this->user->get_rocket_insights_addon_sku_active() );

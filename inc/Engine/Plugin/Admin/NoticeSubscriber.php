@@ -11,8 +11,6 @@ class NoticeSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Return an array of events that this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -23,8 +21,6 @@ class NoticeSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Display wp-rocket notices after activation or major release. Only one notice is displayed per request.
-	 *
-	 * @return void
 	 */
 	public function maybe_display_post_activation_notice(): void {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {
@@ -46,8 +42,6 @@ class NoticeSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Adds the homepage to Rocket Insights and dismisses the activation notice, then redirects to the dashboard.
-	 *
-	 * @return void
 	 */
 	public function handle_add_homepage(): void {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {
@@ -73,8 +67,6 @@ class NoticeSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Returns true when no previous version is recorded, indicating a fresh install.
-	 *
-	 * @return bool
 	 */
 	private function is_new_user(): bool {
 		return empty( $this->get_previous_version() );
@@ -82,8 +74,6 @@ class NoticeSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Returns true when the site should display the major release notice.
-	 *
-	 * @return bool
 	 */
 	private function is_major_release(): bool {
 		$previous = $this->get_previous_version();
@@ -112,8 +102,6 @@ class NoticeSubscriber implements Subscriber_Interface {
 	 * Returns the previous_version value read directly from the options table.
 	 *
 	 * Options_Data is returning a stale empty string on the first page load until page refresh.
-	 *
-	 * @return string
 	 */
 	private function get_previous_version(): string {
 		$settings = get_option( WP_ROCKET_SLUG, [] );
@@ -135,8 +123,6 @@ class NoticeSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Fires the activation notice action for domain-specific subscribers to handle.
-	 *
-	 * @return void
 	 */
 	private function display_activation_notice(): void {
 		$message = sprintf(
@@ -176,8 +162,6 @@ class NoticeSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Display major release notice.
-	 *
-	 * @return void
 	 */
 	private function display_major_release_notice(): void {
 		/**

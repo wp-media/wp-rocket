@@ -45,8 +45,6 @@ class ModPagespeed implements Subscriber_Interface {
 	 * Check if mod_pagespeed is enabled on this server.
 	 *
 	 * @since  3.8.2
-	 *
-	 * @return bool
 	 */
 	private function has_pagespeed(): bool {
 		if ( false === strpos( ini_get( 'disable_functions' ), 'apache_get_modules' ) ) {

@@ -8,8 +8,6 @@ trait CustomerDataTrait {
 	 * Get the customer data
 	 *
 	 * @since 3.20.3
-	 *
-	 * @return array
 	 */
 	public function get_customer_data(): array {
 		return [

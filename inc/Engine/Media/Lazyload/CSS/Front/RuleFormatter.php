@@ -9,7 +9,6 @@ class RuleFormatter {
 	 *
 	 * @param string $css CSS content.
 	 * @param array  $data Data to format.
-	 * @return string
 	 */
 	public function format( string $css, array $data ): string {
 		if ( count( $data ) === 0 ) {

@@ -10,8 +10,6 @@ class SaasContext extends AbstractContext {
 	 * Checks if the feature is allowed.
 	 *
 	 * @param array $data Optional. Data to check against.
-	 *
-	 * @return bool
 	 */
 	public function is_allowed( array $data = [] ): bool {
 		$checks = [

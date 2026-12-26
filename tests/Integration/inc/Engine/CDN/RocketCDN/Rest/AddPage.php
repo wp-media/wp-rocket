@@ -114,8 +114,6 @@ class Test_AddPage extends RESTfulTestCase {
 
 	/**
 	 * Clears the persisted cdn_state/cdn/cdn_type keys from wp_rocket_settings.
-	 *
-	 * @return void
 	 */
 	private function reset_cdn_mode_settings(): void {
 		$options_api = apply_filters( 'rocket_container', null )->get( 'options_api' );

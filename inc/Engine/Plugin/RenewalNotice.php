@@ -76,8 +76,6 @@ class RenewalNotice extends Abstract_Render {
 	 * Checks if a new major version is available
 	 *
 	 * @param string $version Version available from the API.
-	 *
-	 * @return bool
 	 */
 	private function is_major_version_available( $version ): bool {
 		$current_version = rocket_get_constant( 'WP_ROCKET_VERSION', '' );
@@ -92,8 +90,6 @@ class RenewalNotice extends Abstract_Render {
 	 * Extracts the major version number from the provided version
 	 *
 	 * @param string $version Version number.
-	 *
-	 * @return string
 	 */
 	private function extract_major( $version ): string {
 		$parts = explode( '.', $version );

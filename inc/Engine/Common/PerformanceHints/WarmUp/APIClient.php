@@ -13,8 +13,6 @@ class APIClient extends BaseAPIClient {
 	 *
 	 * @param string $url Url to be sent.
 	 * @param string $device Device type.
-	 *
-	 * @return array
 	 */
 	public function add_to_performance_hints_queue( string $url, $device = 'desktop' ): array {
 		$is_home = Utils::is_home( $url );

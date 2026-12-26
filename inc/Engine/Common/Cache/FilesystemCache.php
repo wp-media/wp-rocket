@@ -207,8 +207,6 @@ class FilesystemCache implements CacheInterface {
 	 * another script can remove it making the state of your app out of date.
 	 *
 	 * @param string $key The cache item key.
-	 *
-	 * @return bool
 	 */
 	public function has( string $key ): bool {
 		$path = $this->generate_path( $key );
@@ -289,7 +287,6 @@ class FilesystemCache implements CacheInterface {
 	 * Checks the host can be used as a single directory name.
 	 *
 	 * @param string $host URL host.
-	 * @return bool
 	 */
 	private function is_valid_host( string $host ): bool {
 		return '' !== $host
@@ -301,7 +298,6 @@ class FilesystemCache implements CacheInterface {
 	 * Checks a normalized relative path points to an allowed file name.
 	 *
 	 * @param string $path Normalized path, without leading slash.
-	 * @return bool
 	 */
 	private function is_valid_path( string $path ): bool {
 		$segments = explode( '/', $path );
@@ -325,7 +321,6 @@ class FilesystemCache implements CacheInterface {
 	 *
 	 * @param string $path      Path to check.
 	 * @param string $root_path Root path the path must stay in.
-	 * @return bool
 	 */
 	private function is_inside_root( string $path, string $root_path ): bool {
 		$root = _rocket_normalize_path( rocket_realpath( $root_path ) . '/' );
@@ -335,8 +330,6 @@ class FilesystemCache implements CacheInterface {
 
 	/**
 	 * Is the root path available.
-	 *
-	 * @return bool
 	 */
 	public function is_accessible(): bool {
 		$base_path = $this->get_base_path();
@@ -353,8 +346,6 @@ class FilesystemCache implements CacheInterface {
 
 	/**
 	 * Get root path from the cache (including current blog ID) with trailing slash.
-	 *
-	 * @return string
 	 */
 	public function get_root_path(): string {
 		return $this->get_base_path() . get_current_blog_id() . '/';
@@ -362,8 +353,6 @@ class FilesystemCache implements CacheInterface {
 
 	/**
 	 * Get base path from the cache (/cache/background-css/) with trailing slash.
-	 *
-	 * @return string
 	 */
 	private function get_base_path(): string {
 		return rtrim( _rocket_normalize_path( rocket_get_constant( 'WP_ROCKET_CACHE_ROOT_PATH' ) ) . $this->root_folder, '/' ) . '/';

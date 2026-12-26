@@ -72,8 +72,6 @@ class Test_GetDashboardRecommendations extends TestCase {
 
 	/**
 	 * Add a tracked page to the Performance Monitoring table.
-	 *
-	 * @return void
 	 */
 	private function addTrackedPage(): void {
 		global $wpdb;

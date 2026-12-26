@@ -9,8 +9,6 @@ trait DataClearingTrait {
 	 *
 	 * @param array  $data An array containing the status and message.
 	 * @param string $transient The transient key to set after cleaning.
-	 *
-	 * @return void
 	 */
 	protected function clean_data( $data, string $transient ): void {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {

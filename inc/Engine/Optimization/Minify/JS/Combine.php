@@ -498,7 +498,6 @@ class Combine extends AbstractJSOptimization implements ProcessorInterface {
 	 * @since 3.8
 	 *
 	 * @param string $url URL to check.
-	 * @return boolean
 	 */
 	private function is_defer_excluded( string $url ): bool {
 		if (

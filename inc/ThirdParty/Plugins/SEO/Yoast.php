@@ -11,8 +11,6 @@ class Yoast implements Subscriber_Interface, PluginCompatibilityInterface {
 
 	/**
 	 * Whether Yoast SEO is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return rocket_has_constant( 'WPSEO_VERSION' );
@@ -35,8 +33,6 @@ class Yoast implements Subscriber_Interface, PluginCompatibilityInterface {
 	 * @since 2.8
 	 *
 	 * @param array $sitemaps An array of sitemaps to preload.
-	 *
-	 * @return array
 	 */
 	public function add_sitemap( array $sitemaps ): array {
 		if ( ! $this->is_sitemap_enabled() ) {
@@ -56,8 +52,6 @@ class Yoast implements Subscriber_Interface, PluginCompatibilityInterface {
 	 * Checks if sitemap is enabled in Yoast SEO
 	 *
 	 * @since 3.11.1
-	 *
-	 * @return bool
 	 */
 	private function is_sitemap_enabled(): bool {
 		static $enabled = null;

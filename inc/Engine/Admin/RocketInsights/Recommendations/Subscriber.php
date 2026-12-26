@@ -74,8 +74,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Render the recommendations widget in the sidebar.
 	 *
 	 * Only renders if Rocket Insights is enabled and not on the dashboard tab.
-	 *
-	 * @return void
 	 */
 	public function render_recommendations_widget(): void {
 		// Check if Rocket Insights is enabled.
@@ -89,8 +87,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 	/**
 	 * Render the redesigned recommendations component in the dashboard content.
-	 *
-	 * @return void
 	 */
 	public function render_dashboard_recommendations(): void {
 		if ( ! $this->context->is_allowed() ) {
@@ -120,7 +116,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Handle global score status changes.
 	 *
 	 * @param string $new_status New status.
-	 * @return void
 	 */
 	public function handle_status_change( string $new_status ): void {
 		switch ( $new_status ) {
@@ -149,8 +144,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 *
 	 * If no metrics remain after deletion, saves an empty state to prevent
 	 * the widget from showing an infinite loading spinner.
-	 *
-	 * @return void
 	 */
 	public function maybe_clear_recommendations_on_delete(): void {
 		// Trigger recommendations refresh after deletion.
@@ -164,7 +157,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 *
 	 * @param string $new_version New plugin version.
 	 * @param string $old_version Previously installed plugin version.
-	 * @return void
 	 */
 	public function force_global_metrics_recalculation( string $new_version, string $old_version ): void {
 		if ( version_compare( $old_version, '3.21', '>=' ) || version_compare( $old_version, '3.20', '<' ) ) {
@@ -180,7 +172,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Clear recommendations if relevant plugin(Imagify/RocketCDN) is activated or deactivated.
 	 *
 	 * @param string $plugin The plugin being activated or deactivated.
-	 * @return void
 	 */
 	public function maybe_clear_recommendations( string $plugin ): void {
 		$allowed_plugins = [

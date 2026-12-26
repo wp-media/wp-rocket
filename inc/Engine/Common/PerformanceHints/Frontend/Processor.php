@@ -59,8 +59,6 @@ class Processor {
 	 * would otherwise hide hosts the page uses.
 	 *
 	 * @param string $html HTML content.
-	 *
-	 * @return void
 	 */
 	public function record_page_hosts( string $html ): void {
 		$this->page_hosts->set_html( $html );
@@ -70,7 +68,6 @@ class Processor {
 	 * Apply Performance Hints Optimizations.
 	 *
 	 * @param string $html HTML content.
-	 * @return string
 	 */
 	public function maybe_apply_optimizations( string $html ): string {
 		if ( empty( $this->factories ) ) {
@@ -227,8 +224,6 @@ class Processor {
 
 	/**
 	 * Determines if the page is mobile and separate cache for mobile files is enabled.
-	 *
-	 * @return bool
 	 */
 	private function is_mobile(): bool {
 		return $this->options->get( 'cache_mobile', 0 )

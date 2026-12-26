@@ -187,8 +187,6 @@ class Beacon extends Abstract_Render implements Subscriber_Interface {
 	 * Returns config data to pass to Beacon
 	 *
 	 * @since 3.8.5
-	 *
-	 * @return array
 	 */
 	private function config_data(): array {
 		return [

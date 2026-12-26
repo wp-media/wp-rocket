@@ -97,8 +97,6 @@ abstract class AbstractDataManager {
 
 	/**
 	 * Gets the path to the dynamic lists JSON file
-	 *
-	 * @return string
 	 */
 	private function get_json_filepath(): string {
 		return rocket_get_constant( 'WP_ROCKET_CONFIG_PATH', '' ) . $this->get_json_filename() . '.json';
@@ -106,8 +104,6 @@ abstract class AbstractDataManager {
 
 	/**
 	 * Gets lists JSON content from file
-	 *
-	 * @return string
 	 */
 	private function get_lists_from_file(): string {
 		$content        = '';
@@ -140,8 +136,6 @@ abstract class AbstractDataManager {
 	 * Write lists content to JSON file
 	 *
 	 * @param string $content JSON content.
-	 *
-	 * @return bool
 	 */
 	private function put_lists_to_file( string $content ): bool {
 		return $this->filesystem->put_contents( $this->get_json_filepath(), $content, rocket_get_filesystem_perms( 'file' ) );

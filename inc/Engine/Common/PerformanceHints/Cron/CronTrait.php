@@ -8,8 +8,6 @@ trait CronTrait {
 	 * Performance Hints Deletion interval filter.
 	 *
 	 * @param string $filter_name The filter name.
-	 *
-	 * @return object
 	 */
 	public function deletion_interval( string $filter_name ): object {
 		/**

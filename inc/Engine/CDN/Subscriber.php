@@ -166,8 +166,6 @@ class Subscriber implements Subscriber_Interface {
 	 * rather than in dynamic-lists.json, which is overwritten by a remote sync.
 	 *
 	 * @param array $options Tracked option keys.
-	 *
-	 * @return array
 	 */
 	public function remove_cdn_from_tracked_options( array $options ): array {
 		return array_values( array_diff( $options, [ 'cdn' ] ) );
@@ -479,8 +477,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Check if CDN can insert resource hints into head.
-	 *
-	 * @return bool
 	 */
 	private function can_insert_resource_hints(): bool {
 		/**
@@ -596,8 +592,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Clear cached pages from free plan when subscription expired.
-	 *
-	 * @return void
 	 */
 	public function clear_free_plan_pages_cache(): void {
 		if ( null === $this->query ) {
@@ -627,8 +621,6 @@ class Subscriber implements Subscriber_Interface {
 	 * between the admin settings save (which clears the cache early) and when the
 	 * subscription is confirmed active. Clearing here ensures all pages rebuild with
 	 * the CDN URL injected.
-	 *
-	 * @return void
 	 */
 	public function clear_cache_on_free_activation(): void {
 		$this->cache->clear_rocketcdn_free_pages_cache();
@@ -713,7 +705,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param mixed $old_value Previous option value.
 	 * @param mixed $value     New option value.
-	 * @return void
 	 */
 	public function maybe_clear_cname_cache( $old_value, $value ): void {
 		if ( null === $this->cname_validator ) {

@@ -105,8 +105,6 @@ class Themify implements Subscriber_Interface {
 	 * Maybe disable concate CSS.
 	 *
 	 * @param array $data Themify data.
-	 *
-	 * @return array
 	 */
 	protected function maybe_disable( array $data ): array {
 		if ( key_exists( 'setting-dev-mode-concate', $data ) && ! $data['setting-dev-mode-concate'] && key_exists( 'setting-dev-mode', $data ) && ! $data['setting-dev-mode'] ) {
@@ -123,8 +121,6 @@ class Themify implements Subscriber_Interface {
 	 * Maybe enable dev mode and concat.
 	 *
 	 * @param array $data Themify data.
-	 *
-	 * @return array
 	 */
 	protected function maybe_enable( array $data ): array {
 

@@ -136,8 +136,6 @@ class Upgrade extends Abstract_Render {
 	 * Returns the promotion banner HTML
 	 *
 	 * @since 3.24
-	 *
-	 * @return string
 	 */
 	public function get_promo_banner(): string {
 		if ( ! $this->can_use_promo() ) {
@@ -250,8 +248,6 @@ class Upgrade extends Abstract_Render {
 
 	/**
 	 * Get upgrade types
-	 *
-	 * @return array
 	 */
 	private function get_upgrade_types(): array {
 		$types = [];

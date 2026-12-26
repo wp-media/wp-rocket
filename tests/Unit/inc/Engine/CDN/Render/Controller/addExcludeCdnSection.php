@@ -81,8 +81,6 @@ class Test_AddExcludeCdnSection extends TestCase {
 
 	/**
 	 * Sets up the test fixture.
-	 *
-	 * @return void
 	 */
 	public function set_up(): void {
 		parent::set_up();
@@ -101,8 +99,6 @@ class Test_AddExcludeCdnSection extends TestCase {
 
 	/**
 	 * Creates a Controller instance under test.
-	 *
-	 * @return Controller
 	 */
 	private function get_controller(): Controller {
 		return new Controller(
@@ -126,8 +122,6 @@ class Test_AddExcludeCdnSection extends TestCase {
 	 *
 	 * @param array $config   Test configuration.
 	 * @param array $expected Expected values.
-	 *
-	 * @return void
 	 */
 	public function testShouldReturnCorrectHelpUrl( array $config, array $expected ): void {
 		$this->beacon->shouldReceive( 'get_suggest' )

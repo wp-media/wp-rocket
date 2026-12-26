@@ -197,8 +197,6 @@ class Notices {
 	 * @since 3.11
 	 *
 	 * @param array $data Localize script data.
-	 *
-	 * @return array
 	 */
 	public function add_localize_script_data( array $data ): array {
 		if ( ! $this->options->get( 'remove_unused_css', 0 ) ) {
@@ -313,8 +311,6 @@ class Notices {
 
 	/**
 	 * Checks if we can display the SaaS notices
-	 *
-	 * @return bool
 	 */
 	private function can_display_notice(): bool {
 		$screen = get_current_screen();

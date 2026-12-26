@@ -12,8 +12,6 @@ use WP_Rocket\ThirdParty\PluginCompatibilityInterface;
 class PDFEmbedder implements Subscriber_Interface, PluginCompatibilityInterface {
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		// All 3 plugins use the same core class.

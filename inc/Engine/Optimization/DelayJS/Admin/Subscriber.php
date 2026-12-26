@@ -63,7 +63,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param array $options WP Rocket options array.
 	 *
-	 * @return array
 	 * @since 3.7
 	 */
 	public function add_options( $options ): array {
@@ -76,7 +75,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param array $options WP Rocket options array.
 	 *
-	 * @return array
 	 * @since 3.13
 	 */
 	public function add_default_exclusions_options( $options ): array {
@@ -116,7 +114,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @param array         $input    Array of values submitted from the form.
 	 * @param AdminSettings $settings Settings class instance.
 	 *
-	 * @return array
 	 * @since 3.9
 	 */
 	public function sanitize_options( $input, AdminSettings $settings ): array {
@@ -142,7 +139,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @param array $value     The new, unserialized option value.
 	 * @param array $old_value The old option value.
 	 *
-	 * @return array
 	 * @since 3.9
 	 */
 	public function maybe_disable_combine_js( $value, $old_value ): array {

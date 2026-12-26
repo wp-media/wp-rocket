@@ -120,8 +120,6 @@ class Test_PageMoreInfoLinks extends TestCase {
 
 	/**
 	 * Returns the home URL of the scenario.
-	 *
-	 * @return string
 	 */
 	public function home_url_cb(): string {
 		return $this->home_url;

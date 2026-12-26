@@ -11,8 +11,6 @@ class TranslatePress implements Subscriber_Interface, PluginCompatibilityInterfa
 
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return class_exists( 'TRP_Translate_Press' );
@@ -125,8 +123,6 @@ class TranslatePress implements Subscriber_Interface, PluginCompatibilityInterfa
 	 * Gets URLs for active languages
 	 *
 	 * @param array $urls Array of active languages URI.
-	 *
-	 * @return array
 	 */
 	public function get_active_languages_uri( array $urls ): array {
 		$home_url = home_url();

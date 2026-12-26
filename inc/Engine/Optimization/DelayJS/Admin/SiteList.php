@@ -382,8 +382,6 @@ class SiteList {
 	 * @since 3.13
 	 *
 	 * @param array $input Array of values submitted from the form.
-	 *
-	 * @return array
 	 */
 	public function sanitize_options( $input ): array {
 		if ( empty( $input['delay_js_exclusions_selected'] ) ) {
