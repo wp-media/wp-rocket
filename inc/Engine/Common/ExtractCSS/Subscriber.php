@@ -41,7 +41,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Extract CSS files from the HTML.
 	 *
 	 * @param array $data Data sent.
-	 * @return array
 	 */
 	public function extract_css_files_from_html( array $data ): array {
 
@@ -141,7 +140,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Checks if the link attributes describe a stylesheet.
 	 *
 	 * @param array<string, string> $attributes Link attributes.
-	 * @return bool
 	 */
 	private function is_stylesheet_link( array $attributes ): bool {
 		$rel = preg_split( '/\s+/', strtolower( trim( $attributes['rel'] ?? '' ) ), -1, PREG_SPLIT_NO_EMPTY );
@@ -161,7 +159,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Extract inline CSS from the HTML.
 	 *
 	 * @param array $data Data sent.
-	 * @return array
 	 */
 	public function extract_inline_css_from_html( array $data ): array {
 		if ( ! key_exists( 'html', $data ) ) {

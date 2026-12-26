@@ -23,8 +23,6 @@ class Common_Subscribers extends AbstractServiceProvider {
 	 * Check if the service provider provides a specific service.
 	 *
 	 * @param string $id The id of the service.
-	 *
-	 * @return bool
 	 */
 	public function provides( string $id ): bool {
 		return in_array( $id, $this->provides, true );
@@ -32,8 +30,6 @@ class Common_Subscribers extends AbstractServiceProvider {
 
 	/**
 	 * Registers items with the container
-	 *
-	 * @return void
 	 */
 	public function register(): void {
 		$this->getContainer()->addShared( 'detect_missing_tags_subscriber', Detect_Missing_Tags_Subscriber::class );

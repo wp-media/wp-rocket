@@ -123,8 +123,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * Whether RocketCDN Pro is already running is checked by each caller.
 	 *
 	 * @since 3.24
-	 *
-	 * @return bool
 	 */
 	public function can_display_rocketcdn_upsell(): bool {
 		/**
@@ -156,8 +154,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * @since 3.24
 	 *
 	 * @param array $cards Add-on cards data.
-	 *
-	 * @return array
 	 */
 	public function add_rocketcdn_addon_card( $cards ): array {
 		$cards = (array) $cards;
@@ -451,8 +447,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * Shows a notice with express checkout URL when:
 	 * - is_active is false
 	 * - cdn_url is empty
-	 *
-	 * @return void
 	 */
 	public function activation_failed_notice(): void {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {
@@ -625,8 +619,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * Tracks the "Start with my homepage" CTA click from the RocketCDN promo admin notice.
 	 *
 	 * Fires before rocket_dismiss_boxes() redirects, so we can track before the exit.
-	 *
-	 * @return void
 	 */
 	public function track_notice_homepage_cta_click(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce is verified later by rocket_dismiss_boxes().
@@ -648,8 +640,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * Tracks when a RocketCDN admin notice is dismissed.
 	 *
 	 * Fires before rocket_dismiss_boxes() redirects, so we can track before the exit.
-	 *
-	 * @return void
 	 */
 	public function track_rocketcdn_notice_dismissed(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce is verified later by rocket_dismiss_boxes().
@@ -669,8 +659,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * Displays the major release upgrade notice for RocketCDN.
 	 *
 	 * @param string $major_version Current major.minor version.
-	 *
-	 * @return void
 	 */
 	public function maybe_display_major_release_notice( string $major_version ): void {
 		if ( $this->should_hide_notices() ) {
@@ -730,7 +718,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 	 * Returns the notice dismiss key for the given major release version.
 	 *
 	 * @param string $major_version Major.minor version string (e.g. "3.22").
-	 * @return string
 	 */
 	private function get_major_release_notice_key( string $major_version ): string {
 		return 'rocket_major_release_notice_' . str_replace( '.', '_', $major_version );
@@ -738,8 +725,6 @@ class NoticesSubscriber extends Abstract_Render implements Subscriber_Interface 
 
 	/**
 	 * Checks whether RocketCDN admin notices should be hidden.
-	 *
-	 * @return bool
 	 */
 	private function should_hide_notices(): bool {
 		/**

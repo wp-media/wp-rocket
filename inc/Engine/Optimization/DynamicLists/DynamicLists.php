@@ -203,8 +203,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the cached ignored parameters
-	 *
-	 * @return array
 	 */
 	public function get_cache_ignored_parameters(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -214,8 +212,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the JS minify excluded external paths
-	 *
-	 * @return array
 	 */
 	public function get_js_minify_excluded_external(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -225,8 +221,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the patterns to move after the combine JS file
-	 *
-	 * @return array
 	 */
 	public function get_js_move_after_combine(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -236,8 +230,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the inline JS excluded from combine JS
-	 *
-	 * @return array
 	 */
 	public function get_combine_js_excluded_inline(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -247,8 +239,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the preload exclusions
-	 *
-	 * @return array
 	 */
 	public function get_preload_exclusions(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -267,8 +257,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the JS minify excluded files
-	 *
-	 * @return array
 	 */
 	public function get_js_exclude_files(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -289,8 +277,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the staging list
-	 *
-	 * @return array
 	 */
 	public function get_stagings(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -300,8 +286,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the JS minify excluded templates
-	 *
-	 * @return array
 	 */
 	public function get_exclude_js_templates(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -311,8 +295,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the lazy rendered exclusions.
-	 *
-	 * @return array
 	 */
 	public function get_lrc_exclusions(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -334,8 +316,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the host fonts excluded templates
-	 *
-	 * @return array
 	 */
 	public function get_exclude_media_fonts(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -345,8 +325,6 @@ class DynamicLists extends Abstract_Render {
 
 	/**
 	 * Get the MixPanel tracked options
-	 *
-	 * @return array
 	 */
 	public function get_mixpanel_tracked_options(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();
@@ -358,7 +336,6 @@ class DynamicLists extends Abstract_Render {
 	 * Get the external font exclusions
 	 *
 	 * @since 3.19.1
-	 * @return array
 	 */
 	public function get_external_font_exclusions(): array {
 		$lists = $this->providers['defaultlists']->data_manager->get_lists();

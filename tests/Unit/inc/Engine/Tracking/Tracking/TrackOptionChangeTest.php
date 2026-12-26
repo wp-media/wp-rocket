@@ -61,8 +61,6 @@ class TrackOptionChangeTest extends TestCase {
 
 	/**
 	 * @dataProvider configTestData
-	 *
-	 * @return void
 	 */
 	public function testShouldDoExpected( $config, $expected ): void {
 		$this->optin->shouldReceive( 'is_enabled' )

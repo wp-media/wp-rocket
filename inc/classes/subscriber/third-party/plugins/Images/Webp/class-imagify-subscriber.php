@@ -372,8 +372,6 @@ class Imagify_Subscriber implements Webp_Interface, Subscriber_Interface {
 	 * @since  3.4
 	 * @access public
 	 * @author Grégory Viguier
-	 *
-	 * @return string
 	 */
 	public function get_basename(): string {
 		if ( empty( $this->plugin_basename ) ) {

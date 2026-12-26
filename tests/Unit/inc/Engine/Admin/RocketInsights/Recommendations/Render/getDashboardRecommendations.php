@@ -43,7 +43,6 @@ class Test_GetDashboardRecommendations extends TestCase {
 	 * Builds a Render whose Beacon returns the given help data.
 	 *
 	 * @param array $help Beacon suggest data.
-	 * @return Render
 	 */
 	private function get_render( array $help ): Render {
 		$data_manager = Mockery::mock( DataManager::class );

@@ -11,8 +11,6 @@ trait RemoteAssetTrait {
 	 * @param string $url         Asset URL.
 	 * @param bool   $reject_html Also reject responses served as text/html.
 	 * @param bool   $safe        Use wp_safe_remote_get(), which refuses local and private addresses.
-	 *
-	 * @return string
 	 */
 	protected function get_remote_asset_content( string $url, bool $reject_html = true, bool $safe = false ): string {
 		$response = $safe ? wp_safe_remote_get( $url ) : wp_remote_get( $url );

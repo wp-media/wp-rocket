@@ -36,8 +36,6 @@ class Test_Set extends FilesystemTestCase {
 
 	/**
 	 * Lists the vfs entries outside the blog 1 example.org directory, with file contents.
-	 *
-	 * @return array
 	 */
 	protected function get_entries_outside_host_dir(): array {
 		$host_dir = $this->filesystem->getUrl( 'wp-content/cache/background-css/1/example.org/' );

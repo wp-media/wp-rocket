@@ -54,8 +54,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Return an array of events that this subscriber listens to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		$slug = rocket_get_constant( 'WP_ROCKET_SLUG', 'wp_rocket_settings' );
@@ -292,8 +290,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.10
 	 *
 	 * @param array $field_args Array of field to be added to settings page.
-	 *
-	 * @return array
 	 */
 	public function set_optimize_css_delivery_value( $field_args ): array {
 		return $this->settings->set_optimize_css_delivery_value( $field_args );
@@ -305,8 +301,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.10
 	 *
 	 * @param array $field_args Array of field to be added to settings page.
-	 *
-	 * @return array
 	 */
 	public function set_optimize_css_delivery_method_value( $field_args ): array {
 		return $this->settings->set_optimize_css_delivery_method_value( $field_args );
@@ -582,8 +576,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Checks if the SaaS deletion is enabled.
-	 *
-	 * @return bool
 	 */
 	protected function is_deletion_enabled(): bool {
 		/**

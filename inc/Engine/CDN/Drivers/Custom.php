@@ -8,7 +8,6 @@ class Custom implements DriverInterface {
 	 * Should rewrite url or not.
 	 *
 	 * @param string $url Page Url to check.
-	 * @return bool
 	 */
 	public function should_rewrite_url( string $url ): bool {
 		return true;

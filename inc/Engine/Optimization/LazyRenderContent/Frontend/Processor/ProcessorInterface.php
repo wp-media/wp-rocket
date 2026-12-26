@@ -17,8 +17,6 @@ interface ProcessorInterface {
 	 * Sets the exclusions list
 	 *
 	 * @param string[] $exclusions The list of patterns to exclude from hash injection.
-	 *
-	 * @return void
 	 */
 	public function set_exclusions( array $exclusions ): void;
 }

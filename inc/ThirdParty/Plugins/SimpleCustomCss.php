@@ -51,8 +51,6 @@ class SimpleCustomCss implements Subscriber_Interface, PluginCompatibilityInterf
 	}
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return rocket_has_constant( 'SCCSS_FILE' );

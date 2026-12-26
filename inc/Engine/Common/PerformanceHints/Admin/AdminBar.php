@@ -33,8 +33,6 @@ class AdminBar extends Abstract_Render {
 	 * Add performance hints data to WP Rocket admin bar menu
 	 *
 	 * @param WP_Admin_Bar $wp_admin_bar WP_Admin_Bar instance, passed by reference.
-	 *
-	 * @return void
 	 */
 	public function add_clear_performance_menu_item( WP_Admin_Bar $wp_admin_bar ): void {
 		if ( empty( $this->factories ) ) {
@@ -58,8 +56,6 @@ class AdminBar extends Abstract_Render {
 	 * @since 3.24.4
 	 *
 	 * @param array $actions Quick actions data.
-	 *
-	 * @return array
 	 */
 	public function add_clear_performance_hints_quick_action( array $actions ): array {
 		if ( ! rocket_valid_key() || ! current_user_can( 'rocket_manage_options' ) || ! $this->is_allowed() ) {
@@ -81,8 +77,6 @@ class AdminBar extends Abstract_Render {
 
 	/**
 	 * Checks if at least one performance hints factory is allowed.
-	 *
-	 * @return bool
 	 */
 	private function is_allowed(): bool {
 		foreach ( $this->factories as $factory ) {

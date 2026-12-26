@@ -51,8 +51,6 @@ class RecommendationOverride implements Override_Interface {
 
 	/**
 	 * Gets the slug of the recommendation this override handles.
-	 *
-	 * @return string
 	 */
 	public function get_option_slug(): string {
 		return 'plugin_rocketcdn';
@@ -62,7 +60,6 @@ class RecommendationOverride implements Override_Interface {
 	 * Removes the recommendation when the display filter is off or when another CDN is configured with CNAMEs.
 	 *
 	 * @param array $recommendation Formatted recommendation.
-	 * @return bool
 	 */
 	public function should_remove( array $recommendation ): bool {
 		/**
@@ -84,7 +81,6 @@ class RecommendationOverride implements Override_Interface {
 	 * Adapts the recommendation copy and CTA to the RocketCDN Pro upgrade flow when RocketCDN Free is active.
 	 *
 	 * @param array $recommendation Formatted recommendation.
-	 * @return array
 	 */
 	public function apply( array $recommendation ): array {
 		if ( Context::ROCKETCDN_FREE_TYPE !== $this->context->get_cdn_state() ) {

@@ -43,8 +43,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Array of events this subscriber listens to
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -83,8 +81,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.24.4
 	 *
 	 * @param array $actions Quick actions data.
-	 *
-	 * @return array
 	 */
 	public function add_clean_saas_quick_action( $actions ): array {
 		return $this->admin_bar->add_clean_saas_quick_action( (array) $actions );
@@ -168,8 +164,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Adds the notice end time to WP Rocket localize script data
 	 *
 	 * @param array $data Localize script data.
-	 *
-	 * @return array
 	 */
 	public function add_localize_script_data( $data ): array {
 		return $this->notices->add_localize_script_data( $data );

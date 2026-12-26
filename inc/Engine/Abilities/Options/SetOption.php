@@ -165,8 +165,6 @@ class SetOption implements AbilitiesInterface {
 
 	/**
 	 * Registers the set option ability.
-	 *
-	 * @return void
 	 */
 	public function register(): void {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
@@ -270,8 +268,6 @@ A user request such as `enable it` or `disable it` is not enough confirmation. O
 
 	/**
 	 * Checks if the current user has permission to set WP Rocket options.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );

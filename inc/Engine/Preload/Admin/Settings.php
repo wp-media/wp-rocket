@@ -90,8 +90,6 @@ class Settings {
 
 	/**
 	 * Checks if we can display the Preload notices.
-	 *
-	 * @return bool
 	 */
 	private function can_display_notice(): bool {
 		$screen = get_current_screen();
@@ -113,8 +111,6 @@ class Settings {
 
 	/**
 	 * Determines if Preload option is enabled.
-	 *
-	 * @return boolean
 	 */
 	public function is_enabled(): bool {
 		return (bool) $this->options->get( 'manual_preload', 0 );

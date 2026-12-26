@@ -626,8 +626,6 @@ function rocket_apply_filter_and_deprecated( string $new_hook, array $args, stri
  * @param array  $args        Array of additional function arguments to be passed.
  * @param string $version     The version of WPR that deprecated the hook.
  * @param string $old_hook    The name of the action hook.
- *
- * @return void
  */
 function rocket_do_action_and_deprecated( string $new_hook, array $args, string $version, string $old_hook ): void {
 	do_action_deprecated( $old_hook, $args, $version, $new_hook );

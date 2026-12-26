@@ -12,8 +12,6 @@ interface Override_Interface {
 
 	/**
 	 * Gets the slug of the recommendation this override handles.
-	 *
-	 * @return string
 	 */
 	public function get_option_slug(): string;
 
@@ -25,7 +23,6 @@ interface Override_Interface {
 	 * and 'cta_attributes' (extra HTML attributes, as attribute name => value).
 	 *
 	 * @param array $recommendation Formatted recommendation.
-	 * @return array
 	 */
 	public function apply( array $recommendation ): array;
 
@@ -33,7 +30,6 @@ interface Override_Interface {
 	 * Checks whether the recommendation must be removed from the list for this site.
 	 *
 	 * @param array $recommendation Formatted recommendation.
-	 * @return bool
 	 */
 	public function should_remove( array $recommendation ): bool;
 }

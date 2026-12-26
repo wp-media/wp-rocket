@@ -47,8 +47,6 @@ class Queue extends AbstractASQueue {
 	 * Schedule reset task.
 	 *
 	 * @param string $task_id Task ID to check the status of RocketCDN free website creation.
-	 *
-	 * @return void
 	 */
 	public function schedule_create_status_job( string $task_id ): void {
 		// Schedule weekly cleanup.
@@ -65,8 +63,6 @@ class Queue extends AbstractASQueue {
 	 * Schedule the Pro subscription detection job.
 	 *
 	 * @param int $attempt Number of remaining detection attempts.
-	 *
-	 * @return void
 	 */
 	public function schedule_pro_detection_job( int $attempt = 2 ): void {
 		// Avoid piling up duplicate pending actions across retries/re-triggers.
@@ -83,8 +79,6 @@ class Queue extends AbstractASQueue {
 
 	/**
 	 * Cancel the Pro subscription detection job.
-	 *
-	 * @return void
 	 */
 	public function cancel_pro_detection_job(): void {
 		// Match regardless of the 'attempt' arg the job was scheduled with.

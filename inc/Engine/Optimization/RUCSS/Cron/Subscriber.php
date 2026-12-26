@@ -44,8 +44,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Return an array of events that this subscriber listens to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -60,7 +58,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Handle old rucss job during upgrade from versions < 3.16.
 	 *
 	 * @param integer $row_id DB Row ID.
-	 * @return void
 	 */
 	public function check_job_status( int $row_id ): void {
 		$row = $this->used_css_query->get_row_by_id( $row_id );
@@ -74,8 +71,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Schedules the one-time removal of duplicate rows, until it is done.
-	 *
-	 * @return void
 	 */
 	public function schedule_duplicates_cleanup(): void {
 		if ( $this->duplicates_cleanup->is_done() || wp_next_scheduled( DuplicatesCleanup::HOOK ) ) {
@@ -87,8 +82,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Removes duplicate rows, and reschedules itself while the work is not finished.
-	 *
-	 * @return void
 	 */
 	public function process_duplicates_cleanup(): void {
 		$result = $this->duplicates_cleanup->run();
@@ -102,8 +95,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Clears the duplicates cleanup event on deactivation.
-	 *
-	 * @return void
 	 */
 	public function clear_duplicates_cleanup(): void {
 		wp_clear_scheduled_hook( DuplicatesCleanup::HOOK );

@@ -24,8 +24,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Returns an array of events that this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [

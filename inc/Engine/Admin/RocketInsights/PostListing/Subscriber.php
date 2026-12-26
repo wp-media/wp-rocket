@@ -69,8 +69,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Returns an array of events that this subscriber wants to listen to.
 	 *
 	 * @since 3.20.1
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -87,8 +85,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add RI column header to pages.
 	 *
 	 * @param string[] $columns Array of column headers.
-	 *
-	 * @return array
 	 */
 	public function add_column_to_pages( $columns ): array {
 		if ( $this->is_excluded( 'page' ) ) {
@@ -101,7 +97,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add RI column header to products.
 	 *
 	 * @param string[] $columns Array of column headers.
-	 * @return array
 	 */
 	public function add_column_to_products( $columns ): array {
 		if ( $this->is_excluded( 'product' ) ) {
@@ -115,7 +110,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param string[] $columns Array of column headers.
 	 * @param string   $post_type Post type.
-	 * @return array
 	 */
 	public function add_column_to_posts( $columns, $post_type = 'post' ): array {
 		// Don't add for products again, because it's added above.
@@ -165,8 +159,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Determines if assets should be enqueued on the current page.
-	 *
-	 * @return bool
 	 */
 	private function should_enqueue_assets(): bool {
 		if ( ! $this->can_display_column() ) {
@@ -189,8 +181,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Enqueues Rocket Insights CSS and JS on post listing pages.
-	 *
-	 * @return void
 	 */
 	public function enqueue_post_listing_assets(): void {
 		if ( ! $this->should_enqueue_assets() ) {
@@ -272,8 +262,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param string $column  The name of the column.
 	 * @param int    $post_id The ID of the current post.
-	 *
-	 * @return void
 	 */
 	public function render_rocket_insights_column( string $column, int $post_id ): void {
 		if ( ! $this->can_display_column() ) {

@@ -50,8 +50,6 @@ abstract class AbstractGFOptimization {
 	 * Optimize Google Fonts
 	 *
 	 * @param string $html HTML content.
-	 *
-	 * @return string
 	 */
 	abstract public function optimize( $html ): string;
 
@@ -128,7 +126,6 @@ abstract class AbstractGFOptimization {
 	 *
 	 * @param array $fonts Fonts list.
 	 * @param array $items Head items.
-	 * @return array
 	 */
 	protected function prepare_preload_fonts_to_head( array $fonts, array $items ): array {
 		foreach ( $fonts as $font_url ) {
@@ -148,7 +145,6 @@ abstract class AbstractGFOptimization {
 	 *
 	 * @param array $fonts Fonts list.
 	 * @param array $items Head items.
-	 * @return array
 	 */
 	protected function prepare_stylesheet_fonts_to_head( array $fonts, array $items ): array {
 		$preload_enabled = $this->is_preload_enabled();

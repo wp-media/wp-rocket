@@ -103,8 +103,6 @@ This action is destructive and non-idempotent. Before calling, explicitly confir
 
 	/**
 	 * Checks if the current user has permission to execute this ability.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -114,8 +112,6 @@ This action is destructive and non-idempotent. Before calling, explicitly confir
 	 * Executes the ability to remove a page from Rocket Insights monitoring.
 	 *
 	 * @param array $input The input data containing the URL to be removed.
-	 *
-	 * @return array
 	 */
 	public function execute( $input = null ): array {
 		$this->track_event(

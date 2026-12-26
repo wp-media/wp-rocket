@@ -12,8 +12,6 @@ use WP_Rocket\ThirdParty\PluginCompatibilityInterface;
 class SyntaxHighlighter implements Subscriber_Interface, PluginCompatibilityInterface {
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return class_exists( 'SyntaxHighlighter' );

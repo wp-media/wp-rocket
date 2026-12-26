@@ -49,8 +49,6 @@ class Filesystem extends AbstractFileSystem {
 	 * Gets the used CSS content corresponding to the provided hash
 	 *
 	 * @param string $hash Hash of the corresponding used CSS.
-	 *
-	 * @return string
 	 */
 	public function get_used_css( string $hash ): string {
 		$file = $this->get_usedcss_full_path( $hash );
@@ -74,8 +72,6 @@ class Filesystem extends AbstractFileSystem {
 	 *
 	 * @param string $hash Hash to use for the filename.
 	 * @param string $used_css Used CSS content.
-	 *
-	 * @return bool
 	 */
 	public function write_used_css( string $hash, string $used_css ): bool {
 		$file = $this->get_usedcss_full_path( $hash );
@@ -100,8 +96,6 @@ class Filesystem extends AbstractFileSystem {
 	 * @since 3.11.4
 	 *
 	 * @param string $hash md5 hash string.
-	 *
-	 * @return bool
 	 */
 	public function delete_used_css( string $hash ): bool {
 		$file = $this->get_usedcss_full_path( $hash );

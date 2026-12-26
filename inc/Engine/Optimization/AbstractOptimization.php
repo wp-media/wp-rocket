@@ -192,8 +192,6 @@ abstract class AbstractOptimization {
 	 *
 	 * @param string $url       External asset URL; its fragment is ignored.
 	 * @param string $extension File extension to use.
-	 *
-	 * @return string
 	 */
 	protected function get_external_file_name( string $url, string $extension ): string {
 		$url      = (string) strtok( $url, '#' );
@@ -230,8 +228,6 @@ abstract class AbstractOptimization {
 	 * file.php.min, becomes a hyphen so a name never looks like it has an executable extension.
 	 *
 	 * @param string $part Path segment or file name, without extension, already decoded.
-	 *
-	 * @return string
 	 */
 	private function slugify_external_path_part( string $part ): string {
 		$part = (string) preg_replace( '/[^A-Za-z0-9_.@]+/', '-', $part );

@@ -8,8 +8,6 @@ trait NormalizeUrlTrait {
 	 * Aligns the URL scheme with home_url()'s when the URL belongs to the same site (www-insensitive).
 	 *
 	 * @param string $url URL to normalize.
-	 *
-	 * @return string
 	 */
 	protected function normalize_url_scheme( string $url ): string {
 		return $this->normalize_url( $url, false );
@@ -19,8 +17,6 @@ trait NormalizeUrlTrait {
 	 * Aligns the URL scheme and host with home_url()'s when the URL belongs to the same site.
 	 *
 	 * @param string $url URL to normalize.
-	 *
-	 * @return string
 	 */
 	protected function normalize_url_scheme_and_host( string $url ): string {
 		return $this->normalize_url( $url, true );
@@ -31,8 +27,6 @@ trait NormalizeUrlTrait {
 	 *
 	 * @param string $url       URL to normalize.
 	 * @param bool   $with_host Whether to also replace the host with home_url()'s.
-	 *
-	 * @return string
 	 */
 	private function normalize_url( string $url, bool $with_host ): string {
 		$home_url  = home_url();

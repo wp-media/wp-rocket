@@ -26,8 +26,6 @@ class AdapterNotice {
 
 	/**
 	 * Displays the notice asking existing MCP users to install the MCP Adapter plugin.
-	 *
-	 * @return void
 	 */
 	public function display(): void {
 		if ( ! $this->should_display() ) {
@@ -51,8 +49,6 @@ class AdapterNotice {
 
 	/**
 	 * Checks if the notice should be displayed to the current user.
-	 *
-	 * @return bool
 	 */
 	public function should_display(): bool {
 		if ( ! $this->context->is_enabled() ) {
@@ -78,8 +74,6 @@ class AdapterNotice {
 
 	/**
 	 * Checks if an MCP Adapter is loaded, from the standalone plugin or another bundled copy.
-	 *
-	 * @return bool
 	 */
 	protected function is_adapter_loaded(): bool {
 		return class_exists( 'WP\MCP\Core\McpAdapter' );
@@ -89,8 +83,6 @@ class AdapterNotice {
 	 * Checks if the user has used MCP: adapter sessions or an MCP OAuth connection.
 	 *
 	 * @param int $user_id User ID.
-	 *
-	 * @return bool
 	 */
 	private function is_mcp_user( int $user_id ): bool {
 		$meta = get_user_meta( $user_id );

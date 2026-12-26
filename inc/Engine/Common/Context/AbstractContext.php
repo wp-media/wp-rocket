@@ -27,8 +27,6 @@ abstract class AbstractContext implements ContextInterface {
 	 * Run common checks.
 	 *
 	 * @param array $args Arguments to configure the checks.
-	 *
-	 * @return bool
 	 */
 	public function run_common_checks( array $args = [] ): bool {
 		if ( key_exists( 'do_not_optimize', $args ) && (bool) rocket_get_constant( 'DONOTROCKETOPTIMIZE' ) !== (bool) $args['do_not_optimize'] ) {
@@ -63,8 +61,6 @@ abstract class AbstractContext implements ContextInterface {
 	 * Checks if on a single post and if it is password protected
 	 *
 	 * @since 3.11
-	 *
-	 * @return bool
 	 */
 	private function is_password_protected(): bool {
 		if ( ! is_singular() ) {

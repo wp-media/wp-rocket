@@ -24,8 +24,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Array of events this subscriber listens to
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -39,8 +37,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Send home to warmup and start async fetch links
-	 *
-	 * @return void
 	 */
 	public function warm_up_home(): void {
 		$this->controller->warm_up_home();
@@ -48,8 +44,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Fetch links for warmup and create async tasks
-	 *
-	 * @return void
 	 */
 	public function warm_up(): void {
 		$this->controller->warm_up();
@@ -59,8 +53,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Send url to SaaS for warmup
 	 *
 	 * @param string $url URL to be sent.
-	 *
-	 * @return void
 	 */
 	public function send_to_saas( string $url ): void {
 		$this->controller->send_to_saas( $url );
@@ -86,8 +78,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param string $url URL to be sent.
 	 * @param string $optimization_type Optimization type.
-	 *
-	 * @return string
 	 */
 	public function add_wpr_imagedimensions_query_arg( string $url, string $optimization_type = '' ): string {
 		if ( 'rucss' !== $optimization_type ) {

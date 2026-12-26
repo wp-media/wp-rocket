@@ -45,8 +45,6 @@ class Combine extends AbstractGFOptimization {
 	 * @since  3.1
 	 *
 	 * @param string $html HTML content.
-	 *
-	 * @return string
 	 */
 	public function optimize( $html ): string {
 		$this->font_urls = [];
@@ -133,8 +131,6 @@ class Combine extends AbstractGFOptimization {
 	 * Returns the combined Google fonts URL
 	 *
 	 * @since  3.9.1
-	 *
-	 * @return string
 	 */
 	private function get_combined_url(): string {
 		$display = $this->get_font_display_value();
@@ -144,8 +140,6 @@ class Combine extends AbstractGFOptimization {
 
 	/**
 	 * Get font urls, getter method for font_urls property.
-	 *
-	 * @return array
 	 */
 	public function get_font_urls(): array {
 		return $this->font_urls;

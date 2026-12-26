@@ -64,8 +64,6 @@ class Test_EnqueueAdminBarStyle extends TestCase {
 	 * Makes a reflection member accessible; needed on PHP < 8.1 and deprecated since 8.5.
 	 *
 	 * @param \ReflectionProperty|\ReflectionMethod $member Reflection member.
-	 *
-	 * @return void
 	 */
 	private function make_accessible( $member ): void {
 		if ( PHP_VERSION_ID < 80100 ) {

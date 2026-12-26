@@ -51,7 +51,6 @@ class ConfigSubscriber implements Subscriber_Interface {
 	 * Returns a matching user added patterns with permalink structure
 	 *
 	 * @param array $patterns user pattern.
-	 * @return array
 	 */
 	private function match_pattern_with_permalink_structure( array $patterns ): array {
 		if ( empty( $patterns ) ) {

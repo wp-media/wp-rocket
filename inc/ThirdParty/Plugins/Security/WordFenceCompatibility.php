@@ -27,8 +27,6 @@ class WordFenceCompatibility implements Subscriber_Interface, PluginCompatibilit
 
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return rocket_has_constant( 'WORDFENCE_VERSION' );

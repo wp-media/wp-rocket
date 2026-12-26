@@ -331,8 +331,6 @@ class UsedCSS extends AbstractTable {
 
 	/**
 	 * Runs the guarded DDL of the url_hash upgrade, so it is safe to re-run.
-	 *
-	 * @return bool
 	 */
 	private function add_url_hash_column_and_key(): bool {
 		$db = $this->get_db();
@@ -366,8 +364,6 @@ class UsedCSS extends AbstractTable {
 
 	/**
 	 * Adds the (url_hash, is_mobile) unique key.
-	 *
-	 * @return bool
 	 */
 	private function add_unique_key(): bool {
 		$added = $this->get_db()->query( "ALTER TABLE {$this->table_name} ADD UNIQUE KEY " . self::UNIQUE_KEY . ' (url_hash, is_mobile)' );
@@ -410,8 +406,6 @@ class UsedCSS extends AbstractTable {
 	 * Releases the upgrade lock, only when it is still owned by the given token.
 	 *
 	 * @param string $token Lock value returned by acquire_upgrade_lock().
-	 *
-	 * @return void
 	 */
 	private function release_upgrade_lock( string $token ): void {
 		$db = $this->get_db();

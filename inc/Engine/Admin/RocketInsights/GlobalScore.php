@@ -57,8 +57,6 @@ class GlobalScore {
 	 * Invalidate the cached data.
 	 *
 	 * Called when data changes to force recalculation on next request.
-	 *
-	 * @return void
 	 */
 	public function reset(): void {
 		delete_transient( self::TRANSIENT_NAME );

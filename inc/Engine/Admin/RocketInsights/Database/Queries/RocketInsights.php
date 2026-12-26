@@ -100,7 +100,6 @@ class RocketInsights extends AbstractQuery {
 	 * @param int    $db_id Database record ID.
 	 * @param string $status Test status.
 	 * @param array  $test_data Test results data.
-	 * @return bool
 	 */
 	public function make_status_completed( int $db_id, string $status, array $test_data ): bool {
 		$update_data = [
@@ -195,8 +194,6 @@ class RocketInsights extends AbstractQuery {
 
 	/**
 	 * Get metrics_data for completed tests.
-	 *
-	 * @return array
 	 */
 	public function get_completed_metrics(): array {
 		return $this->query(

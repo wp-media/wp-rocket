@@ -35,8 +35,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Returns an array of events this listens to
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [

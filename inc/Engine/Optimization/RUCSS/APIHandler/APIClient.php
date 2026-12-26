@@ -12,8 +12,6 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 
 	/**
 	 * Transient key storing the end of the "Feature Disabled" pause.
-	 *
-	 * @return string
 	 */
 	protected function get_feature_disabled_transient_key(): string {
 		return 'wp_rocket_rucss_feature_disabled';
@@ -31,8 +29,6 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 	 *
 	 * @param string $url Page url.
 	 * @param array  $options Array with options sent to Saas API.
-	 *
-	 * @return array
 	 */
 	public function add_to_queue( string $url, array $options ): array {
 		$url = add_query_arg(
@@ -139,7 +135,6 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 	 * Validate add to queue response.
 	 *
 	 * @param array $response Response array to be validated.
-	 * @return bool
 	 */
 	public function validate_add_to_queue_response( array $response ): bool {
 		return isset( $response['contents'], $response['contents']['jobId'], $response['contents']['queueName'] );
@@ -149,8 +144,6 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 	 * Handle SaaS request error.
 	 *
 	 * @param array|\WP_Error $response WP Remote request.
-	 *
-	 * @return bool
 	 */
 	protected function check_response( $response ): bool {
 		$code = is_array( $response )

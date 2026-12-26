@@ -90,8 +90,6 @@ class Test_GetRocketcdnToggleForcedOffTooltip extends TestCase {
 
 	/**
 	 * Sets up the test fixture.
-	 *
-	 * @return void
 	 */
 	public function set_up(): void {
 		parent::set_up();
@@ -112,8 +110,6 @@ class Test_GetRocketcdnToggleForcedOffTooltip extends TestCase {
 
 	/**
 	 * Creates a Controller instance under test.
-	 *
-	 * @return Controller
 	 */
 	private function get_controller(): Controller {
 		return new Controller(
@@ -137,8 +133,6 @@ class Test_GetRocketcdnToggleForcedOffTooltip extends TestCase {
 	 * Controller::add_rocketcdn_free_section() / add_rocketcdn_paid_section()).
 	 *
 	 * @param array $config Scenario configuration.
-	 *
-	 * @return array
 	 */
 	private function build_section( array $config ): array {
 		// Mirrors Context::is_forced_off()'s branches, so the mock reflects what the
@@ -222,8 +216,6 @@ class Test_GetRocketcdnToggleForcedOffTooltip extends TestCase {
 	 *
 	 * @param array  $config   Scenario configuration.
 	 * @param string $expected Expected tooltip string.
-	 *
-	 * @return void
 	 */
 	public function testShouldReturnExpectedTooltip( array $config, string $expected ): void {
 		$section = $this->build_section( $config );

@@ -12,8 +12,6 @@ interface TableInterface {
 
 	/**
 	 * Get all rows which were not accessed in the last month.
-	 *
-	 * @return array
 	 */
 	public function get_old_rows(): array;
 

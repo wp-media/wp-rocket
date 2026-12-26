@@ -82,8 +82,6 @@ class Test_ShouldRejectRocketcdnActivation extends TestCase {
 
 	/**
 	 * Sets up the test fixture.
-	 *
-	 * @return void
 	 */
 	public function set_up(): void {
 		parent::set_up();
@@ -100,8 +98,6 @@ class Test_ShouldRejectRocketcdnActivation extends TestCase {
 
 	/**
 	 * Creates a Controller instance under test.
-	 *
-	 * @return Controller
 	 */
 	private function get_controller(): Controller {
 		return new Controller(
@@ -124,8 +120,6 @@ class Test_ShouldRejectRocketcdnActivation extends TestCase {
 	 *
 	 * @param array $config   Test configuration.
 	 * @param bool  $expected Expected value.
-	 *
-	 * @return void
 	 */
 	public function testShouldDoAsExpected( array $config, bool $expected ): void {
 		// Mirrors Context::is_forced_off()'s branches, so the mock reflects what the
@@ -168,8 +162,6 @@ class Test_ShouldRejectRocketcdnActivation extends TestCase {
 
 	/**
 	 * Data provider for testShouldDoAsExpected.
-	 *
-	 * @return array
 	 */
 	public function configTestData(): array {
 		return [

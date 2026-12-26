@@ -28,8 +28,6 @@ class RetryContext {
 	 *
 	 * @param object $row_details row from the database.
 	 * @param array  $job_details job details.
-	 *
-	 * @return void
 	 */
 	public function execute( $row_details, $job_details ): void {
 		$this->strategy->execute( $row_details, $job_details );

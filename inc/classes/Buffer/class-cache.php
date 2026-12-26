@@ -653,7 +653,6 @@ class Cache extends Abstract_Buffer {
 	 *
 	 * @param array  $cookies  Cookies for the current request.
 	 * @param string $username Username segment read from the logged-in cookie.
-	 * @return bool
 	 */
 	private function is_valid_user_cache_cookie( array $cookies, string $username ): bool {
 		$secret      = (string) $this->config->get_config( 'secret_cache_key' );
@@ -675,7 +674,6 @@ class Cache extends Abstract_Buffer {
 	 *
 	 * @param string $cookie_hash Cookie hash (`COOKIEHASH`).
 	 * @param string $secret      Secret cache key of the current site.
-	 * @return string
 	 */
 	public static function get_user_cache_cookie_name( string $cookie_hash, string $secret ): string {
 		return self::USER_CACHE_COOKIE_PREFIX . $cookie_hash . '_' . substr( hash_hmac( 'sha256', 'cookie_name', $secret ), 0, 12 );
@@ -687,7 +685,6 @@ class Cache extends Abstract_Buffer {
 	 * @param string $username   Username segment of the logged-in cookie.
 	 * @param int    $expiration The time the logged-in cookie expires as a UNIX timestamp.
 	 * @param string $secret     Secret cache key of the current site.
-	 * @return string
 	 */
 	public static function get_user_cache_cookie_value( string $username, int $expiration, string $secret ): string {
 		return $expiration . '|' . hash_hmac( 'sha256', $username . '|' . $expiration, $secret );
@@ -699,7 +696,6 @@ class Cache extends Abstract_Buffer {
 	 * @param string $value    Companion cookie value.
 	 * @param string $username Username segment of the logged-in cookie.
 	 * @param string $secret   Secret cache key of the current site.
-	 * @return bool
 	 */
 	public static function is_valid_user_cache_cookie_value( string $value, string $username, string $secret ): bool {
 		if ( '' === $username || '' === $secret ) {
@@ -803,8 +799,6 @@ class Cache extends Abstract_Buffer {
 	 * Checks if the browser is WebP compatible
 	 *
 	 * @since 3.12.6
-	 *
-	 * @return bool
 	 */
 	private function is_browser_webp_compatible(): bool {
 		// Only to supporting browsers.
@@ -834,8 +828,6 @@ class Cache extends Abstract_Buffer {
 	 * Check the User Agent if the Accept headers is missing the WebP info
 	 *
 	 * @since 3.12.6
-	 *
-	 * @return bool
 	 */
 	private function is_user_agent_compatible(): bool {
 		$user_agent = $this->config->get_server_input( 'HTTP_USER_AGENT' );
@@ -929,8 +921,6 @@ class Cache extends Abstract_Buffer {
 	 * Sanitizes a string username.
 	 *
 	 * @param string $user String username.
-	 *
-	 * @return string
 	 */
 	private function sanitize_user( string $user = '' ): string {
 		return strtolower( rawurlencode( $user ) );
@@ -938,8 +928,6 @@ class Cache extends Abstract_Buffer {
 
 	/**
 	 * Check if permalink structure and url match.
-	 *
-	 * @return bool
 	 */
 	private function maybe_allow_wp_redirect(): bool {
 

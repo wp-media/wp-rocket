@@ -105,7 +105,6 @@ class CDNOptionsManager {
 	 * @since 3.20.5
 	 *
 	 * @param string $token RocketCDN user token.
-	 * @return void
 	 */
 	public function save_token( string $token ): void {
 		update_option( 'rocketcdn_user_token', $token );
@@ -144,8 +143,6 @@ class CDNOptionsManager {
 
 	/**
 	 * Check if there is saved user token.
-	 *
-	 * @return bool
 	 */
 	public function has_token(): bool {
 		return ! empty( get_option( 'rocketcdn_user_token' ) );

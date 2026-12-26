@@ -65,8 +65,6 @@ class TrackRocketInsightsTest extends TestCase {
 
 	/**
 	 * Set up the test.
-	 *
-	 * @return void
 	 */
 	protected function set_up(): void {
 		parent::set_up();
@@ -107,8 +105,6 @@ class TrackRocketInsightsTest extends TestCase {
 	 *
 	 * @param array $config Test configuration.
 	 * @param array $expected Expected results.
-	 *
-	 * @return void
 	 */
 	public function testShouldDoExpected( $config, $expected ): void {
 		$this->optin->shouldReceive( 'can_track' )

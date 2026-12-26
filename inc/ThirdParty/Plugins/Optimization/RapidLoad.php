@@ -27,7 +27,6 @@ class RapidLoad implements Subscriber_Interface {
 	 * Disable RUCSS setting.
 	 *
 	 * @param array $status RUCSS option status.
-	 * @return array
 	 */
 	public function disable_rucss_setting( array $status ): array {
 		if ( ! $this->is_rapidload_active() ) {
@@ -53,7 +52,6 @@ class RapidLoad implements Subscriber_Interface {
 	 * Clean WP Rocket Cache when Rapidload is deactivated.
 	 *
 	 * @param string $plugin Plugin file.
-	 * @return void
 	 */
 	public function rocket_clean_cache_on_deactivation( string $plugin ): void {
 		if ( ! $this->is_rapidload_active() ) {
@@ -70,8 +68,6 @@ class RapidLoad implements Subscriber_Interface {
 
 	/**
 	 * Check if RapidLoad Power-Up for Autoptimize is active.
-	 *
-	 * @return boolean
 	 */
 	private function is_rapidload_active(): bool {
 		$autoptimize_uucss_settings = get_option( 'autoptimize_uucss_settings' );

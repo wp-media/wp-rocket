@@ -149,8 +149,6 @@ On success, tell the user the first score may take a few minutes and offer to tr
 
 	/**
 	 * Checks if the current user has permission to execute this ability.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -160,8 +158,6 @@ On success, tell the user the first score may take a few minutes and offer to tr
 	 * Executes the ability to add page insights.
 	 *
 	 * @param array $input The input data containing the URL to be added.
-	 *
-	 * @return array
 	 */
 	public function execute( $input = null ): array {
 		$this->track_event(

@@ -18,7 +18,6 @@ class CNAMEValidator {
 	 * @since 3.22.0.3
 	 *
 	 * @param string $cname_url Full CDN URL, e.g. "https://cdn.example.com".
-	 * @return bool
 	 */
 	public function is_valid( string $cname_url ): bool {
 		$transient_key = 'rocket_cname_valid_' . md5( $cname_url );
@@ -53,7 +52,6 @@ class CNAMEValidator {
 	 * @since 3.22.0.3
 	 *
 	 * @param array $cname_urls List of CNAME URLs whose transients should be deleted.
-	 * @return void
 	 */
 	public function clear_validation_cache( array $cname_urls ): void {
 		foreach ( $cname_urls as $url ) {
@@ -71,7 +69,6 @@ class CNAMEValidator {
 	 * @since 3.22.0.3
 	 *
 	 * @param string $cname_url CDN URL.
-	 * @return string
 	 */
 	private function build_check_url( string $cname_url ): string {
 		$stylesheet_path = wp_parse_url( get_stylesheet_uri(), PHP_URL_PATH ) ?? '';

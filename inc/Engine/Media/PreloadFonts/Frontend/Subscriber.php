@@ -38,8 +38,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Returns an array of events that this subscriber wants to listen to.
 	 *
 	 * @since  3.19
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -78,7 +76,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Merges any existing exclusions with those from the dynamic lists.
 	 *
 	 * @param array $exclusions Array of font URLs to be excluded from preloading.
-	 * @return array
 	 */
 	public function get_exclusions( array $exclusions ): array {
 		$lists = $this->data_manager->get_lists()->preload_fonts_exclusions ?? [];
@@ -95,7 +92,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.19.1
 	 *
 	 * @param array $exclusions Array of domains to exclude from external font processing.
-	 * @return array
 	 */
 	public function get_external_font_exclusions( array $exclusions ): array {
 		// Merge with dynamic lists exclusions.

@@ -52,8 +52,6 @@ class Test_MaybeDisplayPostActivationNotice extends TestCase {
 
 	/**
 	 * Returns a non-local home URL.
-	 *
-	 * @return string
 	 */
 	public function liveHomeUrl(): string {
 		return 'https://example.org';

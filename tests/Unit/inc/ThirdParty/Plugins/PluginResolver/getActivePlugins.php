@@ -132,8 +132,6 @@ class Test_GetActivePlugins extends TestCase {
 
 	/**
 	 * Resets the memoized active plugins list between tests.
-	 *
-	 * @return void
 	 */
 	private function reset_memoization(): void {
 		$this->set_reflective_property( null, 'active_plugins', PluginResolver::class );

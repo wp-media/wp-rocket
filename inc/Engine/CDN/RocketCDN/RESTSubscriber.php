@@ -51,8 +51,6 @@ class RESTSubscriber implements Subscriber_Interface {
 	 * Registers RocketCDN pages and state REST routes.
 	 *
 	 * @since 3.22
-	 *
-	 * @return void
 	 */
 	public function register_routes(): void {
 		$this->rest->register_routes();
@@ -63,8 +61,6 @@ class RESTSubscriber implements Subscriber_Interface {
 	 *
 	 * Fired by rocket_cdnfree_subscription_creation_failed, which SubscriptionController
 	 * triggers when check_status() receives a non-success response from the CDN API.
-	 *
-	 * @return void
 	 */
 	public function handle_subscription_creation_failed(): void {
 		$this->rest->rollback_failed_subscription();

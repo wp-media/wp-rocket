@@ -19,7 +19,6 @@ class Test_IsValidUserCacheCookieValue extends TestCase {
 	 * Builds a companion cookie value with a valid HMAC for a raw (possibly malformed) expiration.
 	 *
 	 * @param string $expiration Raw expiration segment.
-	 * @return string
 	 */
 	protected static function signed_value( string $expiration ): string {
 		return $expiration . '|' . hash_hmac( 'sha256', self::USERNAME . '|' . $expiration, self::SECRET );

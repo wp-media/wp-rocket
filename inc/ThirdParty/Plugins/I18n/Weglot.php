@@ -12,8 +12,6 @@ class Weglot implements Subscriber_Interface, PluginCompatibilityInterface {
 
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return class_exists( 'Context_Weglot' );

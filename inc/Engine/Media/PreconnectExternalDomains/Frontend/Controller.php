@@ -63,7 +63,6 @@ class Controller implements ControllerInterface {
 	 *
 	 * @param string $html HTML content.
 	 * @param object $row Database row.
-	 * @return string
 	 */
 	public function optimize( string $html, $row ): string {
 		if ( ! $this->context->is_allowed() || ! $row->has_preconnect_external_domains() ) {
@@ -77,8 +76,6 @@ class Controller implements ControllerInterface {
 	 * Add custom data like the List of elements to be considered for optimization.
 	 *
 	 * @param array $data Array of data passed in beacon.
-	 *
-	 * @return array
 	 */
 	public function add_custom_data( array $data ): array {
 		if ( ! $this->context->is_allowed() ) {
@@ -216,8 +213,6 @@ class Controller implements ControllerInterface {
 	 * Check if we can let CDN inserts resource hints or not.
 	 *
 	 * @param bool $status Current status.
-	 *
-	 * @return bool
 	 */
 	public function can_cdn_insert_resource_hints( $status ): bool {
 		if ( ! $status || ! $this->context->is_allowed() ) {

@@ -82,7 +82,6 @@ class Test_Create extends TestCase {
 	 * Sets up options and transient so that Context::get_driver() returns the desired driver type.
 	 *
 	 * @param string $active_driver One of: rocketcdn_free, rocketcdn_paid, byocdn, unknown_driver.
-	 * @return void
 	 */
 	private function setup_driver_state( string $active_driver ): void {
 		switch ( $active_driver ) {

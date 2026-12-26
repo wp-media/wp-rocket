@@ -142,8 +142,6 @@ class RegisterCheckCacheStatusAbilityTest extends TestCase {
 	 * pre_get_rocket_option_manual_preload filter is the established pattern this codebase
 	 * uses instead — see tests/Integration/inc/Engine/Preload/Subscriber/*.php and
 	 * tests/Integration/inc/Engine/HealthCheck/HealthCheck/missedCron.php.
-	 *
-	 * @return void
 	 */
 	private function enable_manual_preload(): void {
 		$this->manual_preload = 1;
@@ -152,8 +150,6 @@ class RegisterCheckCacheStatusAbilityTest extends TestCase {
 
 	/**
 	 * Disables the manual_preload option for the duration of the current test.
-	 *
-	 * @return void
 	 */
 	private function disable_manual_preload(): void {
 		$this->manual_preload = 0;
@@ -173,8 +169,6 @@ class RegisterCheckCacheStatusAbilityTest extends TestCase {
 	 * Set up user with or without permission.
 	 *
 	 * @param bool $has_permission Whether user should have permission.
-	 *
-	 * @return void
 	 */
 	private function set_up_user( bool $has_permission ): void {
 		$admin = get_role( 'administrator' );

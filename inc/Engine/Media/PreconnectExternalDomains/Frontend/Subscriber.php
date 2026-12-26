@@ -34,8 +34,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Returns an array of events that this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -59,7 +57,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Stop CDN from adding resource hints into head.
 	 *
 	 * @param bool $status Current status.
-	 * @return bool
 	 */
 	public function stop_cdn_insert_resource_hints( $status ): bool {
 		return $this->controller->can_cdn_insert_resource_hints( $status );
@@ -69,7 +66,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Merges any existing exclusions pattern with those from the dynamic lists.
 	 *
 	 * @param array $exclusions Array of exclusion patterns.
-	 * @return array
 	 */
 	public function get_exclusions( array $exclusions ): array {
 		$lists = $this->data_manager->get_lists()->preconnect_external_domains_exclusions ?? [];

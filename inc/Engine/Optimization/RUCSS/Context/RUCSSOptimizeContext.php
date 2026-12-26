@@ -10,8 +10,6 @@ class RUCSSOptimizeContext extends AbstractContext {
 	 * Check if the operation is allowed.
 	 *
 	 * @param array $data Data to provide to the context.
-	 *
-	 * @return bool
 	 */
 	public function is_allowed( array $data = [] ): bool {
 		$is_allowed = $this->run_common_checks(

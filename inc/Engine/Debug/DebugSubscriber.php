@@ -8,8 +8,6 @@ class DebugSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Returns an array of events this listens to
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -20,8 +18,6 @@ class DebugSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Adds the debug option on first install.
-	 *
-	 * @return void
 	 */
 	public function on_first_install(): void {
 		$this->add_debug_options();
@@ -32,8 +28,6 @@ class DebugSubscriber implements Subscriber_Interface {
 	 *
 	 * @param string $new_version New plugin version.
 	 * @param string $old_version Previous plugin version.
-	 *
-	 * @return void
 	 */
 	public function on_upgrade( $new_version, $old_version ): void {
 		if ( version_compare( $old_version, '3.16', '>=' ) ) {
@@ -45,8 +39,6 @@ class DebugSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Adds the debug option.
-	 *
-	 * @return boolean
 	 */
 	private function add_debug_options(): bool {
 		return add_option(

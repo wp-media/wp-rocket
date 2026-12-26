@@ -99,8 +99,6 @@ class Controller implements ControllerInterface {
 
 	/**
 	 * Add LCP data to the database
-	 *
-	 * @return array
 	 */
 	public function add_data(): array {
 		$payload = [];
@@ -399,7 +397,6 @@ class Controller implements ControllerInterface {
 	 * Hosts with percent-encoded or non-ASCII characters are treated as fonts API hosts.
 	 *
 	 * @param string $url URL, absolute or protocol-relative.
-	 * @return bool
 	 */
 	private function is_fonts_api_url( string $url ): bool {
 		$host = wp_parse_url( $url, PHP_URL_HOST );
@@ -421,8 +418,6 @@ class Controller implements ControllerInterface {
 	 * This method is called via AJAX. It checks if there is existing LCP data for the current URL and device type.
 	 * If the data exists, it returns a JSON success response with true. If the data does not exist, it returns a JSON success response with false.
 	 * If the context is not allowed, it returns a JSON error response with false.
-	 *
-	 * @return array
 	 */
 	public function check_data(): array {
 		$payload = [
@@ -453,7 +448,6 @@ class Controller implements ControllerInterface {
 	 * Validate image object.
 	 *
 	 * @param object $image_object Image full object.
-	 * @return bool
 	 */
 	private function validate_image( $image_object ): bool {
 		switch ( $image_object->type ) {
@@ -486,7 +480,6 @@ class Controller implements ControllerInterface {
 	 * Make sure that this url is valid image without loading the image itself.
 	 *
 	 * @param string $image_src Image src url.
-	 * @return bool
 	 */
 	private function validate_image_src( string $image_src ): bool {
 		if ( empty( $image_src ) ) {
@@ -601,7 +594,6 @@ class Controller implements ControllerInterface {
 	 *
 	 * @param string $url        Candidate URL.
 	 * @param string $descriptor Candidate descriptor, empty when none.
-	 * @return bool
 	 */
 	private function is_valid_srcset_candidate( string $url, string $descriptor ): bool {
 		// Check for quotes, angle brackets, whitespace or event handlers in the URL.
@@ -632,7 +624,6 @@ class Controller implements ControllerInterface {
 	 * Example: "1x", "1.5x", ".5x" or "480w".
 	 *
 	 * @param string $descriptor Descriptor.
-	 * @return bool
 	 */
 	private function is_valid_descriptor( string $descriptor ): bool {
 		return (bool) preg_match( '/^(?:\d+w|(?:\d+(?:\.\d+)?|\.\d+)x)$/i', $descriptor );
@@ -775,8 +766,6 @@ class Controller implements ControllerInterface {
 	 * Matches one parenthesized condition comparing a range media feature to a value, e.g.
 	 * "(width >= 1000px)", "(1000px < width)", "(aspect-ratio > 16/9)" or a two-sided
 	 * "(400px <= width <= 700px)" where both operators point the same way.
-	 *
-	 * @return string
 	 */
 	private function get_media_range_pattern(): string {
 		$feature = '(?:device-width|device-height|aspect-ratio|resolution|width|height)';

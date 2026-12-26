@@ -21,8 +21,6 @@ class ServiceProvider extends AbstractServiceProvider {
 	 * Check if the service provider provides a specific service.
 	 *
 	 * @param string $id The id of the service.
-	 *
-	 * @return bool
 	 */
 	public function provides( string $id ): bool {
 		return in_array( $id, $this->provides, true );
@@ -30,8 +28,6 @@ class ServiceProvider extends AbstractServiceProvider {
 
 	/**
 	 * Registers items with the container
-	 *
-	 * @return void
 	 */
 	public function register(): void {
 		$this->getContainer()->addShared( 'common_head_subscriber', Subscriber::class );

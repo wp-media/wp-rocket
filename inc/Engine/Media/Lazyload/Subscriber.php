@@ -461,7 +461,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.8
 	 *
 	 * @param array $exclusions Array of excluded patterns.
-	 * @return array
 	 */
 	public function add_exclusions( array $exclusions = [] ): array {
 		$exclude_lazyload = $this->options->get( 'exclude_lazyload', [] );
@@ -521,8 +520,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Checks if native lazyload is enabled for images
 	 *
 	 * @since 3.10.2
-	 *
-	 * @return bool
 	 */
 	private function is_native_images(): bool {
 		/**

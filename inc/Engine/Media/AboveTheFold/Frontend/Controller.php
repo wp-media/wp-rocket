@@ -65,8 +65,6 @@ class Controller implements ControllerInterface {
 	 *
 	 * @param string $html HTML content.
 	 * @param object $row Database Row.
-	 *
-	 * @return string
 	 */
 	public function optimize( string $html, $row ): string {
 		if ( ! $row->has_lcp() ) {
@@ -126,8 +124,6 @@ class Controller implements ControllerInterface {
 	 * Builds the preload tag
 	 *
 	 * @param object $lcp LCP object.
-	 *
-	 * @return string
 	 */
 	private function preload_tag( $lcp ): string {
 		$tags = $this->generate_lcp_link_tag_with_sources( $lcp );
@@ -139,7 +135,6 @@ class Controller implements ControllerInterface {
 	 *
 	 * @param object $lcp LCP object.
 	 * @param string $html HTML content.
-	 * @return string
 	 */
 	private function set_fetchpriority( $lcp, string $html ): string {
 		$allowed_types = [
@@ -220,8 +215,6 @@ class Controller implements ControllerInterface {
 	 * rather than partially decoded.
 	 *
 	 * @param string $url URL to selectively decode.
-	 *
-	 * @return string
 	 */
 	private function decode_non_ascii_percent_encoding( string $url ): string {
 		$decoded = preg_replace_callback(
@@ -248,8 +241,6 @@ class Controller implements ControllerInterface {
 	 * Add above the fold images to lazyload exclusions
 	 *
 	 * @param array $exclusions Array of excluded patterns.
-	 *
-	 * @return array
 	 */
 	public function add_exclusions( $exclusions ): array {
 		if ( ! $this->context->is_allowed() ) {
@@ -291,8 +282,6 @@ class Controller implements ControllerInterface {
 	 * Check if lcp/viewport is valid
 	 *
 	 * @param string $data The lcp/viewport data.
-	 *
-	 * @return bool
 	 */
 	private function is_valid_data( string $data ): bool {
 		return ! empty( json_decode( $data, true ) );
@@ -302,7 +291,6 @@ class Controller implements ControllerInterface {
 	 * Get only the url path to exclude.
 	 *
 	 * @param array $exclusions Array of exclusions.
-	 * @return array
 	 */
 	private function get_path_for_exclusion( array $exclusions ): array {
 		$sanitized_exclusions = [];
@@ -329,7 +317,6 @@ class Controller implements ControllerInterface {
 	 * Generate preload link tags with sources for LCP.
 	 *
 	 * @param object $lcp LCP Object.
-	 * @return array
 	 */
 	private function generate_lcp_link_tag_with_sources( object $lcp ): array {
 		$tag       = '';
@@ -450,7 +437,6 @@ class Controller implements ControllerInterface {
 	 * Get above the fold images sources.
 	 *
 	 * @param array $atfs Above the fold object.
-	 * @return array
 	 */
 	private function get_atf_sources( array $atfs ): array {
 		$sources = [];
@@ -483,8 +469,6 @@ class Controller implements ControllerInterface {
 
 	/**
 	 * Determines if the page is mobile and separate cache for mobile files is enabled.
-	 *
-	 * @return bool
 	 */
 	private function is_mobile(): bool {
 		return $this->options->get( 'cache_mobile', 0 )
@@ -581,8 +565,6 @@ class Controller implements ControllerInterface {
 	 * to be considered for the lcp/above-the-fold optimization.
 	 *
 	 * @param array $data Array of data passed in beacon.
-	 *
-	 * @return array
 	 */
 	public function add_custom_data( array $data ): array {
 		$elements = [

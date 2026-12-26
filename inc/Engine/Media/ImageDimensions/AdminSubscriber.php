@@ -24,8 +24,6 @@ class AdminSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Returns an array of events this listens to
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -38,7 +36,6 @@ class AdminSubscriber implements Subscriber_Interface {
 	 * Add the images dimensions option to the WP Rocket options array
 	 *
 	 * @param array $options WP Rocket options array.
-	 * @return array
 	 */
 	public function add_option( array $options ): array {
 		return $this->dimensions->add_option( $options );
@@ -51,7 +48,6 @@ class AdminSubscriber implements Subscriber_Interface {
 	 *
 	 * @param array    $input    Array of sanitized values after being submitted by the form.
 	 * @param Settings $settings Settings class instance.
-	 * @return array
 	 */
 	public function sanitize_option( array $input, Settings $settings ): array {
 		return $this->dimensions->sanitize_option_value( $input, $settings );

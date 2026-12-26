@@ -34,8 +34,6 @@ class Test_RenderExpiredWprLicenceNotice extends TestCase {
 
 	/**
 	 * Static filter callback. Returns null when no override is active so Options_Data falls through.
-	 *
-	 * @return string|null
 	 */
 	public static function cdn_type_cb(): ?string {
 		return self::$cdn_type_override;

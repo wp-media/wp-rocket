@@ -38,8 +38,6 @@ class CheckCacheHealth implements AbilitiesInterface {
 
 	/**
 	 * Registers the ability to get a sitewide Preload cache health summary.
-	 *
-	 * @return void
 	 */
 	public function register(): void {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
@@ -107,8 +105,6 @@ If tracking_enabled is false, tell the user Preload tracking is disabled rather 
 
 	/**
 	 * Checks if the current user has permission to get the cache health summary.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -116,8 +112,6 @@ If tracking_enabled is false, tell the user Preload tracking is disabled rather 
 
 	/**
 	 * Executes the ability to get a sitewide Preload cache health summary.
-	 *
-	 * @return array
 	 */
 	public function execute(): array {
 		$this->track_event(

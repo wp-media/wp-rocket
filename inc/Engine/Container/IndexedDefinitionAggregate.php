@@ -48,7 +48,6 @@ class IndexedDefinitionAggregate extends DefinitionAggregate {
 	 *
 	 * @param string $id         Alias/id for the definition.
 	 * @param mixed  $definition Concrete value or DefinitionInterface instance.
-	 * @return DefinitionInterface
 	 */
 	public function add( string $id, $definition ): DefinitionInterface {
 		$definition = parent::add( $id, $definition );
@@ -63,7 +62,6 @@ class IndexedDefinitionAggregate extends DefinitionAggregate {
 	 * Checks, in O(1), whether an id is registered.
 	 *
 	 * @param string $id Alias/id to check.
-	 * @return bool
 	 */
 	public function has( string $id ): bool {
 		return isset( $this->index[ Definition::normaliseAlias( $id ) ] );
@@ -73,7 +71,6 @@ class IndexedDefinitionAggregate extends DefinitionAggregate {
 	 * Returns the definition registered for an id, in O(1).
 	 *
 	 * @param string $id Alias/id to look up.
-	 * @return DefinitionInterface
 	 * @throws NotFoundException When no definition is registered for the id.
 	 */
 	public function getDefinition( string $id ): DefinitionInterface {

@@ -35,8 +35,6 @@ class SettingsSubscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 	/**
 	 * Return an array of events that this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -57,7 +55,6 @@ class SettingsSubscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 *
 	 * @param array $old_options Previous settings.
 	 * @param array $new_options New settings.
-	 * @return void
 	 */
 	public function maybe_clear_on_rocketcdn_paid( array $old_options, array $new_options ): void {
 		if ( Context::ROCKETCDN_PAID_TYPE !== ( $new_options['cdn_state'] ?? '' ) ) {
@@ -80,7 +77,6 @@ class SettingsSubscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 *
 	 * @param array $old_options Previous settings.
 	 * @param array $new_options New settings.
-	 * @return void
 	 */
 	public function maybe_fetch_after_settings_change( array $old_options, array $new_options ): void {
 		// Check current status.

@@ -9,8 +9,6 @@ use WP_Rocket\ThirdParty\PluginCompatibilityInterface;
 class PWA implements Subscriber_Interface, PluginCompatibilityInterface {
 	/**
 	 * Whether the PWA plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return function_exists( 'wp_get_service_worker_url' );
@@ -29,8 +27,6 @@ class PWA implements Subscriber_Interface, PluginCompatibilityInterface {
 	 * Excludes the PWA service worker URL
 	 *
 	 * @param array $excluded Array of excluded URLs.
-	 *
-	 * @return array
 	 */
 	public function exclude_service_worker( $excluded ): array {
 		if ( ! function_exists( 'wp_get_service_worker_url' ) ) {

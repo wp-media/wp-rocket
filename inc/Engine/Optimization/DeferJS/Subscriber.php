@@ -24,8 +24,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Returns array of events this listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -44,7 +42,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.8
 	 *
 	 * @param string $html HTML content.
-	 * @return string
 	 */
 	public function defer_js( string $html ): string {
 		return $this->defer_js->defer_js( $html );
@@ -56,7 +53,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.8
 	 *
 	 * @param string $html HTML content.
-	 * @return string
 	 */
 	public function defer_inline_js( string $html ): string {
 		return $this->defer_js->defer_inline_js( $html );
@@ -68,7 +64,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.8
 	 *
 	 * @param array $excluded_files Array of excluded files from combine JS.
-	 * @return array
 	 */
 	public function exclude_jquery_combine( array $excluded_files ): array {
 		return $this->defer_js->exclude_jquery_combine( $excluded_files );

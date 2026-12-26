@@ -11,8 +11,6 @@ use WP_Rocket\ThirdParty\PluginCompatibilityInterface;
 class RankMathSEO implements Subscriber_Interface, PluginCompatibilityInterface {
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return rocket_has_constant( 'RANK_MATH_FILE' );
@@ -20,8 +18,6 @@ class RankMathSEO implements Subscriber_Interface, PluginCompatibilityInterface 
 
 	/**
 	 * Returns an array of events this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
