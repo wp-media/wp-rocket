@@ -35,7 +35,6 @@ class UserDataGenerator {
 	}
 
 	/**
-	 * @param string                                 $sku
 	 * @param callable(RocketInsightsPromoGenerator) $callback
 	 *
 	 * @return $this
