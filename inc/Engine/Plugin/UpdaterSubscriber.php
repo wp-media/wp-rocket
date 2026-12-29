@@ -232,9 +232,20 @@ class UpdaterSubscriber implements Event_Manager_Aware_Subscriber_Interface {
 			$transient_value->checked = [];
 		}
 
-		// If a newer version is available, add the update.
+		if ( empty( $transient_value->no_update ) ) {
+			$transient_value->no_update = [];
+		}
+
+		// Core only shows the auto-update toggle for plugins listed in response or no_update.
 		if ( version_compare( $this->plugin_version, $remote_data->new_version, '<' ) ) {
 			$transient_value->response[ $remote_data->plugin ] = $remote_data;
+			unset( $transient_value->no_update[ $remote_data->plugin ] );
+		} else {
+			// The package URL embeds the licence key and core doesn't need it in no_update.
+			$no_update = clone $remote_data;
+			unset( $no_update->package );
+
+			$transient_value->no_update[ $remote_data->plugin ] = $no_update;
 		}
 
 		$transient_value->checked[ $remote_data->plugin ] = $this->plugin_version;
@@ -263,14 +274,38 @@ class UpdaterSubscriber implements Event_Manager_Aware_Subscriber_Interface {
 	}
 
 	/**
-	 * Disable auto-updates for WP Rocket
+	 * Disables auto-updates for WP Rocket unless the site owner opts in.
 	 *
-	 * @param bool|null $update Whether to update. The value of null is internally used to detect whether nothing has hooked into this filter.
-	 * @param object    $item The update offer.
+	 * @param bool|null $update Whether to update. Null means nothing has hooked into this filter yet.
+	 * @param object    $item   The update offer.
 	 * @return bool|null
 	 */
 	public function disable_auto_updates( $update, $item ) {
-		if ( isset( $item->plugin ) && ( 'wp-rocket/wp-rocket.php' === $item->plugin ) ) {
+		if ( ! isset( $item->plugin ) || 'wp-rocket/wp-rocket.php' !== $item->plugin ) {
+			return $update;
+		}
+
+		/**
+		 * Filters whether WP Rocket can be updated automatically.
+		 *
+		 * After an automatic update, WP Rocket's upgrade routine runs on the next admin page load.
+		 *
+		 * @since 3.25
+		 *
+		 * @param bool $enable True to let WordPress auto-update WP Rocket, false to disable it.
+		 * @return bool
+		 */
+		if ( ! wpm_apply_filters_typed( 'boolean', 'rocket_enable_auto_updates', false ) ) {
+			return false;
+		}
+
+		// A pending update without a package (e.g. expired licence) can't be installed.
+		// Core's Plugins screen defaults package to '', so only check it when an update is pending.
+		if (
+			! empty( $item->new_version )
+			&& version_compare( $this->plugin_version, $item->new_version, '<' )
+			&& empty( $item->package )
+		) {
 			return false;
 		}
 
