@@ -186,7 +186,7 @@ class Test_AddToQueue extends TestCase {
 
 		Functions\expect( 'set_transient' )->once()->with(
 			'wp_rocket_rocket_insights_feature_disabled',
-			Mockery::on( fn( $value ) => abs( $value - ( time() + $delay ) ) <= 2 ),
+			Mockery::on( fn( $value ): bool => abs( $value - ( time() + $delay ) ) <= 2 ),
 			$delay
 		);
 	}
