@@ -66,7 +66,7 @@ class Test_MaybeDisableRocketcdnPaidAfterCancellation extends TestCase {
 		// to this one event name because a resolving scenario also legitimately fires
 		// 'RocketCDN Cache Cleared' (Subscriber::maybe_clear_cache(), on the same settings write).
 		$mode_changed_events = [];
-		$tracking_listener   = function ( $event, $properties ) use ( &$mode_changed_events ) {
+		$tracking_listener   = function ( $event, $properties ) use ( &$mode_changed_events ): void {
 			if ( 'RocketCDN Mode Changed' === $event ) {
 				$mode_changed_events[] = [
 					'event'      => $event,

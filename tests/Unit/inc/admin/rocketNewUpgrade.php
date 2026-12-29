@@ -110,7 +110,7 @@ class Test_RocketNewUpgrade extends TestCase {
 				->once()
 				->withNoArgs()
 				->andReturnUsing(
-					function () use ( &$calls, $function ) {
+					function () use ( &$calls, $function ): void {
 						$calls[] = $function;
 					}
 				);
@@ -187,7 +187,7 @@ class Test_RocketNewUpgrade extends TestCase {
 				->once()
 				->withNoArgs()
 				->andReturnUsing(
-					function () use ( &$calls, $function ) {
+					function () use ( &$calls, $function ): void {
 						$calls[] = $function;
 					}
 				);

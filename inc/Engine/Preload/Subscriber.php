@@ -420,7 +420,7 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 		Utils::process_deleted_cache_urls(
 			$deleted,
-			function ( $url ) {
+			function ( $url ): void {
 				$this->clear_cache->partial_clean( [ $url ] );
 			}
 		);

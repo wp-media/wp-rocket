@@ -98,7 +98,7 @@ class Test_InitCriticalCssGeneration extends TestCase {
 		if ( 'rocket_generate_critical_css' === $config['nonce'] ) {
 			Functions\expect( 'wp_nonce_ays' )->never();
 		} else {
-			Functions\expect( 'wp_nonce_ays' )->once()->andReturnUsing( function() {
+			Functions\expect( 'wp_nonce_ays' )->once()->andReturnUsing( function(): void {
 				throw new WPDieException;
 			} );
 		}
@@ -129,7 +129,7 @@ class Test_InitCriticalCssGeneration extends TestCase {
 		Functions\expect( 'wp_die' )
 			->once()
 			->andReturnUsing(
-				function() {
+				function(): void {
 					throw new WPDieException;
 				}
 			);

@@ -33,7 +33,7 @@ function block_bootstrap_http_request( $preempt, $args, $url ) { // @phpstan-ign
 // Manually load the plugin being tested.
 tests_add_filter(
 	'muplugins_loaded',
-	function () {
+	function (): void {
 		// Under the PHPUnit CLI there is no HTTP request, so $_SERVER['REQUEST_URI'] is unset. Since
 		// WordPress 6.9 core's _wp_cron() (wp-includes/cron.php) runs on the shutdown hook and reads
 		// $_SERVER['REQUEST_URI'] without a guard when spawning due cron events, emitting an
@@ -42,7 +42,7 @@ tests_add_filter(
 		// (default priority 10) reads it.
 		add_action(
 			'shutdown',
-			function () {
+			function (): void {
 				if ( ! isset( $_SERVER['REQUEST_URI'] ) ) {
 					$_SERVER['REQUEST_URI'] = '/';
 				}
@@ -371,7 +371,7 @@ tests_add_filter(
 
 tests_add_filter(
 	'wp_loaded',
-	function() {
+	function(): void {
 
 		if ( BootstrapManager::isGroup( 'PerformanceHints' ) ) {
 			return;
@@ -394,7 +394,7 @@ tests_add_filter(
 // install WC.
 tests_add_filter(
 	'setup_theme',
-	function() {
+	function(): void {
 
 		if ( ! BootstrapManager::isGroup( 'WithWoo' ) ) {
 			return;

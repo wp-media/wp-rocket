@@ -100,7 +100,7 @@ class Test_PageMoreInfoLinks extends TestCase {
 
 		add_action(
 			'rocket_after_settings_radio_options',
-			function ( $args ) use ( $page ) {
+			function ( $args ) use ( $page ): void {
 				$page->display_radio_options_sub_fields( $args['sub_fields'] );
 			}
 		);

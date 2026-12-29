@@ -64,7 +64,7 @@ class Test_RocketAdminBarSupport extends TestCase {
 		$items = [];
 		$bar   = Mockery::mock();
 		$bar->shouldReceive( 'add_menu' )->andReturnUsing(
-			function ( $item ) use ( &$items ) {
+			function ( $item ) use ( &$items ): void {
 				$items[ $item['id'] ] = $item;
 			}
 		);

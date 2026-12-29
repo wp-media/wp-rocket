@@ -45,7 +45,7 @@ class Test_RenderSettingsSectionsArguments extends TestCase {
 		/** @var \Mockery\MockInterface&Render $render The section templates are not part of this test. */
 		$render = Mockery::mock( Render::class, [ 'vfs://views', Mockery::mock( PluginFamily::class ) ] )->makePartial();
 		$render->shouldReceive( $config['type'] )->once()->andReturnUsing(
-			function ( $args ) use ( &$received ) {
+			function ( $args ) use ( &$received ): void {
 				$received = $args;
 			}
 		);
