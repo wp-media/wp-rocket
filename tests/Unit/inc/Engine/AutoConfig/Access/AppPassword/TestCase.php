@@ -5,6 +5,7 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Access\AppPassword;
 
 use Brain\Monkey\Functions;
 use Mockery;
+use WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Access\WpdbDouble;
 use WP_Rocket\Engine\AutoConfig\Access\AppPassword;
 use WP_Rocket\Engine\AutoConfig\Access\PasswordLock;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
@@ -76,7 +77,7 @@ abstract class TestCase extends UnitTestCase {
 	 * @param int[] $user_ids User IDs.
 	 */
 	protected function findUsers( array $user_ids ) {
-		$wpdb           = Mockery::mock( 'wpdb' );
+		$wpdb           = Mockery::mock( WpdbDouble::class );
 		$wpdb->usermeta = 'wp_usermeta';
 		$wpdb->shouldReceive( 'esc_like' )->andReturnArg( 0 );
 		$wpdb->shouldReceive( 'prepare' )->andReturn( 'SQL' );

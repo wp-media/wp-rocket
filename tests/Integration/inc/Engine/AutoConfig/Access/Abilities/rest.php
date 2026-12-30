@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\Access\Abilities;
 
+use WP_Rocket\Admin\Options;
 use WP_REST_Request;
 use WP_Rocket\Tests\Integration\inc\Engine\AutoConfig\Access\TestCase;
 
@@ -35,7 +36,8 @@ class Test_Rest extends TestCase {
 	 * Empties a list option: the empty list of the JSON body is kept and written.
 	 */
 	public function testShouldEmptyAListOptionWithSetOption() {
-		update_option( 'wp_rocket_settings', array_merge( (array) get_option( 'wp_rocket_settings', [] ), [ 'cdn_cnames' => [ 'cdn.example.org' ] ] ) );
+		$options = new Options( 'wp_rocket_' );
+		$options->set( 'settings', array_merge( (array) $options->get( 'settings', [] ), [ 'cdn_cnames' => [ 'cdn.example.org' ] ] ) );
 
 		$route = $this->run_route( 'wp-rocket/set-option' );
 
@@ -57,7 +59,7 @@ class Test_Rest extends TestCase {
 
 		$this->assertSame( 200, $response->get_status(), wp_json_encode( $response->get_data() ) );
 		$this->assertTrue( $response->get_data()['success'] );
-		$this->assertSame( [], (array) get_option( 'wp_rocket_settings' )['cdn_cnames'] );
+		$this->assertSame( [], (array) $options->get( 'settings', [] )['cdn_cnames'] );
 	}
 
 	/**

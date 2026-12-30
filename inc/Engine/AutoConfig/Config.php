@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\AutoConfig;
 
+use WP_Rocket\Admin\Options;
 use WP_Rocket\Engine\License\API\User;
 use WP_Rocket\Logger\Logger;
 
@@ -237,7 +238,7 @@ class Config {
 		}
 
 		// The service calls /wp-json/..., which plain permalinks do not serve.
-		if ( '' === (string) get_option( 'permalink_structure', '' ) ) {
+		if ( '' === (string) ( new Options() )->get( 'permalink_structure', '' ) ) {
 			return 'permalinks';
 		}
 

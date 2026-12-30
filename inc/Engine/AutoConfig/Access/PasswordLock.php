@@ -191,7 +191,7 @@ class PasswordLock {
 	 * @param int    $user_id User ID.
 	 * @param string $value   Value of the lock row.
 	 *
-	 * @return bool
+	 * @return true
 	 */
 	private function hold( int $user_id, string $value ): bool {
 		self::$held[ $user_id ] = [ $value, 1 ];

@@ -5,6 +5,7 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Access\PasswordLock;
 
 use Brain\Monkey\Functions;
 use Mockery;
+use WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Access\WpdbDouble;
 use WP_Rocket\Engine\AutoConfig\Access\PasswordLock;
 use WP_Rocket\Tests\Unit\TestCase as UnitTestCase;
 
@@ -42,7 +43,7 @@ abstract class TestCase extends UnitTestCase {
 		Functions\when( 'wp_cache_delete' )->justReturn( true );
 		Functions\when( 'usleep' )->justReturn( null );
 
-		$this->wpdb              = Mockery::mock( 'wpdb' );
+		$this->wpdb              = Mockery::mock( WpdbDouble::class );
 		$this->wpdb->base_prefix = 'wp_';
 		$this->wpdb->last_error  = 'Deadlock';
 		$this->wpdb->shouldReceive( 'suppress_errors' )->andReturn( false );

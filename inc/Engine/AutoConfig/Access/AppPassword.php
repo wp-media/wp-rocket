@@ -177,7 +177,7 @@ class AppPassword {
 
 		$item = WP_Application_Passwords::get_user_application_password( $user_id, $uuid );
 
-		return is_array( $item ) && self::APP_ID === ( $item['app_id'] ?? '' );
+		return is_array( $item ) && self::APP_ID === $item['app_id'];
 	}
 
 	/**
@@ -220,7 +220,7 @@ class AppPassword {
 				$user_id,
 				function () use ( $user_id ) {
 					foreach ( WP_Application_Passwords::get_user_application_passwords( $user_id ) as $item ) {
-						if ( self::APP_ID === ( $item['app_id'] ?? '' ) ) {
+						if ( self::APP_ID === $item['app_id'] ) {
 							WP_Application_Passwords::delete_application_password( $user_id, (string) $item['uuid'] );
 						}
 					}
@@ -273,7 +273,7 @@ class AppPassword {
 		$remaining = false;
 
 		foreach ( WP_Application_Passwords::get_user_application_passwords( $user_id ) as $item ) {
-			if ( self::APP_ID !== ( $item['app_id'] ?? '' ) ) {
+			if ( self::APP_ID !== $item['app_id'] ) {
 				continue;
 			}
 
@@ -305,7 +305,7 @@ class AppPassword {
 			$item = WP_Application_Passwords::get_user_application_password( $user_id, $uuid );
 
 			// Only ours: a meta value that points at another password is never a reason to delete it.
-			if ( is_array( $item ) && self::APP_ID === ( $item['app_id'] ?? '' ) ) {
+			if ( is_array( $item ) && self::APP_ID === $item['app_id'] ) {
 				WP_Application_Passwords::delete_application_password( $user_id, $uuid );
 			}
 		}
