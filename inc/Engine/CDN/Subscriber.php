@@ -238,10 +238,6 @@ class Subscriber implements Subscriber_Interface {
 			return $content;
 		}
 
-		if ( ! $this->subscription_controller->has_active_subscription() ) {
-			return $content;
-		}
-
 		return $this->cdn->rewrite_css_properties( $content );
 	}
 
