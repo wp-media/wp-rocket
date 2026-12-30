@@ -139,6 +139,32 @@ return [
 			'free_activated' => false,
 		],
 	],
+	'shouldRejectArrayUrl'                                => [
+		'config'   => [
+			'raw_url_param'   => true,
+			'url'             => [ 'https://example.org/page' ],
+			'prefill_count'   => 0,
+			'add_first'       => false,
+			'unauthenticated' => false,
+		],
+		'expected' => [
+			'code'   => 'rest_invalid_param',
+			'status' => 400,
+		],
+	],
+	'shouldRejectIntegerUrl'                              => [
+		'config'   => [
+			'raw_url_param'   => true,
+			'url'             => 12345,
+			'prefill_count'   => 0,
+			'add_first'       => false,
+			'unauthenticated' => false,
+		],
+		'expected' => [
+			'code'   => 'rest_invalid_param',
+			'status' => 400,
+		],
+	],
 	'shouldRejectActivationWhenResellerLicenseBanned' => [
 		'config'   => [
 			'url'             => 'post_url',

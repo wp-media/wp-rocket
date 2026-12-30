@@ -144,8 +144,12 @@ class Test_AddPage extends RESTfulTestCase {
 	 * @dataProvider configTestData
 	 */
 	public function testShouldDoAsExpected( array $config, array $expected ) {
+		$raw_url_param = ! empty( $config['raw_url_param'] );
+
 		// Resolve $url and register its fixture up front: 'add_first' below needs it early.
-		if ( 'post_url' === $config['url'] ) {
+		if ( $raw_url_param ) {
+			$url = is_string( $config['url'] ) ? $config['url'] : '';
+		} elseif ( 'post_url' === $config['url'] ) {
 			$url = $this->post_url;
 		} elseif ( 'homepage' === $config['url'] ) {
 			$url = untrailingslashit( home_url() );
@@ -153,18 +157,20 @@ class Test_AddPage extends RESTfulTestCase {
 			$url = $config['url'];
 		}
 
-		if ( false !== strpos( $url, 'this-page-does-not-exist' ) ) {
-			$this->config['http'][ $url ] = [
-				'response' => [ 'code' => 404, 'message' => 'Not Found' ],
-				'body'     => '',
-			];
-		} elseif ( false !== strpos( $url, 'external-site.com' ) ) {
-			$this->config['http'][ $url ] = new WP_Error( 'http_request_failed', 'Mocked.' );
-		} else {
-			$this->config['http'][ $url ] = [
-				'response' => [ 'code' => 200, 'message' => 'OK' ],
-				'body'     => '<html><head><title>Test Page</title></head><body>Test content</body></html>',
-			];
+		if ( ! $raw_url_param || is_string( $config['url'] ) ) {
+			if ( false !== strpos( $url, 'this-page-does-not-exist' ) ) {
+				$this->config['http'][ $url ] = [
+					'response' => [ 'code' => 404, 'message' => 'Not Found' ],
+					'body'     => '',
+				];
+			} elseif ( false !== strpos( $url, 'external-site.com' ) ) {
+				$this->config['http'][ $url ] = new WP_Error( 'http_request_failed', 'Mocked.' );
+			} elseif ( '' !== $url ) {
+				$this->config['http'][ $url ] = [
+					'response' => [ 'code' => 200, 'message' => 'OK' ],
+					'body'     => '<html><head><title>Test Page</title></head><body>Test content</body></html>',
+				];
+			}
 		}
 
 		// Pre-fill table to limit if configured.
@@ -215,7 +221,7 @@ class Test_AddPage extends RESTfulTestCase {
 			$this->set_user_license( $config['user'] );
 		}
 
-		$params = [ 'url' => $url ];
+		$params = [ 'url' => $raw_url_param ? $config['url'] : $url ];
 
 		if ( isset( $config['confirm_activation'] ) ) {
 			$params['confirm_activation'] = $config['confirm_activation'];
