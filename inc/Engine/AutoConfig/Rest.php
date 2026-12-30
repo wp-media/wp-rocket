@@ -23,33 +23,33 @@ class Rest extends WP_REST_Controller {
 	 * HTTP status of a failure, by the code of the answer. A code that is not listed is an unexpected failure.
 	 */
 	const FAILURE_STATUS = [
-		'invalid_options'             => 400,
-		'invalid'                     => 400,
-		'wap_client_consent_required' => 400,
-		'unauthorized'                => 502,
-		'no_job'                      => 404,
-		'not_saveable'                => 409,
-		'not_found'                   => 404,
-		'active'                      => 409,
-		'busy'                        => 409,
-		'site_busy'                   => 409,
-		'conflict'                    => 409,
-		'not_started'                 => 409,
-		'not_running'                 => 409,
-		'cancel_late'                 => 409,
-		'restore_failed'              => 409,
-		'save_failed'                 => 503,
-		'finished'                    => 409,
-		'too_large'                   => 502,
-		'invalid_response'            => 502,
-		'untracked'                   => 502,
-		'error'                       => 502,
-		'refused'                     => 503,
-		'unavailable'                 => 503,
-		'snapshot_failed'             => 503,
-		'start_lost'                  => 409,
-		'start_expired'               => 409,
-		'timeout'                     => 504,
+		'invalid_options'              => 400,
+		'invalid'                      => 400,
+		'auto_config_consent_required' => 400,
+		'unauthorized'                 => 502,
+		'no_job'                       => 404,
+		'not_saveable'                 => 409,
+		'not_found'                    => 404,
+		'active'                       => 409,
+		'busy'                         => 409,
+		'site_busy'                    => 409,
+		'conflict'                     => 409,
+		'not_started'                  => 409,
+		'not_running'                  => 409,
+		'cancel_late'                  => 409,
+		'restore_failed'               => 409,
+		'save_failed'                  => 503,
+		'finished'                     => 409,
+		'too_large'                    => 502,
+		'invalid_response'             => 502,
+		'untracked'                    => 502,
+		'error'                        => 502,
+		'refused'                      => 503,
+		'unavailable'                  => 503,
+		'snapshot_failed'              => 503,
+		'start_lost'                   => 409,
+		'start_expired'                => 409,
+		'timeout'                      => 504,
 	];
 
 	/**
@@ -465,7 +465,7 @@ class Rest extends WP_REST_Controller {
 	}
 
 	/**
-	 * Gives the HTTP status of a failure. A token error (from the library, wap_*, or from Token, auto_config_*) means
+	 * Gives the HTTP status of a failure. A token error (auto_config_*, from Token or Issuer) means
 	 * nothing reached the service, as a refused call: 503. Any other code that is not listed is unexpected: 500.
 	 *
 	 * @param string $code Code of the answer.
@@ -477,7 +477,7 @@ class Rest extends WP_REST_Controller {
 			return self::FAILURE_STATUS[ $code ];
 		}
 
-		return 0 === strpos( $code, 'wap_' ) || 0 === strpos( $code, 'auto_config_' ) ? 503 : 500;
+		return 0 === strpos( $code, 'auto_config_' ) ? 503 : 500;
 	}
 
 	/**

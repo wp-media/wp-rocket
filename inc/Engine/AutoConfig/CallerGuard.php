@@ -3,15 +3,31 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\AutoConfig;
 
-use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordGuard;
+use WP_Rocket\Engine\AutoConfig\Access\AppPassword;
 
 /**
  * Tells whether the current request comes from the AI auto-configuration service.
  *
- * The service authenticates with the Application Password minted for its own product, so a cookie session or
- * the Application Password of another product (such as the support agent's) is not the auto-configuration caller.
+ * The service authenticates with the Application Password created for this feature, so a cookie session or the
+ * Application Password of anything else (the user's own, the AI Assistant's) is not the auto-configuration caller.
  */
 class CallerGuard {
+	/**
+	 * Password manager.
+	 *
+	 * @var AppPassword
+	 */
+	private $password;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param AppPassword $password Password manager.
+	 */
+	public function __construct( AppPassword $password ) {
+		$this->password = $password;
+	}
+
 	/**
 	 * Whether the request is authenticated with the auto-configuration Application Password of the current user.
 	 *
@@ -25,6 +41,6 @@ class CallerGuard {
 			return false;
 		}
 
-		return Credentials::PRODUCT === AppPasswordGuard::product_for_uuid( $user_id, $uuid );
+		return $this->password->owns( $user_id, $uuid );
 	}
 }

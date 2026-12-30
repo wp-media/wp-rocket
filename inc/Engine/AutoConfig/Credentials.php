@@ -3,22 +3,21 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\AutoConfig;
 
-use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager;
-use WP_Rocket\Dependencies\GroupOne\WapClient\WapClient;
+use WP_Rocket\Engine\AutoConfig\Access\AppPassword;
+use WP_Rocket\Engine\AutoConfig\Access\Issuer;
 
 /**
  * The Application Password the service uses to reach the site, and the consent that allows creating it.
  *
- * The password itself is created and sealed by the library when Token asks for a start token; it is never seen here.
+ * The password itself is created and sealed by Issuer when Token asks for a start token; it is never seen here.
  */
 class Credentials {
 	/**
-	 * Product name. The library keys the password, the consent and the cached token on it, so this feature never
-	 * shares the support agent's. wp-rocket.me's configurator token route accepts only this name.
+	 * Product name wp-rocket.me's configurator token route accepts.
 	 *
 	 * @var string
 	 */
-	const PRODUCT = 'wprocket-ai-config';
+	const PRODUCT = Issuer::PRODUCT;
 
 	/**
 	 * User meta holding the consent.
@@ -28,28 +27,27 @@ class Credentials {
 	const CONSENT_META = 'rocket_auto_config_consent';
 
 	/**
-	 * User meta where the library keeps the user reference it sends to wp-rocket.me (UserRef::meta_key( PRODUCT )).
+	 * User meta holding the reference of the user sent to wp-rocket.me.
 	 *
 	 * @var string
 	 */
-	const USER_REF_META = 'wap_client_user_ref_wprocket-ai-config';
+	const USER_REF_META = Issuer::USER_REF_META;
 
 	/**
-	 * Application Password manager, created on first use.
+	 * Application Password manager.
 	 *
-	 * @var AppPasswordManager|null
+	 * @var AppPassword
 	 */
-	private $manager;
+	private $password;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param AppPasswordManager|null $manager Manager, for tests. Created on first use when omitted.
+	 * @param AppPassword $password Application Password manager.
 	 */
-	public function __construct( ?AppPasswordManager $manager = null ) {
-		$this->manager = $manager;
+	public function __construct( AppPassword $password ) {
+		$this->password = $password;
 	}
-
 
 	/**
 	 * Revokes this feature's Application Passwords. Uses core's API, so it works without a logged-in user and under WP-CLI.
@@ -57,7 +55,7 @@ class Credentials {
 	 * @return void
 	 */
 	public function revoke(): void {
-		WapClient::revoke_app_passwords( self::PRODUCT );
+		$this->password->revoke_all();
 	}
 
 	/**
@@ -69,9 +67,7 @@ class Credentials {
 	 * @return void
 	 */
 	public function revoke_user( int $user_id ): void {
-		$this->manager = $this->manager ?? new AppPasswordManager();
-
-		$this->manager->revoke_user_product( $user_id, self::PRODUCT );
+		$this->password->revoke_user( $user_id );
 	}
 
 	/**
@@ -105,23 +101,6 @@ class Credentials {
 	 */
 	public function has_consent( int $user_id ): bool {
 		return (bool) get_user_meta( $user_id, self::CONSENT_META, true );
-	}
-
-	/**
-	 * Filters wap_client_consent_granted: this feature owns its consent, so it answers for its product only.
-	 *
-	 * @param bool   $granted Value computed by the library.
-	 * @param int    $user_id User ID.
-	 * @param string $product Product name.
-	 *
-	 * @return bool
-	 */
-	public function filter_consent_granted( $granted, $user_id, $product ) {
-		if ( self::PRODUCT !== $product ) {
-			return $granted;
-		}
-
-		return $this->has_consent( (int) $user_id );
 	}
 
 	/**

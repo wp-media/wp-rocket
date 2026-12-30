@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\AutoConfig;
 
-use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager;
 use WP_Rocket\Engine\License\API\User;
 use WP_Rocket\Logger\Logger;
 
@@ -148,10 +147,12 @@ class Config {
 				return __( 'The auto-config test needs an active WP Rocket licence that includes AI features. It is not available for an expired licence or a licence provided through a reseller.', 'rocket' );
 			case 'multisite':
 				return __( 'The auto-config test needs WP Rocket to be network-activated on a multisite network.', 'rocket' );
+			case 'wordpress_version':
+				return __( 'The auto-config test needs WordPress 6.9 or later.', 'rocket' );
 			case 'https':
 				return __( 'The auto-config test requires HTTPS to use WordPress Application Passwords.', 'rocket' );
-			case 'mcp_adapter':
-				return __( 'The auto-config test needs the MCP Adapter plugin to be installed and active.', 'rocket' );
+			case 'permalinks':
+				return __( 'The auto-config test needs pretty permalinks. Choose any permalink structure other than Plain in Settings > Permalinks.', 'rocket' );
 			default:
 				return __( 'The auto-config test is unavailable because WordPress Application Passwords have been disabled on this site, for example by a security plugin.', 'rocket' );
 		}
@@ -212,8 +213,8 @@ class Config {
 	}
 
 	/**
-	 * Gets the code of why the site cannot run the feature: not_entitled, multisite, https, disabled, mcp_adapter, or '' when it can.
-	 * The licence comes first: no site setting can make up for it.
+	 * Gets the code of why the site cannot run the feature: not_entitled, multisite, wordpress_version, https, disabled,
+	 * permalinks, or '' when it can. The licence comes first: no site setting can make up for it.
 	 *
 	 * @return string
 	 */
@@ -222,13 +223,36 @@ class Config {
 			return 'not_entitled';
 		}
 
-		$code = AppPasswordManager::unavailable_reason();
-
-		if ( '' !== $code ) {
-			return $code;
+		if ( is_multisite() && ! $this->is_network_activated() ) {
+			return 'multisite';
 		}
 
-		return class_exists( 'WP\MCP\Core\McpAdapter' ) ? '' : 'mcp_adapter';
+		// The abilities are served over REST by WordPress itself since 6.9.
+		if ( ! function_exists( 'wp_register_ability' ) ) {
+			return 'wordpress_version';
+		}
+
+		if ( ! wp_is_application_passwords_available() ) {
+			return is_ssl() ? 'disabled' : 'https';
+		}
+
+		// The service calls /wp-json/..., which plain permalinks do not serve.
+		if ( '' === (string) get_option( 'permalink_structure', '' ) ) {
+			return 'permalinks';
+		}
+
+		return '';
+	}
+
+	/**
+	 * Checks if WP Rocket is network-activated: the password check must apply to every site of the network.
+	 *
+	 * @return bool
+	 */
+	private function is_network_activated(): bool {
+		$plugins = (array) get_site_option( 'active_sitewide_plugins', [] );
+
+		return isset( $plugins[ plugin_basename( rocket_get_constant( 'WP_ROCKET_FILE', '' ) ) ] );
 	}
 
 	/**

@@ -3,8 +3,6 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\Credentials;
 
-use Mockery;
-
 /**
  * Test class covering \WP_Rocket\Engine\AutoConfig\Credentials::revoke
  *
@@ -12,13 +10,11 @@ use Mockery;
  */
 class Revoke extends TestCase {
 	/**
-	 * @dataProvider configTestData
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * Revokes the passwords of every user through the password manager.
 	 */
-	public function testShouldReturnExpected( $config, $expected ) {
-		$wap_client = Mockery::mock( 'alias:WP_Rocket\Dependencies\GroupOne\WapClient\WapClient' );
-		$wap_client->shouldReceive( 'revoke_app_passwords' )->once()->with( $expected['product'] );
+	public function testShouldRevokeEveryPassword() {
+		$this->password->shouldReceive( 'revoke_all' )->once();
+		$this->password->shouldReceive( 'revoke_user' )->never();
 
 		$this->credentials->revoke();
 	}

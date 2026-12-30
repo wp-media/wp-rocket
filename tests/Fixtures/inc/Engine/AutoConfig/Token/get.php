@@ -1,82 +1,92 @@
 <?php
 
-$rocket_ai_config_args = function ( array $changes = [] ) {
-	return array_merge(
-		[
-			'product'        => 'wprocket-ai-config',
-			'server_url'     => 'https://service.example.com',
-			'issuer_url'     => 'https://wp-rocket.me/wp-json/grnd/v1/configurator/token',
-			'license_key'    => 'abc123|owner@example.com',
-			'user_id'        => 7,
-			'send_user_ref'  => true,
-			'jti_tag'        => 'ai-config',
-			'credentials'    => true,
-			'password_label' => 'WP Rocket auto-config test',
-		],
-		$changes
-	);
-};
-
-$rocket_ai_config_read_args = $rocket_ai_config_args( [ 'credentials' => false ] );
-unset( $rocket_ai_config_read_args['password_label'] );
+$rocket_ai_config_licence = 'abc123|owner@example.com';
+$rocket_ai_config_server  = 'https://service.example.com';
 
 return [
-	'startAsksForATokenWithTheSealedPassword'  => [
+	'startAsksTheIssuerForACredentialToken'        => [
 		'config'   => [ 'method' => 'for_start' ],
-		'expected' => [ 'args' => $rocket_ai_config_args() ],
+		'expected' => [
+			'credentials' => true,
+			'server_url'  => $rocket_ai_config_server,
+			'license_key' => $rocket_ai_config_licence,
+		],
 	],
-	'readAsksForATokenWithoutPassword'         => [
+	'readAsksTheIssuerForATokenWithoutCredentials' => [
 		'config'   => [ 'method' => 'for_read' ],
-		'expected' => [ 'args' => $rocket_ai_config_read_args ],
+		'expected' => [
+			'credentials' => false,
+			'server_url'  => $rocket_ai_config_server,
+			'license_key' => $rocket_ai_config_licence,
+		],
 	],
-	'readForAnotherUserPassesTheirLogin'       => [
+	'readForAnotherUserNeedsNoLogin'               => [
 		'config'   => [
 			'method'     => 'for_read',
 			'user_login' => 'editor',
 		],
-		'expected' => [ 'args' => array_merge( $rocket_ai_config_read_args, [ 'user_login' => 'editor' ] ) ],
+		'expected' => [
+			'credentials' => false,
+			'server_url'  => $rocket_ai_config_server,
+			'license_key' => $rocket_ai_config_licence,
+		],
 	],
-	'licenceIsTrimmed'                         => [
+	'licenceIsTrimmed'                             => [
 		'config'   => [
 			'method' => 'for_start',
-			'key'    => ' abc123 ',
-			'email'  => " owner@example.com\n",
+			'key'    => '  abc123 ',
+			'email'  => ' owner@example.com  ',
 		],
-		'expected' => [ 'args' => $rocket_ai_config_args() ],
+		'expected' => [
+			'credentials' => true,
+			'server_url'  => $rocket_ai_config_server,
+			'license_key' => $rocket_ai_config_licence,
+		],
 	],
-	'issuerConstantIsUsed'                     => [
+	'serviceAddressIsPassedAsIs'                   => [
 		'config'   => [
-			'method' => 'for_read',
-			'issuer' => ' https://staging.wp-rocket.me/wp-json/grnd/v1/configurator/token ',
+			'method'      => 'for_start',
+			'service_url' => 'https://other.example.com:8443/base',
 		],
-		'expected' => [ 'args' => array_merge( $rocket_ai_config_read_args, [ 'issuer_url' => 'https://staging.wp-rocket.me/wp-json/grnd/v1/configurator/token' ] ) ],
-	],
-	'emptyIssuerConstantFallsBackToTheBuiltIn' => [
-		'config'   => [
-			'method' => 'for_start',
-			'issuer' => '  ',
+		'expected' => [
+			'credentials' => true,
+			'server_url'  => 'https://other.example.com:8443/base',
+			'license_key' => $rocket_ai_config_licence,
 		],
-		'expected' => [ 'args' => $rocket_ai_config_args() ],
 	],
-	'noServiceAddressCallsNothing'             => [
+	'noServiceAddressIsAnError'                    => [
 		'config'   => [
 			'method'      => 'for_start',
 			'service_url' => '',
 		],
 		'expected' => [ 'error' => 'auto_config_no_service' ],
 	],
-	'noLicenceKeyCallsNothing'                 => [
+	'noKeyIsAnError'                               => [
 		'config'   => [
 			'method' => 'for_start',
-			'key'    => '',
+			'key'    => ' ',
 		],
 		'expected' => [ 'error' => 'auto_config_no_licence' ],
 	],
-	'noLicenceEmailCallsNothingForAReadEither' => [
+	'noEmailIsAnError'                             => [
 		'config'   => [
 			'method' => 'for_read',
-			'email'  => ' ',
+			'email'  => '',
 		],
 		'expected' => [ 'error' => 'auto_config_no_licence' ],
+	],
+	'noConsentIsAnErrorForAStart'                  => [
+		'config'   => [
+			'method'  => 'for_start',
+			'consent' => false,
+		],
+		'expected' => [ 'error' => 'auto_config_consent_required' ],
+	],
+	'noConsentIsAnErrorForARead'                   => [
+		'config'   => [
+			'method'  => 'for_read',
+			'consent' => false,
+		],
+		'expected' => [ 'error' => 'auto_config_consent_required' ],
 	],
 ];

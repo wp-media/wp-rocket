@@ -5,6 +5,7 @@ namespace WP_Rocket\Tests\Unit\inc\Engine\AutoConfig\CallerGuard;
 
 use Brain\Monkey\Functions;
 use Mockery;
+use WP_Rocket\Engine\AutoConfig\Access\AppPassword;
 use WP_Rocket\Engine\AutoConfig\CallerGuard;
 use WP_Rocket\Tests\Unit\TestCase;
 
@@ -16,24 +17,19 @@ use WP_Rocket\Tests\Unit\TestCase;
 class IsAutoConfigCaller extends TestCase {
 	/**
 	 * @dataProvider configTestData
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
 		Functions\when( 'rest_get_authenticated_app_password' )->justReturn( $config['uuid'] );
 		Functions\when( 'get_current_user_id' )->justReturn( $config['user_id'] );
 
-		$guard = Mockery::mock( 'alias:WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordGuard' );
+		$password = Mockery::mock( AppPassword::class );
 
-		if ( $config['looks_up_uuid'] ) {
-			$guard->shouldReceive( 'product_for_uuid' )
-				->once()
-				->with( $config['user_id'], $config['uuid'] )
-				->andReturn( $config['product'] );
+		if ( $config['asks_to_own'] ) {
+			$password->shouldReceive( 'owns' )->once()->with( $config['user_id'], $config['uuid'] )->andReturn( $config['owns'] );
 		} else {
-			$guard->shouldNotReceive( 'product_for_uuid' );
+			$password->shouldNotReceive( 'owns' );
 		}
 
-		$this->assertSame( $expected, ( new CallerGuard() )->is_auto_config_caller() );
+		$this->assertSame( $expected, ( new CallerGuard( $password ) )->is_auto_config_caller() );
 	}
 }

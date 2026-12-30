@@ -20,8 +20,8 @@ class ErasePersonalData extends TestCase {
 		Functions\expect( 'get_user_by' )->once()->with( 'email', $config['email'] )->andReturn( $user );
 
 		$stored = [
-			'rocket_auto_config_consent'             => $config['has_consent'] ?? false,
-			'wap_client_user_ref_wprocket-ai-config' => $config['has_user_ref'] ?? false,
+			'rocket_auto_config_consent'  => $config['has_consent'] ?? false,
+			'rocket_auto_config_user_ref' => $config['has_user_ref'] ?? false,
 		];
 
 		if ( $user ) {
