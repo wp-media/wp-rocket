@@ -143,6 +143,7 @@ abstract class TestCase extends UnitTestCase {
 		$this->token->shouldReceive( 'for_read' )->with( 7 )->andReturn( self::READ_TOKEN )->byDefault();
 		$this->token->shouldReceive( 'for_read' )->with( 7, 'admin' )->andReturn( self::READ_TOKEN )->byDefault();
 		$this->token->shouldReceive( 'forget' )->byDefault();
+		$this->token->shouldReceive( 'forget_wrap_key' )->byDefault();
 		$this->token->shouldReceive( 'has_cached_start' )->andReturn( true )->byDefault();
 		$this->credentials->shouldReceive( 'has_consent' )->andReturn( true )->byDefault();
 

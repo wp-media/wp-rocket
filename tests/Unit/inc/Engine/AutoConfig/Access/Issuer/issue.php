@@ -29,6 +29,7 @@ class Issue extends TestCase {
 		$this->assertSame( 'POST', $method );
 		$this->assertSame( 'https://wp-rocket.me/wp-json/grnd/v1/configurator/token', $url );
 		$this->assertSame( 15, $args['timeout'] );
+		$this->assertSame( 0, $args['redirection'] );
 		$this->assertSame( 'application/json', $args['headers']['Content-Type'] );
 		$this->assertSame( [ 'license_key', 'site_url', 'product', 'user_ref' ], array_keys( $body ) );
 		$this->assertSame( self::LICENCE, $body['license_key'] );
@@ -82,7 +83,10 @@ class Issue extends TestCase {
 		$this->assertSame( 'GET', $method );
 		$this->assertSame( self::SERVER . '/api/v1/auth/wrap-key', $url );
 		$this->assertSame( 15, $args['timeout'] );
+		$this->assertSame( 0, $args['redirection'] );
 		$this->assertSame( '3.25', $args['headers']['X-WP-Rocket-Version'] );
+
+		$this->assertSame( 0, $this->requests[1][2]['redirection'] );
 
 		$body = json_decode( $this->requests[1][2]['body'], true );
 		$this->assertSame( 'key-1', $body['wrap_key_id'] );
@@ -91,6 +95,21 @@ class Issue extends TestCase {
 			sodium_crypto_box_seal_open( base64_decode( $body['wrapped_app_token'] ), sodium_crypto_box_keypair_from_secretkey_and_publickey( $this->secret_key, base64_decode( $this->public_key_b64 ) ) )
 		);
 		$this->assertStringNotContainsString( 'p4ss w0rd', $this->requests[1][2]['body'] );
+	}
+
+	/**
+	 * Fetches the wrap key again after forget_wrap_key(), and only then: the cached one is used otherwise.
+	 */
+	public function testShouldFetchTheWrapKeyAgainOnceForgotten() {
+		$this->password->shouldReceive( 'create' )->times( 3 )->andReturn( 'p4ss w0rd' );
+		$this->responses = [ $this->wrapKeyAnswer(), $this->issuerAnswer(), $this->issuerAnswer(), $this->wrapKeyAnswer(), $this->issuerAnswer() ];
+
+		$this->issuer->issue( 7, true, self::SERVER, self::LICENCE );
+		$this->issuer->issue( 7, true, self::SERVER, self::LICENCE );
+		$this->issuer->forget_wrap_key( self::SERVER . '/' );
+		$this->issuer->issue( 7, true, self::SERVER, self::LICENCE );
+
+		$this->assertSame( [ 'GET', 'POST', 'POST', 'GET', 'POST' ], array_column( $this->requests, 0 ) );
 	}
 
 	/**

@@ -595,6 +595,11 @@ class Actions {
 		$this->credentials->revoke_user( $user_id );
 		$this->restorer->discard();
 
+		// A 400 can be seal_key_unknown after the service rotated its wrap key: the next start fetches the key again.
+		if ( ClientResult::INVALID === $result->kind() ) {
+			$this->token->forget_wrap_key();
+		}
+
 		if ( ClientResult::CONFLICT === $result->kind() ) {
 			// An id the plugin cannot read cannot be tracked: the new job must not stay behind, or Start would be refused for an hour.
 			if ( ! $this->store->track_existing( $result->job_id() ) ) {

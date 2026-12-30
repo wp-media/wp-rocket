@@ -109,9 +109,11 @@ $failed = function ( $kind, $fields, $options = [], $retry_after = 0 ) use ( $un
 						'with'  => [ 7 ],
 					],
 					'credentials.revoke'      => [ 'times' => 0 ],
-					'store.drop_starting' => [ 'times' => 1 ],
-					'store.set_running'   => [ 'times' => 0 ],
-					'restorer.discard'    => [ 'times' => 1 ],
+					'store.drop_starting'     => [ 'times' => 1 ],
+					'store.set_running'       => [ 'times' => 0 ],
+					'restorer.discard'        => [ 'times' => 1 ],
+					// A 400 may be seal_key_unknown after a key rotation: only then is the cached wrap key dropped.
+					'token.forget_wrap_key'   => [ 'times' => ClientResult::INVALID === $kind ? 1 : 0 ],
 				]
 			),
 		],

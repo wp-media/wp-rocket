@@ -64,6 +64,20 @@ class Owns extends TestCase {
 	}
 
 	/**
+	 * Has none when the tracked one is past its lifetime, even if the sweep has not removed it yet.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function testShouldNotHaveAPasswordWhenTheTrackedOneExpired() {
+		Functions\when( 'get_user_meta' )->justReturn( 'u1' );
+
+		$this->core->shouldReceive( 'get_user_application_password' )->andReturn( $this->item( 'u1', self::OURS, HOUR_IN_SECONDS ) );
+
+		$this->assertFalse( $this->manager->has_password( 7 ) );
+	}
+
+	/**
 	 * Has none when nothing is tracked.
 	 *
 	 * @runInSeparateProcess

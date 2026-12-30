@@ -142,6 +142,19 @@ class Token {
 	}
 
 	/**
+	 * Drops the cached wrap key of the service, so the next start token seals the password with a fresh one.
+	 *
+	 * @return void
+	 */
+	public function forget_wrap_key(): void {
+		$server_url = $this->config->get_url();
+
+		if ( '' !== $server_url ) {
+			$this->issuer->forget_wrap_key( $server_url );
+		}
+	}
+
+	/**
 	 * Gets a token, from the cache or from wp-rocket.me.
 	 *
 	 * @param int  $user_id     User ID.

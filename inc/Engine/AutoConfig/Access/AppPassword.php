@@ -181,7 +181,7 @@ class AppPassword {
 	}
 
 	/**
-	 * Checks if the user has a current password on this site.
+	 * Checks if the user has a current, unexpired password on this site.
 	 *
 	 * @param int $user_id User ID.
 	 *
@@ -190,7 +190,13 @@ class AppPassword {
 	public function has_password( int $user_id ): bool {
 		$uuid = get_user_meta( $user_id, self::meta_key(), true );
 
-		return is_string( $uuid ) && $this->owns( $user_id, $uuid );
+		if ( ! is_string( $uuid ) || ! $this->owns( $user_id, $uuid ) ) {
+			return false;
+		}
+
+		$item = WP_Application_Passwords::get_user_application_password( $user_id, $uuid );
+
+		return is_array( $item ) && ! self::is_expired( $item );
 	}
 
 	/**

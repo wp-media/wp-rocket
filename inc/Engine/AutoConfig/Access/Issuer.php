@@ -355,9 +355,11 @@ class Issuer {
 		$response = wp_remote_post(
 			$issuer_url,
 			[
-				'headers' => [ 'Content-Type' => 'application/json' ],
-				'body'    => wp_json_encode( $payload ),
-				'timeout' => self::TIMEOUT,
+				'headers'     => [ 'Content-Type' => 'application/json' ],
+				'body'        => wp_json_encode( $payload ),
+				'timeout'     => self::TIMEOUT,
+				// A redirect would send the licence key and the sealed password to another address.
+				'redirection' => 0,
 			]
 		);
 
@@ -449,11 +451,13 @@ class Issuer {
 		$response = wp_remote_get(
 			$server_url . '/api/v1/auth/wrap-key',
 			[
-				'headers' => [
+				'headers'     => [
 					'Accept'              => 'application/json',
 					'X-WP-Rocket-Version' => (string) rocket_get_constant( 'WP_ROCKET_VERSION', '' ),
 				],
-				'timeout' => self::TIMEOUT,
+				'timeout'     => self::TIMEOUT,
+				// The key must come from the service itself, not from where a redirect points.
+				'redirection' => 0,
 			]
 		);
 
@@ -489,6 +493,17 @@ class Issuer {
 		delete_transient( $name );
 
 		return $key;
+	}
+
+	/**
+	 * Drops the cached wrap key of the service, so the next start fetches it again.
+	 *
+	 * @param string $server_url Address of the service.
+	 *
+	 * @return void
+	 */
+	public function forget_wrap_key( string $server_url ): void {
+		delete_transient( self::WRAP_KEY_PREFIX . md5( rtrim( $server_url, '/' ) ) );
 	}
 
 	/**
