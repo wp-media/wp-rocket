@@ -251,7 +251,13 @@ class Client {
 			]
 		);
 
-		$args['headers'] = array_merge( [ 'Accept' => 'application/json' ], $args['headers'] ?? [] );
+		$args['headers'] = array_merge(
+			[
+				'Accept'              => 'application/json',
+				'X-WP-Rocket-Version' => (string) rocket_get_constant( 'WP_ROCKET_VERSION', '' ),
+			],
+			$args['headers'] ?? []
+		);
 
 		add_filter( 'http_request_host_is_external', [ $this->config, 'allow_host' ], 10, 2 );
 		add_filter( 'http_allowed_safe_ports', [ $this->config, 'allow_port' ] );

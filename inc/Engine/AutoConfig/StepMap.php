@@ -53,6 +53,8 @@ class StepMap {
 	const COULD_NOT_TEST = [
 		'credentials_invalid',
 		'wp_rocket_unavailable',
+		'wp_route_refused',
+		'wp_permission_refused',
 		'site_unreachable',
 		'site_error',
 		'site_url_not_allowed',

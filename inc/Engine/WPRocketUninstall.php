@@ -2,6 +2,11 @@
 
 use WP_Rocket\Dependencies\BerlinDB\Database\Table;
 use WP_Rocket\Dependencies\GroupOne\WapClient\WapClient;
+use WP_Rocket\Engine\AutoConfig\Access\AppPassword;
+use WP_Rocket\Engine\AutoConfig\Access\Issuer;
+use WP_Rocket\Engine\AutoConfig\Access\PasswordLock;
+use WP_Rocket\Engine\AutoConfig\Credentials;
+use WP_Rocket\Engine\AutoConfig\Token;
 use WP_Rocket\Engine\Optimization\RUCSS\Database\Tables\UsedCSS;
 use WP_Rocket\Engine\Preload\Database\Tables\Cache;
 use WP_Rocket\Engine\Media\AboveTheFold\Database\Tables\AboveTheFold;
@@ -221,6 +226,7 @@ class WPRocketUninstall {
 	 */
 	public function uninstall() {
 		$this->uninstall_support_chat();
+		$this->uninstall_auto_config();
 		$this->delete_plugin_data();
 		$this->delete_cache_files();
 		$this->delete_config_files();
@@ -273,6 +279,103 @@ class WPRocketUninstall {
 			WapClient::uninstall( 'wprocket', [ 'wp-rocket-support' ] );
 		} catch ( \Throwable $e ) {
 			return;
+		}
+	}
+
+	/**
+	 * Removes the AI auto-configuration's Application Passwords and everything kept for them, on every site.
+	 *
+	 * The AI Assistant's passwords are not touched. An error must not stop the rest of the uninstall.
+	 *
+	 * @return void
+	 */
+	private function uninstall_auto_config(): void {
+		if ( ! class_exists( AppPassword::class ) ) {
+			return;
+		}
+
+		try {
+			$site_ids = is_multisite() ? get_sites( [ 'fields' => 'ids' ] ) : [ get_current_blog_id() ];
+
+			foreach ( $site_ids as $site_id ) {
+				if ( is_multisite() ) {
+					switch_to_blog( (int) $site_id );
+				}
+
+				$this->delete_auto_config_site_data();
+
+				if ( is_multisite() ) {
+					restore_current_blog();
+				}
+			}
+
+			$this->delete_auto_config_user_data();
+		} catch ( \Throwable $e ) {
+			if ( is_multisite() && ms_is_switched() ) {
+				restore_current_blog();
+			}
+		}
+	}
+
+	/**
+	 * Revokes the auto-config passwords and deletes what is kept for them on the current site: the sweep event, the
+	 * cached tokens and wrap key, the waits after a failure and the locks.
+	 *
+	 * @return void
+	 */
+	private function delete_auto_config_site_data(): void {
+		global $wpdb;
+
+		// Revokes through core, deletes the tracked uuid of this site and clears the sweep event.
+		( new AppPassword() )->revoke_all();
+
+		// By name first, so the object cache is cleared too: once the rows are gone, deleting a transient clears nothing.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$user_ids = $wpdb->get_col(
+			$wpdb->prepare( "SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s", Credentials::USER_REF_META ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		);
+
+		foreach ( $user_ids as $user_id ) {
+			delete_transient( Token::START_PREFIX . $user_id );
+			delete_transient( Token::READ_PREFIX . $user_id );
+			delete_transient( Issuer::BACKOFF_PREFIX . $user_id );
+		}
+
+		foreach ( [ Token::START_PREFIX, Token::READ_PREFIX, Issuer::WRAP_KEY_PREFIX, Issuer::BACKOFF_PREFIX ] as $prefix ) {
+			$this->delete_transients_by_prefix( $prefix );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->base_prefix}options WHERE option_name LIKE %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$wpdb->esc_like( PasswordLock::OPTION_PREFIX ) . '%'
+			)
+		);
+	}
+
+	/**
+	 * Deletes the user meta of the auto-config: the tracked password of every site and the user reference.
+	 *
+	 * @return void
+	 */
+	private function delete_auto_config_user_data(): void {
+		global $wpdb;
+
+		// Found by prefix: there is one key per site on multisite.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$keys = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT meta_key FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$wpdb->esc_like( AppPassword::META_UUID ) . '%'
+			)
+		);
+
+		$keys[] = Credentials::USER_REF_META;
+
+		// Through delete_metadata() so the user meta cache is cleared too.
+		foreach ( $keys as $key ) {
+			delete_metadata( 'user', 0, $key, '', true );
 		}
 	}
 

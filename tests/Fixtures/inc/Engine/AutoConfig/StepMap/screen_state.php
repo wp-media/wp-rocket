@@ -73,7 +73,7 @@ $scenarios = [
 	],
 ];
 
-foreach ( [ 'credentials_invalid', 'wp_rocket_unavailable', 'site_unreachable', 'site_error', 'site_url_not_allowed', 'site_redirected', 'site_throttling', 'no_targets', 'baseline_failed', 'target_unstable', 'target_failed' ] as $reason ) {
+foreach ( [ 'credentials_invalid', 'wp_rocket_unavailable', 'wp_route_refused', 'wp_permission_refused', 'site_unreachable', 'site_error', 'site_url_not_allowed', 'site_redirected', 'site_throttling', 'no_targets', 'baseline_failed', 'target_unstable', 'target_failed' ] as $reason ) {
 	$scenarios[ 'testASiteThatCannotBeTestedShouldBeCouldNotTest: ' . $reason ] = [
 		'config'   => [
 			'service_state' => 'failed',

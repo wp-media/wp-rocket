@@ -48,7 +48,7 @@ class Test_Register extends TestCase {
 		$this->assertNotNull( $ability );
 		$this->assertSame( 'wp-rocket-rucss', $ability->get_category() );
 		$this->assertTrue( wp_has_ability_category( 'wp-rocket-rucss' ) );
-		$this->assertFalse( $ability->get_meta_item( 'show_in_rest' ) );
+		$this->assertTrue( $ability->get_meta_item( 'show_in_rest' ) );
 		$this->assertTrue( $ability->get_meta()['mcp']['public'] );
 		$this->assertSame(
 			[
