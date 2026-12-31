@@ -308,8 +308,6 @@ class Render extends Abstract_Render {
 	 * A category without content is not rendered, title included.
 	 *
 	 * @since 3.24
-	 *
-	 * @return string
 	 */
 	public function get_dashboard_sidebar(): string {
 		/**
@@ -513,8 +511,6 @@ class Render extends Abstract_Render {
 	 * @since 3.24
 	 *
 	 * @param string $id Card identifier.
-	 *
-	 * @return string
 	 */
 	public function get_addon_card_box_key( string $id ): string {
 		return 'rocket_addon_card_' . sanitize_key( $id );
@@ -526,8 +522,6 @@ class Render extends Abstract_Render {
 	 * @since 3.24
 	 *
 	 * @param string $id Card identifier.
-	 *
-	 * @return bool
 	 */
 	public function is_addon_card_dismissed( string $id ): bool {
 		if ( '' === $id ) {
@@ -1131,8 +1125,6 @@ class Render extends Abstract_Render {
 	 * Builds the HTML attributes of a field input.
 	 *
 	 * @param mixed $input_attr Attribute values by attribute name; `disabled` only counts when it is 1. Anything but an array gives no attribute.
-	 *
-	 * @return string
 	 */
 	private function get_input_attributes( $input_attr ): string {
 		if ( ! is_array( $input_attr ) ) {
@@ -1162,8 +1154,6 @@ class Render extends Abstract_Render {
 	 * @param array  $args    Field arguments.
 	 * @param string $page    Settings page the field belongs to, when its arguments no longer carry it.
 	 * @param string $section Settings section the field belongs to, when its arguments no longer carry it.
-	 *
-	 * @return array
 	 */
 	private function convert_field_more_info_links( array $args, string $page, string $section ): array {
 		$page       = '' !== $args['page'] ? $args['page'] : $page;
@@ -1191,8 +1181,6 @@ class Render extends Abstract_Render {
 	 * @param array  $options    Radio options.
 	 * @param string $page_title Settings tab title.
 	 * @param string $feature    Label of the field, used for an option without label.
-	 *
-	 * @return array
 	 */
 	private function convert_options_more_info_links( array $options, string $page_title, string $feature ): array {
 		foreach ( array_filter( $options, 'is_array' ) as $value => $option ) {

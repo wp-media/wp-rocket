@@ -23,7 +23,6 @@ class CheckStatusAPIClient extends AbstractSafeAPIClient {
 	 * Set task ID.
 	 *
 	 * @param string $task_id Task ID.
-	 * @return void
 	 */
 	public function set_task_id( string $task_id ): void {
 		$this->task_id = $task_id;

@@ -22,8 +22,6 @@ class Xstore implements Subscriber_Interface {
 	 * Excludes the contents with patterns from being processed by RUCSS
 	 *
 	 * @param array $patterns Array of patterns to preserve.
-	 *
-	 * @return array
 	 */
 	public function exclude_inline_content( $patterns ): array {
 

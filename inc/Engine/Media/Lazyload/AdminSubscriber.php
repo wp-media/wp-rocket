@@ -8,8 +8,6 @@ use WP_Rocket\Event_Management\Subscriber_Interface;
 class AdminSubscriber implements Subscriber_Interface {
 	/**
 	 * Returns an array of events this listens to
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -25,7 +23,6 @@ class AdminSubscriber implements Subscriber_Interface {
 	 * @since 3.8
 	 *
 	 * @param array $options WP Rocket options array.
-	 * @return array
 	 */
 	public function add_option( array $options ): array {
 		$options['exclude_lazyload'] = [];
@@ -39,7 +36,6 @@ class AdminSubscriber implements Subscriber_Interface {
 	 * @since 3.8
 	 *
 	 * @param array $input Input array.
-	 * @return array
 	 */
 	public function sanitize_exclude_lazyload( array $input ): array {
 		if ( empty( $input['exclude_lazyload'] ) ) {

@@ -37,8 +37,6 @@ class StrategyFactory implements LoggerAwareInterface {
 	 * @param object           $row_details DB Row of a job.
 	 * @param array            $job_details Job information from the API.
 	 * @param ManagerInterface $manager Job Manager.
-	 *
-	 * @return void
 	 */
 	public function manage( $row_details, $job_details, ManagerInterface $manager ): void {
 

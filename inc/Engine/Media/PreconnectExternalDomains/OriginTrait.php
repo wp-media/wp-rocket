@@ -78,8 +78,6 @@ trait OriginTrait {
 	 * Checks that a lowercased host is a bracketed IPv6 address or an ASCII hostname.
 	 *
 	 * @param string $host Lowercased host.
-	 *
-	 * @return bool
 	 */
 	private function is_valid_origin_host( string $host ): bool {
 		if ( '[' === $host[0] && ']' === substr( $host, -1 ) ) {
@@ -96,8 +94,6 @@ trait OriginTrait {
 	 * @param string $scheme Lowercased scheme.
 	 * @param string $host   Lowercased host.
 	 * @param array  $parts  Parsed URL parts.
-	 *
-	 * @return bool
 	 */
 	private function is_canonical_authority( string $url, string $scheme, string $host, array $parts ): bool {
 		$prefix = $scheme . '://';

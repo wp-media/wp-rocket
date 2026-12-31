@@ -41,7 +41,6 @@ class DeferJS {
 	 * @since 3.8
 	 *
 	 * @param array $options WP Rocket options array.
-	 * @return array
 	 */
 	public function add_option( array $options ): array {
 		$options['exclude_defer_js'] = [];
@@ -55,7 +54,6 @@ class DeferJS {
 	 * @since 3.8
 	 *
 	 * @param string $html HTML content.
-	 * @return string
 	 */
 	public function defer_js( string $html ): string {
 		if ( ! $this->can_defer_js() ) {
@@ -98,7 +96,6 @@ class DeferJS {
 	 * @since 3.8
 	 *
 	 * @param string $html HTML content.
-	 * @return string
 	 */
 	public function defer_inline_js( string $html ): string {
 		if ( ! $this->can_defer_js() ) {
@@ -160,7 +157,6 @@ class DeferJS {
 	 * @since 3.8
 	 *
 	 * @param string $content Inline JS content.
-	 * @return string
 	 */
 	private function inline_js_wrapper( string $content ): string {
 		return "window.addEventListener('DOMContentLoaded', function() {" . $content . '});';
@@ -170,8 +166,6 @@ class DeferJS {
 	 * Checks if we can defer JS
 	 *
 	 * @since 3.8
-	 *
-	 * @return boolean
 	 */
 	private function can_defer_js(): bool {
 		if ( rocket_get_constant( 'DONOTROCKETOPTIMIZE' ) ) {
@@ -189,8 +183,6 @@ class DeferJS {
 	 * Get list of JS files to be excluded from defer JS.
 	 *
 	 * @since 3.8
-	 *
-	 * @return array
 	 */
 	public function get_excluded(): array {
 		if ( ! $this->can_defer_js() ) {
@@ -221,7 +213,6 @@ class DeferJS {
 	 * @since 3.8
 	 *
 	 * @param array $excluded_files Array of excluded files from combine JS.
-	 * @return array
 	 */
 	public function exclude_jquery_combine( array $excluded_files ): array {
 		if ( ! $this->can_defer_js() ) {
@@ -298,8 +289,6 @@ class DeferJS {
 
 	/**
 	 * Get inline exclusions list
-	 *
-	 * @return array
 	 */
 	private function get_inline_exclusions(): array {
 		$lists = $this->data_manager->get_lists();
@@ -309,8 +298,6 @@ class DeferJS {
 
 	/**
 	 * Get external exclusions list
-	 *
-	 * @return array
 	 */
 	private function get_external_exclusions(): array {
 		$lists = $this->data_manager->get_lists();

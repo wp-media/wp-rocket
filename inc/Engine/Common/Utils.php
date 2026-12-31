@@ -8,8 +8,6 @@ class Utils {
 	 * Check if current page is the home page.
 	 *
 	 * @param string $url Current page url.
-	 *
-	 * @return bool
 	 */
 	public static function is_home( string $url ): bool {
 		/**
@@ -31,8 +29,6 @@ class Utils {
 
 	/**
 	 * Checks if current request is coming from our SaaS.
-	 *
-	 * @return bool
 	 */
 	public static function is_saas_visit(): bool {
 		return isset( $_SERVER['HTTP_WPR_OPT_LIST'] );
@@ -40,8 +36,6 @@ class Utils {
 
 	/**
 	 * Checks if current request is coming from our inspector tool.
-	 *
-	 * @return bool
 	 */
 	public static function is_inspector_visit(): bool {
 		return isset( $_GET['wpr_lazyrendercontent'] );// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -52,8 +46,6 @@ class Utils {
 	 *
 	 * @param string $action Action.
 	 * @param array  $params Additional Parameters.
-	 *
-	 * @return string
 	 */
 	public static function get_nonce_post_url( string $action, array $params = [] ): string {
 		$params['action'] = $action;
@@ -139,7 +131,6 @@ class Utils {
 	 *  }
 	 *
 	 * @param bool  $display_general Whether to display the notice on all WP or only WPR dashboard.
-	 * @return void
 	 */
 	public static function display_update_notice( array $notice_info, $display_general = false ): void {
 		$previous_version = $notice_info['previous_version'] ?? '';
@@ -220,7 +211,6 @@ class Utils {
 	 * Clean url's cache.
 	 *
 	 * @param string $url Url to clear cache for.
-	 * @return void
 	 */
 	public static function clean_url( string $url ): void {
 		if ( self::is_home( $url ) ) {

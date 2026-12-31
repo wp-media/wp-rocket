@@ -5,8 +5,6 @@ namespace WP_Rocket\Tests\Integration;
 trait CriticalCssLoopbackTrait {
 	/**
 	 * Mocks the loopback CriticalCSSGeneration::dispatch() sends to admin-ajax.php, keyed for the current user and blog.
-	 *
-	 * @return array
 	 */
 	protected function critical_css_loopback_fixture(): array {
 		$url = add_query_arg(

@@ -126,8 +126,6 @@ abstract class AbstractAPIClient {
 	 * Handle SaaS request error.
 	 *
 	 * @param array|WP_Error $response WP Remote request.
-	 *
-	 * @return bool
 	 */
 	private function check_response( $response ): bool {
 		$this->response_code = is_array( $response )

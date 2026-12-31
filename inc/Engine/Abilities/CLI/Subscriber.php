@@ -35,8 +35,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Registers the `wp rocket abilities-catalog` command with WP-CLI.
-	 *
-	 * @return void
 	 */
 	public function register_commands(): void {
 		\WP_CLI::add_command( 'rocket abilities-catalog', [ $this->command, 'abilities_catalog' ] );

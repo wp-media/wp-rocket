@@ -171,8 +171,6 @@ class DataManagerSubscriber implements Subscriber_Interface {
 	 * enables RocketCDN, and redirects to clean URL.
 	 *
 	 * @since 3.20.5
-	 *
-	 * @return void
 	 */
 	public function handle_rocketcdn_checkout_parameter(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checking URL parameter for redirect, not processing form data.
@@ -231,8 +229,6 @@ class DataManagerSubscriber implements Subscriber_Interface {
 	 * Removes the query parameter and redirects to clean URL.
 	 *
 	 * @since 3.20.5
-	 *
-	 * @return void
 	 */
 	private function remove_query_parameter_and_redirect(): void {
 		$redirect_url = remove_query_arg( 'rocketcdn_checkout' ) . '#page_cdn';
@@ -296,8 +292,6 @@ class DataManagerSubscriber implements Subscriber_Interface {
 	 * short-lived lock below ensures only the first to arrive tracks it, the rest are no-ops.
 	 *
 	 * @param string $source Attribution source for the purchase (e.g. 'banner_cta', 'dashboard_upgrade').
-	 *
-	 * @return void
 	 */
 	private function activate_pro_and_track( string $source ): void {
 		if ( get_transient( self::PURCHASE_TRACKED_LOCK ) ) {
@@ -584,8 +578,6 @@ class DataManagerSubscriber implements Subscriber_Interface {
 	 * This handles the case where site activation failed after checkout.
 	 * When is_active is false but cdn_url is not empty, it means the subscription
 	 * exists but this website isn't activated. We retry the activation automatically.
-	 *
-	 * @return void
 	 */
 	public function maybe_retry_activation(): void {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {
@@ -663,7 +655,6 @@ class DataManagerSubscriber implements Subscriber_Interface {
 	 *
 	 * @param string $new_version Plugin new version.
 	 * @param string $old_version Plugin old version.
-	 * @return void
 	 */
 	public function refresh_cdn_cname( $new_version, $old_version ): void {
 		if ( version_compare( $old_version, '3.17.3', '>=' ) ) {
@@ -765,8 +756,6 @@ class DataManagerSubscriber implements Subscriber_Interface {
 
 	/**
 	 * Handles the manual retry of the fresh-install Pro subscription detection from admin notice.
-	 *
-	 * @return void
 	 */
 	public function handle_manual_retry_pro_detection(): void {
 		$this->subscription_controller->handle_manual_retry_pro_detection();
@@ -779,8 +768,6 @@ class DataManagerSubscriber implements Subscriber_Interface {
 	 * alone reflects the RocketCDN subscription's plan type, not which CDN driver is
 	 * currently active, so relying on it alone would also reset an unrelated BYOCDN (or
 	 * paid) configuration for an account that happens to have a dormant free subscription.
-	 *
-	 * @return void
 	 */
 	public function disable_rocketcdn_free_with_rocket_license_expired(): void {
 		$settings = $this->options_api->get( 'settings', [] );

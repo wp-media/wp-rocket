@@ -20,8 +20,6 @@ class GetTest extends TestCase {
 	 *
 	 * @param array $config   Test configuration.
 	 * @param array $expected Expected assertion data.
-	 *
-	 * @return void
 	 */
 	public function testShouldReturnExpected( array $config, array $expected ): void {
 		$filter = Filters\expectApplied( 'rocket_mcp_options_allowlist' )

@@ -37,8 +37,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add above the fold images to lazyload exclusions
 	 *
 	 * @param array $exclusions Array of excluded patterns.
-	 *
-	 * @return array
 	 */
 	public function add_exclusions( $exclusions ): array {
 		return $this->controller->add_exclusions( $exclusions );

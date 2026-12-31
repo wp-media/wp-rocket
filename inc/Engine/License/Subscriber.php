@@ -160,7 +160,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.24
 	 *
 	 * @param string $html Current HTML of the category.
-	 * @return string
 	 */
 	public function add_promo_banner( $html ): string {
 		if ( '' !== trim( (string) $html ) ) {
@@ -221,7 +220,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.24
 	 *
 	 * @param string $html Current HTML of the category.
-	 * @return string
 	 */
 	public function add_renewal_soon_banner( $html ): string {
 		if ( '' !== trim( (string) $html ) ) {
@@ -239,7 +237,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.24
 	 *
 	 * @param string $html Current HTML of the category.
-	 * @return string
 	 */
 	public function add_renewal_expired_banner( $html ): string {
 		if ( '' !== trim( (string) $html ) ) {
@@ -264,8 +261,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add license expiring warning to OCD label
 	 *
 	 * @param array $args Setting field arguments.
-	 *
-	 * @return array
 	 */
 	public function add_license_expire_warning( $args ): array {
 		return $this->renewal->add_license_expire_warning( $args );
@@ -321,7 +316,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.24
 	 *
 	 * @param string $html Current HTML of the category.
-	 * @return string
 	 */
 	public function add_revoked_banner( $html ): string {
 		if ( '' !== trim( (string) $html ) ) {

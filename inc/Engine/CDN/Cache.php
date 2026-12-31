@@ -26,8 +26,6 @@ class Cache {
 
 	/**
 	 * Clear all site's cache.
-	 *
-	 * @return void
 	 */
 	public function clear_all_cache(): void {
 		rocket_clean_domain();
@@ -35,8 +33,6 @@ class Cache {
 
 	/**
 	 * Clear rocketCDN free pages cache.
-	 *
-	 * @return void
 	 */
 	public function clear_rocketcdn_free_pages_cache(): void {
 		$pages = $this->query->get_all();

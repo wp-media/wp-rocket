@@ -58,8 +58,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add image dimensions if the query string is in the URL.
 	 *
 	 * @param string $buffer Page HTML content.
-	 *
-	 * @return string
 	 */
 	public function image_dimensions_query_string( $buffer ): string {
 		if ( empty( $_GET['wpr_imagedimensions'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended

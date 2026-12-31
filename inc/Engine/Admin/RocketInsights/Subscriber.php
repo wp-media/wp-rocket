@@ -146,8 +146,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 	/**
 	 * Returns an array of events that this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -203,8 +201,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 *
 	 * This method is triggered when the plugin is first installed.
 	 * It schedules both desktop and mobile tests for the homepage URL.
-	 *
-	 * @return void
 	 */
 	public function schedule_homepage_tests(): void {
 		$this->controller->add_homepage();
@@ -251,8 +247,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 	/**
 	 * Schedule recurring AS jobs.
-	 *
-	 * @return void
 	 */
 	public function schedule_jobs(): void {
 		if ( ! $this->context->is_allowed() ) {
@@ -303,8 +297,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * - Feature is not disabled (interval > 0)
 	 *
 	 * @since 3.20.3
-	 *
-	 * @return void
 	 */
 	private function schedule_auto_add_homepage_task(): void {
 		$interval = $this->get_expiry_interval();
@@ -370,8 +362,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Invalidate the global score cache.
 	 *
 	 * Called when any Performance Monitoring job status changes.
-	 *
-	 * @return void
 	 */
 	public function reset_global_score(): void {
 		if ( ! $this->context->is_allowed() ) {
@@ -382,8 +372,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 	/**
 	 * Render the global performance score widget in the main sidebar.
-	 *
-	 * @return void
 	 */
 	public function render_global_score_widget_sidebar(): void {
 		if ( ! $this->context->is_allowed() ) {
@@ -397,8 +385,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 	/**
 	 * Render the redesigned global score component in the dashboard content.
-	 *
-	 * @return void
 	 */
 	public function render_dashboard_global_score(): void {
 		if ( ! $this->context->is_allowed() ) {
@@ -413,8 +399,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 	/**
 	 * Adds homepage for monitoring from the dashboard widget.
-	 *
-	 * @return void
 	 */
 	public function add_homepage_from_widget(): void {
 		$this->controller->add_homepage_from_widget();
@@ -426,8 +410,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Returns false when Rocket Insights is enabled and will render its own notice.
 	 *
 	 * @param bool $display Whether to display the default notice.
-	 *
-	 * @return bool
 	 */
 	public function maybe_display_default_notice( bool $display ): bool {
 		return $display && ! $this->context->is_allowed();
@@ -438,8 +420,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 *
 	 * @param string $message Default notice message.
 	 * @param string $dismiss_key Dismiss key.
-	 *
-	 * @return void
 	 */
 	public function maybe_display_activation_notice( string $message, string $dismiss_key ): void {
 		if ( ! $this->context->is_allowed() ) {
@@ -473,8 +453,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 	/**
 	 * Add homepage from the notice action.
-	 *
-	 * @return void
 	 */
 	public function notice_add_homepage(): void {
 		if (
@@ -605,8 +583,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * If all conditions are met, it adds the homepage and cancels the recurring task.
 	 *
 	 * @since 3.20.3
-	 *
-	 * @return void
 	 */
 	public function maybe_add_homepage_automatically(): void {
 		// Guard: Rocket Insights disabled.
@@ -825,8 +801,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Track user actions in Rocket Insights via AJAX.
 	 *
 	 * Handles tracking for events like expanding metrics or viewing reports.
-	 *
-	 * @return void
 	 */
 	public function track_metric_actions(): void {
 		$this->controller->track_metric_actions();
@@ -863,8 +837,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Tracks the home page event after the user opts in to analytics for the first time.
 	 *
 	 * @param bool $status Indicates the current status of the analytics opt-in.
-	 *
-	 * @return void
 	 */
 	public function track_home_after_analytics_optin( bool $status ): void {
 		$this->controller->track_home_after_analytics_optin( $status );

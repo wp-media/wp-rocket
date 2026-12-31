@@ -77,8 +77,6 @@ class Tracking extends Abstract_Render {
 	 * Sync the is_reseller property with Mixpanel when tracking is allowed.
 	 *
 	 * @param string $consumer_email Consumer email.
-	 *
-	 * @return void
 	 */
 	private function sync_is_reseller_property( string $consumer_email ): void {
 		if ( ! $this->optin->can_track() ) {
@@ -160,8 +158,6 @@ class Tracking extends Abstract_Render {
 	 *
 	 * @param string $new_version The new version of the plugin.
 	 * @param string $old_version The old version of the plugin.
-	 *
-	 * @return void
 	 */
 	public function migrate_optin( string $new_version, string $old_version ): void {
 		if ( version_compare( $old_version, '3.19.1', '>=' ) ) {
@@ -177,8 +173,6 @@ class Tracking extends Abstract_Render {
 
 	/**
 	 * Render the opt-in section.
-	 *
-	 * @return void
 	 */
 	public function render_optin(): void {
 		echo $this->generate( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -191,8 +185,6 @@ class Tracking extends Abstract_Render {
 
 	/**
 	 * Handle AJAX request to toggle opt-in.
-	 *
-	 * @return void
 	 */
 	public function ajax_toggle_optin(): void {
 		check_ajax_referer( 'rocket-ajax' );
@@ -224,8 +216,6 @@ class Tracking extends Abstract_Render {
 
 	/**
 	 * Add opt-in status to admin scripts.
-	 *
-	 * @return void
 	 */
 	public function localize_optin_status(): void {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {
@@ -255,7 +245,6 @@ class Tracking extends Abstract_Render {
 	 * Injects Mixpanel JavaScript SDK when opt-in is enabled.
 	 *
 	 * @since 3.19.2
-	 * @return void
 	 */
 	public function inject_mixpanel_script(): void {
 		// Only inject if user has capability and opt-in is enabled.
@@ -276,8 +265,6 @@ class Tracking extends Abstract_Render {
 	 * Track opt-in change event.
 	 *
 	 * @param bool $status The new opt-in status.
-	 *
-	 * @return void
 	 */
 	public function track_optin_change( $status ): void {
 		$this->mixpanel->track_optin( $status );
@@ -290,8 +277,6 @@ class Tracking extends Abstract_Render {
 	 * @param string $plan       Plan name.
 	 * @param int    $urls_count The current number of URLs being monitored.
 	 * @param string $source     The source of the request.
-	 *
-	 * @return void
 	 */
 	public function track_rocket_insights_url_added( $url, $plan, $urls_count, $source ): void {
 		if ( ! $this->optin->can_track() ) {
@@ -318,8 +303,6 @@ class Tracking extends Abstract_Render {
 	 * @param RocketInsights $row_details Details related to the database row.
 	 * @param array          $job_details Details related to the job.
 	 * @param string         $plan Plan name.
-	 *
-	 * @return void
 	 */
 	public function track_rocket_insights_test( $row_details, $job_details, $plan ): void {
 		if ( ! $this->optin->can_track() ) {
@@ -358,8 +341,6 @@ class Tracking extends Abstract_Render {
 	 *
 	 * @param int    $row_id  The database row ID of the test.
 	 * @param string $context The context where the button was clicked (e.g., 'post type listing').
-	 *
-	 * @return void
 	 */
 	public function track_rocket_insights_view_details( int $row_id, string $context ): void {
 		if ( ! $this->optin->can_track() ) {
@@ -383,8 +364,6 @@ class Tracking extends Abstract_Render {
 	 * @param string     $event_name The name of the event to track.
 	 * @param int|string $row_id     The ID of the test row, or 'all' for global actions.
 	 * @param string     $source     The source of the action (e.g., 'url_expand', 'global_expand', 'post type listing', 'auto_expand_url').
-	 *
-	 * @return void
 	 */
 	public function track_rocket_insights_details_action( $event_name, $row_id, $source ): void {
 		if ( ! $this->optin->can_track() ) {
@@ -404,8 +383,6 @@ class Tracking extends Abstract_Render {
 
 	/**
 	 * Tracks when the RocketCDN activation failed banner is viewed.
-	 *
-	 * @return void
 	 */
 	public function track_rocketcdn_activation_failed_banner_viewed(): void {
 		$this->track_event( 'RocketCDN Activation Failed Banner Viewed' );
@@ -416,7 +393,6 @@ class Tracking extends Abstract_Render {
 	 *
 	 * @param string $event_name The name of the event to track.
 	 * @param array  $event_data An associative array of event data to send with the event.
-	 * @return void
 	 */
 	public function track_event( $event_name, $event_data = [] ): void {
 		if ( ! $this->optin->can_track() ) {
@@ -439,7 +415,6 @@ class Tracking extends Abstract_Render {
 	 * Track when the "Add Homepage" button is clicked for RocketCDN.
 	 *
 	 * @param string $source Either 'add_homepage_button' (CDN settings) or 'admin_notices'.
-	 * @return void
 	 */
 	public function track_add_rocket_cdn_homepage( string $source ): void {
 		if ( ! $this->optin->can_track() ) {
@@ -458,8 +433,6 @@ class Tracking extends Abstract_Render {
 
 	/**
 	 * Track when RocketCDN free-tier is activated.
-	 *
-	 * @return void
 	 */
 	public function track_rocketcdn_free_activated(): void {
 		if ( ! $this->optin->can_track() ) {

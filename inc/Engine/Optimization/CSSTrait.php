@@ -543,8 +543,6 @@ trait CSSTrait {
 	 * Check if path imported before.
 	 *
 	 * @param string $path Path to be checked.
-	 *
-	 * @return bool
 	 */
 	private function check_cached_import( string $path ): bool {
 		return isset( $this->imports[ md5( rocket_realpath( $path ) ) ] );
@@ -555,8 +553,6 @@ trait CSSTrait {
 	 *
 	 * @param string $content CSS content.
 	 * @param bool   $keep_first_charset Keep first charset if true, otherwise remove all charsets.
-	 *
-	 * @return string
 	 */
 	public function handle_charsets( string $content, bool $keep_first_charset = true ): string {
 		$new_content = preg_replace_callback( '/@charset\s+["|\'](.*?)["|\'];?/i', [ $this, 'match_charsets' ], $content );
@@ -576,8 +572,6 @@ trait CSSTrait {
 	 * Match each charset on the CSS file.
 	 *
 	 * @param array $match Match array.
-	 *
-	 * @return string
 	 */
 	private function match_charsets( array $match ): string { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.matchFound
 		if ( is_null( $this->found_charset ) ) {

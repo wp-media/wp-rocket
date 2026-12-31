@@ -112,8 +112,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the cached ignored parameters to the array
 	 *
 	 * @param array $params Array of ignored parameters.
-	 *
-	 * @return array
 	 */
 	public function add_cache_ignored_parameters( array $params = [] ): array {
 		return array_merge( $params, $this->dynamic_lists->get_cache_ignored_parameters() );
@@ -123,8 +121,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the excluded external JS patterns to the array
 	 *
 	 * @param array $excluded Array of excluded patterns.
-	 *
-	 * @return array
 	 */
 	public function add_minify_excluded_external_js( array $excluded = [] ): array {
 		return array_merge( $excluded, $this->dynamic_lists->get_js_minify_excluded_external() );
@@ -134,8 +130,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the JS patterns to move after the combine JS file to the array
 	 *
 	 * @param array $excluded Array of patterns to move.
-	 *
-	 * @return array
 	 */
 	public function add_move_after_combine_js( array $excluded = [] ): array {
 		return array_merge( $excluded, $this->dynamic_lists->get_js_move_after_combine() );
@@ -145,8 +139,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the excluded inline JS patterns to the array
 	 *
 	 * @param array $excluded Array of excluded patterns.
-	 *
-	 * @return array
 	 */
 	public function add_combine_js_excluded_inline( array $excluded = [] ): array {
 
@@ -157,8 +149,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the preload exclusions to the array
 	 *
 	 * @param array $excluded Array of ignored URL regex.
-	 *
-	 * @return array
 	 */
 	public function add_preload_exclusions( array $excluded = [] ): array {
 		return array_merge( $excluded, $this->dynamic_lists->get_preload_exclusions() );
@@ -168,8 +158,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the js files exclusions to the array
 	 *
 	 * @param array $js_files Array of files.
-	 *
-	 * @return array
 	 */
 	public function add_js_exclude_files( array $js_files = [] ): array {
 		return array_merge( $js_files, $this->dynamic_lists->get_js_exclude_files() );
@@ -179,8 +167,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add incompatible plugins to the array
 	 *
 	 * @param array $plugins Array of $plugins.
-	 *
-	 * @return array
 	 */
 	public function add_incompatible_plugins_to_deactivate( $plugins = [] ): array {
 		return array_merge( (array) $plugins, $this->dynamic_lists->get_incompatible_plugins() );
@@ -190,8 +176,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the staging exclusions to the array
 	 *
 	 * @param array $stagings Array of staging urls.
-	 *
-	 * @return array
 	 */
 	public function add_staging_exclusions( $stagings = [] ): array {
 		return array_merge( (array) $stagings, (array) $this->dynamic_lists->get_stagings() );
@@ -201,8 +185,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the LRC exclusions to the array
 	 *
 	 * @param array $exclusions Array of LRC exclusions.
-	 *
-	 * @return array
 	 */
 	public function add_lrc_exclusions( $exclusions ): array {
 		return array_merge( (array) $exclusions, $this->dynamic_lists->get_lrc_exclusions() );
@@ -219,8 +201,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Update dynamic lists during rollback to versions < 3.18.
-	 *
-	 * @return void
 	 */
 	public function maybe_update_lists(): void {
 		if ( version_compare( rocket_get_constant( 'WP_ROCKET_LASTVERSION' ), '3.18', '>=' ) ) {
@@ -234,8 +214,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the media fonts exclusion to the array
 	 *
 	 * @param array $exclusions Array of Media fonts exclusions.
-	 *
-	 * @return array
 	 */
 	public function add_media_fonts_exclusions( array $exclusions ): array {
 		return array_merge( (array) $exclusions, $this->dynamic_lists->get_exclude_media_fonts() );
@@ -245,8 +223,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the MixPanel tracked options to the array
 	 *
 	 * @param array $options Array of tracked options.
-	 *
-	 * @return array
 	 */
 	public function add_mixpanel_tracked_options( array $options ): array {
 		return array_unique( array_merge( (array) $options, $this->dynamic_lists->get_mixpanel_tracked_options() ) );
@@ -258,7 +234,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.20.3
 	 *
 	 * @param int $interval Number of days before license expiry.
-	 * @return int
 	 */
 	public function add_rocket_insights_add_homepage_expiry_interval( int $interval ): int {
 		return $this->dynamic_lists->get_rocket_insights_add_homepage_expiry_interval();

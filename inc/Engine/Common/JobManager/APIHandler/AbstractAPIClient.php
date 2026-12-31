@@ -119,8 +119,6 @@ abstract class AbstractAPIClient {
 	/**
 	 * Transient key storing the end of the "Feature Disabled" pause, one per client (subclasses share their parent's).
 	 * Empty disables the feature.
-	 *
-	 * @return string
 	 */
 	protected function get_feature_disabled_transient_key(): string {
 		return '';
@@ -128,8 +126,6 @@ abstract class AbstractAPIClient {
 
 	/**
 	 * Whether the SaaS feature behind this client is currently paused.
-	 *
-	 * @return bool
 	 */
 	public function is_feature_disabled(): bool {
 		$key = $this->get_feature_disabled_transient_key();
@@ -168,8 +164,6 @@ abstract class AbstractAPIClient {
 	 * Get the pause delay in seconds from the Retry-After header.
 	 *
 	 * @param array $response WP Remote response.
-	 *
-	 * @return int
 	 */
 	private function get_retry_after_delay( array $response ): int {
 		$header = wp_remote_retrieve_header( $response, 'retry-after' );
@@ -237,8 +231,6 @@ abstract class AbstractAPIClient {
 	 * Handle SaaS request error.
 	 *
 	 * @param array|WP_Error $response WP Remote request.
-	 *
-	 * @return bool
 	 */
 	protected function check_response( $response ): bool {
 		$this->response_code = is_array( $response )
@@ -267,7 +259,6 @@ abstract class AbstractAPIClient {
 	 * Validate add to queue response.
 	 *
 	 * @param array $response Response array to be validated.
-	 * @return bool
 	 */
 	abstract public function validate_add_to_queue_response( array $response ): bool;
 

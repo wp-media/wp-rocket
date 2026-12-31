@@ -115,8 +115,6 @@ class Data extends AbstractASQueue {
 
 	/**
 	 * Check if the feature & analytics are enabled.
-	 *
-	 * @return bool
 	 */
 	private function is_enabled(): bool {
 		return $this->options->get( 'host_fonts_locally', 0 ) && $this->options->get( 'analytics_enabled', 0 );

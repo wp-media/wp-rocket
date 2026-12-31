@@ -32,8 +32,6 @@ class Settings {
 	 * @since 3.7
 	 *
 	 * @param array $options WP Rocket options array.
-	 *
-	 * @return array
 	 */
 	public function add_options( $options ): array {
 		$options = (array) $options;
@@ -84,8 +82,6 @@ class Settings {
 	 *
 	 * @param array         $input    Array of values submitted from the form.
 	 * @param AdminSettings $settings Settings class instance.
-	 *
-	 * @return array
 	 */
 	public function sanitize_options( $input, $settings ): array {
 		$input['delay_js']                     = $settings->sanitize_checkbox( $input, 'delay_js' );
@@ -112,8 +108,6 @@ class Settings {
 	 *
 	 * @param array $value     The new, unserialized option value.
 	 * @param array $old_value The old option value.
-	 *
-	 * @return array
 	 */
 	public function maybe_disable_combine_js( $value, $old_value ): array {
 		if ( ! isset( $value['delay_js'], $value['minify_concatenate_js'] ) ) {
@@ -202,8 +196,6 @@ class Settings {
 	 * Check if current exclusion list has the default list.
 	 *
 	 * @since 3.9.1
-	 *
-	 * @return bool
 	 */
 	public static function exclusion_list_has_default(): bool {
 		$current_list = get_rocket_option( 'delay_js_exclusions', [] );

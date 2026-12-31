@@ -178,8 +178,6 @@ class APIClient {
 
 	/**
 	 * Releases the subscription fetch lock.
-	 *
-	 * @return void
 	 */
 	private function release_subscription_fetch_lock(): void {
 		delete_option( self::SUBSCRIPTION_FETCH_LOCK );

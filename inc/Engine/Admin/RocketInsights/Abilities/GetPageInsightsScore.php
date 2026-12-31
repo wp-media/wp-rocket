@@ -133,8 +133,6 @@ Do not open or read GTmetrix report_url links. You may show them as complementar
 
 	/**
 	 * Checks if the current user has permission to execute this ability.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -144,8 +142,6 @@ Do not open or read GTmetrix report_url links. You may show them as complementar
 	 * Executes the ability to get page insights score.
 	 *
 	 * @param array|null $input The input data containing the URL to look up.
-	 *
-	 * @return array
 	 */
 	public function execute( $input = null ): array {
 		$this->track_event(

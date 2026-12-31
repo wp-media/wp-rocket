@@ -61,8 +61,6 @@ class CdnStateBridge implements Subscriber_Interface {
 	/**
 	 * Backfills cdn_state for sites upgrading from a version where the key never existed, so
 	 * Utils::did_setting_change() has a populated old value to compare the first real transition against.
-	 *
-	 * @return void
 	 */
 	public function backfill_cdn_state_on_upgrade(): void {
 		$settings = $this->options_api->get( 'settings', [] );
@@ -89,8 +87,6 @@ class CdnStateBridge implements Subscriber_Interface {
 	 *
 	 * @param mixed $old_value Previous wp_rocket_settings value.
 	 * @param mixed $value     New wp_rocket_settings value.
-	 *
-	 * @return void
 	 */
 	public function reconcile( $old_value, $value ): void {
 		if ( ! is_array( $old_value ) || ! is_array( $value ) ) {
@@ -122,8 +118,6 @@ class CdnStateBridge implements Subscriber_Interface {
 	 *
 	 * @param mixed $value   Value returned by an earlier callback on this filter, or null.
 	 * @param mixed $default Default value the caller passed to get_rocket_option()/Options_Data::get().
-	 *
-	 * @return string|null
 	 */
 	public function resolve_live( $value, $default ): ?string {
 		if ( $this->subscription_controller->is_cancelled_outside_grace_period() ) {

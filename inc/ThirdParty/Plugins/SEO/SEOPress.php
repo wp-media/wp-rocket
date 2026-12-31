@@ -26,8 +26,6 @@ class SEOPress implements Subscriber_Interface, PluginCompatibilityInterface {
 
 	/**
 	 * Whether SEOPress is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return function_exists( 'seopress_get_toggle_option' );

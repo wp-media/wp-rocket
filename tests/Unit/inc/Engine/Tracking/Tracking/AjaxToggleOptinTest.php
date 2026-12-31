@@ -64,8 +64,6 @@ class AjaxToggleOptinTest extends TestCase {
 
 	/**
 	 * @dataProvider configTestData
-	 *
-	 * @return void
 	 */
 	public function testShouldDoExpected( $config, $expected ): void {
 		Functions\when( 'check_ajax_referer' )

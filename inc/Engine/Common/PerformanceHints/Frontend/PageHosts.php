@@ -135,8 +135,6 @@ class PageHosts {
 	 * Sets the HTML of the current page. Hosts are collected from it the first time they are needed.
 	 *
 	 * @param string $html Page HTML.
-	 *
-	 * @return void
 	 */
 	public function set_html( string $html ): void {
 		$this->html       = $html;
@@ -148,8 +146,6 @@ class PageHosts {
 	 * Checks that every URL is relative or points to a host the page loads resources from.
 	 *
 	 * @param string[] $urls URLs to check.
-	 *
-	 * @return bool
 	 */
 	public function are_allowed( array $urls ): bool {
 		foreach ( $urls as $url ) {
@@ -165,8 +161,6 @@ class PageHosts {
 	 * Checks that a URL is relative or points to a host the page loads resources from.
 	 *
 	 * @param mixed $url URL to check.
-	 *
-	 * @return bool
 	 */
 	public function is_allowed( $url ): bool {
 		if ( ! is_string( $url ) || '' === $url ) {
@@ -229,8 +223,6 @@ class PageHosts {
 	 * the page HTML can use either. Both forms must match.
 	 *
 	 * @param string $host Host.
-	 *
-	 * @return string
 	 */
 	public static function normalize_host( string $host ): string {
 		$host = strtolower( $host );
@@ -353,8 +345,6 @@ class PageHosts {
 	 * value (data-snippet="<textarea>") is part of the value, not the start of a block that hides the rest of the page.
 	 *
 	 * @param string $html Page HTML.
-	 *
-	 * @return string
 	 */
 	private function remove_text_content( string $html ): string {
 		$result = '';
@@ -432,8 +422,6 @@ class PageHosts {
 	 * Checks if a <link> tag loads a stylesheet: rel="stylesheet", or rel="preload" as="style" (asynchronous CSS).
 	 *
 	 * @param array<int|string, string> $attributes Tag attributes.
-	 *
-	 * @return bool
 	 */
 	private function is_stylesheet_link( array $attributes ): bool {
 		$rels = $this->get_rels( $attributes );
@@ -560,8 +548,6 @@ class PageHosts {
 	 *
 	 * @param string $url  URL, absolute or relative.
 	 * @param string $base Absolute URL of the referencing file.
-	 *
-	 * @return string
 	 */
 	private function resolve_url( string $url, string $base ): string {
 		if ( '' !== $this->get_host( $url ) ) {

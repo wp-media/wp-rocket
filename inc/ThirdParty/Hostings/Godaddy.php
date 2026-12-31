@@ -73,8 +73,6 @@ class Godaddy implements Subscriber_Interface {
 	 * @since 3.9.1
 	 *
 	 * @param  string $rules htaccess rules.
-	 *
-	 * @return string
 	 */
 	public function remove_html_expire( $rules ): string {
 		$rules = preg_replace( '@\s*#\s*Your document html@', '', $rules );

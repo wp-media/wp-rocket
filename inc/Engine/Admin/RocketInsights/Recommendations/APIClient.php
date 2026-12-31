@@ -188,7 +188,6 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 	 * Force this value to be true for the Job Manager to consider the request successful because this APIClient won't be used in queue.
 	 *
 	 * @param array $response Response data.
-	 * @return bool
 	 */
 	public function validate_add_to_queue_response( array $response ): bool {
 		return true;

@@ -9,8 +9,6 @@ use WP_Rocket\ThirdParty\PluginCompatibilityInterface;
 class ThirstyAffiliates implements Subscriber_Interface, PluginCompatibilityInterface {
 	/**
 	 * Whether ThirstyAffiliates is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		if ( ! function_exists( 'is_plugin_active' ) ) {
@@ -38,8 +36,6 @@ class ThirstyAffiliates implements Subscriber_Interface, PluginCompatibilityInte
 	 *
 	 * @param string[] $excluded Array of excluded patterns.
 	 * @param string[] $default Array of default excluded patterns.
-	 *
-	 * @return array
 	 */
 	public function exclude_link_prefix( $excluded, $default ): array {
 		if ( ! is_array( $excluded ) ) { // @phpstan-ignore-line

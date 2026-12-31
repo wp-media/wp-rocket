@@ -43,8 +43,6 @@ class OneCom implements Subscriber_Interface {
 
 	/**
 	 * Check if one.com cdn is enabled.
-	 *
-	 * @return boolean
 	 */
 	public function is_oc_cdn_enabled(): bool {
 		return rocket_get_constant( 'vcaching', false ) && rest_sanitize_boolean( get_option( 'oc_cdn_enabled' ) );
@@ -75,7 +73,6 @@ class OneCom implements Subscriber_Interface {
 	 * From 3.12.5.2 we are excluding new wp-content directory paths if it's not the normal one.
 	 *
 	 * @param array $files Array of files to be excluded.
-	 * @return array
 	 */
 	public function exclude_from_cdn( array $files ): array {
 		if ( ! $this->is_oc_cdn_enabled() ) {
@@ -96,7 +93,6 @@ class OneCom implements Subscriber_Interface {
 	 * modes on top of it would conflict.
 	 *
 	 * @param array $sections CDN sections data.
-	 * @return array
 	 */
 	public function disable_cdn_mode_toggle( array $sections ): array {
 		if ( ! $this->is_oc_cdn_enabled() ) {
@@ -129,8 +125,6 @@ class OneCom implements Subscriber_Interface {
 
 	/**
 	 * Purge varnish cache.
-	 *
-	 * @return boolean
 	 */
 	public function should_display_varnish_auto_purge_input(): bool {
 		return ! $this->is_varnish_active();
@@ -140,7 +134,6 @@ class OneCom implements Subscriber_Interface {
 	 * Set varnish addon title
 	 *
 	 * @param array $settings Varnish settings field data.
-	 * @return array
 	 */
 	public function maybe_set_varnish_addon_title( array $settings ): array {
 
@@ -174,8 +167,6 @@ class OneCom implements Subscriber_Interface {
 	 * `usercontent.one/wp/...` value. An empty string means no rewrite: it is returned when the domain or host
 	 * is missing, and on oneHoP for the bare domain, multisite, or any host that is not exactly one DNS label
 	 * under the domain.
-	 *
-	 * @return string
 	 */
 	public function build_cname(): string {
 		if ( empty( $_SERVER['ONECOM_DOMAIN_NAME'] ) || empty( $_SERVER['HTTP_HOST'] ) ) {
@@ -241,7 +232,6 @@ class OneCom implements Subscriber_Interface {
 	 *
 	 * @param bool   $show CDN mode toggle would be displayed.
 	 * @param string $mode CDN mode identifier (rocketcdn_free|rocketcdn_paid|byocdn).
-	 * @return bool
 	 */
 	public function maybe_display_cdn_mode_toggle( $show, $mode ): bool {
 		return ! $this->is_oc_cdn_enabled();

@@ -47,8 +47,6 @@ class Test_MaybeDisplayRocketcdnCta extends TestCase {
 
 	/**
 	 * Sets up the test fixture.
-	 *
-	 * @return void
 	 */
 	public function set_up(): void {
 		parent::set_up();
@@ -83,8 +81,6 @@ class Test_MaybeDisplayRocketcdnCta extends TestCase {
 	 *
 	 * @param array $config   Test configuration.
 	 * @param bool  $expected Expected return value.
-	 *
-	 * @return void
 	 */
 	public function testShouldReturnExpectedResult( array $config, bool $expected ): void {
 		if ( isset( $config['is_loading'] ) ) {

@@ -11,7 +11,6 @@ class Context extends AbstractContext implements ContextInterface {
 	 * Determine if the action is allowed.
 	 *
 	 * @param array $data Data to pass to the context.
-	 * @return bool
 	 */
 	public function is_allowed( array $data = [] ): bool {
 		if ( $this->options->get( 'wp_rocket_no_licence', 0 ) ) {
@@ -28,8 +27,6 @@ class Context extends AbstractContext implements ContextInterface {
 
 	/**
 	 * Determines if the page is mobile and separate cache for mobile files is enabled.
-	 *
-	 * @return bool
 	 */
 	public function is_mobile_allowed(): bool {
 		return $this->options->get( 'cache_mobile', 0 )

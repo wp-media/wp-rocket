@@ -23,8 +23,6 @@ class Flatsome implements Subscriber_Interface {
 	 * @since 3.11
 	 *
 	 * @param array $patterns Array of patterns to preserve.
-	 *
-	 * @return array
 	 */
 	public function preserve_patterns( $patterns ): array {
 

@@ -43,8 +43,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Returns an array of events this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -57,8 +55,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Registers the ability to get the cache status for a URL, post, or term.
-	 *
-	 * @return void
 	 */
 	public function register_check_cache_status_ability(): void {
 		if ( ! $this->abilities_context->is_enabled() ) {
@@ -70,8 +66,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Registers the ability to get a sitewide cache health summary.
-	 *
-	 * @return void
 	 */
 	public function register_check_cache_health_ability(): void {
 		if ( ! $this->abilities_context->is_enabled() ) {

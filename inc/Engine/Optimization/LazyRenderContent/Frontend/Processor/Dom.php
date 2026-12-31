@@ -40,8 +40,6 @@ class Dom implements ProcessorInterface {
 	 * Sets the exclusions list
 	 *
 	 * @param string[] $exclusions The list of patterns to exclude from hash injection.
-	 *
-	 * @return void
 	 */
 	public function set_exclusions( $exclusions ): void {
 		$this->exclusions = $exclusions;
@@ -49,8 +47,6 @@ class Dom implements ProcessorInterface {
 
 	/**
 	 * Gets the exclusions pattern
-	 *
-	 * @return string
 	 */
 	private function get_exclusions_pattern(): string {
 		if ( empty( $this->exclusions ) ) {

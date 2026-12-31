@@ -8,8 +8,6 @@ use WP_Rocket\Engine\Common\Context\ContextInterface;
 interface ActivationFactoryInterface {
 	/**
 	 * Provides a Context interface
-	 *
-	 * @return ContextInterface
 	 */
 	public function get_context(): ContextInterface;
 }

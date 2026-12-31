@@ -52,8 +52,6 @@ class Currency {
 	 *       - both: wrap both price and currency symbol individually.
 	 * @param array        $span_classes Span classes.
 	 * @param bool         $with_space With space between currency and price or not, default with no space.
-	 *
-	 * @return string
 	 */
 	public static function format_price_with_currency_symbol( $price, string $currency, string $wrap_span = '', array $span_classes = [], $with_space = false ): string {
 		$currency_symbol = self::get_symbol( $currency );
@@ -79,7 +77,6 @@ class Currency {
 	 * Check if currency is euro or not.
 	 *
 	 * @param string $currency Currency to be tested.
-	 * @return bool
 	 */
 	public static function is_euro( $currency ): bool {
 		return 'EUR' === $currency;
@@ -90,7 +87,6 @@ class Currency {
 	 *
 	 * @param int|float|string $item Item can be string, float, or integer.
 	 * @param string           $classnames Class attribute.
-	 * @return string
 	 */
 	private static function wrap_span( $item, $classnames = '' ): string {
 		return sprintf( '<span class="%s">%s</span>', $classnames, $item );

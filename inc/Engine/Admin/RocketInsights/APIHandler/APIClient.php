@@ -17,8 +17,6 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 
 	/**
 	 * Transient key storing the end of the "Feature Disabled" pause.
-	 *
-	 * @return string
 	 */
 	protected function get_feature_disabled_transient_key(): string {
 		return 'wp_rocket_rocket_insights_feature_disabled';
@@ -162,7 +160,6 @@ class APIClient extends AbstractAPIClient implements LoggerAwareInterface {
 	 * Validate add to queue response if it's valid or not..
 	 *
 	 * @param array $response Response array.
-	 * @return bool
 	 */
 	public function validate_add_to_queue_response( array $response ): bool {
 		return ! empty( $response['uuid'] );

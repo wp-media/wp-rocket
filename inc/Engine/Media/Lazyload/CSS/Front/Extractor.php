@@ -22,7 +22,6 @@ class Extractor {
 	 *
 	 * @param string $content CSS content.
 	 * @param string $file_url File we are extracting css from.
-	 * @return array
 	 */
 	public function extract( string $content, string $file_url = '' ): array {
 
@@ -156,7 +155,6 @@ class Extractor {
 	 *
 	 * @param string $content Content from the CSS property.
 	 * @param string $file_url URL of the css file.
-	 * @return array
 	 */
 	protected function extract_urls( string $content, string $file_url = '' ): array {
 
@@ -214,8 +212,6 @@ class Extractor {
 	 * a separate line.
 	 *
 	 * @param string $css_content The css content to be formatted.
-	 *
-	 * @return string
 	 */
 	protected function reformat_css( string $css_content ): string {
 		$matches = $this->find( '(.*?\{.*?\})', $css_content, 's', PREG_PATTERN_ORDER );
@@ -255,8 +251,6 @@ class Extractor {
 	 *
 	 * @param string $url URL to check.
 	 * @param array  $ignored_urls List of ignored URLs.
-	 *
-	 * @return bool
 	 */
 	protected function is_url_ignored( string $url, array $ignored_urls ): bool {
 		foreach ( $ignored_urls as $ignored_url ) {
@@ -272,8 +266,6 @@ class Extractor {
 	 *
 	 * @param string $url URL to complete.
 	 * @param string $file_url URL of the CSS File.
-	 *
-	 * @return string
 	 */
 	protected function make_url_complete( string $url, string $file_url ): string {
 		$host = wp_parse_url( $url, PHP_URL_HOST );
@@ -295,8 +287,6 @@ class Extractor {
 	 *
 	 * @param string $rel  Relative URL to transform.
 	 * @param string $base Base URL.
-	 *
-	 * @return string
 	 */
 	protected function transform_relative_to_absolute( string $rel, string $base = '' ): string {
 		if ( ! is_null( wp_parse_url( $rel, PHP_URL_SCHEME ) ) ) {
@@ -339,8 +329,6 @@ class Extractor {
 	 * Check if the URL is external.
 	 *
 	 * @param string $url URL to check.
-	 *
-	 * @return bool
 	 */
 	protected function is_url_external( string $url ): bool {
 		$host = wp_parse_url( $url, PHP_URL_HOST );

@@ -119,8 +119,6 @@ class RemoteSettingsClient extends AbstractSafeAPIClient {
 	 * Flushes the remote settings data cache.
 	 *
 	 * @since 3.20.3
-	 *
-	 * @return void
 	 */
 	public function flush_cache(): void {
 		delete_transient( $this->get_transient_key() );

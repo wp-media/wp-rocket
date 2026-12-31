@@ -14,15 +14,11 @@ interface CacheInterface extends \WP_Rocket\Dependencies\Psr\SimpleCache\CacheIn
 
 	/**
 	 * Is the root path available.
-	 *
-	 * @return bool
 	 */
 	public function is_accessible(): bool;
 
 	/**
 	 * Get root path from the cache.
-	 *
-	 * @return string
 	 */
 	public function get_root_path(): string;
 

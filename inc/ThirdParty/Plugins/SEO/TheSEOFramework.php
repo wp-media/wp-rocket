@@ -27,8 +27,6 @@ class TheSEOFramework implements Subscriber_Interface, PluginCompatibilityInterf
 
 	/**
 	 * Whether The SEO Framework is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		if ( ! function_exists( 'the_seo_framework' ) ) {

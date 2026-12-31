@@ -43,8 +43,6 @@ class GetOptions implements AbilitiesInterface {
 	 * Intersected with the allowlist.
 	 *
 	 * @since 3.24.3
-	 *
-	 * @return array
 	 */
 	public function schema(): array {
 		$schema_definitions = [
@@ -425,8 +423,6 @@ class GetOptions implements AbilitiesInterface {
 
 	/**
 	 * Registers the ability to get WP Rocket options.
-	 *
-	 * @return void
 	 */
 	public function register(): void {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
@@ -471,8 +467,6 @@ Unless the user asks for another format, present settings as a grouped dashboard
 
 	/**
 	 * Checks if the current user has permission to get WP Rocket options.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -480,8 +474,6 @@ Unless the user asks for another format, present settings as a grouped dashboard
 
 	/**
 	 * Executes the ability to get WP Rocket options, returning only allowlisted options.
-	 *
-	 * @return array
 	 */
 	public function execute(): array {
 		$this->track_event(

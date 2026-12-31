@@ -83,8 +83,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 
 	/**
 	 * Sets up the test fixture.
-	 *
-	 * @return void
 	 */
 	public function set_up(): void {
 		parent::set_up();
@@ -106,8 +104,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 
 	/**
 	 * Creates a Controller instance under test.
-	 *
-	 * @return Controller
 	 */
 	private function get_controller(): Controller {
 		return new Controller(
@@ -130,8 +126,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 	 *
 	 * @param array $config   Test configuration.
 	 * @param bool  $expected Expected value of limit_reached.
-	 *
-	 * @return void
 	 */
 	public function testShouldSetLimitReachedCorrectly( array $config, bool $expected ): void {
 		$this->context->shouldReceive( 'is_forced_off' )
@@ -229,8 +223,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 	/**
 	 * Tests that add_rocketcdn_free_section marks the section active when the
 	 * applied RocketCDN state is the free tier.
-	 *
-	 * @return void
 	 */
 	public function testShouldMarkActiveWhenRocketcdnStateIsFree(): void {
 		$this->context->shouldReceive( 'is_forced_off' )
@@ -324,8 +316,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 	 * ROCKETCDN_FREE_TYPE while is_subscription_creation_loading() is true - any render
 	 * during that window (a reload, another tab) must not show the toggle as off just
 	 * because of that marker.
-	 *
-	 * @return void
 	 */
 	public function testShouldMarkActiveWhileSubscriptionCreationIsOngoing(): void {
 		$this->context->shouldReceive( 'get_driver' )
@@ -408,8 +398,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 	/**
 	 * Tests that add_rocketcdn_free_section surfaces the expired-licence tooltip
 	 * alongside is_forced_off when the WP Rocket licence is invalid.
-	 *
-	 * @return void
 	 */
 	public function testShouldSurfaceExpiredLicenceTooltipWhenForcedOff(): void {
 		$this->context->shouldReceive( 'get_driver' )
@@ -496,8 +484,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 	 * state of 'rocketcdn_free' with get_applied_cdn_state() still resolving away from
 	 * CDN_STATE_NOTHING kept the status text reading "active" even though the toggle
 	 * was already forced off.
-	 *
-	 * @return void
 	 */
 	public function testShouldShowToggleOffWhenForcedOffEvenIfStateIsStillActive(): void {
 		$this->context->shouldReceive( 'get_driver' )
@@ -572,8 +558,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 
 	/**
 	 * Shared mock setup used by upgrade_url guard tests.
-	 *
-	 * @return void
 	 */
 	private function set_up_upgrade_url_mocks(): void {
 		$this->context->shouldReceive( 'get_driver' )->andReturn( Context::ROCKETCDN_TYPE );
@@ -605,8 +589,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 	/**
 	 * Tests that upgrade_url is populated with the express checkout URL for an eligible account
 	 * on a live site.
-	 *
-	 * @return void
 	 */
 	public function testShouldPopulateUpgradeUrlForEligibleAccount(): void {
 		$this->set_up_upgrade_url_mocks();
@@ -628,8 +610,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 	/**
 	 * Tests that upgrade_url is empty for white-label accounts so they can't trigger the
 	 * checkout flow (which the modal guard in add_subscription_modal() also prevents).
-	 *
-	 * @return void
 	 */
 	public function testShouldNotPopulateUpgradeUrlForWhiteLabelAccount(): void {
 		$this->set_up_upgrade_url_mocks();
@@ -646,8 +626,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 
 	/**
 	 * Tests that upgrade_url is empty for reseller accounts.
-	 *
-	 * @return void
 	 */
 	public function testShouldNotPopulateUpgradeUrlForResellerAccount(): void {
 		$this->set_up_upgrade_url_mocks();
@@ -664,8 +642,6 @@ class Test_AddRocketcdnFreeSection extends TestCase {
 	/**
 	 * Tests that upgrade_url is empty for non-live (staging) sites; the express checkout
 	 * is intended for live sites only, matching the guard in add_subscription_modal().
-	 *
-	 * @return void
 	 */
 	public function testShouldNotPopulateUpgradeUrlForNonLiveSite(): void {
 		$this->set_up_upgrade_url_mocks();

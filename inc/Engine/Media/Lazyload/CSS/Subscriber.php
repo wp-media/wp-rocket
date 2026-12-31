@@ -156,7 +156,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Replace CSS images by the lazyloaded version.
 	 *
 	 * @param string $html page HTML.
-	 * @return string
 	 */
 	public function maybe_replace_css_images( string $html ): string {
 		if ( ! $this->context->is_allowed() ) {
@@ -243,7 +242,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Create the lazyload file for CSS files.
 	 *
 	 * @param array $data Data sent.
-	 * @return array
 	 */
 	public function create_lazy_css_files( array $data ): array {
 		if ( ! key_exists( 'html', $data ) || ! key_exists( 'css_files', $data ) ) {
@@ -323,7 +321,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Add the lazy tag to the current HTML.
 	 *
 	 * @param array $data Data sent.
-	 * @return array
 	 */
 	public function add_lazy_tag( array $data ): array {
 		if ( ! key_exists( 'html', $data ) || ! key_exists( 'lazyloaded_images', $data ) ) {
@@ -403,7 +400,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 *
 	 * @param string $content Content to generate lazy for.
 	 * @param string $url URL of the file we are extracting content from.
-	 * @return LazyloadedContent
 	 */
 	protected function generate_content( string $content, string $url = '' ): LazyloadedContent {
 		$urls           = $this->extractor->extract( $content, $url );
@@ -436,7 +432,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Create the lazyload file for inline CSS.
 	 *
 	 * @param array $data Data sent.
-	 * @return array
 	 */
 	public function create_lazy_inline_css( array $data ): array {
 
@@ -476,7 +471,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Format a URL.
 	 *
 	 * @param string $url URL to format.
-	 * @return string
 	 */
 	protected function format_url( string $url ): string {
 		return strtok( $url, '?' );
@@ -526,8 +520,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
 	/**
 	 * Is the feature activated.
-	 *
-	 * @return bool
 	 */
 	protected function is_activated(): bool {
 		return (bool) $this->options->get( 'lazyload_css_bg_img', false );
@@ -571,7 +563,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Add hashes.
 	 *
 	 * @param array $tags Tags.
-	 * @return array
 	 */
 	protected function add_hashes( array $tags ): array {
 		return array_map(
@@ -593,7 +584,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Return mapping file URL.
 	 *
 	 * @param string $url Resource URL.
-	 * @return string
 	 */
 	protected function get_mapping_file_url( string $url ): string {
 		return $this->format_url( $url ) . '.json';
@@ -603,8 +593,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Add timestamp to URL.
 	 *
 	 * @param string $url Asset Url.
-	 *
-	 * @return string
 	 */
 	protected function generate_asset_url( string $url ): string {
 		$parsed_query = wp_parse_url( $url, PHP_URL_QUERY );
@@ -625,7 +613,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Generate the context for logs.
 	 *
 	 * @param array $data Data to pass to logs.
-	 * @return array
 	 */
 	protected function generate_log_context( array $data = [] ): array {
 		return array_merge(
@@ -641,7 +628,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 *
 	 * @param string $content Content to protect.
 	 * @param array  $css_files CSS files from the content.
-	 * @return ProtectedContent
 	 */
 	protected function protect_css_urls( string $content, array $css_files ): ProtectedContent {
 		usort(
@@ -668,7 +654,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Exclude SVG from lazy loaded images.
 	 *
 	 * @param array $urls URLs to exclude.
-	 * @return array
 	 */
 	public function remove_svg_from_lazyload_css( array $urls ): array {
 		$urls[] = 'data:image/svg+xml';

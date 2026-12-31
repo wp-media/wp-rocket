@@ -124,8 +124,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Checks if we should filter the value for the Varnish purge.
-	 *
-	 * @return bool
 	 */
 	private function should_filter_varnish(): bool {
 		// This filter is documented in inc/Addon/Varnish.php.
@@ -720,8 +718,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Can rewrite protocol
-	 *
-	 * @return bool
 	 */
 	private function can_protocol_rewrite(): bool {
 		return $this->options->get( 'do_cloudflare', 0 )

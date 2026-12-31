@@ -10,8 +10,6 @@ use WP_Rocket\ThirdParty\ReturnTypesTrait;
 class WPXCloud extends AbstractNoCacheHost {
 	/**
 	 * Array of events this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -27,7 +25,6 @@ class WPXCloud extends AbstractNoCacheHost {
 	 * Adds WPX Cloud Varnish IP to varnish IPs array
 	 *
 	 * @param mixed $varnish_ip Varnish IP.
-	 * @return array
 	 */
 	public function varnish_ip( $varnish_ip ): array {
 		if ( ! is_array( $varnish_ip ) ) {
@@ -43,7 +40,6 @@ class WPXCloud extends AbstractNoCacheHost {
 	 * Displays custom title for the Varnish add-on
 	 *
 	 * @param array $settings Array of settings for Varnish.
-	 * @return array
 	 */
 	public function varnish_addon_title( array $settings ): array {
 		$settings['varnish_auto_purge']['title'] = sprintf(
@@ -57,8 +53,6 @@ class WPXCloud extends AbstractNoCacheHost {
 
 	/**
 	 * Append cache control header.
-	 *
-	 * @return string
 	 */
 	public function append_cache_control_header(): string {
 		$header  = '<IfModule mod_headers.c>' . PHP_EOL;
@@ -70,8 +64,6 @@ class WPXCloud extends AbstractNoCacheHost {
 
 	/**
 	 * Performs these actions during the plugin activation.
-	 *
-	 * @return void
 	 */
 	public function activate(): void {
 		parent::activate();
@@ -81,8 +73,6 @@ class WPXCloud extends AbstractNoCacheHost {
 
 	/**
 	 * Append cache control header.
-	 *
-	 * @return void
 	 */
 	public function append_cache_control_header_on_activation(): void {
 		add_filter( 'after_rocket_htaccess_rules', [ $this, 'append_cache_control_header' ] );

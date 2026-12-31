@@ -46,7 +46,6 @@ class Meta {
 	 * Add the WP Rocket meta generator tag to the HTML
 	 *
 	 * @param string $html The HTML content.
-	 * @return string
 	 */
 	public function add_meta_generator( $html ): string {
 		if ( rocket_bypass() ) {
@@ -153,8 +152,6 @@ class Meta {
 	 * Check whether the licence is known to be expired.
 	 *
 	 * An expiration of 0 means the customer data is unavailable, so the licence is treated as not expired.
-	 *
-	 * @return bool
 	 */
 	private function is_license_expired(): bool {
 		return 0 !== $this->user->get_license_expiration() && $this->user->is_license_expired();
@@ -164,8 +161,6 @@ class Meta {
 	 * Remove WP Rocket features comments from the HTML
 	 *
 	 * @param string $html The HTML content.
-	 *
-	 * @return string
 	 */
 	private function remove_features_comments( $html ): string {
 		$result = preg_replace( '/<!-- wpr_[^-]* -->/i', '', $html );

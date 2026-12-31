@@ -107,8 +107,6 @@ class RegisterCheckCacheHealthAbilityTest extends TestCase {
 	 * Seeds the Preload cache table with the rows fixture for the given test method.
 	 *
 	 * @param string $test_method Name of the calling test method, used as the fixture key.
-	 *
-	 * @return void
 	 */
 	private function seed_cache_rows( string $test_method ): void {
 		$rows = require WP_ROCKET_TESTS_FIXTURES_DIR . '/inc/Engine/Preload/Abilities/CheckCacheHealth/RegisterCheckCacheHealthAbilityTest.php';
@@ -134,8 +132,6 @@ class RegisterCheckCacheHealthAbilityTest extends TestCase {
 	 * pre_get_rocket_option_manual_preload filter is the established pattern this codebase
 	 * uses instead — see tests/Integration/inc/Engine/Preload/Subscriber/*.php and
 	 * tests/Integration/inc/Engine/HealthCheck/HealthCheck/missedCron.php.
-	 *
-	 * @return void
 	 */
 	private function enable_manual_preload(): void {
 		$this->manual_preload = 1;
@@ -144,8 +140,6 @@ class RegisterCheckCacheHealthAbilityTest extends TestCase {
 
 	/**
 	 * Disables the manual_preload option for the duration of the current test.
-	 *
-	 * @return void
 	 */
 	private function disable_manual_preload(): void {
 		$this->manual_preload = 0;
@@ -165,8 +159,6 @@ class RegisterCheckCacheHealthAbilityTest extends TestCase {
 	 * Set up user with or without permission.
 	 *
 	 * @param bool $has_permission Whether user should have permission.
-	 *
-	 * @return void
 	 */
 	private function set_up_user( bool $has_permission ): void {
 		$admin = get_role( 'administrator' );

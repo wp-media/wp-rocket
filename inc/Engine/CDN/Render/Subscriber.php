@@ -75,8 +75,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.23.3
 	 *
 	 * @param array $sections CDN driver sections.
-	 *
-	 * @return array
 	 */
 	public function add_applied_cdn_state_to_cdn_section( array $sections ): array {
 		return $this->controller->add_applied_cdn_state_to_cdn_section( $sections );
@@ -88,8 +86,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.22
 	 *
 	 * @param array $sections CDN driver sections.
-	 *
-	 * @return array
 	 */
 	public function add_rocketcdn_paid_section( array $sections ): array {
 		return $this->controller->add_rocketcdn_paid_section( $sections );
@@ -101,8 +97,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.22
 	 *
 	 * @param array $sections CDN driver sections.
-	 *
-	 * @return array
 	 */
 	public function add_rocketcdn_free_section( array $sections ): array {
 		return $this->controller->add_rocketcdn_free_section( $sections );
@@ -114,8 +108,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.22
 	 *
 	 * @param array $sections CDN driver sections.
-	 *
-	 * @return array
 	 */
 	public function add_exclude_cdn_section( array $sections ): array {
 		return $this->controller->add_exclude_cdn_section( $sections );
@@ -127,8 +119,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.22
 	 *
 	 * @param array $sections CDN driver sections.
-	 *
-	 * @return array
 	 */
 	public function add_purge_cdn_cache_section( array $sections ): array {
 		return $this->controller->add_purge_cdn_cache_section( $sections );
@@ -138,8 +128,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Renders the built-in CDN page list table.
 	 *
 	 * @since 3.22
-	 *
-	 * @return void
 	 */
 	public function render_built_in_page_list(): void {
 		$this->controller->render_built_in_page_list();
@@ -149,8 +137,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Renders the built-in CDN page list rows.
 	 *
 	 * @since 3.22
-	 *
-	 * @return void
 	 */
 	public function render_built_in_page_rows(): void {
 		$this->controller->render_built_in_page_rows();
@@ -160,8 +146,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Renders the CDN driver tabs.
 	 *
 	 * @since 3.22
-	 *
-	 * @return void
 	 */
 	public function render_cdn_driver_tabs(): void {
 		$this->controller->render_cdn_driver_tabs();
@@ -173,8 +157,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.22
 	 *
 	 * @param array $fields Existing settings fields array.
-	 *
-	 * @return array
 	 */
 	public function add_exclusions_fields( array $fields ): array {
 		return $this->controller->add_exclusions_fields( $fields );
@@ -186,8 +168,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @param bool $display Whether to display the CTA. Default true.
 	 *
 	 * @since 3.22
-	 *
-	 * @return bool
 	 */
 	public function maybe_display_rocketcdn_cta( bool $display = true ): bool {
 		return $this->controller->maybe_display_rocketcdn_cta( $display );
@@ -197,8 +177,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Syncs the forced pause tracking option state on WP Rocket settings screen.
 	 *
 	 * @param \WP_Screen $screen Current screen object.
-	 *
-	 * @return void
 	 */
 	public function maybe_sync_forced_off_tracking_state( \WP_Screen $screen ): void {
 		$this->controller->maybe_sync_forced_off_tracking_state( $screen );
@@ -221,8 +199,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Renders the expired WP Rocket license notice.
 	 *
 	 * @since 3.22
-	 *
-	 * @return void
 	 */
 	public function render_expired_wpr_licence_notice(): void {
 		$this->controller->render_expired_wpr_licence_notice();
@@ -232,8 +208,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Renders the reseller-banned notice.
 	 *
 	 * @since 3.23.1
-	 *
-	 * @return void
 	 */
 	public function render_reseller_banned_notice(): void {
 		$this->controller->render_reseller_banned_notice();
@@ -246,8 +220,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @param int   $pages_count             Number of pages using RocketCDN.
 	 * @param bool  $is_subscription_loading Whether the subscription is loading.
 	 * @param bool  $free                    Whether this is for the free version.
-	 *
-	 * @return array
 	 */
 	public function get_free_status_indicator_texts( array $texts, int $pages_count, bool $is_subscription_loading, bool $free ): array {
 		return $this->controller->get_free_status_indicator_texts( $texts, $pages_count, $is_subscription_loading, $free );
@@ -260,8 +232,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @param int   $pages_count             Number of pages using RocketCDN.
 	 * @param bool  $is_subscription_loading Whether the subscription is loading.
 	 * @param bool  $free                    Whether this is for the free version.
-	 *
-	 * @return array
 	 */
 	public function get_paid_status_indicator_texts( array $texts, int $pages_count, bool $is_subscription_loading, bool $free ): array {
 		return $this->controller->get_paid_status_indicator_texts( $texts, $pages_count, $is_subscription_loading, $free );
@@ -271,8 +241,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Disables RocketCDN for paid subscriptions after cancellation.
 	 *
 	 * @since 3.23.4
-	 *
-	 * @return void
 	 */
 	public function maybe_disable_rocketcdn_paid_after_cancellation(): void {
 		$this->controller->maybe_disable_rocketcdn_paid_after_cancellation();
@@ -299,8 +267,6 @@ class Subscriber implements Subscriber_Interface {
 	/**
 	 * Localizes the `cdn_mode`/`cdn_status` tracking axis properties for JS-side
 	 * Mixpanel tracking.
-	 *
-	 * @return void
 	 */
 	public function localize_tracking_data(): void {
 		$this->controller->localize_tracking_data();

@@ -65,7 +65,6 @@ class Test_GetDriver extends TestCase {
 	 * Builds a rocketcdn_status transient payload from the fixture config.
 	 *
 	 * @param array $config Fixture config.
-	 * @return array
 	 */
 	private function build_transient( array $config ): array {
 		if ( ! empty( $config['has_active_subscription'] ) ) {

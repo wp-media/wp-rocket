@@ -181,7 +181,6 @@ class PurgeActionsSubscriber implements Subscriber_Interface {
 	 *
 	 * @param array $old_value An array of previous values for the settings.
 	 * @param array $value An array of submitted values for the settings.
-	 * @return void
 	 */
 	public function purge_cache_reject_uri_partially( array $old_value, array $value ): void {
 		$this->purge->purge_cache_reject_uri_partially( $old_value, $value );

@@ -257,8 +257,6 @@ class WPRocketUninstall {
 	 * Removes the AI Assistant's chat data: Application Passwords and the library's sweep event, on every site.
 	 *
 	 * An error in the library must not stop the rest of the uninstall.
-	 *
-	 * @return void
 	 */
 	private function uninstall_support_chat(): void {
 		if ( ! class_exists( WapClient::class ) ) {
@@ -309,8 +307,6 @@ class WPRocketUninstall {
 
 	/**
 	 * Deletes every user's support chat permission choices, stored by the WAP chat library.
-	 *
-	 * @return void
 	 */
 	private function delete_support_chat_permissions(): void {
 		global $wpdb;
@@ -337,7 +333,6 @@ class WPRocketUninstall {
 	 * Used for transients with a dynamic suffix (e.g. rocket_cname_valid_<md5>).
 	 *
 	 * @param string $prefix Transient name prefix (without the _transient_ storage prefix).
-	 * @return void
 	 */
 	private function delete_transients_by_prefix( string $prefix ): void {
 		global $wpdb;

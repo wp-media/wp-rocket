@@ -269,8 +269,6 @@ class Controller {
 
 	/**
 	 * Display banner.
-	 *
-	 * @return bool
 	 */
 	public function display_banner(): bool {
 		if ( ! $this->context->is_allowed() ) {
@@ -284,8 +282,6 @@ class Controller {
 
 	/**
 	 * Get user data for the settings.
-	 *
-	 * @return array
 	 */
 	public function get_license_data(): array {
 		$sku      = $this->user->get_rocket_insights_addon_sku_active();
@@ -449,8 +445,6 @@ class Controller {
 	 * Track user actions in Rocket Insights via AJAX.
 	 *
 	 * Handles tracking for events like expanding metrics or viewing reports.
-	 *
-	 * @return void
 	 */
 	public function track_metric_actions(): void {
 		$events = [
@@ -498,8 +492,6 @@ class Controller {
 	 * If not, it triggers the tracking of the Rocket Insights test.
 	 *
 	 * @param bool $status Indicates the current status of the analytics opt-in.
-	 *
-	 * @return void
 	 */
 	public function track_home_after_analytics_optin( bool $status ): void {
 		// Bail out if user disabled analytics.

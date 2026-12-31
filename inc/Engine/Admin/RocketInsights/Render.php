@@ -168,7 +168,6 @@ class Render extends Abstract_Render {
 	 * Render the redesigned global score component displayed on the dashboard.
 	 *
 	 * @param array $data Global score data.
-	 * @return void
 	 */
 	public function render_dashboard_global_score( array $data ): void {
 		echo $this->get_dashboard_global_score( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic content is escaped in the view.
@@ -178,7 +177,6 @@ class Render extends Abstract_Render {
 	 * Render the dashboard state displayed when Rocket Insights is disabled or unavailable.
 	 *
 	 * @param bool $is_local Whether the site is a local (non-live) site.
-	 * @return void
 	 */
 	public function render_dashboard_disabled_state( bool $is_local ): void {
 		$data = [
@@ -197,7 +195,6 @@ class Render extends Abstract_Render {
 	 * Generate the HTML of the redesigned global score component displayed on the dashboard.
 	 *
 	 * @param array $data Global score data.
-	 * @return string
 	 */
 	public function get_dashboard_global_score( array $data ): string {
 		return $this->generate(
@@ -261,7 +258,6 @@ class Render extends Abstract_Render {
 	 * used to determine if the row should be auto-expanded.
 	 *
 	 * @param int $id Row ID of the test to check.
-	 * @return bool
 	 */
 	private function is_first_completed_test( int $id ): bool {
 		return $this->query->is_first_completed( $id );
@@ -310,7 +306,6 @@ class Render extends Abstract_Render {
 	 * Get details row classes based on the current row and GET parameters to determine if it should be expanded or not.
 	 *
 	 * @param object $row The data object representing a single row (page) in the rocket insights list.
-	 * @return array
 	 */
 	private function get_details_classes( $row ): array {
 		$classes = [
@@ -332,7 +327,6 @@ class Render extends Abstract_Render {
 	 * Get item row classes based on the current row and GET parameters to determine if it should be expanded or not.
 	 *
 	 * @param object $row The data object representing a single row (page) in the rocket insights list.
-	 * @return array
 	 */
 	private function get_item_classes( $row ): array {
 		$classes = [
@@ -436,8 +430,6 @@ class Render extends Abstract_Render {
 	 *
 	 * @param string $type The context in which the button is used. Accepts 'rocket-insights'.
 	 * @param array  $data Data to be passed to the button template.
-	 *
-	 * @return void
 	 */
 	public function render_add_page_btn( string $type, array $data ): void {
 		echo $this->get_add_page_btn( $type, $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -552,8 +544,6 @@ class Render extends Abstract_Render {
 	 *
 	 * @param string $url The URL of the post.
 	 * @param int    $post_id Post ID of post.
-	 *
-	 * @return void
 	 */
 	public function render_rocket_insights_column( string $url, int $post_id ): void {
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template handles escaping.

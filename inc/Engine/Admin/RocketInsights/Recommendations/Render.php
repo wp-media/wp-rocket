@@ -89,7 +89,6 @@ class Render extends Abstract_Render {
 	 * Render the redesigned recommendations component displayed on the dashboard.
 	 *
 	 * @param array|false $recommendations Recommendations data or false if not cached.
-	 * @return void
 	 */
 	public function render_dashboard_recommendations( $recommendations ): void {
 		echo $this->get_dashboard_recommendations( $recommendations ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic content is escaped in the view.
@@ -99,7 +98,6 @@ class Render extends Abstract_Render {
 	 * Generate the HTML of the redesigned recommendations component displayed on the dashboard.
 	 *
 	 * @param array|false $recommendations Recommendations data or false if not cached.
-	 * @return string
 	 */
 	public function get_dashboard_recommendations( $recommendations ): string {
 		$page_title = __( 'Dashboard', 'rocket' );
@@ -121,7 +119,6 @@ class Render extends Abstract_Render {
 	 *
 	 * @param array|false $cached_data Recommendations data or false if not cached.
 	 * @param string      $page_title  Title of the page showing the recommendations, used in the chat prompt of "More info".
-	 * @return array
 	 */
 	private function get_widget_data( $cached_data, string $page_title ): array {
 		$widget_data = [

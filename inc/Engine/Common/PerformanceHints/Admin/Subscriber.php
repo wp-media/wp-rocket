@@ -52,8 +52,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Return an array of events that this subscriber listens to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -90,8 +88,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Callback for truncating performance hints tables
-	 *
-	 * @return void
 	 */
 	public function truncate_tables(): void {
 		$this->controller->truncate_tables();
@@ -101,8 +97,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Callback for deleting row or update post.
 	 *
 	 * @param int $post_id The post ID.
-	 *
-	 * @return void
 	 */
 	public function delete_post( int $post_id ): void {
 		$this->controller->delete_post( $post_id );
@@ -112,8 +106,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Callback for Deleting Performance hints optimization row on update or delete term.
 	 *
 	 * @param int $term_id The term ID.
-	 *
-	 * @return void
 	 */
 	public function delete_term( int $term_id ): void {
 		$this->controller->delete_term( $term_id );
@@ -123,8 +115,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Deletes rows when triggering clean from admin
 	 *
 	 * @param array $clean An array containing the status and message.
-	 *
-	 * @return array
 	 */
 	public function truncate_from_admin( $clean ): array {
 		return $this->controller->truncate_from_admin( $clean );
@@ -156,8 +146,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param string $new_version New plugin version.
 	 * @param string $old_version Old plugin version.
-	 *
-	 * @return void
 	 */
 	public function clear_beacon_data_on_upgrade( $new_version, $old_version ): void {
 		$this->controller->clear_beacon_data_on_upgrade( $new_version, $old_version );
@@ -167,8 +155,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add clear performance hints data to WP Rocket admin bar menu
 	 *
 	 * @param WP_Admin_Bar $wp_admin_bar WP_Admin_Bar instance, passed by reference.
-	 *
-	 * @return void
 	 */
 	public function add_clear_performance_hints_menu_item( WP_Admin_Bar $wp_admin_bar ): void {
 		$this->admin_bar->add_clear_performance_menu_item( $wp_admin_bar );
@@ -180,8 +166,6 @@ class Subscriber implements Subscriber_Interface {
 	 * @since 3.24.4
 	 *
 	 * @param array $actions Quick actions data.
-	 *
-	 * @return array
 	 */
 	public function add_clear_performance_hints_quick_action( $actions ): array {
 		return $this->admin_bar->add_clear_performance_hints_quick_action( (array) $actions );
@@ -191,8 +175,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add clear performance data hints for current url to WP Rocket admin bar menu
 	 *
 	 * @param WP_Admin_Bar $wp_admin_bar WP_Admin_Bar instance, passed by reference.
-	 *
-	 * @return void
 	 */
 	public function add_clear_url_performance_hints_menu_item( WP_Admin_Bar $wp_admin_bar ): void {
 		$this->admin_bar->add_clear_url_performance_hints_menu_item( $wp_admin_bar );
@@ -201,8 +183,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Truncate Performance Hints tables when clicking on the dashboard button/menu
-	 *
-	 * @return void
 	 */
 	public function clean_performance_hints(): void {
 		$this->clean->clean_performance_hints();
@@ -210,8 +190,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Truncate performance hints the current URL.
-	 *
-	 * @return void
 	 */
 	public function clean_url_performance_hints(): void {
 		$this->clean->clean_url_performance_hints();
@@ -219,8 +197,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Show admin notice after clearing Performance Hints tables.
-	 *
-	 * @return void
 	 */
 	public function clean_performance_hint_result(): void {
 		$this->notices->clean_performance_hint_result();

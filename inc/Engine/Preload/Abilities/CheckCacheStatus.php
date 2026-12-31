@@ -40,8 +40,6 @@ class CheckCacheStatus implements AbilitiesInterface {
 
 	/**
 	 * Registers the ability to get the Preload cache status for a URL, post, or term.
-	 *
-	 * @return void
 	 */
 	public function register(): void {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
@@ -124,8 +122,6 @@ If tracked is false, tell the user the URL is not currently tracked by Preload (
 
 	/**
 	 * Checks if the current user has permission to get the cache status.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -135,8 +131,6 @@ If tracked is false, tell the user the URL is not currently tracked by Preload (
 	 * Executes the ability to get the Preload cache status for a URL, post, or term.
 	 *
 	 * @param array|null $input Input containing url, or post_id, or term_id + taxonomy.
-	 *
-	 * @return array
 	 */
 	public function execute( $input = null ): array {
 		$this->track_event(
@@ -222,8 +216,6 @@ If tracked is false, tell the user the URL is not currently tracked by Preload (
 	 * Resolves the URL to look up from the given identifier.
 	 *
 	 * @param array $input Input parameters.
-	 *
-	 * @return string|null
 	 */
 	private function resolve_url( array $input ): ?string {
 		if ( ! empty( $input['url'] ) ) {
@@ -253,8 +245,6 @@ If tracked is false, tell the user the URL is not currently tracked by Preload (
 	 * Builds the error response shape.
 	 *
 	 * @param string $message Error message.
-	 *
-	 * @return array
 	 */
 	private function error_response( string $message ): array {
 		return [

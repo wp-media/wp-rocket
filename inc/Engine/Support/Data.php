@@ -74,8 +74,6 @@ class Data {
 
 	/**
 	 * Returns the active options
-	 *
-	 * @return array
 	 */
 	public function get_active_options(): array {
 		$active_options = array_intersect_key( $this->to_send, array_filter( $this->options->get_options() ) );

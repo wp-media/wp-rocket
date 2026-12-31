@@ -60,8 +60,6 @@ class ClearWebsiteCache implements AbilitiesInterface {
 
 	/**
 	 * Checks if the current user has permission to execute this ability.
-	 *
-	 * @return bool
 	 */
 	public function check_permissions(): bool {
 		return current_user_can( 'rocket_manage_options' );
@@ -69,8 +67,6 @@ class ClearWebsiteCache implements AbilitiesInterface {
 
 	/**
 	 * Executes the ability to clear website cache.
-	 *
-	 * @return array
 	 */
 	public function execute(): array {
 		$this->track_event(

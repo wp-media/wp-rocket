@@ -39,8 +39,6 @@ class Revoked extends Abstract_Render {
 	 * loss of access to features, and returns the rendered banner template.
 	 *
 	 * @since 3.24
-	 *
-	 * @return string
 	 */
 	public function get_revoked_banner(): string {
 		if ( ! $this->can_display() ) {
@@ -71,8 +69,6 @@ class Revoked extends Abstract_Render {
 	 * This method checks if the current user should see the revoked site notice,
 	 * ensures it is not the WP Rocket settings page, and then displays a dismissible
 	 * error notice informing the user of the revoked state.
-	 *
-	 * @return void
 	 */
 	public function maybe_display_revoked_notice(): void {
 		if ( ! $this->can_display() ) {

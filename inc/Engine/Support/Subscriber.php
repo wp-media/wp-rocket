@@ -122,7 +122,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Add the WP Rocket meta generator tag to the HTML
 	 *
 	 * @param string $html The HTML content.
-	 * @return string
 	 */
 	public function add_meta_generator( $html ): string {
 		return $this->meta->add_meta_generator( $html );
@@ -132,8 +131,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Boots the WAP chat library: registers its AJAX handlers.
 	 *
 	 * The library is bundled under WP Rocket's namespace prefix, so it does not boot itself.
-	 *
-	 * @return void
 	 */
 	public function boot_wap_client(): void {
 		Bootstrap::boot();
@@ -141,8 +138,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Loads the WAP chat library's translations.
-	 *
-	 * @return void
 	 */
 	public function load_wap_client_textdomain(): void {
 		Bootstrap::load_textdomain();
@@ -153,8 +148,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * The column is registered only when the configuration is available and WordPress Application Passwords can
 	 * be used. The menu and the floating link follow the result, see is_chat_registered().
-	 *
-	 * @return void
 	 */
 	public function register_column(): void {
 		$this->chat_registered = false;
@@ -178,8 +171,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Checks whether the support chat column was registered in this request.
 	 *
 	 * Only meaningful after the `admin_init` action, which registers it.
-	 *
-	 * @return bool
 	 */
 	public function is_chat_registered(): bool {
 		return $this->chat_registered;
@@ -190,8 +181,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * For screens without the chat column, such as the admin bar. The licence key and the user data are
 	 * checked first and cannot be overridden by the filters.
-	 *
-	 * @return bool
 	 */
 	public function has_assistant(): bool {
 		if ( ! $this->can_use_assistant() ) {
@@ -220,8 +209,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Revokes the support chat's Application Passwords, for every user and on every site.
-	 *
-	 * @return void
 	 */
 	public function revoke_app_passwords(): void {
 		WapClient::revoke_app_passwords( self::PRODUCT );
@@ -261,8 +248,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Gets the issuer URL: WP_ROCKET_WAP_ISSUER_URL when it is a non-empty string (trimmed), the live one otherwise.
 	 *
 	 * Used for both the allowed hosts and the chat configuration, so the host that is allowed is the one that is fetched.
-	 *
-	 * @return string
 	 */
 	private function get_issuer_url(): string {
 		$override = rocket_get_constant( 'WP_ROCKET_WAP_ISSUER_URL', false );
@@ -292,8 +277,6 @@ class Subscriber implements Subscriber_Interface {
 	 *
 	 * @param string $host   Lowercase host to check.
 	 * @param string $domain Lowercase domain.
-	 *
-	 * @return bool
 	 */
 	private function is_host_in_domain( string $host, string $domain ): bool {
 		if ( '' === $host || '' === $domain ) {
@@ -467,8 +450,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Explains on the settings page why the support chat can't connect when WordPress Application Passwords are unavailable.
 	 *
 	 * The chat authenticates with an Application Password, so without one the widget can only fail to connect.
-	 *
-	 * @return void
 	 */
 	public function maybe_display_unavailable_notice(): void {
 		if ( ! current_user_can( 'rocket_manage_options' ) ) {
@@ -518,8 +499,6 @@ class Subscriber implements Subscriber_Interface {
 	 * assistant or the `rocket_support_chat_available` filter is false. The value is passed to the admin script.
 	 *
 	 * @param bool $available True when the assistant is available.
-	 *
-	 * @return bool
 	 */
 	public function filter_assistant_available( $available ): bool {
 		return (bool) $available && $this->can_use_assistant() && $this->is_chat_filter_on();
@@ -531,8 +510,6 @@ class Subscriber implements Subscriber_Interface {
 	 * The script receives the value as a string, '1' or ''.
 	 *
 	 * @param array $data Localize script data.
-	 *
-	 * @return array
 	 */
 	public function add_localize_script_data( $data ): array {
 		$data = (array) $data;
@@ -547,8 +524,6 @@ class Subscriber implements Subscriber_Interface {
 	 * Checks the licence key locally, then the assistant access of the user.
 	 *
 	 * Not memoized: the key check is local and the shared user is kept current by the refresh of the customer data.
-	 *
-	 * @return bool
 	 */
 	private function can_use_assistant(): bool {
 		if ( ! rocket_valid_key() ) {
@@ -560,8 +535,6 @@ class Subscriber implements Subscriber_Interface {
 
 	/**
 	 * Applies the `rocket_support_chat_available` filter.
-	 *
-	 * @return bool
 	 */
 	private function is_chat_filter_on(): bool {
 		/**

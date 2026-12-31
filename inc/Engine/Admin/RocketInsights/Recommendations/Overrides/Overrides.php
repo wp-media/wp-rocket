@@ -19,7 +19,6 @@ class Overrides {
 	 * Registers an override.
 	 *
 	 * @param Override_Interface $override Override to register.
-	 * @return void
 	 */
 	public function add( Override_Interface $override ): void {
 		$this->overrides[ $override->get_option_slug() ][] = $override;
@@ -29,7 +28,6 @@ class Overrides {
 	 * Drops the recommendations an override removes, without applying any other override.
 	 *
 	 * @param array $recommendations Recommendations, each needing at least an option_slug.
-	 * @return array
 	 */
 	public function remove_hidden( array $recommendations ): array {
 		foreach ( $recommendations as $index => $recommendation ) {
@@ -48,7 +46,6 @@ class Overrides {
 	 * Applies the registered overrides to the formatted recommendations, dropping the ones an override removes.
 	 *
 	 * @param array $recommendations Formatted recommendations.
-	 * @return array
 	 */
 	public function apply_all( array $recommendations ): array {
 		$applied = [];

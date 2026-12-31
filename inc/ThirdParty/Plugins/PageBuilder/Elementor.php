@@ -48,8 +48,6 @@ class Elementor implements Subscriber_Interface, PluginCompatibilityInterface {
 
 	/**
 	 * Whether the target third-party plugin is active.
-	 *
-	 * @return bool
 	 */
 	public static function is_activated(): bool {
 		return rocket_has_constant( 'ELEMENTOR_VERSION' );
@@ -153,8 +151,6 @@ class Elementor implements Subscriber_Interface, PluginCompatibilityInterface {
 	 * @since 3.10.9
 	 *
 	 * @param array $excluded Array of excluded patterns.
-	 *
-	 * @return array
 	 */
 	public function exclude_post_css( $excluded ): array {
 		if ( ! $this->elementor_use_external_file() ) {
@@ -179,8 +175,6 @@ class Elementor implements Subscriber_Interface, PluginCompatibilityInterface {
 	 * @since 3.10.9
 	 *
 	 * @param array $excluded_files Array of excluded patterns.
-	 *
-	 * @return array
 	 */
 	public function exclude_js( $excluded_files ): array {
 		if ( ! $this->options->get( 'minify_concatenate_js', false ) ) {
@@ -196,7 +190,6 @@ class Elementor implements Subscriber_Interface, PluginCompatibilityInterface {
 	 * Remove rocket metabox option from post.
 	 *
 	 * @param array $cpts Custom post type.
-	 * @return array
 	 */
 	public function remove_rocket_option( array $cpts ): array {
 		if ( isset( $cpts['elementor_library'] ) ) {
@@ -211,7 +204,6 @@ class Elementor implements Subscriber_Interface, PluginCompatibilityInterface {
 	 *
 	 * @param boolean $should_skip Should skip rocket option to admin bar.
 	 * @param mixed   $post Post object.
-	 * @return boolean
 	 */
 	public function skip_admin_bar_option( bool $should_skip, $post ): bool {
 		if ( null === $post ) {

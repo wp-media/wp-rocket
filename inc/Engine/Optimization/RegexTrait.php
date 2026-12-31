@@ -109,8 +109,6 @@ trait RegexTrait {
 	 * Replace HTML comments.
 	 *
 	 * @param string $html HTML content.
-	 *
-	 * @return string
 	 */
 	protected function replace_html_comments( string $html ): string {
 		$this->html_replace = [];

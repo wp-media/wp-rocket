@@ -40,8 +40,6 @@ class Controller implements ControllerInterface {
 
 	/**
 	 * Add Preconnect external domains data to the database
-	 *
-	 * @return array
 	 */
 	public function add_data(): array {
 		check_ajax_referer( 'rocket_beacon', 'rocket_beacon_nonce' );
@@ -129,8 +127,6 @@ class Controller implements ControllerInterface {
 	 * This method is called via AJAX. It checks if there is existing preconnect domains data for the current URL and device type.
 	 * If the data exists, it returns a JSON success response with true. If the data does not exist, it returns a JSON success response with false.
 	 * If the context is not allowed, it returns a JSON error response with false.
-	 *
-	 * @return array
 	 */
 	public function check_data(): array {
 		$payload = [

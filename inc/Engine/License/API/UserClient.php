@@ -152,7 +152,6 @@ class UserClient extends AbstractSafeAPIClient {
 	 * the edge in front of it answers 403 with an HTML page instead, so a 403 is a rejection whatever its body.
 	 *
 	 * @param array $response Response object.
-	 * @return bool
 	 */
 	private function is_licence_rejection( $response ): bool {
 		$code = (int) wp_remote_retrieve_response_code( $response );

@@ -8,8 +8,6 @@ use WP_Rocket\Event_Management\Subscriber_Interface;
 class WPMeteor implements Subscriber_Interface {
 	/**
 	 * Returns an array of events that this subscriber wants to listen to.
-	 *
-	 * @return array
 	 */
 	public static function get_subscribed_events(): array {
 		return [
@@ -26,8 +24,6 @@ class WPMeteor implements Subscriber_Interface {
 	 * @since 3.9.2
 	 *
 	 * @param array $field Delay JS field data array.
-	 *
-	 * @return array
 	 */
 	public function maybe_disable_delay_js_field( $field ): array {
 		if ( ! is_plugin_active( 'wp-meteor/wp-meteor.php' ) ) {

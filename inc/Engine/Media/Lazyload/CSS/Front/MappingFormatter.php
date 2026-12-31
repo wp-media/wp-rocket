@@ -8,7 +8,6 @@ class MappingFormatter {
 	 * Format data for the Mapping file.
 	 *
 	 * @param array $data Data to format.
-	 * @return array
 	 */
 	public function format( array $data ): array {
 		$formatted_urls = [];
@@ -77,7 +76,6 @@ class MappingFormatter {
 	 * Remove pseudo classes from the selector while mapping on each selector.
 	 *
 	 * @param string $selector Selector to clean.
-	 * @return string
 	 */
 	public function remove_pseudo_classes_for_selector( string $selector ): string {
 		$selector = preg_replace( '/::[\w-]+/', '', $selector );
@@ -102,7 +100,6 @@ class MappingFormatter {
 	 * Remove pseudo classes from the selector.
 	 *
 	 * @param string $selector Selector to clean.
-	 * @return string
 	 */
 	protected function remove_pseudo_classes( string $selector ): string {
 		$selectors = explode( ',', $selector );

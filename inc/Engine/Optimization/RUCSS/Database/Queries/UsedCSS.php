@@ -114,8 +114,6 @@ class UsedCSS extends AbstractQuery {
 	 * Get number of rows with the same hash value.
 	 *
 	 * @param string $hash Hash.
-	 *
-	 * @return int
 	 */
 	public function count_rows_by_hash( string $hash ): int {
 		return $this->query(

@@ -17,8 +17,6 @@ use WP_Rocket\Tests\Unit\TestCase;
 class SchemaTest extends TestCase {
 	/**
 	 * Test schema() keeps only allowlisted options that have a definition.
-	 *
-	 * @return void
 	 */
 	public function testShouldReturnDefinitionsOfAllowedOptionsOnly(): void {
 		$allowed_options = Mockery::mock( AllowedOptions::class );

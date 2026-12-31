@@ -79,8 +79,6 @@ class DuplicatesCleanup {
 
 	/**
 	 * Checks if the duplicates were already removed.
-	 *
-	 * @return bool
 	 */
 	public function is_done(): bool {
 		return (bool) $this->options_api->get( UsedCSS_Table::DEDUPED_OPTION, false );
@@ -132,8 +130,6 @@ class DuplicatesCleanup {
 
 	/**
 	 * Flags the cleanup as done and drops the stale job_id cache entries.
-	 *
-	 * @return void
 	 */
 	private function complete(): void {
 		$this->options_api->set( UsedCSS_Table::DEDUPED_OPTION, 1 );

@@ -49,8 +49,6 @@ class Settings {
 	 * @since 3.9
 	 *
 	 * @param array $options WP Rocket options array.
-	 *
-	 * @return array
 	 */
 	public function add_options( $options ): array {
 		$options = (array) $options;
@@ -65,8 +63,6 @@ class Settings {
 	 * Determines if Remove Unused CSS option is enabled.
 	 *
 	 * @since 3.9
-	 *
-	 * @return boolean
 	 */
 	public function is_enabled(): bool {
 
@@ -80,8 +76,6 @@ class Settings {
 	 *
 	 * @param array         $input    Array of values submitted from the form.
 	 * @param AdminSettings $settings Settings class instance.
-	 *
-	 * @return array
 	 */
 	public function sanitize_options( array $input, AdminSettings $settings ): array {
 		$input['remove_unused_css']          = $settings->sanitize_checkbox( $input, 'remove_unused_css' );
@@ -96,8 +90,6 @@ class Settings {
 	 * @since 3.10
 	 *
 	 * @param array $field_args Array of field to be added to settings page.
-	 *
-	 * @return array
 	 */
 	public function set_optimize_css_delivery_value( $field_args ): array {
 		if ( 'optimize_css_delivery' !== $field_args['id'] ) {
@@ -117,8 +109,6 @@ class Settings {
 	 * @since 3.10
 	 *
 	 * @param array $field_args Array of field to be added to settings page.
-	 *
-	 * @return array
 	 */
 	public function set_optimize_css_delivery_method_value( $field_args ): array {
 		if ( 'optimize_css_delivery_method' !== $field_args['id'] ) {
@@ -146,8 +136,6 @@ class Settings {
 	 * @param bool $check_enabled check if RUCSS is enabled.
 	 *
 	 * @since 3.11
-	 *
-	 * @return bool
 	 */
 	private function can_display_notice( $check_enabled = true ): bool {
 		$screen = get_current_screen();

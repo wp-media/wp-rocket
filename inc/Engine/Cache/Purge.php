@@ -265,7 +265,6 @@ class Purge {
 	 *
 	 * @param array $old_value An array of previous values for the settings.
 	 * @param array $value An array of submitted values for the settings.
-	 * @return void
 	 */
 	public function purge_cache_reject_uri_partially( array $old_value, array $value ): void {
 		// Bail out if cache_reject_uri key is not in the settings array.

@@ -78,8 +78,6 @@ class AbstractTable extends Table implements TableInterface {
 
 	/**
 	 * Get all rows which were not accessed in the last month.
-	 *
-	 * @return array
 	 */
 	public function get_old_rows(): array {
 		if ( ! $this->exists() ) {
@@ -176,8 +174,6 @@ class AbstractTable extends Table implements TableInterface {
 
 	/**
 	 * Get exists transient name.
-	 *
-	 * @return string
 	 */
 	public function get_exists_transient_name(): string {
 		return $this->name . '_exists';

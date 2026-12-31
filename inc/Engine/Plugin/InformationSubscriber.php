@@ -87,8 +87,6 @@ class InformationSubscriber implements Subscriber_Interface {
 	 * Adds the WP tested version value from our API
 	 *
 	 * @param string $wp_tested_version WP tested version.
-	 *
-	 * @return string
 	 */
 	public function add_wp_tested_version( $wp_tested_version ): string {
 		$info = $this->get_plugin_information();

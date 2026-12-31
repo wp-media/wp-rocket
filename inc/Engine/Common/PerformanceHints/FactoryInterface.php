@@ -12,36 +12,26 @@ use WP_Rocket\Engine\Common\Context\ContextInterface;
 interface FactoryInterface {
 	/**
 	 * Provides an Ajax interface.
-	 *
-	 * @return AjaxControllerInterface
 	 */
 	public function get_ajax_controller(): AjaxControllerInterface;
 
 	/**
 	 * Provides a Frontend interface.
-	 *
-	 * @return FrontendControllerInterface
 	 */
 	public function get_frontend_controller(): FrontendControllerInterface;
 
 	/**
 	 * Provides a Table interface.
-	 *
-	 * @return TableInterface
 	 */
 	public function table(): TableInterface;
 
 	/**
 	 * Provides a Queries interface.
-	 *
-	 * @return QueryInterface
 	 */
 	public function queries(): QueryInterface;
 
 	/**
 	 * Provides a Context interface
-	 *
-	 * @return ContextInterface
 	 */
 	public function get_context(): ContextInterface;
 }

@@ -472,7 +472,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Add the excluded uri from the preload to the filter.
 	 *
 	 * @param array $regexes regexes containing excluded uris.
-	 * @return array
 	 */
 	public function add_preload_excluded_uri( $regexes ): array {
 		$preload_excluded_uri = (array) $this->options->get( 'preload_excluded_uri', [] );
@@ -537,8 +536,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Such a URL could leave the cache folder or act as a pattern when its cache is cleared.
 	 *
 	 * @param string $url URL to check.
-	 *
-	 * @return bool
 	 */
 	private function is_unsafe_url( string $url ): bool {
 		do {

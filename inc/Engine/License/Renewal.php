@@ -54,8 +54,6 @@ class Renewal extends Abstract_Render {
 	 * Returns the renewal banner HTML for users expiring in less than 30 days
 	 *
 	 * @since 3.7.5
-	 *
-	 * @return string
 	 */
 	public function get_renewal_soon_banner(): string {
 		if ( rocket_get_constant( 'WP_ROCKET_WHITE_LABEL_ACCOUNT' ) ) {
@@ -95,8 +93,6 @@ class Renewal extends Abstract_Render {
 	 * Returns the renewal banner HTML for expired users
 	 *
 	 * @since 3.7.5
-	 *
-	 * @return string
 	 */
 	public function get_renewal_expired_banner(): string {
 		if ( rocket_get_constant( 'WP_ROCKET_WHITE_LABEL_ACCOUNT' ) ) {
@@ -175,8 +171,6 @@ class Renewal extends Abstract_Render {
 	 * Returns the current timestamp. A seam so the day-based branches can be tested at an exact time.
 	 *
 	 * @since 3.24
-	 *
-	 * @return int
 	 */
 	protected function get_current_time(): int {
 		return time();
@@ -218,8 +212,6 @@ class Renewal extends Abstract_Render {
 
 	/**
 	 * Gets the formatted renewal price followed by the tax information
-	 *
-	 * @return string
 	 */
 	private function get_renewal_price_html(): string {
 		return Currency::format_price_with_currency_symbol( number_format_i18n( $this->get_price(), 2 ), $this->user->get_currency() )
@@ -343,8 +335,6 @@ class Renewal extends Abstract_Render {
 
 	/**
 	 * Is user grandfathered
-	 *
-	 * @return bool
 	 */
 	private function is_grandfather(): bool {
 		$renewals = $this->get_user_renewal_status();
@@ -355,7 +345,6 @@ class Renewal extends Abstract_Render {
 	/**
 	 * Is user grandmothered
 	 *
-	 * @return bool
 	 * @phpstan-ignore-next-line
 	 */
 	private function has_grandmother(): bool {
@@ -396,8 +385,6 @@ class Renewal extends Abstract_Render {
 	 * Gets the user renewal status
 	 *
 	 * @since 3.7.5
-	 *
-	 * @return array
 	 */
 	private function get_user_renewal_status(): array {
 		$renewals = $this->pricing->get_renewals_data();
@@ -491,8 +478,6 @@ class Renewal extends Abstract_Render {
 	 * Add license expiring warning to OCD label
 	 *
 	 * @param array $args Setting field arguments.
-	 *
-	 * @return array
 	 */
 	public function add_license_expire_warning( $args ): array {
 		if ( 'optimize_css_delivery' !== $args['id'] ) {
@@ -611,8 +596,6 @@ class Renewal extends Abstract_Render {
 	 * Adds the notification bubble to WP Rocket menu item when expired
 	 *
 	 * @param string $menu_title Menu title.
-	 *
-	 * @return string
 	 */
 	public function add_expired_bubble( $menu_title ): string {
 		if ( rocket_get_constant( 'WP_ROCKET_WHITE_LABEL_ACCOUNT', false ) ) {

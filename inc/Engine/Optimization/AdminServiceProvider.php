@@ -28,8 +28,6 @@ class AdminServiceProvider extends AbstractServiceProvider {
 	 * Check if the service provider provides a specific service.
 	 *
 	 * @param string $id The id of the service.
-	 *
-	 * @return bool
 	 */
 	public function provides( string $id ): bool {
 		return in_array( $id, $this->provides, true );
@@ -37,8 +35,6 @@ class AdminServiceProvider extends AbstractServiceProvider {
 
 	/**
 	 * Registers items with the container
-	 *
-	 * @return void
 	 */
 	public function register(): void {
 		$this->getContainer()->addShared( 'minify_css_admin_subscriber', MinifyCssAdminSubscriber::class );

@@ -8,7 +8,6 @@ class FileResolver {
 	 * Resolves the name from the file from its URL.
 	 *
 	 * @param string $url URL from the file to resolve.
-	 * @return string
 	 */
 	public function resolve( string $url ): string {
 

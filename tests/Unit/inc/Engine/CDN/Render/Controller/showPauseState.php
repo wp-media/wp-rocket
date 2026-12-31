@@ -82,8 +82,6 @@ class Test_ShowPauseState extends TestCase {
 
 	/**
 	 * Sets up the test fixture.
-	 *
-	 * @return void
 	 */
 	public function set_up(): void {
 		parent::set_up();
@@ -100,8 +98,6 @@ class Test_ShowPauseState extends TestCase {
 
 	/**
 	 * Creates a Controller instance under test.
-	 *
-	 * @return Controller
 	 */
 	private function get_controller(): Controller {
 		return new Controller(
@@ -121,8 +117,6 @@ class Test_ShowPauseState extends TestCase {
 	 * Invokes the private show_pause_state() method under test.
 	 *
 	 * @param Controller $controller Controller instance.
-	 *
-	 * @return bool
 	 */
 	private function invoke_show_pause_state( Controller $controller ): bool {
 		$show_pause_state = $this->get_reflective_method( 'show_pause_state', Controller::class );
@@ -137,8 +131,6 @@ class Test_ShowPauseState extends TestCase {
 	 *
 	 * @param array $config   Test configuration.
 	 * @param bool  $expected Expected value.
-	 *
-	 * @return void
 	 */
 	public function testShouldDoAsExpected( array $config, bool $expected ): void {
 		$this->context->shouldReceive( 'get_applied_cdn_state' )
@@ -172,8 +164,6 @@ class Test_ShowPauseState extends TestCase {
 
 	/**
 	 * Data provider for testShouldDoAsExpected.
-	 *
-	 * @return array
 	 */
 	public function configTestData(): array {
 		return [

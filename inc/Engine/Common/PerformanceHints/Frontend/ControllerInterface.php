@@ -9,8 +9,6 @@ interface ControllerInterface {
 	 *
 	 * @param string $html HTML content.
 	 * @param object $row Database Row.
-	 *
-	 * @return string
 	 */
 	public function optimize( string $html, $row ): string;
 
@@ -18,8 +16,6 @@ interface ControllerInterface {
 	 * Add custom data like the List of elements to be considered for optimization.
 	 *
 	 * @param array $data Array of data passed in beacon.
-	 *
-	 * @return array
 	 */
 	public function add_custom_data( array $data ): array;
 }

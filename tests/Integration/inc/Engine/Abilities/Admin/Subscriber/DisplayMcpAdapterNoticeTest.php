@@ -81,8 +81,6 @@ class DisplayMcpAdapterNoticeTest extends AdminTestCase {
 
 	/**
 	 * Gets the admin_notices output.
-	 *
-	 * @return string
 	 */
 	private function get_actual_html(): string {
 		ob_start();
