@@ -291,7 +291,7 @@ function get_rocket_htaccess_mod_rewrite() { // phpcs:ignore WordPress.NamingCon
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param bool true will replace the . by _.
+	 * @param bool $no_dots True to replace the dots by underscores.
 	 */
 	$http_host = apply_filters( 'rocket_url_no_dots', false ) ? rocket_remove_url_protocol( home_url() ) : '%{HTTP_HOST}';
 

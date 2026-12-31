@@ -30,7 +30,7 @@ class Build extends TestCase {
 	 */
 	public function testShouldReturnExpected( $config, $expected ) {
 		if ( isset( $config['token_error'] ) ) {
-			$this->token->shouldReceive( 'for_read' )->with( 7 )->andReturn( new \WP_Error( 'wap_client_consent_required', $config['token_error'] ) );
+			$this->token->shouldReceive( 'for_read' )->with( 7 )->andReturn( new \WP_Error( 'auto_config_consent_required', $config['token_error'] ) );
 		}
 
 		if ( ! empty( $expected['asks_store'] ) ) {

@@ -3,8 +3,9 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Tests\Integration\inc\Engine\Optimization\RUCSS\Abilities\FastLane;
 
+use WP_Application_Passwords;
 use WP_REST_Request;
-use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordGuard;
+use WP_Rocket\Engine\AutoConfig\Access\AppPassword;
 use WP_Rocket\Tests\Integration\TestCase;
 
 /**
@@ -48,7 +49,7 @@ class Test_Register extends TestCase {
 		$this->assertNotNull( $ability );
 		$this->assertSame( 'wp-rocket-rucss', $ability->get_category() );
 		$this->assertTrue( wp_has_ability_category( 'wp-rocket-rucss' ) );
-		$this->assertFalse( $ability->get_meta_item( 'show_in_rest' ) );
+		$this->assertTrue( $ability->get_meta_item( 'show_in_rest' ) );
 		$this->assertTrue( $ability->get_meta()['mcp']['public'] );
 		$this->assertSame(
 			[
@@ -61,12 +62,13 @@ class Test_Register extends TestCase {
 		$this->assertSame( 5, $ability->get_input_schema()['properties']['urls']['maxItems'] );
 	}
 
-	public function testShouldBeHiddenFromTheRestRoute() {
+	public function testShouldBeServedOnTheRestRoute() {
 		wp_set_current_user( $this->create_user( 'administrator' ) );
 
 		$response = rest_do_request( new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/' . self::ABILITY ) );
 
-		$this->assertSame( 404, $response->get_status() );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( self::ABILITY, $response->get_data()['name'] );
 	}
 
 	/**
@@ -77,12 +79,10 @@ class Test_Register extends TestCase {
 
 		wp_set_current_user( $user_id );
 
-		if ( null !== $config['product'] ) {
-			update_user_meta( $user_id, AppPasswordGuard::build_meta_key( $config['product'] ), $config['uuid'] );
-		}
+		$uuid = $this->create_password( $user_id, $config['product'] );
 
 		if ( $config['authenticated_uuid'] ) {
-			$GLOBALS['wp_rest_application_password_uuid'] = $config['uuid'];
+			$GLOBALS['wp_rest_application_password_uuid'] = $uuid;
 		}
 
 		// The kill-switch keeps the allowed call away from the SaaS.
@@ -100,6 +100,33 @@ class Test_Register extends TestCase {
 
 		$this->assertWPError( $result );
 		$this->assertSame( 'ability_invalid_permissions', $result->get_error_code() );
+	}
+
+	/**
+	 * Creates a real Application Password of the user.
+	 *
+	 * @param int         $user_id User ID.
+	 * @param string|null $product wprocket-ai-config for the auto-configuration's (tracked), wpr-support-agent for another
+	 *                             app's, null for one the user made in their profile.
+	 *
+	 * @return string Its uuid.
+	 */
+	private function create_password( int $user_id, ?string $product ): string {
+		$args = [ 'name' => 'Test password' ];
+
+		if ( 'wprocket-ai-config' === $product ) {
+			$args['app_id'] = AppPassword::APP_ID;
+		} elseif ( null !== $product ) {
+			$args['app_id'] = 'bce5143f-4c09-4737-b5a4-ada947c2e7ec';
+		}
+
+		$created = WP_Application_Passwords::create_new_application_password( $user_id, $args );
+
+		if ( 'wprocket-ai-config' === $product ) {
+			update_user_meta( $user_id, AppPassword::meta_key(), $created[1]['uuid'] );
+		}
+
+		return $created[1]['uuid'];
 	}
 
 	/**

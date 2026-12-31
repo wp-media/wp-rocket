@@ -23,7 +23,7 @@ use WP_Rocket\Logger\Logger;
  * job may still be running and needs the password to restore the site. A job that ends has its settings copy settled
  * right after.
  *
- * A start that timed out stays `starting`. Start pressed again by the same user resends the same token (the library
+ * A start that timed out stays `starting`. Start pressed again by the same user resends the same token (Token
  * still has it cached), so the service answers with the job it created, or creates it if the first request never
  * arrived. It never mints a second password while a job may be using the first.
  */
@@ -169,9 +169,9 @@ class Actions {
 			return $this->failure( 'invalid_options', __( 'There is no recommended setting to test.', 'rocket' ) );
 		}
 
-		// The library checks consent only when it mints a start token, so a retry resending the cached one would skip it.
+		// Token checks the consent before it serves a cached token too; checking first here gives the page its own message.
 		if ( ! $this->credentials->has_consent( $user_id ) ) {
-			return $this->failure( 'wap_client_consent_required', __( 'Your consent is missing. Reload the page and start the test again.', 'rocket' ) );
+			return $this->failure( 'auto_config_consent_required', __( 'Your consent is missing. Reload the page and start the test again.', 'rocket' ) );
 		}
 
 		// A test that ended while nobody looked is settled first, so its result is kept.
@@ -439,7 +439,7 @@ class Actions {
 		$token = $this->token->for_start( $user_id );
 
 		if ( is_wp_error( $token ) ) {
-			// The library may have created the password before the exchange failed.
+			// The password may have been created before the exchange failed.
 			$this->credentials->revoke_user( $user_id );
 			$this->store->drop_starting();
 			$this->restorer->discard();
@@ -463,7 +463,7 @@ class Actions {
 	}
 
 	/**
-	 * Resends a start that timed out, with the token the library still caches: never a new one, which would replace
+	 * Resends a start that timed out, with the token Token still caches: never a new one, which would replace
 	 * the password the first request carried. The pages are the ones saved with the start.
 	 *
 	 * @param array    $job        The pending start.
@@ -474,7 +474,7 @@ class Actions {
 	 * @return array
 	 */
 	private function retry_start( array $job, int $user_id, string $user_login, array $options ): array {
-		// Without the cached token (flushed, or its password due for rotation), the library would mint a new password
+		// Without the cached token (flushed, or its password gone), Token would mint a new password
 		// and revoke the one the first request carried, which a running job needs to restore the site.
 		if ( ! $this->token->has_cached_start( $user_id ) ) {
 			return $this->failure(
@@ -594,6 +594,11 @@ class Actions {
 		// Refused: the password made for this start is not used by any job. Other users' passwords are kept.
 		$this->credentials->revoke_user( $user_id );
 		$this->restorer->discard();
+
+		// A 400 can be seal_key_unknown after the service rotated its wrap key: the next start fetches the key again.
+		if ( ClientResult::INVALID === $result->kind() ) {
+			$this->token->forget_wrap_key();
+		}
 
 		if ( ClientResult::CONFLICT === $result->kind() ) {
 			// An id the plugin cannot read cannot be tracked: the new job must not stay behind, or Start would be refused for an hour.
@@ -770,7 +775,7 @@ class Actions {
 	/**
 	 * Turns a token error into a result: nothing was sent to the service.
 	 *
-	 * @param \WP_Error $error Error of the library or of Token.
+	 * @param \WP_Error $error Error of Token or of Issuer.
 	 *
 	 * @return ClientResult
 	 */
@@ -782,7 +787,7 @@ class Actions {
 	}
 
 	/**
-	 * Gives the message for an error of the library or of Token.
+	 * Gives the message for an error of Token or of Issuer.
 	 *
 	 * @param \WP_Error $error    Error.
 	 * @param bool      $starting True for a start, false for a check or a cancel.
@@ -791,19 +796,19 @@ class Actions {
 	 */
 	private function token_message( \WP_Error $error, bool $starting ): string {
 		switch ( $error->get_error_code() ) {
-			case 'wap_client_consent_required':
+			case 'auto_config_consent_required':
 				return $starting
 					? __( 'Your consent is missing. Reload the page and start the test again.', 'rocket' )
 					: __( 'Your consent is missing, so this test cannot be checked or cancelled from your account. The user who started it can.', 'rocket' );
-			case 'wap_grnd_not_entitled':
+			case 'auto_config_not_entitled':
 				return __( 'wp-rocket.me refused access: the license must be active and include AI features.', 'rocket' );
-			case 'wap_grnd_backoff':
-				// The library waits before asking wp-rocket.me again; its data says why the last request failed.
+			case 'auto_config_issuer_backoff':
+				// Issuer waits before asking wp-rocket.me again; its data says why the last request failed.
 				$data = $error->get_error_data();
 				$data = is_array( $data ) ? $data : [];
 				$wait = isset( $data['retry_after'] ) ? max( 1, (int) $data['retry_after'] ) : 60;
 
-				if ( 'wap_grnd_not_entitled' === ( $data['wap_error_code'] ?? '' ) ) {
+				if ( 'auto_config_not_entitled' === ( $data['cause'] ?? '' ) ) {
 					return sprintf(
 						// translators: %d = number of seconds.
 						_n( 'wp-rocket.me refused access a moment ago: the license must be active and include AI features. Try again in %d second.', 'wp-rocket.me refused access a moment ago: the license must be active and include AI features. Try again in %d seconds.', $wait, 'rocket' ),
@@ -824,10 +829,10 @@ class Actions {
 					_n( 'wp-rocket.me could not be reached a moment ago. Try again in %d second.', 'wp-rocket.me could not be reached a moment ago. Try again in %d seconds.', $wait, 'rocket' ),
 					$wait
 				);
-			case 'wap_grnd_issuer_unreachable':
-			case 'wap_grnd_exchange_failed':
+			case 'auto_config_issuer_unreachable':
+			case 'auto_config_issuer_failed':
 				return __( 'wp-rocket.me could not be reached. Try again in a few minutes.', 'rocket' );
-			case 'wap_wrap_key_unavailable':
+			case 'auto_config_wrap_key_unavailable':
 				return __( 'The service could not be reached to protect the password. Try again in a few minutes.', 'rocket' );
 			default:
 				return (string) $error->get_error_message();

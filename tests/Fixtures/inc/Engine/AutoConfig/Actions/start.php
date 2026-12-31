@@ -109,9 +109,11 @@ $failed = function ( $kind, $fields, $options = [], $retry_after = 0 ) use ( $un
 						'with'  => [ 7 ],
 					],
 					'credentials.revoke'      => [ 'times' => 0 ],
-					'store.drop_starting' => [ 'times' => 1 ],
-					'store.set_running'   => [ 'times' => 0 ],
-					'restorer.discard'    => [ 'times' => 1 ],
+					'store.drop_starting'     => [ 'times' => 1 ],
+					'store.set_running'       => [ 'times' => 0 ],
+					'restorer.discard'        => [ 'times' => 1 ],
+					// A 400 may be seal_key_unknown after a key rotation: only then is the cached wrap key dropped.
+					'token.forget_wrap_key'   => [ 'times' => ClientResult::INVALID === $kind ? 1 : 0 ],
 				]
 			),
 		],
@@ -580,7 +582,7 @@ return [
 					'store.abandon_stale' => [ 'return' => [] ],
 					'store.active'        => [ 'return' => null ],
 					'store.save_starting' => [ 'times' => 1 ],
-					'token.for_start'    => [ 'return' => [ 'wp_error' => [ 'code' => 'wap_client_consent_required' ] ] ],
+					'token.for_start'    => [ 'return' => [ 'wp_error' => [ 'code' => 'auto_config_consent_required' ] ] ],
 					'credentials.revoke_user' => [
 						'times' => 1,
 						'with'  => [ 7 ],
@@ -815,7 +817,7 @@ return [
 					'token.for_start'         => [
 						'return' => [
 							'wp_error' => [
-								'code'    => 'wap_grnd_issuer_unreachable',
+								'code'    => 'auto_config_issuer_unreachable',
 								'message' => 'Unreachable.',
 							],
 						],
@@ -880,7 +882,7 @@ return [
 		],
 		'expected' => [
 			'success'          => false,
-			'code'             => 'wap_client_consent_required',
+			'code'             => 'auto_config_consent_required',
 			'message_contains' => 'Reload the page',
 		],
 	],
@@ -940,12 +942,12 @@ return [
 					'token.for_start'         => [
 						'return' => [
 							'wp_error' => [
-								'code'    => 'wap_grnd_backoff',
+								'code'    => 'auto_config_issuer_backoff',
 								'message' => 'Backed off.',
 								'data'    => [
 									'retry_after'    => 42,
 									'kind'           => 'outage',
-									'wap_error_code' => 'wap_grnd_issuer_unreachable',
+									'cause' => 'auto_config_issuer_unreachable',
 								],
 							],
 						],
@@ -956,7 +958,7 @@ return [
 			),
 		],
 		'expected' => [
-			'code'             => 'wap_grnd_backoff',
+			'code'             => 'auto_config_issuer_backoff',
 			'message_contains' => 'could not be reached a moment ago. Try again in 42 seconds',
 		],
 	],
@@ -969,7 +971,7 @@ return [
 					'store.active'            => [ 'return' => null ],
 					'selector.select'         => [ 'return' => $targets ],
 					'store.save_starting'     => [ 'times' => 1 ],
-					'token.for_start'         => [ 'return' => [ 'wp_error' => [ 'code' => 'wap_grnd_not_entitled' ] ] ],
+					'token.for_start'         => [ 'return' => [ 'wp_error' => [ 'code' => 'auto_config_not_entitled' ] ] ],
 					'credentials.revoke_user' => [ 'times' => 1 ],
 					'store.drop_starting'     => [ 'times' => 1 ],
 				]
@@ -989,12 +991,12 @@ return [
 					'token.for_start'         => [
 						'return' => [
 							'wp_error' => [
-								'code'    => 'wap_grnd_backoff',
+								'code'    => 'auto_config_issuer_backoff',
 								'message' => 'Backed off.',
 								'data'    => [
 									'retry_after'    => 17,
 									'kind'           => 'flat',
-									'wap_error_code' => 'wap_grnd_not_entitled',
+									'cause' => 'auto_config_not_entitled',
 								],
 							],
 						],
@@ -1018,12 +1020,12 @@ return [
 					'token.for_start'         => [
 						'return' => [
 							'wp_error' => [
-								'code'    => 'wap_grnd_backoff',
+								'code'    => 'auto_config_issuer_backoff',
 								'message' => 'Backed off.',
 								'data'    => [
 									'retry_after'    => 1,
 									'kind'           => 'flat',
-									'wap_error_code' => 'wap_grnd_exchange_failed',
+									'cause' => 'auto_config_issuer_failed',
 								],
 							],
 						],

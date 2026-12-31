@@ -3,11 +3,16 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\AutoConfig;
 
+use WP_Error;
+use WP_Rocket\Engine\AutoConfig\Access\AppPassword;
+use WP_Rocket\Engine\AutoConfig\Access\PasswordCheck;
 use WP_Rocket\Event_Management\Subscriber_Interface;
+use WP_User;
 
 /**
- * Common (not admin-only) hooks of the credentials: the revoke must also run on deactivation with WP-CLI,
- * and the consent and issuer hosts filters and the eraser run wherever the library or the privacy tools call them.
+ * Common (not admin-only) hooks of the credentials: the revoke must also run on deactivation with WP-CLI, the check
+ * of the password must run wherever core accepts an Application Password, and the sweep and the eraser run from cron
+ * and the privacy tools.
  */
 class CredentialsSubscriber implements Subscriber_Interface {
 	/**
@@ -18,21 +23,30 @@ class CredentialsSubscriber implements Subscriber_Interface {
 	private $credentials;
 
 	/**
-	 * Token.
+	 * Password manager.
 	 *
-	 * @var Token
+	 * @var AppPassword
 	 */
-	private $token;
+	private $password;
+
+	/**
+	 * Password check.
+	 *
+	 * @var PasswordCheck
+	 */
+	private $check;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param Credentials $credentials Credentials.
-	 * @param Token       $token       Token.
+	 * @param Credentials   $credentials Credentials.
+	 * @param AppPassword   $password    Password manager.
+	 * @param PasswordCheck $check       Password check.
 	 */
-	public function __construct( Credentials $credentials, Token $token ) {
+	public function __construct( Credentials $credentials, AppPassword $password, PasswordCheck $check ) {
 		$this->credentials = $credentials;
-		$this->token       = $token;
+		$this->password    = $password;
+		$this->check       = $check;
 	}
 
 	/**
@@ -42,15 +56,17 @@ class CredentialsSubscriber implements Subscriber_Interface {
 	 */
 	public static function get_subscribed_events() {
 		return [
-			'rocket_deactivation'              => 'revoke',
-			'wap_client_consent_granted'       => [ 'filter_consent_granted', 10, 3 ],
-			'wap_client_allowed_issuer_hosts'  => [ 'filter_allowed_issuer_hosts', 10, 2 ],
-			'wp_privacy_personal_data_erasers' => 'register_eraser',
+			'rocket_deactivation'                         => 'revoke',
+			'wp_authenticate_application_password_errors' => [ 'check_password', 10, 3 ],
+			// Before core's rest_application_password_check_errors (90), so it reports why a password is refused.
+			'rest_authentication_errors'                  => [ 'authenticate_early', 89 ],
+			AppPassword::SWEEP_EVENT                      => 'sweep',
+			'wp_privacy_personal_data_erasers'            => 'register_eraser',
 		];
 	}
 
 	/**
-	 * Revokes the Application Password on deactivation.
+	 * Revokes the Application Passwords on deactivation.
 	 *
 	 * @return void
 	 */
@@ -59,28 +75,36 @@ class CredentialsSubscriber implements Subscriber_Interface {
 	}
 
 	/**
-	 * Answers the library's consent gate for this feature's product.
+	 * Limits the Application Password of this feature when core checks it.
 	 *
-	 * @param bool   $granted Value computed by the library.
-	 * @param int    $user_id User ID.
-	 * @param string $product Product name.
+	 * @param WP_Error $error Errors of the authentication so far.
+	 * @param WP_User  $user  User the password belongs to.
+	 * @param array    $item  Password item of core.
 	 *
-	 * @return bool
+	 * @return void
 	 */
-	public function filter_consent_granted( $granted, $user_id, $product ) {
-		return $this->credentials->filter_consent_granted( $granted, $user_id, $product );
+	public function check_password( WP_Error $error, WP_User $user, array $item ): void {
+		$this->check->check( $error, $user, $item );
 	}
 
 	/**
-	 * Restricts the hosts the library sends this feature's licence key to.
+	 * Looks the user up early on the ability routes, so core reports Application Password errors.
 	 *
-	 * @param array|mixed $hosts   Allowed hosts.
-	 * @param string      $product Library product.
+	 * @param mixed $result Result of the authentication so far.
 	 *
-	 * @return array|mixed
+	 * @return mixed The result, unchanged.
 	 */
-	public function filter_allowed_issuer_hosts( $hosts, $product = '' ) {
-		return $this->token->filter_allowed_issuer_hosts( $hosts, $product );
+	public function authenticate_early( $result ) {
+		return $this->check->authenticate_early( $result );
+	}
+
+	/**
+	 * Deletes the expired Application Passwords of this feature.
+	 *
+	 * @return void
+	 */
+	public function sweep(): void {
+		$this->password->sweep_expired();
 	}
 
 	/**

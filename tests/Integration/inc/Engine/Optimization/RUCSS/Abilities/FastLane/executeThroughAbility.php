@@ -4,7 +4,8 @@ declare(strict_types=1);
 namespace WP_Rocket\Tests\Integration\inc\Engine\Optimization\RUCSS\Abilities\FastLane;
 
 use WP_Rocket\Admin\Options;
-use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordGuard;
+use WP_Application_Passwords;
+use WP_Rocket\Engine\AutoConfig\Access\AppPassword;
 use WP_Rocket\Tests\Integration\FilesystemTestCase;
 
 /**
@@ -296,9 +297,16 @@ class Test_ExecuteThroughAbility extends FilesystemTestCase {
 		get_role( 'administrator' )->add_cap( 'rocket_manage_options' );
 
 		$user_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
-		$uuid    = 'a1b2c3d4-0000-4000-8000-000000000021';
+		$created = WP_Application_Passwords::create_new_application_password(
+			$user_id,
+			[
+				'name'   => 'WP Rocket auto-config test',
+				'app_id' => AppPassword::APP_ID,
+			]
+		);
+		$uuid    = $created[1]['uuid'];
 
-		update_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'wprocket-ai-config' ), $uuid );
+		update_user_meta( $user_id, AppPassword::meta_key(), $uuid );
 		wp_set_current_user( $user_id );
 
 		$GLOBALS['wp_rest_application_password_uuid'] = $uuid;

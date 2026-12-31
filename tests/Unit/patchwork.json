@@ -1,3 +1,11 @@
 {
-	"redefinable-internals": ["glob", "filemtime", "gmdate", "header", "header_remove"]
+	"redefinable-internals": [
+		"glob",
+		"filemtime",
+		"gmdate",
+		"header",
+		"header_remove",
+		"usleep",
+		"microtime"
+	]
 }

@@ -117,14 +117,14 @@ return [
 			],
 		],
 	],
-	'testStartFailing_wap_client_consent_required_ShouldAnswer400' => [
+	'testStartFailing_auto_config_consent_required_ShouldAnswer400' => [
 		'config'   => [ 'params' => [] ],
 		'expected' => [
 			'status' => 400,
 			'action' => [
 				'method' => 'start',
 				'args'   => [ 7, 'admin' ],
-				'return' => [ 'success' => false, 'code' => 'wap_client_consent_required' ],
+				'return' => [ 'success' => false, 'code' => 'auto_config_consent_required' ],
 			],
 		],
 	],
@@ -183,14 +183,14 @@ return [
 			],
 		],
 	],
-	'testStartFailing_wap_grnd_issuer_unreachable_ShouldAnswer503' => [
+	'testStartFailing_auto_config_issuer_unreachable_ShouldAnswer503' => [
 		'config'   => [ 'params' => [] ],
 		'expected' => [
 			'status' => 503,
 			'action' => [
 				'method' => 'start',
 				'args'   => [ 7, 'admin' ],
-				'return' => [ 'success' => false, 'code' => 'wap_grnd_issuer_unreachable' ],
+				'return' => [ 'success' => false, 'code' => 'auto_config_issuer_unreachable' ],
 			],
 		],
 	],

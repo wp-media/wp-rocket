@@ -307,7 +307,7 @@ return [
 						'with'   => [ 7 ],
 						'return' => [
 							'wp_error' => [
-								'code'    => 'wap_grnd_issuer_unreachable',
+								'code'    => 'auto_config_issuer_unreachable',
 								'message' => 'wp-rocket.me could not be reached. Try again in a few minutes.',
 							],
 						],

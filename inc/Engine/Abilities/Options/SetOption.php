@@ -261,7 +261,7 @@ A user request such as `enable it` or `disable it` is not enough confirmation. O
 					'annotations'  => [
 						'readonly'    => false,
 						'destructive' => true,
-						'idempotent'  => true,
+						'idempotent'  => false,
 					],
 				],
 			]

@@ -5,6 +5,9 @@ namespace WP_Rocket\Tests\Integration\inc\Engine\WPRocketUninstall;
 use WP_Application_Passwords;
 use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordGuard;
 use WP_Rocket\Dependencies\GroupOne\WapClient\AppPasswordManager;
+use WP_Rocket\Engine\AutoConfig\Access\AppPassword;
+use WP_Rocket\Engine\AutoConfig\Access\Issuer;
+use WP_Rocket\Engine\AutoConfig\Access\PasswordLock;
 use WPRocketUninstall;
 use WP_Rocket\Tests\Integration\FilesystemTestCase;
 
@@ -400,5 +403,88 @@ class Test_Uninstall extends FilesystemTestCase {
 			$this->assertSame( '', get_user_meta( $user_id, 'rocket_auto_config_consent', true ) );
 			$this->assertSame( 'kept', get_user_meta( $user_id, 'rocket_other_meta', true ) );
 		}
+	}
+
+	/**
+	 * Revokes the auto-config passwords and deletes everything kept for them, and leaves another product's WAP password,
+	 * the user's own and the other data alone.
+	 */
+	public function testShouldRevokeTheAutoConfigPasswordsAndDeleteTheirData() {
+		global $wpdb;
+
+		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		add_filter( 'wap_client_consent_granted', '__return_true' );
+
+		$user_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		wp_set_current_user( $user_id );
+
+		$auto_config = new AppPassword();
+		$this->assertIsString( $auto_config->create( $user_id, 'WP Rocket auto-config test' ) );
+		$this->assertIsString( ( new AppPasswordManager() )->provision( $user_id, 'imagify', 'Other product' ) );
+		$own = WP_Application_Passwords::create_new_application_password( $user_id, [ 'name' => 'Created by the user' ] );
+
+		$auto_config_uuid = get_user_meta( $user_id, AppPassword::meta_key(), true );
+		$other_uuid       = get_user_meta( $user_id, AppPasswordGuard::build_meta_key( 'imagify' ), true );
+		$this->assertNotFalse( wp_next_scheduled( AppPassword::SWEEP_EVENT ) );
+
+		update_user_meta( $user_id, 'rocket_auto_config_user_ref', str_repeat( 'a', 32 ) );
+		update_user_meta( $user_id, 'rocket_auto_config_password_uuid@5', 'another-site' );
+		update_user_meta( $user_id, 'rocket_other_meta', 'kept' );
+		set_transient( 'rocket_auto_config_token_start_' . $user_id, 'token', HOUR_IN_SECONDS );
+		set_transient( 'rocket_auto_config_token_read_' . $user_id, 'token', HOUR_IN_SECONDS );
+		set_transient( Issuer::WRAP_KEY_PREFIX . 'abc', [ 'key_id' => 'k' ], HOUR_IN_SECONDS );
+		set_transient( Issuer::WRAP_KEY_BACKOFF_PREFIX . 'abc', [ 'until' => time() + 60 ], HOUR_IN_SECONDS );
+		set_transient( Issuer::BACKOFF_PREFIX . $user_id, [ 'until' => time() + 60 ], HOUR_IN_SECONDS );
+		set_transient( 'rocket_cname_valid_keep', 'a', HOUR_IN_SECONDS );
+		$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->base_prefix}options (option_name, option_value, autoload) VALUES (%s, %s, 'no')", PasswordLock::option_name( $user_id ), ( time() + 60 ) . ':held' ) );
+
+		$this->newUninstall()->uninstall();
+
+		// The wrap key is found by prefix in the database only: drop the object cache copy a test keeps.
+		wp_cache_flush();
+
+		$this->assertNull( WP_Application_Passwords::get_user_application_password( $user_id, $auto_config_uuid ) );
+		$this->assertSame( '', get_user_meta( $user_id, AppPassword::meta_key(), true ) );
+		$this->assertSame( '', get_user_meta( $user_id, 'rocket_auto_config_password_uuid@5', true ) );
+		$this->assertSame( '', get_user_meta( $user_id, 'rocket_auto_config_user_ref', true ) );
+		$this->assertSame( 'kept', get_user_meta( $user_id, 'rocket_other_meta', true ) );
+		$this->assertFalse( get_transient( 'rocket_auto_config_token_start_' . $user_id ) );
+		$this->assertFalse( get_transient( 'rocket_auto_config_token_read_' . $user_id ) );
+		$this->assertFalse( get_transient( Issuer::WRAP_KEY_PREFIX . 'abc' ) );
+		$this->assertFalse( get_transient( Issuer::WRAP_KEY_BACKOFF_PREFIX . 'abc' ) );
+		$this->assertFalse( get_transient( Issuer::BACKOFF_PREFIX . $user_id ) );
+		$this->assertFalse( wp_next_scheduled( AppPassword::SWEEP_EVENT ) );
+		$this->assertNull( $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->base_prefix}options WHERE option_name = %s", PasswordLock::option_name( $user_id ) ) ) );
+
+		$this->assertNotNull( WP_Application_Passwords::get_user_application_password( $user_id, $own[1]['uuid'] ), 'the user\'s own password' );
+		$this->assertNotNull( WP_Application_Passwords::get_user_application_password( $user_id, $other_uuid ), 'another product\'s password' );
+
+		delete_user_meta( $user_id, 'rocket_other_meta' );
+		delete_transient( 'rocket_cname_valid_keep' );
+		wp_clear_scheduled_hook( AppPasswordManager::EXPIRED_SWEEP_EVENT, [ 'imagify' ] );
+	}
+
+	/**
+	 * Builds the uninstaller with the plugin's tables.
+	 *
+	 * @return WPRocketUninstall
+	 */
+	private function newUninstall(): WPRocketUninstall {
+		$container = apply_filters( 'rocket_container', null );
+
+		return new WPRocketUninstall(
+			'vfs://public/wp-content/cache/',
+			'vfs://public/wp-content/wp-rocket-config/',
+			[
+				$container->get( 'rucss_usedcss_table' ),
+				$container->get( 'preload_caches_table' ),
+				$container->get( 'atf_table' ),
+				$container->get( 'lrc_table' ),
+				$container->get( 'preload_fonts_table' ),
+				$container->get( 'preconnect_external_domains_table' ),
+				$container->get( 'ri_table' ),
+				$container->get( 'rocketcdn_table' ),
+			]
+		);
 	}
 }

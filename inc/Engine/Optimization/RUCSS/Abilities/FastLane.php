@@ -245,7 +245,7 @@ class FastLane implements AbilitiesInterface {
 					'mcp'          => [
 						'public' => true,
 					],
-					'show_in_rest' => false,
+					'show_in_rest' => true,
 					'annotations'  => [
 						'readonly'    => false,
 						'destructive' => false,

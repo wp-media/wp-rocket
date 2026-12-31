@@ -242,7 +242,7 @@ return [
 					'with'   => [ 7 ],
 					'return' => [
 						'wp_error' => [
-							'code'    => 'wap_client_consent_required',
+							'code'    => 'auto_config_consent_required',
 							'message' => 'Consent is required.',
 						],
 					],

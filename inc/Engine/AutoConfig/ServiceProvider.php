@@ -5,6 +5,10 @@ namespace WP_Rocket\Engine\AutoConfig;
 
 use WP_Rocket\Dependencies\League\Container\Argument\Literal\StringArgument;
 use WP_Rocket\Dependencies\League\Container\ServiceProvider\AbstractServiceProvider;
+use WP_Rocket\Engine\AutoConfig\Access\AppPassword;
+use WP_Rocket\Engine\AutoConfig\Access\Issuer;
+use WP_Rocket\Engine\AutoConfig\Access\PasswordCheck;
+use WP_Rocket\Engine\AutoConfig\Access\PasswordLock;
 
 class ServiceProvider extends AbstractServiceProvider {
 	/**
@@ -13,6 +17,10 @@ class ServiceProvider extends AbstractServiceProvider {
 	 * @var array
 	 */
 	protected $provides = [
+		'auto_config_password_lock',
+		'auto_config_app_password',
+		'auto_config_password_check',
+		'auto_config_issuer',
 		'auto_config_config',
 		'auto_config_credentials',
 		'auto_config_credentials_subscriber',
@@ -63,7 +71,20 @@ class ServiceProvider extends AbstractServiceProvider {
 	public function register(): void {
 		$this->getContainer()->addShared( 'auto_config_config', Config::class )
 			->addArgument( 'user' );
-		$this->getContainer()->addShared( 'auto_config_credentials', Credentials::class );
+		$this->getContainer()->addShared( 'auto_config_password_lock', PasswordLock::class );
+		$this->getContainer()->addShared( 'auto_config_app_password', AppPassword::class )
+			->addArgument( 'auto_config_password_lock' );
+		$this->getContainer()->addShared( 'auto_config_password_check', PasswordCheck::class )
+			->addArgument( 'auto_config_app_password' );
+		$this->getContainer()->addShared( 'auto_config_issuer', Issuer::class )
+			->addArguments(
+				[
+					'auto_config_app_password',
+					'auto_config_password_lock',
+				]
+			);
+		$this->getContainer()->addShared( 'auto_config_credentials', Credentials::class )
+			->addArgument( 'auto_config_app_password' );
 		$this->getContainer()->addShared( 'auto_config_client', Client::class )
 			->addArgument( 'auto_config_config' );
 		$this->getContainer()->addShared( 'auto_config_job_store', JobStore::class );
@@ -72,6 +93,9 @@ class ServiceProvider extends AbstractServiceProvider {
 				[
 					'auto_config_config',
 					'options',
+					'auto_config_issuer',
+					'auto_config_app_password',
+					'auto_config_credentials',
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_snapshot', Snapshot::class )
@@ -93,7 +117,8 @@ class ServiceProvider extends AbstractServiceProvider {
 			->addArguments(
 				[
 					'auto_config_credentials',
-					'auto_config_token',
+					'auto_config_app_password',
+					'auto_config_password_check',
 				]
 			);
 		$this->getContainer()->addShared( 'auto_config_input_parser', InputParser::class );
@@ -196,6 +221,7 @@ class ServiceProvider extends AbstractServiceProvider {
 			);
 		$this->getContainer()->addShared( 'auto_config_rest_subscriber', RESTSubscriber::class )
 			->addArgument( 'auto_config_rest' );
-		$this->getContainer()->addShared( 'auto_config_caller_guard', CallerGuard::class );
+		$this->getContainer()->addShared( 'auto_config_caller_guard', CallerGuard::class )
+			->addArgument( 'auto_config_app_password' );
 	}
 }
