@@ -235,6 +235,9 @@ class FilesystemCache implements CacheInterface {
 
 		$relative_path = str_replace( $wp_content_dir, '', $path );
 
+		// generate_path() stores decoded folder names, so re-encode each segment to keep the URL valid.
+		$relative_path = implode( '/', array_map( 'rawurlencode', explode( '/', $relative_path ) ) );
+
 		$generated_url = $wp_content_url . $relative_path;
 
 		return (string) apply_filters( 'rocket_css_url', $generated_url );
@@ -262,7 +265,7 @@ class FilesystemCache implements CacheInterface {
 			return '';
 		}
 
-		$path = str_replace( '\\', '/', (string) ( $parsed_url['path'] ?? '' ) );
+		$path = str_replace( '\\', '/', $this->decode_path( (string) ( $parsed_url['path'] ?? '' ) ) );
 
 		// Control characters break file functions, the others are Windows-reserved (stream separator, wildcards).
 		if ( preg_match( '/[\x00-\x1f:<>"|?*]/', $path ) ) {
@@ -283,6 +286,30 @@ class FilesystemCache implements CacheInterface {
 		}
 
 		return $file_path;
+	}
+
+	/**
+	 * Decodes each path segment, so the file is stored under the folder name the webserver looks for.
+	 *
+	 * The webserver decodes the request path, so a folder like "my dir" or "été" saved as my%20dir or
+	 * %C3%A9t%C3%A9 returns 404. A segment that would decode to a dot segment, a separator or a
+	 * character generate_path() rejects is kept encoded, as before.
+	 *
+	 * @param string $path URL path.
+	 * @return string
+	 */
+	private function decode_path( string $path ): string {
+		$segments = explode( '/', $path );
+
+		foreach ( $segments as $index => $segment ) {
+			$decoded = rawurldecode( $segment );
+
+			if ( ! preg_match( '#^\.\.?\z|[/\\\\\x00-\x1f:<>"|?*]#', $decoded ) ) {
+				$segments[ $index ] = $decoded;
+			}
+		}
+
+		return implode( '/', $segments );
 	}
 
 	/**
