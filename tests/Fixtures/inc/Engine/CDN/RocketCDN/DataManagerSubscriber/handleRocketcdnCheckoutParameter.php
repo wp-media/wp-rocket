@@ -25,6 +25,7 @@ return [
         'config'   => [
             'parameter_set' => true,
             'user_role'     => 'administrator',
+            'source'        => 'banner_cta',
             'user_data'     => [
                 'rocketcdn' => [
                     'cdn_url' => 'https://example.rocketcdn.me',
@@ -32,6 +33,7 @@ return [
             ],
         ],
         'expected' => [
+            'redirect_url'     => '/wp-admin/options-general.php?page=wprocket#page_cdn',
             'token_stored'     => false,
             'expects_redirect' => true,
         ],
@@ -41,6 +43,7 @@ return [
         'config'   => [
             'parameter_set' => true,
             'user_role'     => 'administrator',
+            'source'        => 'banner_cta',
             'user_data'     => [
                 'rocketcdn' => [
                     'cdn_token'            => 'short_token',
@@ -50,6 +53,7 @@ return [
             ],
         ],
         'expected' => [
+            'redirect_url'     => '/wp-admin/options-general.php?page=wprocket#page_cdn',
             'token_stored'     => false,
             'expects_redirect' => true,
         ],
@@ -59,6 +63,7 @@ return [
         'config'   => [
             'parameter_set' => true,
             'user_role'     => 'administrator',
+            'source'        => 'banner_cta',
             'user_data'     => [
                 'rocketcdn' => [
                     'cdn_token'            => '1234567890123456789012345678901234567890',
@@ -75,6 +80,8 @@ return [
             ],
         ],
         'expected' => [
+            'redirect_url'     => '/wp-admin/options-general.php?page=wprocket#page_cdn',
+            'tracked_source'   => 'banner_cta',
             'token_value'      => '1234567890123456789012345678901234567890',
             'cdn_enabled'      => true,
             'expects_redirect' => true,
@@ -92,6 +99,7 @@ return [
         'config'   => [
             'parameter_set' => true,
             'user_role'     => 'administrator',
+            'source'        => 'banner_cta',
             'user_data'     => [
                 'rocketcdn' => [
                     'cdn_token'            => '1234567890123456789012345678901234567890',
@@ -102,6 +110,7 @@ return [
             'api_activation_success' => false,
         ],
         'expected' => [
+            'redirect_url'     => '/wp-admin/options-general.php?page=wprocket#page_cdn',
             'cdn_enabled'      => false,
             'expects_redirect' => true,
         ],
@@ -114,6 +123,7 @@ return [
         'config'   => [
             'parameter_set'   => true,
             'user_role'       => 'administrator',
+            'source'          => 'dashboard_upgrade',
             'initial_cdn_type' => 'byocdn',
             'user_data'       => [
                 'rocketcdn' => [
@@ -131,6 +141,8 @@ return [
             ],
         ],
         'expected' => [
+            'redirect_url'     => '/wp-admin/options-general.php?page=wprocket#page_cdn',
+            'tracked_source'   => 'dashboard_upgrade',
             'token_value'      => '1234567890123456789012345678901234567890',
             'cdn_enabled'      => true,
             'cdn_url'          => 'https://example.rocketcdn.me',
