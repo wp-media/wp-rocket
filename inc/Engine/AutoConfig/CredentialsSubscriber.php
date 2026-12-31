@@ -58,6 +58,8 @@ class CredentialsSubscriber implements Subscriber_Interface {
 		return [
 			'rocket_deactivation'                         => 'revoke',
 			'wp_authenticate_application_password_errors' => [ 'check_password', 10, 3 ],
+			// Before core's rest_application_password_check_errors (90), so it reports why a password is refused.
+			'rest_authentication_errors'                  => [ 'authenticate_early', 89 ],
 			AppPassword::SWEEP_EVENT                      => 'sweep',
 			'wp_privacy_personal_data_erasers'            => 'register_eraser',
 		];
@@ -83,6 +85,17 @@ class CredentialsSubscriber implements Subscriber_Interface {
 	 */
 	public function check_password( WP_Error $error, WP_User $user, array $item ): void {
 		$this->check->check( $error, $user, $item );
+	}
+
+	/**
+	 * Looks the user up early on the ability routes, so core reports Application Password errors.
+	 *
+	 * @param mixed $result Result of the authentication so far.
+	 *
+	 * @return mixed The result, unchanged.
+	 */
+	public function authenticate_early( $result ) {
+		return $this->check->authenticate_early( $result );
 	}
 
 	/**

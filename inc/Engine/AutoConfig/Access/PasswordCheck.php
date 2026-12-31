@@ -14,6 +14,11 @@ use WP_User;
  */
 class PasswordCheck {
 	/**
+	 * Start of the REST routes of WP Rocket's abilities.
+	 */
+	const ROUTE_PREFIX = '/wp-abilities/v1/abilities/wp-rocket/';
+
+	/**
 	 * Password manager.
 	 *
 	 * @var AppPassword
@@ -73,6 +78,34 @@ class PasswordCheck {
 				[ 'status' => 403 ]
 			);
 		}
+	}
+
+	/**
+	 * Looks the user up before core reports Application Password errors, on the routes of WP Rocket's abilities.
+	 *
+	 * The REST server forgets the anonymous user of the first lookup, then runs rest_authentication_errors; core's
+	 * rest_application_password_check_errors (priority 90) only reports a status that a lookup has set. Without this,
+	 * the next lookup comes after it, so a wrong, expired or refused password is answered as a generic anonymous 401
+	 * and the service cannot tell why. Only on WP Rocket's ability routes, so Basic auth elsewhere is left as it is.
+	 *
+	 * @param mixed $result Result of the authentication so far.
+	 *
+	 * @return mixed The result, unchanged.
+	 */
+	public function authenticate_early( $result ) {
+		// Not gated on PHP_AUTH_USER: on CGI hosts core fills it from the Authorization header during the lookup itself.
+		if ( ! empty( $result ) ) {
+			return $result;
+		}
+
+		$wp    = $GLOBALS['wp'] ?? null;
+		$route = is_object( $wp ) && isset( $wp->query_vars['rest_route'] ) ? $wp->query_vars['rest_route'] : null;
+
+		if ( is_string( $route ) && 0 === strpos( $route, self::ROUTE_PREFIX ) ) {
+			wp_get_current_user();
+		}
+
+		return $result;
 	}
 
 	/**
