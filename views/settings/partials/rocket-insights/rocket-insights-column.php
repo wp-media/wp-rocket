@@ -61,7 +61,7 @@ endif;
 <div class="wpr-ri-column" data-rocket-insights-id="<?php echo esc_attr( $data['wpr_rocket_row']->id ); ?>" data-url="<?php echo esc_attr( $data['wpr_rocket_insights_url'] ); ?>" data-has-credit="<?php echo esc_attr( $data['wpr_has_credit'] ? '1' : '0' ); ?>" data-can-add-pages="<?php echo esc_attr( $data['wpr_can_add_pages'] && ! $data['is_draft'] ? '1' : '0' ); ?>" data-post-id="<?php echo esc_attr( $data['wpr_post_id'] ); ?>">
 	<?php
 	// Helper: always render the re-test button (JS will handle credit checks on click).
-	$render_retest_button = function () use ( $data ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+	$render_retest_button = function () use ( $data ): void { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 		?>
 		<button type="button" class="wpr-ri-retest-link wpr-icon-bold-refresh" data-url="<?php echo esc_attr( $data['wpr_rocket_insights_url'] ); ?>" data-post-id="<?php echo esc_attr( $data['wpr_post_id'] ); ?>" data-source="re-test post type listing">
 			<?php esc_html_e( 'Re-test', 'rocket' ); ?>
@@ -71,7 +71,7 @@ endif;
 
 	// We keep the credit message HTML available (hidden) for JS to show it on click
 	// for the specific row only. Do not render it on page load.
-	$render_credit_message = function () use ( $data ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+	$render_credit_message = function () use ( $data ): void { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 		?>
 		<div class="wpr-ri-limit-html" style="display: none;">
 			<?php echo wp_kses_post( $data['wpr_limit_reached_message'] ); ?>

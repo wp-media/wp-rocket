@@ -49,7 +49,7 @@ class Test_RenderFields extends TestCase {
 		/** @var \Mockery\MockInterface&Render $render The field templates are not part of this test. */
 		$render = Mockery::mock( Render::class, [ 'vfs://views', Mockery::mock( PluginFamily::class ) ] )->makePartial();
 		$render->shouldReceive( $config['field']['type'] )->once()->andReturnUsing(
-			function ( $args ) use ( &$received ) {
+			function ( $args ) use ( &$received ): void {
 				$received = $args;
 			}
 		);

@@ -127,7 +127,7 @@ class Test_OnUpdateAddCdnStateOption extends AdminTestCase {
 		// Re-seed the transient after DataManagerSubscriber::refresh_subscription_details_with_update
 		// (also prio 10, registered at plugin load) flushes it, so the subscription guard in
 		// on_update_add_cdn_state_option (prio 11) reads the fixture's intended subscription data.
-		$restore_transient = static function () use ( $config ) {
+		$restore_transient = static function () use ( $config ): void {
 			set_transient( 'rocketcdn_status', $config['subscription'], MINUTE_IN_SECONDS );
 		};
 		add_action( 'wp_rocket_upgrade', $restore_transient, 10, 0 );
@@ -138,7 +138,7 @@ class Test_OnUpdateAddCdnStateOption extends AdminTestCase {
 
 		// Count every update_option_wp_rocket_settings call triggered by wp_rocket_upgrade.
 		$write_count = 0;
-		$counter     = static function () use ( &$write_count ) {
+		$counter     = static function () use ( &$write_count ): void {
 			$write_count++;
 		};
 		add_action( 'update_option_wp_rocket_settings', $counter, PHP_INT_MAX, 0 );

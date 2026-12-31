@@ -51,7 +51,7 @@ class Test_RocketAnalyticsOptinThankyouNotice extends TestCase {
 			Functions\expect( 'rocket_notice_html' )
 				->once()
 				->andReturnUsing(
-					function ( $args ) {
+					function ( $args ): void {
 						$this->assertArrayHasKey( 'message', $args );
 						$this->assertStringContainsString( '<strong>Thank you!</strong> The data you share helps us improve WP Rocket', $args['message'] );
 					}

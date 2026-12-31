@@ -76,7 +76,7 @@ class Test_InsertLazyloadScript extends TestCase {
 
 		$this->assets->shouldReceive( 'insertLazyloadScript' )
 			->zeroOrMoreTimes()
-			->andReturnUsing( function () use ( $expected ) {
+			->andReturnUsing( function () use ( $expected ): void {
 				echo $expected['unit']['script'];
 			} );
 

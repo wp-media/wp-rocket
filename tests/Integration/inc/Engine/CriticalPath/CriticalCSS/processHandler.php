@@ -156,7 +156,7 @@ class Test_ProcessHandler extends FilesystemTestCase {
 				return $return;
 			} );
 			$this->to_be_removed['filters'][] = [
-				$filter => function () {
+				$filter => function (): void {
 				},
 			];
 		}

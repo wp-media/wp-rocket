@@ -107,7 +107,7 @@ class Test_DismissAddonCard extends AjaxTestCase {
 		$banners = [];
 		add_action(
 			'rocket_mixpanel_track_event',
-			function ( $event, $data ) use ( &$banners ) {
+			function ( $event, $data ) use ( &$banners ): void {
 				$banners[] = [ $event, $data ];
 			},
 			10,

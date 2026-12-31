@@ -79,7 +79,7 @@ class TestUnregisterCallback extends TestCase {
 		global $wp_filter;
 
 		$wp_filter['transition_post_status']->callbacks[ PHP_INT_MAX ][ $config['key'] ] = [
-			'function'      => static function () {},
+			'function'      => static function (): void {},
 			'accepted_args' => 3,
 		];
 
