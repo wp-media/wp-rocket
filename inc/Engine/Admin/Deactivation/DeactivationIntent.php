@@ -169,7 +169,11 @@ class DeactivationIntent extends Abstract_Render {
 		wp_add_inline_script(
 			'micromodal',
 			'window.addEventListener("DOMContentLoaded", (event) => {
-			document.getElementById("deactivate-wp-rocket").addEventListener("click", (event) => {event.preventDefault();});MicroModal.init();
+			const deactivateLink = document.getElementById("deactivate-wp-rocket");
+			if ( deactivateLink ) {
+				deactivateLink.addEventListener("click", (event) => {event.preventDefault();});
+			}
+			MicroModal.init();
 		  });'
 		);
 	}
