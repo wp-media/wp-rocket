@@ -25,6 +25,49 @@ class Test_AddModalAssets extends TestCase {
 	}
 
 	/**
+	 * The inline script must not fail on a filtered plugins screen, where the
+	 * WP Rocket row (and its deactivate link) is not listed (#9447).
+	 */
+	public function testShouldGuardMissingDeactivateLink() {
+		Functions\when( 'get_option' )->justReturn( 0 );
+		Functions\when( 'get_transient' )->justReturn( false );
+
+		$inline = '';
+		Functions\expect( 'wp_enqueue_style' )->once();
+		Functions\expect( 'wp_enqueue_script' )->once();
+		Functions\expect( 'wp_add_inline_script' )->once()->andReturnUsing(
+			function ( $handle, $script ) use ( &$inline ) {
+				$inline = $script;
+			}
+		);
+
+		$this->deactivation->add_modal_assets( 'plugins.php' );
+
+		$node = trim( (string) shell_exec( 'command -v node' ) );
+		if ( '' === $node ) {
+			$this->markTestSkipped( 'node is not available' );
+		}
+
+		$file = tempnam( sys_get_temp_dir(), 'wpr-modal-' ) . '.js';
+		file_put_contents(
+			$file,
+			"let handler;\n" .
+			"global.window = { addEventListener: ( name, cb ) => { handler = cb; } };\n" .
+			"global.document = { getElementById: () => null };\n" .
+			"global.MicroModal = { init: () => { global.initialized = true; } };\n" .
+			$inline . "\n" .
+			"handler();\n" .
+			"if ( ! global.initialized ) { process.exit( 2 ); }\n"
+		);
+		$output = [];
+		$code   = 0;
+		exec( escapeshellarg( $node ) . ' ' . escapeshellarg( $file ) . ' 2>&1', $output, $code );
+		unlink( $file );
+
+		$this->assertSame( 0, $code, implode( "\n", $output ) );
+	}
+
+	/**
 	 * @dataProvider configTestData
 	 */
 	public function testShouldDoExpected( $config, $expected ) {
