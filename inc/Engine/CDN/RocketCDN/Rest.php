@@ -116,10 +116,19 @@ class Rest extends WP_REST_Controller {
 					'args'                => [
 						'url'                => [
 							'required'          => true,
+							'type'              => 'string',
 							'validate_callback' => function ( $param ) {
-								return ! empty( $param ) && wp_http_validate_url( esc_url_raw( $param ) );
+								if ( ! is_string( $param ) || '' === $param ) {
+									return false;
+								}
+
+								return (bool) wp_http_validate_url( esc_url_raw( $param ) );
 							},
 							'sanitize_callback' => function ( $param ) {
+								if ( ! is_string( $param ) ) {
+									return '';
+								}
+
 								return $this->normalize_url_path_encoding( untrailingslashit( esc_url_raw( $param ) ) );
 							},
 						],
