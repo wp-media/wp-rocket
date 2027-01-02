@@ -135,23 +135,8 @@ class Controller implements ControllerInterface {
 			return $items;
 		}
 
-		$domains = json_decode( $row->domains, true );
-		if ( ! is_array( $domains ) ) {
-			return $items;
-		}
-
-		$seen = [];
-
-		foreach ( $domains as $domain ) {
-			$origin = $this->get_origin( $domain );
-
-			// Domains come from the beacon, an unauthenticated request: only preconnect to hosts the page loads resources from.
-			if ( '' === $origin || isset( $seen[ $origin ] ) || ! $this->page_hosts->is_allowed( $origin ) ) {
-				continue;
-			}
-
-			$seen[ $origin ] = true;
-			$domain_item     = $this->get_domain_preconnect_item( $origin );
+		foreach ( $this->get_preconnect_origins( $row ) as $origin ) {
+			$domain_item = $this->get_domain_preconnect_item( $origin );
 			if ( empty( $domain_item ) ) {
 				continue;
 			}
@@ -229,6 +214,40 @@ class Controller implements ControllerInterface {
 			return $status;
 		}
 
+		// A row saved before stricter validation may hold no entry that still gives an allowed origin: it adds no
+		// preconnect hint, so it must not stop the CDN from adding its own.
+		if ( empty( $this->get_preconnect_origins( $row ) ) ) {
+			return $status;
+		}
+
 		return false;
+	}
+
+	/**
+	 * Gets the origins of the row's domains to preconnect to, without duplicates.
+	 *
+	 * @param PreconnectExternalDomains $row Row of the current URL.
+	 * @return string[]
+	 */
+	private function get_preconnect_origins( $row ): array {
+		$domains = json_decode( $row->domains, true );
+		if ( ! is_array( $domains ) ) {
+			return [];
+		}
+
+		$origins = [];
+
+		foreach ( $domains as $domain ) {
+			$origin = $this->get_origin( $domain );
+
+			// Domains come from the beacon, an unauthenticated request: only preconnect to hosts the page loads resources from.
+			if ( '' === $origin || isset( $origins[ $origin ] ) || ! $this->page_hosts->is_allowed( $origin ) ) {
+				continue;
+			}
+
+			$origins[ $origin ] = $origin;
+		}
+
+		return array_values( $origins );
 	}
 }
