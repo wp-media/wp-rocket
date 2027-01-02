@@ -460,6 +460,12 @@ class Tests {
 	 */
 	public function is_feed_uri() {
 		global $wp_rewrite;
+
+		// The buffer can run before WordPress creates $wp_rewrite, when a request ends early.
+		if ( ! $wp_rewrite instanceof \WP_Rewrite ) {
+			return false;
+		}
+
 		$feed_uri = '/(?:.+/)?' . $wp_rewrite->feed_base . '(?:/(?:.+/?)?)?$';
 		return (bool) preg_match( '#^(' . $feed_uri . ')$#i', $this->get_clean_request_uri() );
 	}

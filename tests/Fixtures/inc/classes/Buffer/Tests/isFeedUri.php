@@ -14,4 +14,11 @@ return [
 		],
 		'expected' => false,
 	],
+	'testReturnFalseWhenRewriteIsNotSet' => [
+		'config' => [
+			'clean_uri' => '/feed/',
+			'feed_base' => null,
+		],
+		'expected' => false,
+	],
 ];

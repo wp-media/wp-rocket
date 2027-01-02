@@ -35,10 +35,15 @@ class Test_IsFeedURI extends TestCase {
 	 */
 	public function testShouldReturnAsExpected($config, $expected)
 	{
-		$wp_rewrite = new WP_Rewrite();
-		$wp_rewrite->feed_base = $config['feed_base'];
-		$GLOBALS['wp_rewrite'] = $wp_rewrite;
-		$this->tests->expects()->get_clean_request_uri()->andReturn($config['clean_uri']);
+		if ( null === $config['feed_base'] ) {
+			$GLOBALS['wp_rewrite'] = null;
+			$this->tests->shouldReceive('get_clean_request_uri')->never();
+		} else {
+			$wp_rewrite = new WP_Rewrite();
+			$wp_rewrite->feed_base = $config['feed_base'];
+			$GLOBALS['wp_rewrite'] = $wp_rewrite;
+			$this->tests->expects()->get_clean_request_uri()->andReturn($config['clean_uri']);
+		}
 		$this->assertSame($expected, $this->tests->is_feed_uri());
 	}
 }
